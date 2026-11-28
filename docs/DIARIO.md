@@ -738,3 +738,7 @@ Cache do app: `finalflash-v47`.
 ### 2026-11-28 (tarde) — ↔ Golpes do lado direito + prévias pretas
 - Golpe soltado por quem está à direita: o que é fixo na tela (Mover/Teleporte para x, Caminho, efeitos e camadas na tela) não espelhava — no combo do Goku como inimigo os efeitos iam para a direita. Agora espelha no meio da tela (`FF.Linha.ladoTela/xTela`), com "↔ Não espelhar do outro lado" por clipe; alças do palco funcionam com "Quem solta é: inimigo". Teste `espelhar_tela.js`.
 - Prévias pretas no seletor (sprites separados do KODAIKA): o site carrega certo; o cartão desistia para sempre depois de uma falha de rede. `loadImage` tenta de novo e o seletor volta a tentar o cartão.
+
+### 2026-11-28 (noite) — ⚡ Clipe de raio de energia
+- O usuário montava o Kamehameha com vários efeitos soltos (kame_start/scale/head). Novo clipe "⚡ Raio de energia": base + corpo (repetir ou esticar) + ponta, da mão até a borda / o alvo / uma distância, com crescer, segurar, sumir afinando, espessura e pulsar. Espelha, segue a diagonal e para no alvo se o último acerto for defendido. Teste `raio.js`.
+- Não converti o Kamehameha dele: fica para ele montar com o clipe novo e comparar.

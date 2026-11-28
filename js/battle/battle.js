@@ -1819,6 +1819,7 @@ FF.Battle = class {
     this.drawStage(ctx);
     // camada de cada coisa (Estúdio: "Atrás dos lutadores"): primeiro o que fica atrás, depois os lutadores, depois a frente
     const desenharFx = (e) => {
+      if (e.desenhar) return e.desenhar(ctx);   // ⚡ raio de energia (FF.Raio)
       const o = e.alpha != null ? { alpha: e.alpha } : undefined;
       if (!e.rot && !e.kx && e.corte == null) return FF.drawFrame(ctx, e.set, e.a.frame(), e.x, e.y, e.scale, e.flip, o);
       ctx.save(); ctx.translate(e.x, e.y); if (e.rot) ctx.rotate(e.rot * Math.PI / 180);

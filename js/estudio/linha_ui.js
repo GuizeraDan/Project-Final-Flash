@@ -192,6 +192,7 @@ FF.EstudioLinha = class {
       case 'linhas': return '💨 linhas';
       case 'faixa': return '🎌 ' + (c.texto || '{golpe}');
       case 'efeito': return '✺ ' + (c.fx || '?');
+      case 'raio': return '⚡ Raio' + (c.corpo && c.corpo.fx ? ' · ' + c.corpo.fx : '');
       case 'projetil': return '➶ ' + (c.fx || 'kiblast_amarelo');
       case 'camada': return '▣ ' + (c.anim || '?');
       case 'som': return '♪ ' + v(c.som) + (c.vol != null ? ' 🔉' + c.vol + '%' : '');

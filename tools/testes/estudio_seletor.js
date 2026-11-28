@@ -10,7 +10,7 @@ const { chromium } = require('playwright');
   await p.waitForFunction(() => FF.Estudio.pronto && FF.Estudio.Golpes && FF.Estudio.Golpes.doc && FF.Estudio.Golpes.doc.origem.id === 'kamehameha', null, { timeout: 30000 });
   await p.click('text=＋ Novo');
   await p.waitForTimeout(300);
-  await p.evaluate(() => { const G = FF.Estudio.Golpes; G.adicionar('efeitos', 0.3); });
+  await p.evaluate(() => { const G = FF.Estudio.Golpes; G.adicionar('efeitos', 0.3, true); });
   await p.waitForTimeout(300);
   // abre o seletor pelo botão 🖼 do campo Efeito
   await p.locator('.es-campo', { hasText: 'Efeito' }).first().locator('button:has-text("🖼")').click();

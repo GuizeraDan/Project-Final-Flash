@@ -384,12 +384,19 @@ window.FF = window.FF || {};
       const lx = FF.legado().x, x0 = f ? f.x - lx : 300, dir = f ? f.dir : 1, ld = FF.Linha.ladoTela(b && b.atk);
       return { tipo: 'caminho', d: 0.6, ritmo: 'suave', animMov: 'avancar', pontos: [{ x: Math.round(FF.Linha.xTela(x0 + 180 * dir, ld)), y: -120 }, { x: Math.round(FF.Linha.xTela(x0 + 360 * dir, ld)), y: 0 }] };
     },
-    redimensionavel(c) { return ['anim', 'mover', 'caminho', 'efeito', 'projetil', 'camada', 'mensagem', 'camera', 'vaporizar', 'escurecer', 'linhas', 'faixa', 'tremer', 'flash', 'retrato', 'cartao'].includes(c.tipo); },
+    // ⚡ raio novo: peças do Kamehameha do acervo (troque no seletor), atravessando até a borda
+    novoRaio() {
+      const spr = 'dw_sactx_512x256_etc2_ki_beam_pack_742c5349';
+      return { tipo: 'raio', d: 1.2, crescer: 0.25, sumir: 0.2, alcance: 'atravessar', corpoModo: 'repetir', escala: 1,
+        base: { fx: 'kame_start', sprite: spr }, corpo: { fx: 'kame_scale', sprite: spr }, ponta: { fx: 'kame_head', sprite: spr } };
+    },
+    redimensionavel(c) { return ['anim', 'mover', 'caminho', 'efeito', 'raio', 'projetil', 'camada', 'mensagem', 'camera', 'vaporizar', 'escurecer', 'linhas', 'faixa', 'tremer', 'flash', 'retrato', 'cartao'].includes(c.tipo); },
     dur(c, tr) {
       switch (c.tipo) {
         case 'anim': { if (c.d != null) return c.d + (c.segurar || 0); const a = this.animDoClipe(c, tr); return (c.segurar || 0) + (a ? FF.Linha.duracaoAnim(a, c.fps || undefined) : 0.3); }
         case 'teleporte': { const a = this.animDoClipe(c, tr); return a ? FF.Linha.duracaoAnim(a) : 0.25; }
         case 'mover': return c.d || 0.22;
+        case 'raio': return c.d || 1.2;
         case 'caminho': return c.d || 0.6;
         case 'vaporizar': return c.d || 1.2;
         case 'escurecer': case 'linhas': case 'faixa': return c.d || 1.5;
@@ -514,7 +521,7 @@ window.FF = window.FF || {};
       this.renderProps();
       this.tl.render();
     },
-    adicionar(trId, t) {
+    adicionar(trId, t, direto) {   // direto: cria o clipe padrão da trilha sem abrir o menu (testes, atalhos)
       const tr = this.doc.linha.trilhas.find(x => x.id === trId);
       if (!tr) return;
       const criar = (c) => {
@@ -528,9 +535,10 @@ window.FF = window.FF || {};
       const opcoes = {
         lutador: [['🎬 Animação', () => criar({ tipo: 'anim', anim: (s && Object.keys(s.def.anims)[0]) || 'parado' })], ['➡ Mover', () => criar({ tipo: 'mover', d: 0.22, para: 'alvo', dist: 24, animMov: 'avancar' })], ['⚡ Teleporte', () => criar({ tipo: 'teleporte', para: 'casa' })], ['〰 Caminho', () => criar(this.novoCaminho(tr))], ['🙈 Sumir', () => criar({ tipo: 'visivel', alpha: 0 })], ['👁 Aparecer', () => criar({ tipo: 'visivel', alpha: 1 })], ['💨 Vaporizar', () => criar({ tipo: 'vaporizar', d: 1.2 })]],
         sons: [['♪ Som', () => criar({ tipo: 'som', som: 'hit_small-a' })], ['🗣 Voz', () => criar({ tipo: 'voz', voz: ((this.defs[this.cfg.atacante].vozes || {}).dano || ['vgkn100'])[0] })]],
+        efeitos: [['✺ Efeito', () => criar({ tipo: 'efeito', fx: 'hit3', em: 'alvo', escala: 1 })], ['⚡ Raio de energia', () => criar(this.novoRaio())]],
         tela: [['🌑 Escurecer', () => criar({ tipo: 'escurecer', d: 1.5, forca: 0.65 })], ['💨 Linhas de velocidade', () => criar({ tipo: 'linhas', d: 1.5 })], ['🎌 Faixa com o nome', () => criar({ tipo: 'faixa', d: 1.5, texto: '{golpe}' })], ['〰 Tremor', () => criar({ tipo: 'tremer', forca: 8 })], ['✦ Flash / clarão', () => criar({ tipo: 'flash', forca: 0.5 })], ['✂ Corte para a cena', () => criar({ tipo: 'corte' })], ['🪪 Cartão de ataque', () => criar({ tipo: 'cartao', d: 1.3 })], ['🖼 Retrato', () => criar({ tipo: 'retrato', d: 1.2 })], ['🎥 Câmera', () => criar({ tipo: 'camera', d: 0.3, zoom: 1.4, foco: 'alvo' })], ['💬 Mensagem', () => criar({ tipo: 'mensagem', texto: 'Texto', d: 1.3 })]],
       }[tr.tipo];
-      if (opcoes) {
+      if (opcoes && !direto) {
         const c = E.el('div', 'es-menu-clipes');
         const m = E.modal('Novo clipe em "' + (tr.nome || tr.tipo) + '"', c);
         opcoes.forEach(([n, fn]) => c.appendChild(E.botao(n, () => { m.fechar(); fn(); })));
@@ -568,6 +576,10 @@ window.FF = window.FF || {};
           if (c.vozTipo) { delete c.vozTipo; delete c.quem; }   // escolher um arquivo troca a "voz do personagem" por um som fixo
           return E.escolherSom(c.voz, (v) => { c.voz = v; pronto('Voz'); }, this.prefixoVoz());
         case 'efeito': return efeito('fx', 'sprite', 'Efeito', true);
+        case 'raio': {   // duplo clique: escolhe o corpo (a base e a ponta ficam nas propriedades)
+          if (!c.corpo) c.corpo = {};
+          return P.escolherEfeito(c.corpo.fx, (fx, spr) => { c.corpo.fx = fx; if (spr) c.corpo.sprite = spr; else delete c.corpo.sprite; pronto('Corpo do raio'); }, null, this, c.corpo.sprite);
+        }
         case 'projetil': return efeito('fx', 'sprite', 'Projétil', true);
         case 'acerto':   // acerto: troca a explosão ou o som do impacto
           return E.escolha('✸ Acerto', 'O que você quer trocar neste acerto?', [
@@ -956,6 +968,7 @@ window.FF = window.FF || {};
             { k: 'giro', x: cx.cx, y: cx.cy - raio - 16, cor: '#6cc8ff', cx: cx.cx, cy: cx.cy });
         }
       }
+      if (c.tipo === 'raio' && FF.Raio && b.atk) { const P = FF.Raio.pontos(b, b.atk, b.alvo, c); L.push({ k: 'raio', x: P.de.x, y: P.de.y, cor: '#fff', raio: 12 }); }
       if (c.tipo === 'acerto' && r.p) L.push({ k: 'acerto', x: r.p.x + (c.dx || 0) * dir, y: r.p.y + (c.dy || 0), cor: '#ff5a5a' });
       // teleporte/movimento para um ponto da tela: alça no destino (com silhueta do lutador)
       if ((c.tipo === 'teleporte' || c.tipo === 'mover') && c.para === 'x') {
@@ -1275,6 +1288,7 @@ window.FF = window.FF || {};
             if (c.tipo === 'efeito' && r.mapa && r.p) { const v = this.desfazerMapa(r, this.xEfeito(c, r, o.dx, dir), r.p.y + (o.dy || 0), dx, dy); mx = v.x; my = v.y; }
             c.dx = R((o.dx || 0) + mx * d); c.dy = R((o.dy || 0) + my); break;
           }
+          case 'raio': { const B = this.palco._b, dd = B && B.atk ? B.atk.dir : 1, kf = (B && B.fov) || 1; c.dx = R((o.dx || 0) + dx * dd / kf); c.dy = R((o.dy || 0) + dy / kf); if (!c.dx) delete c.dx; if (!c.dy) delete c.dy; break; }
           case 'lutador': { const dd = r.f ? r.f.dir : dir; c.dx = R((o.dx || 0) + dx * dd); c.dy = R((o.dy || 0) + dy); break; }
           case 'destino': {
             const lx = FF.legado().x, ld = FF.Linha.ladoTela(this.palco._b && this.palco._b.atk, c), x0 = o.x != null ? o.x : FF.Linha.xTela(h.f.homeX - lx, ld);

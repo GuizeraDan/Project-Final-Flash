@@ -276,6 +276,29 @@ FF.EstudioProps = {
         g.appendChild(num(c, 'd', 'Repetir por (s)', 'Vazio = toca uma vez', { min: 0, passo: 0.05 }));
         break;
       }
+      case 'raio': {
+        ['base', 'corpo', 'ponta'].forEach(k => { if (!c[k]) c[k] = {}; });
+        g.appendChild(E.el('p', 'es-dica', '⚡ O raio se monta sozinho: a base fica na mão, o corpo vai até o fim e a ponta fica na frente. Escolha as três peças (a base e a ponta são opcionais).'));
+        g.appendChild(this.campoEfeito(c.base, 'fx', 'Base (na mão)', host, true));
+        g.appendChild(this.campoEfeito(c.corpo, 'fx', 'Corpo (feixe)', host, true));
+        g.appendChild(this.campoEfeito(c.ponta, 'fx', 'Ponta', host, true));
+        g.appendChild(sel(c, 'corpoModo', 'Corpo', [['repetir', '▭▭ Repetir o pedaço (nítido)'], ['esticar', '↔ Esticar o pedaço (liso)']], 'Repetir mantém o desenho nítido; esticar não tem emenda', 'repetir'));
+        g.appendChild(sel(c, 'alcance', 'Até onde vai', [['atravessar', '➡ Atravessa até a borda da tela'], ['alvo', '🎯 Até o alvo'], ['dist', '📏 Distância fixa']], 'Se o último acerto for defendido, ele para no alvo', 'atravessar'));
+        if (c.alcance === 'dist') g.appendChild(num(c, 'dist', 'Distância (px)', 'Comprimento do raio', { min: 10 }));
+        g.appendChild(num(c, 'd', 'Duração total (s)', 'Também dá para esticar a borda do clipe', { min: 0.05, passo: 0.05 }));
+        g.appendChild(num(c, 'crescer', 'Crescer (s)', 'Tempo da mão até o fim (padrão 0,25)', { min: 0, passo: 0.05 }));
+        g.appendChild(num(c, 'sumir', 'Sumir (s)', 'No fim, afina até sumir (padrão 0,2; 0 = some de uma vez)', { min: 0, passo: 0.05 }));
+        g.appendChild(num(c, 'escala', 'Tamanho (×)', null, { passo: 0.05, min: 0.05 }));
+        g.appendChild(num(c, 'espessura', 'Espessura (×)', 'Só a grossura do feixe (1 = normal)', { passo: 0.05, min: 0.05 }));
+        g.appendChild(chk(c, 'pulsar', '〰 Pulsar (tremido do feixe)'));
+        g.appendChild(num(c, 'alpha', 'Opacidade', null, { passo: 0.05, min: 0, max: 1 }));
+        g.appendChild(E.el('p', 'es-dica', 'Saída: o ponto de disparo da mão de quem solta. Ajuste fino abaixo ou arrastando a bolinha branca no palco.'));
+        g.appendChild(num(c, 'dx', 'Saída X (px)', 'Para a frente de quem solta (+)'));
+        g.appendChild(num(c, 'dy', 'Saída Y (px)'));
+        g.appendChild(camadaLut(c));
+        g.appendChild(sel(c, 'ordem', 'Ordem', [['', 'Normal'], ['cima', '⬆ Por cima dos outros efeitos'], ['baixo', '⬇ Por baixo dos outros efeitos']], 'Quem fica por cima entre efeitos, camadas e projéteis da mesma camada', ''));
+        break;
+      }
       case 'projetil': {
         g.appendChild(this.campoEfeito(c, 'fx', 'Projétil', host));
         g.appendChild(num(c, 'espera', 'Espera no ar (s)', 'Fica parado no ponto de saída (carregando) antes de ir para o alvo', { min: 0, passo: 0.05 }));

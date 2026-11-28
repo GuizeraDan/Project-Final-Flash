@@ -28,6 +28,9 @@
 //            centro? (meio do desenho no caminho, em vez da origem do sprite), spriteDx?, spriteDy? (desenho deslocado do caminho),
 //            rot? (giro fixo do desenho, °), cor? (matiz 0–359: pinta o projétil), corForca? (0–2, padrão 1),
 //            espera? (s parado no ponto de saída, carregando no ar, antes de voar), d? (s do clipe = espera + voo; manda no lugar da velocidade)}
+//  raio     {tipo:"raio", d, base:{fx,sprite}, corpo:{fx,sprite}, ponta:{fx,sprite}, corpoModo:"repetir"|"esticar",
+//            alcance:"atravessar"|"alvo"|"dist", dist, crescer (s), sumir (s), espessura, pulsar, escala, alpha, dx, dy,
+//            atras, ordem, prof}  (⚡ raio de energia montado sozinho da mão até o alvo/borda; FF.Raio)
 //  camadas  {tipo:"camada", d, sprite, anim, ancora, x, y, escala, alpha, rot, flip, fps, loop, chaves:[{t,x,y,escala,alpha,rot}]}
 //  sons     {tipo:"som", som} | {tipo:"voz", voz}   (texto ou lista para sortear)
 //           {tipo:"voz", vozTipo: "dano"|"lancado"|..., quem: "atacante"|"alvo"}  (a voz do próprio personagem)
@@ -93,7 +96,7 @@ FF.Linha = {
     const s = new Set();
     const add = (o) => { if (!o) return; ['sprite', 'spriteMov', 'disparoSprite', 'impactoSprite'].forEach(k => { if (o[k]) s.add(o[k]); }); };
     this.clipes(linha, null, true).forEach(({ c }) => {
-      add(c); add(c.acerto);
+      add(c); add(c.acerto); add(c.base); add(c.corpo); add(c.ponta);   // ⚡ peças do raio
       [].concat(c.acertos || [], c.impacto && typeof c.impacto === 'object' ? c.impacto : []).forEach(add);
     });
     return [...s];
@@ -362,6 +365,7 @@ FF.Linha = {
         });
         return;
       }
+      case 'raio': { FF.Raio.criar(b, viva, actor, target, c); return; }
       case 'efeito': {
         const fx = c.fixar && viva.foto ? viva.foto : null;   // "Fixar no começo do golpe"
         const A0 = fx ? fx.actor || actor : actor, T0 = fx ? fx.target || target : target;
@@ -757,5 +761,90 @@ FF.Linha = {
     let id = 1;
     trilhas.forEach(t => t.clipes.forEach(c => { c.id = 'c' + (id++); }));
     return { duracao: r3(Math.max(0.3, fim + 0.1)), trilhas };
+  },
+};
+
+
+// ⚡ Raio de energia: base (na mão) + corpo (repetido ou esticado) + ponta, da mão até o alvo / a borda / uma distância.
+// Montado com quem solta à esquerda; o lado, a diagonal entre fileiras e a tela larga saem das posições de verdade.
+FF.Raio = {
+  peca(b, p) {
+    const nome = p && (p.fx || p.anim);
+    if (!nome) return null;
+    const set = b.fxSet(nome, p.sprite);
+    if (!set || !set.has(nome)) return null;
+    const a = set.anim(nome);
+    return a && a.frames && a.frames.length ? { set, a, fps: a.fps || 10 } : null;
+  },
+  quadro(pc, t) { const n = pc.a.frames.length; return pc.a.frames[Math.floor(t * pc.fps) % n]; },
+  // pontos (na tela) de saída e de chegada neste instante
+  pontos(b, actor, target, c, viva) {
+    const dir = actor ? actor.dir : 1, sc = b.scale || 1;
+    const de0 = actor && actor.pontoDisparo ? actor.pontoDisparo() : actor ? actor.peito() : { x: FF.W / 2, y: FF.H / 2 };
+    const de = { x: de0.x + (c.dx || 0) * dir * (b.fov || 1), y: de0.y + (c.dy || 0) * (b.fov || 1) };
+    const tp = target && target !== actor ? target.peito() : { x: de.x + dir * 400, y: de.y };
+    let vx = tp.x - de.x, vy = tp.y - de.y;
+    if (Math.abs(vx) < 1) { vx = dir; vy = 0; }
+    const dAlvo = Math.hypot(vx, vy), ux = vx / dAlvo, uy = vy / dAlvo;
+    const defendido = !!(viva && viva.defendido);   // 🛡 último acerto defendido: o raio para no alvo
+    let L;
+    if (c.alcance === 'alvo' || (defendido && c.alcance !== 'dist')) L = dAlvo;
+    else if (c.alcance === 'dist') L = (c.dist || 300) * sc / 2.5;
+    else {   // atravessar: até passar da borda da tela (no sentido do raio)
+      const borda = ux > 0 ? FF.W + 80 : -80;
+      L = Math.max(dAlvo, Math.abs((borda - de.x) / (ux || 1e-6)));
+    }
+    return { de, ux, uy, L };
+  },
+  criar(b, viva, actor, target, c) {
+    const pc = { base: this.peca(b, c.base), corpo: this.peca(b, c.corpo), ponta: this.peca(b, c.ponta) };
+    if (!pc.corpo && !pc.base && !pc.ponta) { console.log('[FF] raio sem peças'); return null; }
+    const d = Math.max(0.05, c.d || 1.2);
+    const e = {
+      raio: c, t: 0, scale: 1, atras: !!c.atras, ordem: c.ordem || '', prof: !c.atras && c.prof ? (c.prof === 'alvo' ? target : actor) : null,
+      ate: FF.Clock.t + d, _clipe: c.id,
+      a: { done: false, update: (dt) => { e.t += dt; if (e.t >= d) e.a.done = true; }, frame: () => null },
+      desenhar: (ctx) => this.desenhar(ctx, b, actor, target, c, pc, e.t, d, viva),
+    };
+    e.ponto = () => this.pontos(b, actor, target, c, viva);
+    b.fxList.push(e);
+    return e;
+  },
+  desenhar(ctx, b, actor, target, c, pc, t, d, viva) {
+    const P = this.pontos(b, actor, target, c, viva);
+    const cresce = Math.max(0.001, c.crescer != null ? c.crescer : 0.25), some = Math.max(0, c.sumir != null ? c.sumir : 0.2);
+    const u = Math.min(1, t / cresce), L = P.L * (1 - Math.pow(1 - u, 2));   // cresce rápido e freia no fim
+    let ky = c.espessura || 1;
+    if (some > 0 && t > d - some) ky *= Math.max(0, (d - t) / some);   // some afinando
+    if (c.pulsar) ky *= 1 + 0.09 * Math.sin(t * 38);
+    if (ky <= 0.01) return;
+    const sc = (b.scale || 1) * (c.escala || 1);
+    const esq = P.ux < 0;
+    ctx.save();
+    if (c.alpha != null) ctx.globalAlpha *= c.alpha;
+    ctx.translate(P.de.x, P.de.y);
+    if (esq) ctx.scale(-1, 1);
+    ctx.rotate(Math.atan2(P.uy, Math.abs(P.ux)));
+    ctx.scale(1, ky);
+    const k = (pc0) => sc * (pc0.set.def.escala || 1);
+    // ponta: a origem do desenho vai no fim do raio
+    let fimCorpo = L;
+    if (pc.ponta) { const f = this.quadro(pc.ponta, t), s = k(pc.ponta); fimCorpo = Math.max(0, L - (f[5] * s) + f[3] * s * 0.35); }
+    if (pc.corpo && fimCorpo > 0) {
+      const f = this.quadro(pc.corpo, t), s = k(pc.corpo), w = f[3] * s;
+      ctx.save();
+      ctx.beginPath(); ctx.rect(0, -4000, fimCorpo, 8000); ctx.clip();
+      if (c.corpoModo === 'esticar') {
+        ctx.scale(fimCorpo / Math.max(1, w), 1);
+        FF.drawFrame(ctx, pc.corpo.set, f, f[5] * s, 0, s, false);
+      } else {
+        const passo = Math.max(2, w - 1);   // 1 px de sobra: sem emenda entre os pedaços
+        for (let x = 0; x < fimCorpo; x += passo) FF.drawFrame(ctx, pc.corpo.set, f, x + f[5] * s, 0, s, false);
+      }
+      ctx.restore();
+    }
+    if (pc.ponta) FF.drawFrame(ctx, pc.ponta.set, this.quadro(pc.ponta, t), L, 0, k(pc.ponta), false);
+    if (pc.base) FF.drawFrame(ctx, pc.base.set, this.quadro(pc.base, t), 0, 0, k(pc.base), false);
+    ctx.restore();
   },
 };

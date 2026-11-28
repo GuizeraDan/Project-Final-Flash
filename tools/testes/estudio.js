@@ -32,7 +32,7 @@ const ok = (c, m) => { if (!c) { console.log('FALHOU:', m); process.exitCode = 1
     const atk = G.doc.linha.trilhas.find(t => t.id === 'atacante');
     atk.clipes[0].anim = 'Special_Kamehameha_Chao_Frente'; atk.clipes[0].fps = 14;
     G.mudou('teste');
-    G.adicionar('efeitos', 0.3);
+    G.adicionar('efeitos', 0.3, true);
     const ef = G.clipe(); ef.fx = 'Explosao4'; ef.em = 'disparo'; ef.dx = 0; ef.dy = 0; G.mudou('teste');
     G.selecionar(ef.id, 'efeitos');
   });
