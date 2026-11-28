@@ -833,16 +833,19 @@ FF.Raio = {
     // ponta: a origem do desenho vai no fim do raio
     let fimCorpo = L;
     if (pc.ponta) { const f = this.quadro(pc.ponta, t), s = k(pc.ponta); fimCorpo = Math.max(0, L - (f[5] * s) + f[3] * s * 0.35); }
-    if (pc.corpo && fimCorpo > 0) {
-      const f = this.quadro(pc.corpo, t), s = k(pc.corpo), w = f[3] * s;
+    // o corpo começa no meio da base (escondido atrás dela: a base é redonda e os cantos retos do feixe apareceriam)
+    let iniCorpo = 0;
+    if (pc.base) { const f = this.quadro(pc.base, 0), s = k(pc.base); iniCorpo = Math.max(0, (f[3] / 2 - f[5]) * s); }
+    if (pc.corpo && fimCorpo > iniCorpo) {
+      const f = this.quadro(pc.corpo, t), s = k(pc.corpo), w = f[3] * s, comp = fimCorpo - iniCorpo;
       ctx.save();
-      ctx.beginPath(); ctx.rect(0, -4000, fimCorpo, 8000); ctx.clip();
+      ctx.beginPath(); ctx.rect(iniCorpo, -4000, comp, 8000); ctx.clip();
       if (c.corpoModo === 'esticar') {
-        ctx.scale(fimCorpo / Math.max(1, w), 1);
+        ctx.translate(iniCorpo, 0); ctx.scale(comp / Math.max(1, w), 1);
         FF.drawFrame(ctx, pc.corpo.set, f, f[5] * s, 0, s, false);
       } else {
         const passo = Math.max(2, w - 1);   // 1 px de sobra: sem emenda entre os pedaços
-        for (let x = 0; x < fimCorpo; x += passo) FF.drawFrame(ctx, pc.corpo.set, f, x + f[5] * s, 0, s, false);
+        for (let x = iniCorpo; x < fimCorpo; x += passo) FF.drawFrame(ctx, pc.corpo.set, f, x + f[5] * s, 0, s, false);
       }
       ctx.restore();
     }
