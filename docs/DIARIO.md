@@ -729,3 +729,8 @@ Cache do app: `finalflash-v47`.
 ### 2026-11-28 (tarde) — Acervo no repositório separado
 - O usuário criou `GuizeraDan/Final-Flash-Acervo` (público) e ligou o Pages. Enviados 13.336 arquivos (1,1 GB) em 8 commits de ~150 MB.
 - Aqui: `assets/img/acervo` e `assets/audio/acervo` saíram do Git (`.gitignore`), `FF.ACERVO_SEPARADO = true`. Por `file://` vale a cópia local, com reserva no site (`FF.reservaAcervo`). Testado num servidor local imitando o Pages (sprite e som carregam do repositório vizinho) e a luta de teste.
+
+### 2026-11-28 (tarde) — KODAIKA: efeitos sem o contorno preto
+- Causa: no M.U.G.E.N os efeitos usam mistura aditiva (marca "A" na 7ª coluna do .air: 100 mil quadros); o leitor do .air descartava a marca e só os quadros com muito preto puro viravam transparência — o resto ficou com halo escuro opaco.
+- `tools/mugen/corrigir_aditivos.py`: acha cada quadro marcado nas definições de antes das edições assadas (`--ref restauracao-2026-11-28`) e converte só aquele retângulo no atlas (alfa = canal mais forte). 62 mil retângulos em 877 atlas; posições iguais (sprites separados, pastas e golpes continuam valendo). Ações do corpo (0–199, 5000–5999) ficaram de fora.
+- Enviado ao Final-Flash-Acervo (3 commits, 372 MB; dá para voltar pelo histórico de lá). `air_parse.py` agora guarda a marca e `extrair_mugen.py` usa.

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Lê um arquivo .air do M.U.G.E.N e devolve as animações.
 
-Saída: {acao: {"nome": str|None, "loop": idx|None, "quadros": [[grupo,item,dx,dy,tempo,flip], ...]}}
+Saída: {acao: {"nome": str|None, "loop": idx|None, "quadros": [[grupo,item,dx,dy,tempo,flip,trans], ...]}}
 """
 import re, json, sys
 
@@ -50,7 +50,8 @@ def parse(text):
         except ValueError:
             continue
         flip = parts[5].upper() if len(parts) > 5 and parts[5] else ''
-        anims[cur]['quadros'].append([g, i, x, y, t, flip])
+        trans = parts[6].upper() if len(parts) > 6 and parts[6] else ''   # "A"/"AS…D…" = mistura aditiva, "S" = subtrativa
+        anims[cur]['quadros'].append([g, i, x, y, t, flip, trans])
     return {k: v for k, v in anims.items() if v['quadros']}
 
 

@@ -15,8 +15,10 @@ lutadores do ZL3 (parado com ~47 px, como o Goku do ZL3; o Oozaru fica gigante) 
 Cada personagem vira dois sprites: kaw_<id> (corpo) e kaw_<id>_efeitos (animações com quadros > 256 px —
 explosões, raios, telas de especial — em meia resolução, com "escala": 2 na definição).
 
-Quadros com muito preto opaco (efeitos feitos para mistura aditiva no M.U.G.E.N) viram transparência pelo
-brilho (alfa = canal mais forte), senão apareceriam como quadrados pretos.
+Quadros de mistura aditiva no M.U.G.E.N (marca "A"/"AS…D…" na 7ª coluna do .air, fora das ações do corpo
+0–199/5000–5999) viram transparência pelo brilho (alfa = canal mais forte), senão o preto/as bordas escuras
+apareceriam. Sem a marca (anims.json antigos), vale o palpite: quadro com muito preto opaco.
+Extrações antigas sem a marca: tools/mugen/corrigir_aditivos.py corrige os atlas no lugar.
 
 Animações: as do .air (nome padrão do M.U.G.E.N quando é uma ação conhecida — Parado, Andar_Frente, Dano_Leve…,
 senão Acao_<número>), "Retrato" (grupo 9000) e "Outros" (sprites que nenhuma animação usa).
@@ -133,8 +135,20 @@ def aditivo(im):
     return Image.fromarray(np.dstack([rgb, al]).astype(np.uint8), 'RGBA')
 
 
+FORCAR = set()   # caminhos dos quadros marcados como aditivos no .air (preenchido antes dos Pools; fork herda)
+
+
+def aditivo_sempre(im):
+    c = np.asarray(im, dtype=np.float32)
+    mx = c[:, :, :3].max(axis=2)
+    al = np.minimum(mx, c[:, :, 3])
+    rgb = np.clip(c[:, :, :3] * 255.0 / np.maximum(mx, 1)[:, :, None], 0, 255)
+    return Image.fromarray(np.dstack([rgb, al]).astype(np.uint8), 'RGBA')
+
+
 def abrir(p):
     im = Image.open(p).convert('RGBA')
+    if p in FORCAR: return aditivo_sempre(im), True
     ad = aditivo(im)
     return (ad, True) if ad is not None else (im, False)
 
@@ -208,6 +222,10 @@ def main():
         for acao in sorted(an, key=lambda a: int(a)):
             a = an[acao]
             qs = [(tuple(q[:2]), q[2], q[3], q[4]) for q in a['quadros'] if tuple(q[:2]) in m]
+            if not (int(acao) < 200 or 5000 <= int(acao) < 6000):
+                for q in a['quadros']:
+                    if len(q) > 6 and str(q[6]).startswith('A') and tuple(q[:2]) in m:
+                        FORCAR.add(os.path.join(d, 'png', m[tuple(q[:2])]['arq']))
             if not qs: continue
             usados.update(q[0] for q in qs)
             nome = a['nome'] or 'Acao_%s' % acao
