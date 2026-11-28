@@ -193,7 +193,8 @@ window.FF = window.FF || {};
         const p = pendentes.get(en.target);
         obs.unobserve(en.target); pendentes.delete(en.target);
         if (!p) return;
-        FF.Assets.loadSprite(p.id).then(s => { if (s) p.fazer(s); }).catch(() => {});
+        FF.Assets.loadSprite(p.id).then(s => { if (s) p.fazer(s); })
+          .catch(() => { if (en.target.isConnected) { pendentes.set(en.target, p); setTimeout(() => { if (en.target.isConnected) obs.observe(en.target); }, 3000); } });   // falhou: tenta de novo quando estiver na tela
       });
     }, { rootMargin: '150px' });
     const fecharOrig = m.fechar;

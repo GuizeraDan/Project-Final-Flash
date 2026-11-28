@@ -734,3 +734,7 @@ Cache do app: `finalflash-v47`.
 - Causa: no M.U.G.E.N os efeitos usam mistura aditiva (marca "A" na 7ª coluna do .air: 100 mil quadros); o leitor do .air descartava a marca e só os quadros com muito preto puro viravam transparência — o resto ficou com halo escuro opaco.
 - `tools/mugen/corrigir_aditivos.py`: acha cada quadro marcado nas definições de antes das edições assadas (`--ref restauracao-2026-11-28`) e converte só aquele retângulo no atlas (alfa = canal mais forte). 62 mil retângulos em 877 atlas; posições iguais (sprites separados, pastas e golpes continuam valendo). Ações do corpo (0–199, 5000–5999) ficaram de fora.
 - Enviado ao Final-Flash-Acervo (3 commits, 372 MB; dá para voltar pelo histórico de lá). `air_parse.py` agora guarda a marca e `extrair_mugen.py` usa.
+
+### 2026-11-28 (tarde) — ↔ Golpes do lado direito + prévias pretas
+- Golpe soltado por quem está à direita: o que é fixo na tela (Mover/Teleporte para x, Caminho, efeitos e camadas na tela) não espelhava — no combo do Goku como inimigo os efeitos iam para a direita. Agora espelha no meio da tela (`FF.Linha.ladoTela/xTela`), com "↔ Não espelhar do outro lado" por clipe; alças do palco funcionam com "Quem solta é: inimigo". Teste `espelhar_tela.js`.
+- Prévias pretas no seletor (sprites separados do KODAIKA): o site carrega certo; o cartão desistia para sempre depois de uma falha de rede. `loadImage` tenta de novo e o seletor volta a tentar o cartão.

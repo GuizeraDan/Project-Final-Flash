@@ -381,8 +381,8 @@ window.FF = window.FF || {};
     // 〰 Caminho novo: dois pontos à frente do lutador (um no ar e outro no chão), para arrastar no palco
     novoCaminho(tr) {
       const b = this.palco && this.palco._b, f = b && FF.Linha.lutadorDe(b, b.atk, b.alvo, tr.quem);
-      const lx = FF.legado().x, x0 = f ? f.x - lx : 300, dir = f ? f.dir : 1;
-      return { tipo: 'caminho', d: 0.6, ritmo: 'suave', animMov: 'avancar', pontos: [{ x: Math.round(x0 + 180 * dir), y: -120 }, { x: Math.round(x0 + 360 * dir), y: 0 }] };
+      const lx = FF.legado().x, x0 = f ? f.x - lx : 300, dir = f ? f.dir : 1, ld = FF.Linha.ladoTela(b && b.atk);
+      return { tipo: 'caminho', d: 0.6, ritmo: 'suave', animMov: 'avancar', pontos: [{ x: Math.round(FF.Linha.xTela(x0 + 180 * dir, ld)), y: -120 }, { x: Math.round(FF.Linha.xTela(x0 + 360 * dir, ld)), y: 0 }] };
     },
     redimensionavel(c) { return ['anim', 'mover', 'caminho', 'efeito', 'projetil', 'camada', 'mensagem', 'camera', 'vaporizar', 'escurecer', 'linhas', 'faixa', 'tremer', 'flash', 'retrato', 'cartao'].includes(c.tipo); },
     dur(c, tr) {
@@ -915,6 +915,11 @@ window.FF = window.FF || {};
     // ponto (x, y) antes da perspectiva → onde o motor desenha o efeito
     pontoEfeito(r, x, y) { return r && r.mapa ? r.mapa(x, y) : { x, y }; },
     // movimento na tela (dx, dy) → movimento antes da perspectiva, em volta de (x, y) (a conta é linear por partes)
+    // x na tela (antes da perspectiva) de um efeito com deslocamento dx: na tela, espelhado se quem solta está à direita
+    xEfeito(c, r, dx, dir) {
+      if (c.em === 'tela') return r.p.x + FF.Linha.xTela(dx || 0, FF.Linha.ladoTela(this.palco._b && this.palco._b.atk, c));
+      return r.p.x + (dx || 0) * dir;
+    },
     desfazerMapa(r, x, y, dx, dy) {
       const h = 10, m0 = r.mapa(x, y), mx = r.mapa(x + h, y), my = r.mapa(x, y + h);
       const a = (mx.x - m0.x) / h, b = (my.x - m0.x) / h, c = (mx.y - m0.y) / h, d = (my.y - m0.y) / h;
@@ -930,9 +935,9 @@ window.FF = window.FF || {};
       const dir = r.dir || b.atk.dir;
       const L = [];
       if (c.tipo === 'efeito' && r.p) {
-        const d = c.em === 'tela' ? 1 : dir;
-        // onde o efeito é desenhado de verdade (perspectiva: palco.js r.mapa) e no tamanho da fileira (r.kp)
-        const q = this.pontoEfeito(r, r.p.x + (c.dx || 0) * d, r.p.y + (c.dy || 0)), x = q.x, y = q.y;
+        // onde o efeito é desenhado de verdade (perspectiva: palco.js r.mapa) e no tamanho da fileira (r.kp);
+        // na tela, com quem solta à direita, espelhado no meio (FF.Linha.ladoTela)
+        const q = this.pontoEfeito(r, this.xEfeito(c, r, c.dx, dir), r.p.y + (c.dy || 0)), x = q.x, y = q.y;
         const raio = 30 * (c.escala || 1) * (r.kp || 1);
         L.push({ k: 'mover', x, y, cor: '#fff', raio }, { k: 'escala', x: x + raio, y: y + raio, cor: '#ffd84a', cx: x, cy: y, r0: raio }, { k: 'giro', x, y: y - raio - 16, cor: '#6cc8ff', cx: x, cy: y });
       }
@@ -956,7 +961,7 @@ window.FF = window.FF || {};
       if ((c.tipo === 'teleporte' || c.tipo === 'mover') && c.para === 'x') {
         const f = FF.Linha.lutadorDe(b, b.atk, b.alvo, a.tr.quem);
         if (f) {
-          const dx = c.x != null ? c.x + FF.legado().x : f.homeX, dy = f.groundY + (c.y || 0);
+          const dx = c.x != null ? FF.Linha.xTela(c.x, FF.Linha.ladoTela(b.atk, c)) + FF.legado().x : f.homeX, dy = f.groundY + (c.y || 0);
           const sc = f.scale * (c.escala || 1), raio = 34 * sc, cy = dy - 30 * sc;
           L.push({ k: 'destino', x: dx, y: cy, px: dx, py: dy, cor: '#5fe08a', f, arco: c.tipo === 'mover' ? c.arco || 0 : 0, mover: c.tipo === 'mover', animMov: c.animMov, esc: c.escala || 1, rot: (c.rot || 0) * f.dir, flip: !!c.flip, raio },
             { k: 'escala', x: dx + raio * 0.75, y: cy + raio * 0.75, cor: '#ffd84a', cx: dx, cy },
@@ -1007,7 +1012,7 @@ window.FF = window.FF || {};
         const v = (b.cenasVivas || []).find(x => x.linha);
         const cam = v && v.cena.camadas.find(k => k.id === c.id);
         const p = cam && FF.Cena.naTela(b, v.actor, v.target, cam, v.t);
-        if (p) { const cx = FF.Cena.caixa(p); L.push({ k: 'camada', x: p.x, y: p.y, cor: '#b06cff', caixa: cx, dir: v.actor ? v.actor.dir : 1 }); }
+        if (p) { const cx = FF.Cena.caixa(p); L.push({ k: 'camada', x: p.x, y: p.y, cor: '#b06cff', caixa: cx, dir: c.ancora === 'tela' ? FF.Linha.ladoTela(v.actor, c) : v.actor ? v.actor.dir : 1 }); }
       }
       return L;
     },
@@ -1264,16 +1269,16 @@ window.FF = window.FF || {};
         const R = (v) => Math.round(v);
         switch (h.k) {
           case 'mover': case 'acerto': {
-            const d = c.em === 'tela' ? 1 : dir;
+            const d = c.em === 'tela' ? FF.Linha.ladoTela(this.palco._b && this.palco._b.atk, c) : dir;
             let mx = dx, my = dy;
             // efeito com perspectiva: desfaz a conta da diagonal para o desenho seguir o mouse 1 para 1
-            if (c.tipo === 'efeito' && r.mapa && r.p) { const v = this.desfazerMapa(r, r.p.x + (o.dx || 0) * d, r.p.y + (o.dy || 0), dx, dy); mx = v.x; my = v.y; }
+            if (c.tipo === 'efeito' && r.mapa && r.p) { const v = this.desfazerMapa(r, this.xEfeito(c, r, o.dx, dir), r.p.y + (o.dy || 0), dx, dy); mx = v.x; my = v.y; }
             c.dx = R((o.dx || 0) + mx * d); c.dy = R((o.dy || 0) + my); break;
           }
           case 'lutador': { const dd = r.f ? r.f.dir : dir; c.dx = R((o.dx || 0) + dx * dd); c.dy = R((o.dy || 0) + dy); break; }
           case 'destino': {
-            const lx = FF.legado().x, x0 = o.x != null ? o.x : h.f.homeX - lx;
-            c.x = Math.max(-lx - FORA, Math.min(1084 + lx + FORA, R(x0 + dx)));   // x na tela antiga (1084), no miolo da de 1280; pode sair da tela (bater na parede, sair voando)
+            const lx = FF.legado().x, ld = FF.Linha.ladoTela(this.palco._b && this.palco._b.atk, c), x0 = o.x != null ? o.x : FF.Linha.xTela(h.f.homeX - lx, ld);
+            c.x = Math.max(-lx - FORA, Math.min(1084 + lx + FORA, R(x0 + dx * ld)));   // ↔ quem solta à direita: o golpe é guardado como se fosse da esquerda   // x na tela antiga (1084), no miolo da de 1280; pode sair da tela (bater na parede, sair voando)
             c.y = Math.min(200, R((o.y || 0) + dy));   // pode descer um pouco abaixo do chão (desenhos deitados/girados)
             if (!c.y) delete c.y;
             break;
@@ -1281,7 +1286,8 @@ window.FF = window.FF || {};
           case 'ponto': {   // 〰 caminho: arrastar um ponto (x na tela antiga, y = altura a partir do chão)
             const lx = FF.legado().x, q0 = (o.pontos || [])[h.i] || { x: 542, y: 0 };
             c.pontos = (o.pontos || []).map(q => Object.assign({}, q));
-            c.pontos[h.i] = { x: Math.max(-lx - FORA, Math.min(1084 + lx + FORA, R((q0.x != null ? q0.x : 542) + dx))), y: Math.min(200, R((q0.y || 0) + dy)) };
+            const ld = FF.Linha.ladoTela(this.palco._b && this.palco._b.atk, c);
+            c.pontos[h.i] = Object.assign({}, c.pontos[h.i] || {}, { x: Math.max(-lx - FORA, Math.min(1084 + lx + FORA, R((q0.x != null ? q0.x : 542) + dx * ld))), y: Math.min(200, R((q0.y || 0) + dy)) });
             break;
           }
           case 'pgiro': {   // 〰 giro de um ponto do caminho
@@ -1315,7 +1321,7 @@ window.FF = window.FF || {};
             if (ang > 180) ang -= 360;
             const destino = (c.tipo === 'mover' || c.tipo === 'teleporte') && this.alcas().find(x => x.k === 'destino');
             const dd = c.tipo === 'anim' && r.f ? r.f.dir : destino && destino.f ? destino.f.dir : dir;
-            c.rot = R(ang * (c.em === 'tela' ? 1 : dd));
+            c.rot = R(ang * (c.em === 'tela' ? FF.Linha.ladoTela(this.palco._b && this.palco._b.atk, c) : dd));
             if (Math.abs(c.rot) <= 2) delete c.rot;   // perto do zero = reto
             break;
           }

@@ -100,6 +100,10 @@ FF.EstudioProps = {
         { lista: [['', 'automático: ' + (auto ? 'não toca' : 'toca')], ['tocar', 'toca mesmo assim'], ['pular', 'não toca']],
           dica: 'Vale para clipes depois do último acerto (ou do único). Automático: a trilha do Alvo e os efeitos presos no alvo não tocam (o alvo fica na guarda e recua); o resto toca. Veja no palco com 🛡 Defendido.' }));
     }
+    // ↔ fixo na tela: quando quem solta ataca da direita, espelha no meio da tela (FF.Linha.ladoTela); aqui dá para desligar
+    const naTela = (c.tipo === 'efeito' && c.em === 'tela') || (c.tipo === 'camada' && c.ancora === 'tela') || ((c.tipo === 'mover' || c.tipo === 'teleporte') && c.para === 'x') || c.tipo === 'caminho';
+    if (naTela) g.appendChild(E.campo('check', '↔ Não espelhar do outro lado', !!c.naoEspelhar, (v) => { if (v) c.naoEspelhar = true; else delete c.naoEspelhar; host.mudou('Não espelhar'); },
+      { dica: 'Posições fixas na tela são montadas com quem solta à esquerda e espelham sozinhas quando ele ataca da direita. Marque para ficar igual dos dois lados (texto, clarão no meio, fundo). Confira no palco com o lado "inimigo".' }));
     if (host.podeTrazer && host.podeTrazer(c)) g.appendChild(E.botao('⌖ Trazer para a tela', () => host.trazerParaTela(), 'Sumiu da tela? Põe este clipe de volta num lugar visível (perto de quem solta ou no meio da tela)', 'es-trazer-tela'));
     g.appendChild(num(c, 't', 'Início (s)', 'Quando o clipe começa na linha do tempo', { passo: 0.01, min: 0 }));
     box.appendChild(g);

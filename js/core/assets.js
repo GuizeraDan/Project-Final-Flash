@@ -22,15 +22,33 @@ FF.Assets = {
     return data;
   },
 
+  // falha de rede passageira (muitas imagens grandes ao mesmo tempo, site sendo republicado): tenta de novo
+  // 2 vezes (a última sem cache) antes de desistir; pedidos iguais ao mesmo tempo dividem o mesmo carregamento
+  _imgs: {},
   loadImage(path) {
     if (this.images[path]) return Promise.resolve(this.images[path]);
-    return new Promise((ok, fail) => {
+    if (this._imgs[path]) return this._imgs[path];
+    const umaVez = (src) => new Promise((ok, fail) => {
       const img = new Image();
-      img.onload = () => { this.images[path] = img; ok(img); };
-      let reserva = FF.reservaAcervo ? FF.reservaAcervo(path) : null;   // acervo por file:// sem a cópia local → site
-      img.onerror = () => { if (reserva) { img.src = reserva; reserva = null; } else fail(new Error('Falha ao carregar ' + path)); };
-      img.src = path;
+      img.onload = () => ok(img);
+      img.onerror = () => fail(new Error('Falha ao carregar ' + path));
+      img.src = src;
     });
+    const espera = (ms) => new Promise(r => setTimeout(r, ms));
+    const reserva = FF.reservaAcervo ? FF.reservaAcervo(path) : null;   // acervo por file:// sem a cópia local → site
+    const p = (async () => {
+      const tentativas = [[path, 0], [path, 700], [path + (path.includes('?') ? '&' : '?') + 'r=' + Date.now(), 2000]];
+      if (/^(blob|data):/.test(path)) tentativas.length = 1;
+      let erro;
+      for (const [src, ms] of tentativas) {
+        if (ms) await espera(ms);
+        try { return await umaVez(src); } catch (e) { erro = e; }
+        if (reserva) { try { return await umaVez(reserva); } catch (e) { /* tenta de novo */ } }
+      }
+      throw erro;
+    })().then(img => { this.images[path] = img; return img; }).finally(() => { delete this._imgs[path]; });
+    this._imgs[path] = p;
+    return p;
   },
 
   // listas para as ferramentas e a Batalha Livre (inclui o que foi criado no Estúdio e o acervo do ZL3)

@@ -251,10 +251,15 @@ FF.Linha = {
   // na mesma proporção — o que encosta na borda no palco do Estúdio encosta na borda em qualquer tela
   esticar(b) { return b && b.cena && FF.W > FF.BW ? FF.W / FF.BW : 1; },
   telaX(b, x) { const k = this.esticar(b); return k === 1 ? x : FF.W / 2 + (x - FF.W / 2) * k; },
-  destino(b, f, outro, c) {
+  // ↔ golpe montado com quem solta à esquerda: quando ele ataca da direita (dir < 0), o que é fixo na tela
+  // (Mover/Teleporte para x, pontos do Caminho, efeitos e camadas presos na tela) espelha no meio da tela.
+  // Clipe com naoEspelhar: true fica igual dos dois lados (texto, clarão no meio…).
+  ladoTela(actor, c) { return actor && actor.dir < 0 && !(c && c.naoEspelhar) ? -1 : 1; },
+  xTela(x, lado) { return lado < 0 ? 1084 - x : x; },   // x na tela antiga (1084): 542 = meio
+  destino(b, f, outro, c, actor) {
     const dist = (c.dist != null ? c.dist : 22) * f.scale;
     if (c.para === 'casa') return f.homeX;
-    if (c.para === 'x') return c.x != null ? this.telaX(b, c.x + FF.legado().x) : f.x;
+    if (c.para === 'x') return c.x != null ? this.telaX(b, this.xTela(c.x, this.ladoTela(actor, c)) + FF.legado().x) : f.x;
     if (c.para === 'frente') return f.x + f.dir * dist;
     if (c.para === 'tras') return f.x - f.dir * dist;
     return outro ? outro.x - f.dir * dist : f.x;
@@ -302,7 +307,7 @@ FF.Linha = {
         if (c.tipo === 'caminho') { this.andarCaminho(b, viva, f, c); return; }
         this.devolverSprite(f);
         this.emprestar(f, c.spriteMov);
-        let dest = this.destino(b, f, outro, c);
+        let dest = this.destino(b, f, outro, c, actor);
         if (c.para === 'x' && c.x != null) dest = this.mapaPersp(b, actor, target, dest, b.groundY, true).x;
         // ponto da tela: também muda a altura (sem "y" = volta ao chão). Altura medida a partir do chão do lutador:
         // na perspectiva o chão muda de fileira durante o movimento (vai para a fileira do alvo e volta)
@@ -361,9 +366,10 @@ FF.Linha = {
         const fx = c.fixar && viva.foto ? viva.foto : null;   // "Fixar no começo do golpe"
         const A0 = fx ? fx.actor || actor : actor, T0 = fx ? fx.target || target : target;
         const p = fx ? this.pontoFoto(fx, c.em, b) : this.ponto(b, actor, target, c.em);
-        const dir = actor ? actor.dir : 1;
+        // na tela: o lado vem de ladoTela (posição, espelho e giro; "↔ Não espelhar" fica igual dos dois lados)
+        const dir = c.em === 'tela' ? this.ladoTela(actor, c) : actor ? actor.dir : 1;
         const kf = c.em === 'tela' ? 1 : (b.fov || 1);
-        let ex = p.x + (c.dx || 0) * (c.em === 'tela' ? 1 : dir) * kf, ey = p.y + (c.dy || 0) * kf;
+        let ex = p.x + (c.em === 'tela' ? this.xTela(c.dx || 0, dir) : (c.dx || 0) * dir * kf), ey = p.y + (c.dy || 0) * kf;
         if (c.em === 'tela') ex = this.telaX(b, ex);
         // perspectiva: efeitos presos em quem solta ou na tela vão para o lugar certo entre ele e o alvo
         // (os de tela bem no alto, como faixas e brilhos de tela cheia, ficam onde estão)
@@ -475,7 +481,7 @@ FF.Linha = {
   pontosCaminho(b, actor, target, f, c) {
     const lx = FF.legado().x;
     return (c.pontos || []).map(q => {
-      let x = this.telaX(b, (q.x != null ? q.x : 542) + lx);
+      let x = this.telaX(b, this.xTela(q.x != null ? q.x : 542, this.ladoTela(actor, c)) + lx);
       if (b && actor && target) x = this.mapaPersp(b, actor, target, x, b.groundY, true).x;
       return { x, y: f.groundY + (q.y || 0) };
     });

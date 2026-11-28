@@ -27,7 +27,10 @@ FF.Cena = {
   },
 
   ancora(b, actor, target, c) {
-    if (c.ancora === 'tela') { const l = FF.legado(); return { x: l.x, y: l.y, dir: 1 }; }   // tela antiga (1084×580) centralizada
+    if (c.ancora === 'tela') {   // tela antiga (1084×580) centralizada; quem solta à direita: espelha no meio (FF.Linha.ladoTela)
+      const l = FF.legado(), lado = FF.Linha ? FF.Linha.ladoTela(actor, c) : 1;
+      return { x: l.x + (lado < 0 ? 1084 : 0), y: l.y, dir: lado };
+    }
     if (c.ancora === 'alvo' && target) { const p = target.peito(); return { x: p.x, y: p.y, dir: actor ? actor.dir : 1 }; }
     if (actor) return { x: actor.base ? actor.base.x : actor.homeX, y: actor.groundY, dir: actor.dir };
     return { x: FF.W / 2, y: b.groundY, dir: 1 };
