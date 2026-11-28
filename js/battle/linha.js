@@ -813,12 +813,16 @@ FF.Raio = {
   desenhar(ctx, b, actor, target, c, pc, t, d, viva) {
     const P = this.pontos(b, actor, target, c, viva);
     const cresce = Math.max(0.001, c.crescer != null ? c.crescer : 0.25), some = Math.max(0, c.sumir != null ? c.sumir : 0.2);
-    const u = Math.min(1, t / cresce), L = P.L * (1 - Math.pow(1 - u, 2));   // cresce rápido e freia no fim
+    const sc = (b.scale || 1) * (c.escala || 1);
+    const k = (pc0) => sc * (pc0.set.def.escala || 1);
+    // a ponta nasce inteira na frente da mão (a parte dela que fica atrás da origem nunca passa para trás de quem solta)
+    // e o raio cresce dali até o fim; cresce rápido e freia no fim
+    const L0 = pc.ponta ? Math.min(P.L, this.quadro(pc.ponta, 0)[5] * k(pc.ponta)) : 0;
+    const u = Math.min(1, t / cresce), L = L0 + (P.L - L0) * (1 - Math.pow(1 - u, 2));
     let ky = c.espessura || 1;
     if (some > 0 && t > d - some) ky *= Math.max(0, (d - t) / some);   // some afinando
     if (c.pulsar) ky *= 1 + 0.09 * Math.sin(t * 38);
     if (ky <= 0.01) return;
-    const sc = (b.scale || 1) * (c.escala || 1);
     const esq = P.ux < 0;
     ctx.save();
     if (c.alpha != null) ctx.globalAlpha *= c.alpha;
@@ -826,7 +830,6 @@ FF.Raio = {
     if (esq) ctx.scale(-1, 1);
     ctx.rotate(Math.atan2(P.uy, Math.abs(P.ux)));
     ctx.scale(1, ky);
-    const k = (pc0) => sc * (pc0.set.def.escala || 1);
     // ponta: a origem do desenho vai no fim do raio
     let fimCorpo = L;
     if (pc.ponta) { const f = this.quadro(pc.ponta, t), s = k(pc.ponta); fimCorpo = Math.max(0, L - (f[5] * s) + f[3] * s * 0.35); }
