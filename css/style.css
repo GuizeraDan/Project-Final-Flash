@@ -182,6 +182,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .sel-card canvas { width: 6.4cqw; height: 9cqw; image-rendering: pixelated; border-radius: 0.4cqw; }
 .sel-card span { font-size: 1.2cqw; font-weight: 800; }
 .sel-pacotes { display: flex; gap: 0.5cqw; overflow-x: auto; scrollbar-width: thin; padding-bottom: 0.2cqw; flex-shrink: 0; }
+.sel-pacotes[hidden] { display: none; }
 .sel-pacotes button { font: inherit; font-size: 1.05cqw; font-weight: 800; color: #cfd6ff; white-space: nowrap; cursor: pointer; padding: 0.35cqw 1cqw; border-radius: 0.5cqw 0.5cqw 0 0;
   background: rgba(20,24,60,0.85); border: 0.12cqw solid #3a4290; border-bottom-color: transparent; }
 .sel-pacotes button.sel { background: #ffb800; color: #241400; border-color: #ffe08a; }

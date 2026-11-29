@@ -7,6 +7,9 @@ window.FF = window.FF || {};
 window.FF_ELENCO_DEF = function (pac, d) { FF.Elenco._defs[pac] = d; };
 
 FF.Elenco = {
+  // ⏸ desligado por enquanto (pedido do usuário, 28/11): as abas dos pacotes somem da Batalha Livre/Treinamento e times
+  // guardados com lutadores do elenco perdem esses lutadores. Os arquivos continuam; true = volta tudo.
+  ATIVO: false,
   _defs: {},          // pacote → {nome, personagens}
   _fichas: {},        // id do personagem → ficha
   _esperando: {},

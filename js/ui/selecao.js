@@ -28,6 +28,7 @@ FF.Selecao = {
     this.ids = ids;
     // times guardados com lutadores do elenco: carrega os pacotes deles (some quem não existir mais)
     for (const lado of ['herois', 'inimigos']) {
+      if (FF.Elenco && !FF.Elenco.ATIVO) this.times[lado] = this.times[lado].filter(id => !FF.Elenco.eh(id));   // elenco desligado
       for (const id of this.times[lado]) if (FF.Elenco && FF.Elenco.eh(id)) await FF.Elenco.garantir(id).catch(() => null);
       this.times[lado] = this.times[lado].filter(id => this.d(id));
     }
@@ -56,10 +57,11 @@ FF.Selecao = {
   async montarAbas() {
     const box = document.querySelector('#selecao .sel-pacotes');
     if (!box) return;
-    const ind = FF.Elenco ? await FF.Elenco.indice() : [];
+    const ind = FF.Elenco && FF.Elenco.ATIVO ? await FF.Elenco.indice() : [];   // elenco desligado: só a aba do jogo
     this.pacotes = [{ id: 'ff', nome: 'Final Flash', n: this.ids.length }].concat(ind);
     if (!this.pacote || !this.pacotes.some(p => p.id === this.pacote)) this.pacote = 'ff';
     box.innerHTML = '';
+    box.hidden = this.pacotes.length < 2;   // uma aba só: não mostra a barra
     this.pacotes.forEach(p => {
       const b = document.createElement('button');
       b.dataset.pac = p.id;

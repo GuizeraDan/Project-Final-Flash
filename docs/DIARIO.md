@@ -742,3 +742,6 @@ Cache do app: `finalflash-v47`.
 ### 2026-11-28 (noite) — ⚡ Clipe de raio de energia
 - O usuário montava o Kamehameha com vários efeitos soltos (kame_start/scale/head). Novo clipe "⚡ Raio de energia": base + corpo (repetir ou esticar) + ponta, da mão até a borda / o alvo / uma distância, com crescer, segurar, sumir afinando, espessura e pulsar. Espelha, segue a diagonal e para no alvo se o último acerto for defendido. Teste `raio.js`.
 - Não converti o Kamehameha dele: fica para ele montar com o clipe novo e comparar.
+
+### 2026-11-28 (noite) — Elenco da Batalha Livre desligado
+- A pedido (o teste já foi feito): `FF.Elenco.ATIVO = false`. A seleção mostra só os personagens do jogo, sem as abas dos pacotes; nada foi apagado. Para voltar: `ATIVO: true` em `js/core/elenco.js`.
