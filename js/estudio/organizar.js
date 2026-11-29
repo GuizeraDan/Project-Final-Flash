@@ -111,7 +111,7 @@
       const s = FF.Assets.sprites[st.dentro];
       if (s) FF.Mods.aplicar(st.dentro, s);
       setTimeout(tudo, 0);
-    }, 'Cada animação marcada vira um sprite só dela e sai deste sprite (vai para a pasta aberta à direita, se houver)', 'es-org-separar');
+    }, 'Cada animação marcada vira um sprite só dela e sai deste sprite (vai para a pasta aberta à direita, se houver). Arrastar as marcadas até uma pasta faz o mesmo.', 'es-org-separar');
     // 🔍 tamanho dos quadros da grade (lembrado no aparelho); Ctrl + roda do mouse na grade também muda
     const TAM_MIN = 64, TAM_MAX = 280;
     let tam = Math.max(TAM_MIN, Math.min(TAM_MAX, +E.rascunho.ler('org_tam') || 84));
@@ -296,7 +296,24 @@
       E.aviso('📁 ' + chaves.length + (chaves.length === 1 ? ' animação movida' : ' animações movidas') + ' para "' + nome.replace(/\//g, ' › ') + '".', 'ok');
       setTimeout(tudo, 0);
     }
-    function moverMarcados(nome) { if (st.dentro) moverAnims([...marcA], nome); else mover([...marcados], nome); }
+    // ⇱ animações levadas para uma pasta (arrastar ou clicar na pasta com elas marcadas): cada uma vira um sprite só
+    // dela, nessa pasta, e sai do sprite original (vai para "Apagadas" dele). Sprites do jogo: pergunta antes.
+    async function separarPara(chaves, nome) {
+      chaves = chaves.filter(Boolean);
+      if (!chaves.length || !nome) return;
+      garantirPasta(nome);
+      const ordem = [...grade.querySelectorAll('.es-org-anim')].map(x => x.dataset.k);
+      chaves.sort((a, b) => ordem.indexOf(a) - ordem.indexOf(b));
+      const itens = chaves.map(k => { const i = k.indexOf('#'); return { sprite: k.slice(0, i), anim: k.slice(i + 1), pasta: nome }; });
+      const doJogo = itens.some(x => !FF.Assets.doAcervo(x.sprite) && !(FF.Edicoes.dados().spritesNovos || {})[x.sprite]);
+      const ids = await FF.EstudioSeparar.separar(itens, { destino: nome, perguntar: doJogo });
+      if (!ids.length) return;
+      chaves.forEach(k => marcA.delete(k));
+      const s = st.dentro && FF.Assets.sprites[st.dentro];
+      if (s) FF.Mods.aplicar(st.dentro, s);
+      setTimeout(tudo, 0);
+    }
+    function moverMarcados(nome) { if (st.dentro) separarPara([...marcA], nome); else mover([...marcados], nome); }
     const temMarcados = () => (st.dentro ? marcA.size : marcados.size) > 0;
 
     // ---- renomear e Lixeira (sprites do acervo e animações)
@@ -380,6 +397,22 @@
       tudo();
     }
     function sairDentro() { st.dentro = null; marcA.clear(); tudo(); }
+    // imagem do arrasto: a prévia do cartão + um selo com quantos vão juntos
+    function seloArrasto(ev, cv, n, um, varios) {
+      if (!ev.dataTransfer.setDragImage) return;
+      const c = document.createElement('canvas'); c.width = 132; c.height = 96;
+      const g = c.getContext('2d');
+      g.fillStyle = 'rgba(20,16,40,0.92)'; g.fillRect(0, 0, 132, 96);
+      try { g.drawImage(cv, 6, 6, 120, 70); } catch (e) { /* sem prévia */ }
+      if (n > 1) { g.fillStyle = 'rgba(255,184,0,0.6)'; g.fillRect(10, 10, 120, 74); try { g.drawImage(cv, 2, 2, 120, 70); } catch (e) { /* nada */ } }
+      g.fillStyle = '#ffb800'; g.fillRect(0, 76, 132, 20);
+      g.fillStyle = '#241400'; g.font = 'bold 13px sans-serif'; g.textAlign = 'center';
+      g.fillText('⇱ ' + n + ' ' + (n === 1 ? um : varios), 66, 91);
+      c.style.cssText = 'position:fixed;left:-500px;top:-500px';
+      document.body.appendChild(c);
+      ev.dataTransfer.setDragImage(c, 20, 20);
+      setTimeout(() => c.remove(), 0);
+    }
     function cartaoAnim(id, s, a) {
       const k0 = id + '#' + a, def = s.anim(a);
       const k = E.el('div', 'es-org-card es-org-anim' + (marcA.has(k0) ? ' marcado' : ''));
@@ -405,6 +438,7 @@
         if (!marcA.has(k0)) { marcA.add(k0); pintar(); }
         ev.dataTransfer.setData('application/x-ff-org', JSON.stringify({ anims: [...marcA] }));
         ev.dataTransfer.effectAllowed = 'move';
+        seloArrasto(ev, cv, marcA.size, 'animação', 'animações');   // vários marcados: mostra quantos vão
       });
       return k;
     }
@@ -491,7 +525,7 @@
       r.addEventListener('dragleave', () => r.classList.remove('alvo'));
       r.addEventListener('drop', (ev) => {
         ev.preventDefault(); r.classList.remove('alvo');
-        try { const d = JSON.parse(ev.dataTransfer.getData('application/x-ff-org')); if (d.anims) moverAnims(d.anims, nome); else mover(d.ids || d, nome); } catch (e) { /* nada */ }
+        try { const d = JSON.parse(ev.dataTransfer.getData('application/x-ff-org')); if (d.anims) separarPara(d.anims, nome); else mover(d.ids || d, nome); } catch (e) { /* nada */ }
       });
       return r;
     }

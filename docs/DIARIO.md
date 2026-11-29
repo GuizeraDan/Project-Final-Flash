@@ -752,3 +752,6 @@ Cache do app: `finalflash-v47`.
 
 ### 2026-11-29 — Estúdio: prévias leves e cache no aparelho
 - Medido no site: o Estúdio levava ~14 s para ficar pronto (10 MB) e cada prévia do seletor baixava o sprite inteiro (16 prévias = 7,7 MB). Agora: a prévia baixa só a imagem do quadro e fica guardada no aparelho (IndexedDB); coluna e Organizar usam o mesmo; o Estúdio registra o service worker (segunda visita sem baixar de novo); palco carrega em paralelo; sem `hud_zl3` ao abrir.
+
+### 2026-11-29 — Organizar: arrastar separa
+- Dentro de um sprite no 🗂 Organizar, arrastar as animações marcadas (ou clicar na pasta com elas marcadas) separa cada uma num sprite próprio na pasta e tira do original (Apagadas); sprites do jogo perguntam antes. Selo com a quantidade durante o arrasto. Teste `organizar_separar_arrastar.js`.
