@@ -736,7 +736,8 @@ FF.Estudio = {
     if (!a || !a.frames || !a.frames.length) return false;
     const k = Math.floor(a.frames.length / 2), f = a.frames[k], atlas = def.atlases && def.atlases[f[0]];
     if (!atlas) return false;
-    const chave = [this.VER_PREVIA, id, anim, cv.width, cv.height, atlas, f.slice(1, 5).join(',')].join('|');
+    const pint = FF.Pintura && FF.Pintura.de(null, a);   // 🎨 cor padrão da animação (efeitos do Beyond Jump)
+    const chave = [this.VER_PREVIA, id, anim, cv.width, cv.height, atlas, f.slice(1, 5).join(','), pint ? JSON.stringify(pint) : ''].join('|');
     const ctx = cv.getContext('2d');
     const guardada = await this.lerPrevia(chave);
     if (guardada) {
@@ -748,7 +749,8 @@ FF.Estudio = {
     const sc = Math.min((cv.width - 4) / maxW, (cv.height - 4) / maxH, 4);
     ctx.imageSmoothingEnabled = false;
     ctx.clearRect(0, 0, cv.width, cv.height);
-    ctx.drawImage(img, f[1], f[2], f[3], f[4], (cv.width - f[3] * sc) / 2, (cv.height - f[4] * sc) / 2, f[3] * sc, f[4] * sc);
+    const [src, sx, sy] = this.fonteQuadro({ def: { id }, images: { [f[0]]: img } }, f, a);
+    ctx.drawImage(src, sx, sy, f[3], f[4], (cv.width - f[3] * sc) / 2, (cv.height - f[4] * sc) / 2, f[3] * sc, f[4] * sc);
     try { cv.toBlob(b => this.gravarPrevia(chave, b), 'image/png'); } catch (e) { /* file://: a imagem não pode ser lida de volta */ }
     return true;
   },
@@ -795,8 +797,15 @@ FF.Estudio = {
     let maxW = 1, maxH = 1;
     a.frames.forEach(q => { maxW = Math.max(maxW, q[3]); maxH = Math.max(maxH, q[4]); });
     const s = Math.min((cv.width - 4) / maxW, (cv.height - 4) / maxH, opts.max || 4);
-    const [ai, sx, sy, w, h] = f;
-    ctx.drawImage(set.images[ai], sx, sy, w, h, (cv.width - w * s) / 2, (cv.height - h * s) / 2, w * s, h * s);
+    const [, , , w, h] = f, [src, sx, sy] = this.fonteQuadro(set, f, set.def.anims && set.def.anims[anim]);
+    ctx.drawImage(src, sx, sy, w, h, (cv.width - w * s) / 2, (cv.height - h * s) / 2, w * s, h * s);
+  },
+  // imagem de onde desenhar o quadro: o atlas, ou o quadro pintado com a cor padrão da animação (FF.Pintura)
+  fonteQuadro(set, f, animDef) {
+    const p = FF.Pintura && FF.Pintura.de(null, animDef);
+    if (p && p.pintar) return [FF.CacheQuadros.pintado(set, f, p.pintar), 0, 0];
+    if (p && p.filtro) return [FF.CacheQuadros.filtrado(set, f, p.filtro), 0, 0];
+    return [set.images[f[0]], f[1], f[2]];
   },
 
   // copia profunda

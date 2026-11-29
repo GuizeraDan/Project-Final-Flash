@@ -1406,7 +1406,8 @@ FF.Battle = class {
     const a = new FF.Animator(set);
     const dur = opts && opts.duracao;   // anima em loop por "duracao" s (efeitos curtos que repetem)
     a.play(name, { loop: !!dur, fps: opts && opts.fps });
-    const e = { a, set, x, y, flip, scale: (scale || 1) * this.scale * (set.def.escala || 1), alpha: opts && opts.alpha, ate: dur ? FF.Clock.t + dur : null, atras: !!(opts && opts.atras), ordem: (opts && opts.ordem) || '', prof: (opts && opts.prof) || null };
+    const e = { a, set, x, y, flip, scale: (scale || 1) * this.scale * (set.def.escala || 1), alpha: opts && opts.alpha, ate: dur ? FF.Clock.t + dur : null, atras: !!(opts && opts.atras), ordem: (opts && opts.ordem) || '', prof: (opts && opts.prof) || null,
+      pint: FF.Pintura.de(opts, set.def.anims && set.def.anims[name]) };   // 🎨 cor do clipe ou a padrão da animação
     this.fxList.push(e);
     return e;
   }
@@ -1491,7 +1492,7 @@ FF.Battle = class {
       crescer: spec.crescer !== false, curva: spec.curva || 0, ondular: spec.ondular || 0,
       girar: spec.girar || 0, ang: 0, atravessar: !!spec.atravessar, acertou: false,
       atras: !!spec.atras, ordem: spec.ordem || '', prof: !spec.atras && spec.prof ? (spec.prof === 'alvo' ? def : att) : null, centro: !!spec.centro, ajX: (spec.spriteDx || 0) * att.dir, ajY: spec.spriteDy || 0, clipe: spec.id,
-      rot: spec.rot ? spec.rot * att.dir * Math.PI / 180 : 0, filtro: FF.Battle.filtroCor(spec.cor, spec.corForca),
+      rot: spec.rot ? spec.rot * att.dir * Math.PI / 180 : 0, pint: FF.Pintura.de(spec, set.def.anims && set.def.anims[fxName]),
       done: new Promise(r => (res = r)),
     };
     p.hit = () => {
@@ -1564,7 +1565,7 @@ FF.Battle = class {
   desenharProjetil(ctx, p) {
     const draw = (f, x, y, sc, ang, alpha) => {
       if (!f) return;
-      const d = this.desvioProjetil(p, f, sc), o = Object.assign(alpha != null ? { alpha } : {}, p.filtro ? { filtro: p.filtro } : {});   // filtro = cor escolhida no Estúdio (círculo cromático), pelo cache
+      const d = this.desvioProjetil(p, f, sc), o = Object.assign(alpha != null ? { alpha } : {}, p.pint || {});   // 🎨 cor escolhida no Estúdio (FF.Pintura), pelo cache
       ctx.save();
       ctx.translate(x, y);
       if (ang) ctx.rotate(ang);
@@ -1820,7 +1821,7 @@ FF.Battle = class {
     // camada de cada coisa (Estúdio: "Atrás dos lutadores"): primeiro o que fica atrás, depois os lutadores, depois a frente
     const desenharFx = (e) => {
       if (e.desenhar) return e.desenhar(ctx);   // ⚡ raio de energia (FF.Raio)
-      const o = e.alpha != null ? { alpha: e.alpha } : undefined;
+      const o = Object.assign(e.alpha != null ? { alpha: e.alpha } : {}, e.pint || {});
       if (!e.rot && !e.kx && e.corte == null) return FF.drawFrame(ctx, e.set, e.a.frame(), e.x, e.y, e.scale, e.flip, o);
       ctx.save(); ctx.translate(e.x, e.y); if (e.rot) ctx.rotate(e.rot * Math.PI / 180);
       // até o alvo: corte (esconde o que passa do peito do alvo) ou esticar (comprimento até ele), no eixo do efeito

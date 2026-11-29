@@ -166,6 +166,52 @@ FF.CacheQuadros = {
       return { c, pad };
     });
   },
+  // 🎨 quadro pintado (FF.Pintura): só operações de composição — funciona com imagens de outro site/arquivo
+  // (sem getImageData). modo "brilho": silhueta na cor + o próprio desenho clareando o miolo (energia: centro
+  // branco, borda colorida); "tingir": multiplica pela cor (cinza → tons da cor).
+  pintado(set, f, p) {
+    return this.obter('P|' + (set.def && set.def.id) + '|' + f.slice(0, 5).join(',') + '|' + p.h + '|' + p.modo + '|' + p.forca, () => {
+      const [ai, sx, sy, w, h] = f, img = set.images[ai];
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      const x = c.getContext('2d'), cor = 'hsl(' + p.h + ',100%,' + (p.modo === 'tingir' ? 55 : 50) + '%)';
+      x.drawImage(img, sx, sy, w, h, 0, 0, w, h);
+      if (p.modo === 'tingir') {
+        x.globalCompositeOperation = 'multiply'; x.globalAlpha = Math.min(1, p.forca);
+        x.fillStyle = cor; x.fillRect(0, 0, w, h);
+        x.globalAlpha = 1; x.globalCompositeOperation = 'destination-in';   // devolve o recorte (o multiply pinta o fundo vazio)
+        x.drawImage(img, sx, sy, w, h, 0, 0, w, h);
+      } else {
+        x.globalCompositeOperation = 'source-in'; x.fillStyle = cor; x.fillRect(0, 0, w, h);
+        // miolo branco = o desenho com a transparência elevada ao cubo (só o que é quase opaco clareia; a borda fica na cor)
+        const branco = Math.max(0, Math.min(1, 1 - 0.45 * p.forca));   // intensidade 1 → até 55% de branco no miolo
+        if (branco > 0) {
+          const m = document.createElement('canvas'); m.width = w; m.height = h;
+          const mx = m.getContext('2d');
+          mx.drawImage(img, sx, sy, w, h, 0, 0, w, h);
+          mx.globalCompositeOperation = 'destination-in'; mx.drawImage(img, sx, sy, w, h, 0, 0, w, h); mx.drawImage(img, sx, sy, w, h, 0, 0, w, h);
+          mx.globalCompositeOperation = 'source-in'; mx.fillStyle = '#fff'; mx.fillRect(0, 0, w, h);
+          x.globalCompositeOperation = 'source-atop'; x.globalAlpha = branco; x.drawImage(m, 0, 0);
+        }
+      }
+      return c;
+    });
+  },
+};
+
+// 🎨 Cor de efeitos/projéteis/camadas/raios: cor = matiz 0–359, corModo = "brilho" | "tingir" | "matiz" (o antigo
+// filtro CSS, que só gira as cores — não funciona em cinza), corForca = intensidade (padrão 1). Clipe sem corModo e
+// com cor = "matiz" (golpes salvos antes de 29/11). Sem cor no clipe, vale a cor padrão da animação (def.anims[n].cor).
+FF.Pintura = {
+  MODOS: ['brilho', 'tingir', 'matiz'],
+  de(c, animDef) {
+    let o = c && c.cor != null && c.cor !== '' ? c : null;
+    if (!o && animDef && animDef.cor != null) o = Object.assign({ corModo: 'brilho' }, animDef);
+    if (!o) return null;
+    const h = ((Math.round(+o.cor) % 360) + 360) % 360, forca = o.corForca != null ? +o.corForca : 1;
+    const modo = o.corModo || 'matiz';
+    if (modo === 'matiz') return { filtro: 'grayscale(1) sepia(1) saturate(' + (1 + 4 * forca).toFixed(2) + ') hue-rotate(' + Math.round(h - 38) + 'deg)' };
+    return { pintar: { h, modo: modo === 'tingir' ? 'tingir' : 'brilho', forca } };
+  },
 };
 
 FF.drawFrame = (function () {
@@ -177,6 +223,7 @@ FF.drawFrame = (function () {
     const [ai, sx, sy, w, h, ox, oy] = f;
     let src = set.images[ai], srcX = sx, srcY = sy;
     if (opts.recolor) { src = FF.Recolor.quadro(set, f, opts.recolor); srcX = 0; srcY = 0; }
+    else if (opts.pintar) { src = FF.CacheQuadros.pintado(set, f, opts.pintar); srcX = 0; srcY = 0; }
     else if (opts.filtro) { src = FF.CacheQuadros.filtrado(set, f, opts.filtro); srcX = 0; srcY = 0; }
     if (opts.tint) {
       if (tmp.width < w) tmp.width = w;

@@ -61,16 +61,17 @@ FF.Cena = {
     if (c.ancora === 'tela' && FF.Linha && FF.Linha.telaX) px = FF.Linha.telaX(b, px);   // 📱 cena esticada em tela larga
     // perspectiva diagonal: camadas presas em quem solta / na tela acompanham a linha até o alvo (FF.Linha.mapaPersp)
     if (b && c.ancora !== 'alvo' && FF.Linha && !(c.ancora === 'tela' && py - FF.legado().y < 140)) ({ x: px, y: py } = FF.Linha.mapaPersp(b, actor, target, px, py, c.ancora === 'tela'));
-    return { set, f, x: px, y: py, escala: e.escala * sc * (set.def.escala || 1), alpha: Math.max(0, Math.min(1, e.alpha)), rot: (e.rot || 0) * an.dir, flip };
+    return { set, f, x: px, y: py, escala: e.escala * sc * (set.def.escala || 1), alpha: Math.max(0, Math.min(1, e.alpha)), rot: (e.rot || 0) * an.dir, flip,
+      pint: FF.Pintura.de(c, set.def.anims && set.def.anims[c.anim]) };   // 🎨
   },
 
   desenharCamada(ctx, p) {
     if (!p || p.alpha <= 0) return;
-    if (!p.rot) return FF.drawFrame(ctx, p.set, p.f, p.x, p.y, p.escala, p.flip, { alpha: p.alpha });
+    if (!p.rot) return FF.drawFrame(ctx, p.set, p.f, p.x, p.y, p.escala, p.flip, Object.assign({ alpha: p.alpha }, p.pint || {}));
     ctx.save();
     ctx.translate(p.x, p.y);
     ctx.rotate(p.rot * Math.PI / 180);
-    FF.drawFrame(ctx, p.set, p.f, 0, 0, p.escala, p.flip, { alpha: p.alpha });
+    FF.drawFrame(ctx, p.set, p.f, 0, 0, p.escala, p.flip, Object.assign({ alpha: p.alpha }, p.pint || {}));
     ctx.restore();
   },
 

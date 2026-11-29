@@ -27,6 +27,7 @@
 //  projeteis {tipo:"projetil", fx, sprite?, ...todos os campos do projétil do motor, deDx?, deDy?, alvoDx?, alvoDy?,
 //            centro? (meio do desenho no caminho, em vez da origem do sprite), spriteDx?, spriteDy? (desenho deslocado do caminho),
 //            rot? (giro fixo do desenho, °), cor? (matiz 0–359: pinta o projétil), corForca? (0–2, padrão 1),
+//            corModo? ("brilho"|"tingir"|"matiz"; FF.Pintura — efeito, camada e raio aceitam cor/corModo/corForca também),
 //            espera? (s parado no ponto de saída, carregando no ar, antes de voar), d? (s do clipe = espera + voo; manda no lugar da velocidade)}
 //  raio     {tipo:"raio", d, base:{fx,sprite}, corpo:{fx,sprite}, ponta:{fx,sprite}, corpoModo:"repetir"|"esticar",
 //            alcance:"atravessar"|"alvo"|"dist", dist, crescer (s), sumir (s), espessura, pulsar, escala, alpha, dx, dy,
@@ -389,7 +390,8 @@ FF.Linha = {
         const dono = c.em === 'tela' ? null : (c.em === 'alvo' || c.em === 'alvoPes') ? T0 : A0;
         const kp = dono && dono.scale && b.scale ? dono.scale / b.scale : 1;
         const e = b.spawnFx(c.fx, ex, ey, (dir < 0) !== !!c.flip, (c.escala || 1) * kp,
-          { duracao: c.d, fps: c.fps, alpha: c.alpha, sprite: c.sprite, atras: c.atras, ordem: c.ordem, prof: !c.atras && c.prof ? (c.prof === 'alvo' ? target : actor) : null });
+          { duracao: c.d, fps: c.fps, alpha: c.alpha, sprite: c.sprite, atras: c.atras, ordem: c.ordem, prof: !c.atras && c.prof ? (c.prof === 'alvo' ? target : actor) : null,
+            cor: c.cor, corModo: c.corModo, corForca: c.corForca });
         if (e && (c.rot || inclina)) e.rot = ((c.rot || 0) + inclina) * dir;
         // até o alvo (raios, rajadas): o desenho termina no peito do alvo — "cortar" esconde o que passa dele,
         // "esticar" estica/encolhe o comprimento para chegar nele (a distância muda com a fileira e a tela)
@@ -774,7 +776,7 @@ FF.Raio = {
     const set = b.fxSet(nome, p.sprite);
     if (!set || !set.has(nome)) return null;
     const a = set.anim(nome);
-    return a && a.frames && a.frames.length ? { set, a, fps: a.fps || 10 } : null;
+    return a && a.frames && a.frames.length ? { set, a, fps: a.fps || 10, def: set.def.anims && set.def.anims[nome] } : null;
   },
   quadro(pc, t) { const n = pc.a.frames.length; return pc.a.frames[Math.floor(t * pc.fps) % n]; },
   // pontos (na tela) de saída e de chegada neste instante
@@ -824,6 +826,8 @@ FF.Raio = {
     if (c.pulsar) ky *= 1 + 0.09 * Math.sin(t * 38);
     if (ky <= 0.01) return;
     const esq = P.ux < 0;
+    // 🎨 cor do raio inteiro (ou a padrão de cada peça)
+    const op = (pc0) => FF.Pintura.de(c, pc0.def) || {};
     ctx.save();
     if (c.alpha != null) ctx.globalAlpha *= c.alpha;
     ctx.translate(P.de.x, P.de.y);
@@ -842,15 +846,15 @@ FF.Raio = {
       ctx.beginPath(); ctx.rect(iniCorpo, -4000, comp, 8000); ctx.clip();
       if (c.corpoModo === 'esticar') {
         ctx.translate(iniCorpo, 0); ctx.scale(comp / Math.max(1, w), 1);
-        FF.drawFrame(ctx, pc.corpo.set, f, f[5] * s, 0, s, false);
+        FF.drawFrame(ctx, pc.corpo.set, f, f[5] * s, 0, s, false, op(pc.corpo));
       } else {
         const passo = Math.max(2, w - 1);   // 1 px de sobra: sem emenda entre os pedaços
-        for (let x = iniCorpo; x < fimCorpo; x += passo) FF.drawFrame(ctx, pc.corpo.set, f, x + f[5] * s, 0, s, false);
+        for (let x = iniCorpo; x < fimCorpo; x += passo) FF.drawFrame(ctx, pc.corpo.set, f, x + f[5] * s, 0, s, false, op(pc.corpo));
       }
       ctx.restore();
     }
-    if (pc.ponta) FF.drawFrame(ctx, pc.ponta.set, this.quadro(pc.ponta, t), L, 0, k(pc.ponta), false);
-    if (pc.base) FF.drawFrame(ctx, pc.base.set, this.quadro(pc.base, t), 0, 0, k(pc.base), false);
+    if (pc.ponta) FF.drawFrame(ctx, pc.ponta.set, this.quadro(pc.ponta, t), L, 0, k(pc.ponta), false, op(pc.ponta));
+    if (pc.base) FF.drawFrame(ctx, pc.base.set, this.quadro(pc.base, t), 0, 0, k(pc.base), false, op(pc.base));
     ctx.restore();
   },
 };

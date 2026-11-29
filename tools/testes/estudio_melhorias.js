@@ -172,11 +172,11 @@ const ok = (c, m) => { console.log((c ? 'OK   ' : 'FALHA ') + m); if (!c) proces
     const bt = [...g.props.querySelectorAll('.es-cores-nomes button')].find(b => /Verde/.test(b.textContent)); bt.click();
     g.irPara(c.t + 0.12);
     const pj = g.palco._b.projectiles.find(x => x.clipe === c.id && !x.dead);
-    return { ks, cor: c.cor, filtro: pj && pj.filtro, info: g.props.querySelector('.es-roda-info').textContent, nomes: g.props.querySelectorAll('.es-cores-nomes button').length };
+    return { ks, cor: c.cor, modo: c.corModo, pint: pj && JSON.stringify(pj.pint), info: g.props.querySelector('.es-roda-info').textContent, nomes: g.props.querySelectorAll('.es-cores-nomes button').length };
   });
   await p.screenshot({ path: OUT + '/0f_cor.png' });
   ok(s.ks.includes('sprite') && s.ks.includes('escala') && s.ks.includes('giro'), 'projétil voando tem alças de mover, tamanho e giro (' + s.ks + ')');
-  ok(s.cor === 110 && /hue-rotate\(72deg\)/.test(s.filtro || '') && /Verde/.test(s.info) && s.nomes === 8, 'cor pelo nome: ' + s.info + ' · filtro ' + s.filtro);
+  ok(s.cor === 110 && s.modo === 'brilho' && /"h":110/.test(s.pint || '') && /Verde/.test(s.info) && s.nomes === 8, 'cor pelo nome (novo = brilho): ' + s.info + ' · ' + s.pint);
 
   // ---- lutador: alças de tamanho e giro como os efeitos
   s = await p.evaluate(() => {

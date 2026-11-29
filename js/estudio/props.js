@@ -274,6 +274,7 @@ FF.EstudioProps = {
         g.appendChild(sel(c, 'ordem', 'Ordem', [['', 'Normal'], ['cima', '⬆ Por cima dos outros efeitos'], ['baixo', '⬇ Por baixo dos outros efeitos']], 'Quem fica por cima entre efeitos, camadas e projéteis da mesma camada', ''));
         g.appendChild(num(c, 'fps', 'fps', 'Vazio = o do efeito'));
         g.appendChild(num(c, 'd', 'Repetir por (s)', 'Vazio = toca uma vez', { min: 0, passo: 0.05 }));
+        box.appendChild(this.rodaCores(c, host));
         break;
       }
       case 'raio': {
@@ -297,6 +298,7 @@ FF.EstudioProps = {
         g.appendChild(num(c, 'dy', 'Saída Y (px)'));
         g.appendChild(camadaLut(c));
         g.appendChild(sel(c, 'ordem', 'Ordem', [['', 'Normal'], ['cima', '⬆ Por cima dos outros efeitos'], ['baixo', '⬇ Por baixo dos outros efeitos']], 'Quem fica por cima entre efeitos, camadas e projéteis da mesma camada', ''));
+        box.appendChild(this.rodaCores(c, host));
         break;
       }
       case 'projetil': {
@@ -368,6 +370,7 @@ FF.EstudioProps = {
         k.appendChild(E.campo('check', 'Arrastar grava chave', host.autoChave, (v) => { host.autoChave = v; }));
         k.appendChild(E.campo('json', 'Chaves', c.chaves, set(c, 'chaves', 'Chaves'), { linhas: 4 }));
         box.appendChild(k);
+        box.appendChild(this.rodaCores(c, host));
         break;
       }
       case 'som': g.appendChild(E.campo('som', 'Som', c.som, set(c, 'som', 'Som'), { dica: 'Vários separados por vírgula = sorteia um' }));
@@ -549,7 +552,14 @@ FF.EstudioProps = {
   nomeCor(h) { h = ((h % 360) + 360) % 360; let n = this.CORES[0][1]; for (const [a, nome] of this.CORES) if (h >= a) n = nome; return n; },
   rodaCores(c, host) {
     const E = FF.Estudio;
-    const g = E.grupo('🎨 Cor do projétil', true);
+    const g = E.grupo('🎨 Cor', true);
+    const NOMES = { efeito: 'o efeito', projetil: 'o projétil', raio: 'o raio', camada: 'a camada' }, oQue = NOMES[c.tipo] || 'o desenho';
+    // modo: brilho (centro branco, borda na cor — energia), tingir (pinta por igual), matiz (o antigo: só gira as cores;
+    // não pinta efeito cinza). Clipe antigo com cor e sem modo = matiz (FF.Pintura).
+    const modoAtual = () => c.corModo || (c.cor != null ? 'matiz' : 'brilho');
+    g.appendChild(E.campo('select', 'Jeito de pintar', modoAtual(), (v) => { c.corModo = v; host.mudou('Jeito de pintar'); },
+      { lista: [['brilho', '✨ Brilho (miolo branco, borda na cor) — energia'], ['tingir', '🖌 Tingir por igual — fumaça, poeira, faísca'], ['matiz', '🔄 Trocar o matiz (só sprites já coloridos)']],
+        dica: 'Os efeitos do Beyond Jump vêm em cinza: use Brilho ou Tingir. "Trocar o matiz" gira as cores de um sprite colorido (era o único jeito antes).' }));
     const cv = document.createElement('canvas'); cv.width = 260; cv.height = 260; cv.className = 'es-roda-cor';
     const info = E.el('div', 'es-roda-info');
     const R0 = 62, R1 = 92, C = 130;
@@ -575,9 +585,9 @@ FF.EstudioProps = {
         x.fillStyle = 'hsl(' + c.cor + ',90%,55%)'; x.beginPath(); x.arc(C, C, R0 - 14, 0, Math.PI * 2); x.fill();
         x.fillStyle = '#000'; x.font = 'bold 12px sans-serif'; x.fillText(this.nomeCor(c.cor), C, C - 6); x.font = '11px monospace'; x.fillText(Math.round(c.cor) + '°', C, C + 10);
       } else { x.fillStyle = '#e8e0ff'; x.font = '12px sans-serif'; x.fillText('cor original', C, C); }
-      info.textContent = c.cor != null ? 'Cor escolhida: ' + this.nomeCor(c.cor) + ' (' + Math.round(c.cor) + '°)' : 'Sem cor: o projétil fica com as cores do sprite.';
+      info.textContent = c.cor != null ? 'Cor escolhida: ' + this.nomeCor(c.cor) + ' (' + Math.round(c.cor) + '°)' : 'Sem cor: ' + oQue + ' fica com as cores do sprite (ou a cor padrão da animação, se ela tiver).';
     };
-    const aplicar = (h, juntar) => { c.cor = Math.round(((h % 360) + 360) % 360); desenhar(); host.mudou('Cor do projétil', juntar); };
+    const aplicar = (h, juntar) => { if (c.cor == null && !c.corModo) c.corModo = 'brilho'; c.cor = Math.round(((h % 360) + 360) % 360); desenhar(); host.mudou('Cor', juntar); };
     const peloMouse = (e, juntar) => {
       const r = cv.getBoundingClientRect(), k = cv.width / r.width;
       const x = (e.clientX - r.left) * k - C, y = (e.clientY - r.top) * k - C;
@@ -603,9 +613,9 @@ FF.EstudioProps = {
       b.prepend(am); bts.appendChild(b);
     });
     g.appendChild(bts);
-    g.appendChild(E.campo('numero', 'Ajuste fino (°)', c.cor, (v, j) => { if (v === undefined || isNaN(v)) delete c.cor; else c.cor = ((Math.round(v) % 360) + 360) % 360; desenhar(); host.mudou('Cor do projétil', j); }, { passo: 1, min: 0, max: 359, dica: '0 vermelho · 54 amarelo · 110 verde · 180 ciano · 218 azul · 265 roxo · 320 rosa' }));
-    g.appendChild(E.campo('numero', 'Intensidade', c.corForca, (v, j) => { if (v === undefined || isNaN(v)) delete c.corForca; else c.corForca = Math.max(0, v); host.mudou('Intensidade da cor', j); }, { passo: 0.1, min: 0, max: 3, dica: 'Vazio = 1 (normal). 0 = bem clarinho; 2 = forte' }));
-    g.appendChild(E.botao('↺ Cor original', () => { delete c.cor; delete c.corForca; desenhar(); host.mudou('Cor do projétil'); }, 'Tira a cor e volta às cores do sprite'));
+    g.appendChild(E.campo('numero', 'Ajuste fino (°)', c.cor, (v, j) => { if (v === undefined || isNaN(v)) delete c.cor; else { if (c.cor == null && !c.corModo) c.corModo = 'brilho'; c.cor = ((Math.round(v) % 360) + 360) % 360; } desenhar(); host.mudou('Cor', j); }, { passo: 1, min: 0, max: 359, dica: '0 vermelho · 54 amarelo · 110 verde · 180 ciano · 218 azul · 265 roxo · 320 rosa' }));
+    g.appendChild(E.campo('numero', 'Intensidade', c.corForca, (v, j) => { if (v === undefined || isNaN(v)) delete c.corForca; else c.corForca = Math.max(0, v); host.mudou('Intensidade da cor', j); }, { passo: 0.1, min: 0, max: 3, dica: 'Vazio = 1 (normal). Brilho: 0 = quase branco, 2 = bem colorido. Tingir/matiz: 0 = clarinho, 2 = forte' }));
+    g.appendChild(E.botao('↺ Cor original', () => { delete c.cor; delete c.corForca; delete c.corModo; desenhar(); host.mudou('Cor'); }, 'Tira a cor e volta às cores do sprite'));
     desenhar();
     return g;
   },

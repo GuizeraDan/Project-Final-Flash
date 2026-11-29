@@ -762,3 +762,9 @@ Cache do app: `finalflash-v47`.
 - O Final-Flash-Acervo já está no limite do Pages: as imagens foram para o repositório novo **GuizeraDan/Final-Flash-Acervo-2**; `FF.ACERVO_REPOS` em `js/core/acervo_url.js` manda `bjus*` para lá.
 - Os efeitos vêm em tons de cinza (o jogo original pinta na hora). Falta: opção de tingir efeito no motor; personagens e sons do BJUS.
 - `tools/testes/acervo.js` atualizado: várias checagens dependiam de sprites do ZL3/Drag Warriors que o usuário já moveu para pastas ou separou (agora usam BJUS/Twiss/Chaos) e de classes da coluna antiga (`.ess-cat`).
+
+### 2026-11-29 (noite) — 🎨 Cor nos efeitos
+- Os efeitos do BJUS vêm cinza (o jogo pinta trocando a paleta na hora). Motor: `FF.Pintura` — `cor` + `corModo` ("brilho": miolo branco e borda colorida; "tingir": multiplica) + `corForca`, em efeitos, projéteis, camadas e raios, com cache por quadro. O antigo "matiz" (filtro CSS) continua para golpes salvos.
+- Estúdio: o grupo "🎨 Cor" (antes só no projétil) aparece também em efeito, camada e raio, com "Jeito de pintar". Prévias do seletor mostram a cor padrão.
+- Cor padrão: `tools/bjus_cores.py` lê nos .cns qual paleta colorida cada efeito usa e grava o matiz na animação — 1.792 efeitos dos 48 personagens (Raditz roxo, Kamehameha azul, auras douradas…). Os outros não são usados por Explod com paleta fixa e ficam cinza (dá para pintar no clipe).
+- `estudio_melhorias.js`: a checagem da cor do projétil agora confere o modo brilho. Falhas antigas do mesmo teste (lançamento/explosões, efeitos empilhados, teleporte, encaixe da saída, sons) já existiam antes.
