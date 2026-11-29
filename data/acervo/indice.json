@@ -6,6 +6,7 @@
 "interface": "ZL3 · Interface",
 "cutscenes": "ZL3 · Cutscenes",
 "ast": "Assets (sprites soltos)",
+"bjus": "Beyond Jump Ultimate Stars",
 "dw": "Drag Warriors",
 "dlz": "Dragon Legend Z",
 "kaw": "KODAIKA Super Anime War 5",
@@ -21,6 +22,7 @@
 "fontes": {
 "zl3": "Z Legends 3",
 "ast": "Assets (sprites soltos)",
+"bjus": "Beyond Jump Ultimate Stars",
 "dw": "Drag Warriors",
 "dlz": "Dragon Legend Z",
 "kaw": "KODAIKA Super Anime War 5",
@@ -6637,6 +6639,594 @@
 "atlas": 1,
 "objs": [
 "Assets_Separados/Texturas_sem_sprite"
+]
+},
+"bjus_androide_17_efeitos": {
+"nome": "Androide 17 · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 410,
+"quadros": 3309,
+"atlas": 85,
+"objs": [
+"Androide 17"
+]
+},
+"bjus_androide_21_efeitos": {
+"nome": "Androide 21 · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 247,
+"quadros": 2177,
+"atlas": 51,
+"objs": [
+"Androide 21"
+]
+},
+"bjus_bardock_efeitos": {
+"nome": "Bardock · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 287,
+"quadros": 1946,
+"atlas": 71,
+"objs": [
+"Bardock"
+]
+},
+"bjus_beerus_efeitos": {
+"nome": "Beerus · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 258,
+"quadros": 2161,
+"atlas": 54,
+"objs": [
+"Beerus"
+]
+},
+"bjus_black_freeza_efeitos": {
+"nome": "Black Freeza · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 320,
+"quadros": 2447,
+"atlas": 73,
+"objs": [
+"Black Freeza"
+]
+},
+"bjus_broly_super_efeitos": {
+"nome": "Broly (Super) · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 244,
+"quadros": 2032,
+"atlas": 62,
+"objs": [
+"Broly (Super)"
+]
+},
+"bjus_broly_efeitos": {
+"nome": "Broly · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 214,
+"quadros": 1757,
+"atlas": 32,
+"objs": [
+"Broly"
+]
+},
+"bjus_caulifla_efeitos": {
+"nome": "Caulifla · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 193,
+"quadros": 1736,
+"atlas": 35,
+"objs": [
+"Caulifla"
+]
+},
+"bjus_cell_perfeito_efeitos": {
+"nome": "Cell Perfeito · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 239,
+"quadros": 2108,
+"atlas": 47,
+"objs": [
+"Cell Perfeito"
+]
+},
+"bjus_champa_efeitos": {
+"nome": "Champa · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 308,
+"quadros": 2510,
+"atlas": 92,
+"objs": [
+"Champa"
+]
+},
+"bjus_cooler_efeitos": {
+"nome": "Cooler · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 255,
+"quadros": 2369,
+"atlas": 71,
+"objs": [
+"Cooler"
+]
+},
+"bjus_faiscas_comuns_efeitos": {
+"nome": "Faíscas comuns · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 9,
+"quadros": 184,
+"atlas": 1,
+"objs": [
+"Faíscas comuns"
+]
+},
+"bjus_freeza_efeitos": {
+"nome": "Freeza · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 320,
+"quadros": 2447,
+"atlas": 73,
+"objs": [
+"Freeza"
+]
+},
+"bjus_gogeta_ssj4_efeitos": {
+"nome": "Gogeta SSJ4 · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 344,
+"quadros": 2712,
+"atlas": 80,
+"objs": [
+"Gogeta SSJ4"
+]
+},
+"bjus_gohan_beast_efeitos": {
+"nome": "Gohan Beast · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 307,
+"quadros": 2729,
+"atlas": 69,
+"objs": [
+"Gohan Beast"
+]
+},
+"bjus_gohan_do_futuro_efeitos": {
+"nome": "Gohan do Futuro · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 202,
+"quadros": 1915,
+"atlas": 42,
+"objs": [
+"Gohan do Futuro"
+]
+},
+"bjus_gohan_ssj2_jovem_efeitos": {
+"nome": "Gohan SSJ2 (jovem) · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 306,
+"quadros": 2333,
+"atlas": 64,
+"objs": [
+"Gohan SSJ2 (jovem)"
+]
+},
+"bjus_gohan_efeitos": {
+"nome": "Gohan · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 199,
+"quadros": 1383,
+"atlas": 42,
+"objs": [
+"Gohan"
+]
+},
+"bjus_goku_black_efeitos": {
+"nome": "Goku Black · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 239,
+"quadros": 1985,
+"atlas": 36,
+"objs": [
+"Goku Black"
+]
+},
+"bjus_goku_blue_efeitos": {
+"nome": "Goku Blue · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 208,
+"quadros": 1881,
+"atlas": 35,
+"objs": [
+"Goku Blue"
+]
+},
+"bjus_goku_deus_efeitos": {
+"nome": "Goku Deus · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 393,
+"quadros": 2738,
+"atlas": 49,
+"objs": [
+"Goku Deus"
+]
+},
+"bjus_goku_instinto_superior_efeitos": {
+"nome": "Goku Instinto Superior · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 270,
+"quadros": 2220,
+"atlas": 40,
+"objs": [
+"Goku Instinto Superior"
+]
+},
+"bjus_goku_ssj_efeitos": {
+"nome": "Goku SSJ · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 208,
+"quadros": 1819,
+"atlas": 34,
+"objs": [
+"Goku SSJ"
+]
+},
+"bjus_goku_ssj3_efeitos": {
+"nome": "Goku SSJ3 · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 344,
+"quadros": 3271,
+"atlas": 47,
+"objs": [
+"Goku SSJ3"
+]
+},
+"bjus_goku_ssj4_efeitos": {
+"nome": "Goku SSJ4 · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 300,
+"quadros": 2688,
+"atlas": 47,
+"objs": [
+"Goku SSJ4"
+]
+},
+"bjus_goku_efeitos": {
+"nome": "Goku · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 341,
+"quadros": 2730,
+"atlas": 35,
+"objs": [
+"Goku"
+]
+},
+"bjus_gotenks_efeitos": {
+"nome": "Gotenks · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 210,
+"quadros": 1839,
+"atlas": 38,
+"objs": [
+"Gotenks"
+]
+},
+"bjus_hit_efeitos": {
+"nome": "Hit · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 248,
+"quadros": 1964,
+"atlas": 49,
+"objs": [
+"Hit"
+]
+},
+"bjus_janemba_efeitos": {
+"nome": "Janemba · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 288,
+"quadros": 2526,
+"atlas": 83,
+"objs": [
+"Janemba"
+]
+},
+"bjus_jiren_efeitos": {
+"nome": "Jiren · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 408,
+"quadros": 2754,
+"atlas": 76,
+"objs": [
+"Jiren"
+]
+},
+"bjus_kale_efeitos": {
+"nome": "Kale · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 200,
+"quadros": 1777,
+"atlas": 32,
+"objs": [
+"Kale"
+]
+},
+"bjus_kefla_efeitos": {
+"nome": "Kefla · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 321,
+"quadros": 2026,
+"atlas": 50,
+"objs": [
+"Kefla"
+]
+},
+"bjus_kid_buu_efeitos": {
+"nome": "Kid Buu · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 218,
+"quadros": 1950,
+"atlas": 50,
+"objs": [
+"Kid Buu"
+]
+},
+"bjus_majin_vegeta_efeitos": {
+"nome": "Majin Vegeta · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 226,
+"quadros": 1895,
+"atlas": 40,
+"objs": [
+"Majin Vegeta"
+]
+},
+"bjus_piccolo_efeitos": {
+"nome": "Piccolo · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 218,
+"quadros": 1842,
+"atlas": 37,
+"objs": [
+"Piccolo"
+]
+},
+"bjus_raditz_efeitos": {
+"nome": "Raditz · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 242,
+"quadros": 2416,
+"atlas": 24,
+"objs": [
+"Raditz"
+]
+},
+"bjus_rei_cold_efeitos": {
+"nome": "Rei Cold · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 268,
+"quadros": 2079,
+"atlas": 47,
+"objs": [
+"Rei Cold"
+]
+},
+"bjus_super_17_efeitos": {
+"nome": "Super 17 · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 308,
+"quadros": 2757,
+"atlas": 102,
+"objs": [
+"Super 17"
+]
+},
+"bjus_tapion_efeitos": {
+"nome": "Tapion · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 206,
+"quadros": 1794,
+"atlas": 24,
+"objs": [
+"Tapion"
+]
+},
+"bjus_tenshinhan_efeitos": {
+"nome": "Tenshinhan · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 199,
+"quadros": 1883,
+"atlas": 41,
+"objs": [
+"Tenshinhan"
+]
+},
+"bjus_trunks_do_futuro_efeitos": {
+"nome": "Trunks do Futuro · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 218,
+"quadros": 1832,
+"atlas": 40,
+"objs": [
+"Trunks do Futuro"
+]
+},
+"bjus_turles_efeitos": {
+"nome": "Turles · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 212,
+"quadros": 1995,
+"atlas": 31,
+"objs": [
+"Turles"
+]
+},
+"bjus_vegeta_blue_efeitos": {
+"nome": "Vegeta Blue · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 300,
+"quadros": 2345,
+"atlas": 70,
+"objs": [
+"Vegeta Blue"
+]
+},
+"bjus_vegeta_ego_superior_efeitos": {
+"nome": "Vegeta Ego Superior · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 550,
+"quadros": 5143,
+"atlas": 114,
+"objs": [
+"Vegeta Ego Superior"
+]
+},
+"bjus_vegeta_ssj4_efeitos": {
+"nome": "Vegeta SSJ4 · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 421,
+"quadros": 2982,
+"atlas": 57,
+"objs": [
+"Vegeta SSJ4"
+]
+},
+"bjus_vegeta_efeitos": {
+"nome": "Vegeta · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 256,
+"quadros": 2190,
+"atlas": 46,
+"objs": [
+"Vegeta"
+]
+},
+"bjus_vegetto_blue_efeitos": {
+"nome": "Vegetto Blue · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 329,
+"quadros": 2815,
+"atlas": 78,
+"objs": [
+"Vegetto Blue"
+]
+},
+"bjus_zamasu_fundido_efeitos": {
+"nome": "Zamasu Fundido · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 345,
+"quadros": 2859,
+"atlas": 84,
+"objs": [
+"Zamasu Fundido"
+]
+},
+"bjus_zamasu_efeitos": {
+"nome": "Zamasu · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 200,
+"quadros": 1666,
+"atlas": 28,
+"objs": [
+"Zamasu"
 ]
 },
 "dw_active_skill_r": {

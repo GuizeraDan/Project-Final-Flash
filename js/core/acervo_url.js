@@ -6,15 +6,18 @@
 window.FF = window.FF || {};
 FF.ACERVO_SEPARADO = true;
 FF.ACERVO_SITE = 'https://guizeradan.github.io/Final-Flash-Acervo/';
+// O primeiro repositório chegou ao limite de ~1 GB do Pages: fontes novas moram em outros (prefixo do arquivo → repositório).
+FF.ACERVO_REPOS = [{re: /^assets\/(img|audio)\/acervo\/bjus/, repo: 'Final-Flash-Acervo-2'}];
+FF.repoAcervo = p => { for (const r of FF.ACERVO_REPOS) if (r.re.test(p)) return r.repo; return 'Final-Flash-Acervo'; };
 // No site: '../Final-Flash-Acervo/…'. Aberto por file://: primeiro a cópia que estiver no computador (os arquivos
 // continuam na pasta, só fora do Git); se ela não existir, FF.reservaAcervo(url) dá o endereço no site.
 FF.ehAcervo = p => FF.ACERVO_SEPARADO && typeof p === 'string' && /^assets\/(img|audio)\/acervo\//.test(p);
 FF.urlAcervo = function (p) {
   if (!FF.ehAcervo(p)) return p;
-  return location.protocol === 'file:' ? p : '../Final-Flash-Acervo/' + p;
+  return location.protocol === 'file:' ? p : '../' + FF.repoAcervo(p) + '/' + p;
 };
 FF.reservaAcervo = function (url) {
-  return (location.protocol === 'file:' && FF.ehAcervo(url)) ? FF.ACERVO_SITE + url : null;
+  return (location.protocol === 'file:' && FF.ehAcervo(url)) ? 'https://guizeradan.github.io/' + FF.repoAcervo(url) + '/' + url : null;
 };
 // <img>/<audio> com a reserva: se a cópia local falhar, tenta o site uma vez
 FF.comReservaAcervo = function (el, url) {

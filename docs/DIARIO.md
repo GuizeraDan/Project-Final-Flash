@@ -755,3 +755,10 @@ Cache do app: `finalflash-v47`.
 
 ### 2026-11-29 — Organizar: arrastar separa
 - Dentro de um sprite no 🗂 Organizar, arrastar as animações marcadas (ou clicar na pasta com elas marcadas) separa cada uma num sprite próprio na pasta e tira do original (Apagadas); sprites do jogo perguntam antes. Selo com a quantidade durante o arrasto. Teste `organizar_separar_arrastar.js`.
+
+### 2026-11-29 (noite) — Efeitos do Beyond Jump Ultimate Stars + Acervo 2
+- Pedido: só os efeitos do BJUS (`T:\Dragon Ball\BJUS-1.0.1`), sem o contorno preto; personagens depois. `tools/extrair_bjus_efeitos.py` (um personagem por vez, estado de duplicados em `tools/bjus_estado.json`, `--fechar` grava a ficha `data/acervo/fontes/bjus.json` e o índice): efeito = ação com ≥50% dos quadros marcados "A" (aditivo) no .air; escuro vira transparência (alfa = canal mais forte, com piso 14 para o ruído cinza do fundo não virar um véu em caixa); meia resolução (`escala: 2`); quadros iguais entre personagens ficam num atlas só.
+- 49 sprites `bjus_<personagem>_efeitos` (48 personagens de DB + `bjus_faiscas_comuns_efeitos`, as faíscas de acerto do `fightfx`), 91 MB, categoria "Beyond Jump Ultimate Stars".
+- O Final-Flash-Acervo já está no limite do Pages: as imagens foram para o repositório novo **GuizeraDan/Final-Flash-Acervo-2**; `FF.ACERVO_REPOS` em `js/core/acervo_url.js` manda `bjus*` para lá.
+- Os efeitos vêm em tons de cinza (o jogo original pinta na hora). Falta: opção de tingir efeito no motor; personagens e sons do BJUS.
+- `tools/testes/acervo.js` atualizado: várias checagens dependiam de sprites do ZL3/Drag Warriors que o usuário já moveu para pastas ou separou (agora usam BJUS/Twiss/Chaos) e de classes da coluna antiga (`.ess-cat`).

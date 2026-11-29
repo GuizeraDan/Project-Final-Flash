@@ -2,7 +2,7 @@
 
 Sprites extraídos dos jogos da pasta `Project Final Flash Sprites` (`tools/extrair_acervo.py` para o Z Legends 3, `tools/extrair_jogos.py` para os outros). Cada sprite fica em `data/acervo/<id>.js` + `assets/img/acervo/<id>_<n>.png` e aparece no Estúdio (aba Sprites e seletor de sprites). Nomes de animação são os do jogo de origem.
 
-**15628 sprites · 90012 animações · 370030 quadros.**
+**15677 sprites · 103368 animações · 480946 quadros.**
 
 ## Z Legends 3 (326 sprites)
 
@@ -576,6 +576,62 @@ Deixados de fora (invisíveis/vazios): t383, t384, t385, t386, t392
 | `ast_assets_separados_interface_e_outros` | Assets_Separados / Interface_e_outros | Interface | 84 | 130 | Assets_Separados/Interface_e_outros |
 | `ast_assets_separados_retratos_personagens` | Assets_Separados / Retratos_personagens | Interface | 36 | 65 | Assets_Separados/Retratos_personagens |
 | `ast_assets_separados_texturas_sem_sprite` | Assets_Separados / Texturas_sem_sprite | Interface | 1 | 4 | Assets_Separados/Texturas_sem_sprite |
+
+## Beyond Jump Ultimate Stars (49 sprites)
+
+### Beyond Jump Ultimate Stars (49)
+
+| Sprite | Nome | Tipo | Animações | Quadros | Origem |
+|---|---|---|---|---|---|
+| `bjus_androide_17_efeitos` | Androide 17 · efeitos | Efeitos | 410 | 3309 | Androide 17 |
+| `bjus_androide_21_efeitos` | Androide 21 · efeitos | Efeitos | 247 | 2177 | Androide 21 |
+| `bjus_bardock_efeitos` | Bardock · efeitos | Efeitos | 287 | 1946 | Bardock |
+| `bjus_beerus_efeitos` | Beerus · efeitos | Efeitos | 258 | 2161 | Beerus |
+| `bjus_black_freeza_efeitos` | Black Freeza · efeitos | Efeitos | 320 | 2447 | Black Freeza |
+| `bjus_broly_super_efeitos` | Broly (Super) · efeitos | Efeitos | 244 | 2032 | Broly (Super) |
+| `bjus_broly_efeitos` | Broly · efeitos | Efeitos | 214 | 1757 | Broly |
+| `bjus_caulifla_efeitos` | Caulifla · efeitos | Efeitos | 193 | 1736 | Caulifla |
+| `bjus_cell_perfeito_efeitos` | Cell Perfeito · efeitos | Efeitos | 239 | 2108 | Cell Perfeito |
+| `bjus_champa_efeitos` | Champa · efeitos | Efeitos | 308 | 2510 | Champa |
+| `bjus_cooler_efeitos` | Cooler · efeitos | Efeitos | 255 | 2369 | Cooler |
+| `bjus_faiscas_comuns_efeitos` | Faíscas comuns · efeitos | Efeitos | 9 | 184 | Faíscas comuns |
+| `bjus_freeza_efeitos` | Freeza · efeitos | Efeitos | 320 | 2447 | Freeza |
+| `bjus_gogeta_ssj4_efeitos` | Gogeta SSJ4 · efeitos | Efeitos | 344 | 2712 | Gogeta SSJ4 |
+| `bjus_gohan_beast_efeitos` | Gohan Beast · efeitos | Efeitos | 307 | 2729 | Gohan Beast |
+| `bjus_gohan_do_futuro_efeitos` | Gohan do Futuro · efeitos | Efeitos | 202 | 1915 | Gohan do Futuro |
+| `bjus_gohan_ssj2_jovem_efeitos` | Gohan SSJ2 (jovem) · efeitos | Efeitos | 306 | 2333 | Gohan SSJ2 (jovem) |
+| `bjus_gohan_efeitos` | Gohan · efeitos | Efeitos | 199 | 1383 | Gohan |
+| `bjus_goku_black_efeitos` | Goku Black · efeitos | Efeitos | 239 | 1985 | Goku Black |
+| `bjus_goku_blue_efeitos` | Goku Blue · efeitos | Efeitos | 208 | 1881 | Goku Blue |
+| `bjus_goku_deus_efeitos` | Goku Deus · efeitos | Efeitos | 393 | 2738 | Goku Deus |
+| `bjus_goku_instinto_superior_efeitos` | Goku Instinto Superior · efeitos | Efeitos | 270 | 2220 | Goku Instinto Superior |
+| `bjus_goku_ssj_efeitos` | Goku SSJ · efeitos | Efeitos | 208 | 1819 | Goku SSJ |
+| `bjus_goku_ssj3_efeitos` | Goku SSJ3 · efeitos | Efeitos | 344 | 3271 | Goku SSJ3 |
+| `bjus_goku_ssj4_efeitos` | Goku SSJ4 · efeitos | Efeitos | 300 | 2688 | Goku SSJ4 |
+| `bjus_goku_efeitos` | Goku · efeitos | Efeitos | 341 | 2730 | Goku |
+| `bjus_gotenks_efeitos` | Gotenks · efeitos | Efeitos | 210 | 1839 | Gotenks |
+| `bjus_hit_efeitos` | Hit · efeitos | Efeitos | 248 | 1964 | Hit |
+| `bjus_janemba_efeitos` | Janemba · efeitos | Efeitos | 288 | 2526 | Janemba |
+| `bjus_jiren_efeitos` | Jiren · efeitos | Efeitos | 408 | 2754 | Jiren |
+| `bjus_kale_efeitos` | Kale · efeitos | Efeitos | 200 | 1777 | Kale |
+| `bjus_kefla_efeitos` | Kefla · efeitos | Efeitos | 321 | 2026 | Kefla |
+| `bjus_kid_buu_efeitos` | Kid Buu · efeitos | Efeitos | 218 | 1950 | Kid Buu |
+| `bjus_majin_vegeta_efeitos` | Majin Vegeta · efeitos | Efeitos | 226 | 1895 | Majin Vegeta |
+| `bjus_piccolo_efeitos` | Piccolo · efeitos | Efeitos | 218 | 1842 | Piccolo |
+| `bjus_raditz_efeitos` | Raditz · efeitos | Efeitos | 242 | 2416 | Raditz |
+| `bjus_rei_cold_efeitos` | Rei Cold · efeitos | Efeitos | 268 | 2079 | Rei Cold |
+| `bjus_super_17_efeitos` | Super 17 · efeitos | Efeitos | 308 | 2757 | Super 17 |
+| `bjus_tapion_efeitos` | Tapion · efeitos | Efeitos | 206 | 1794 | Tapion |
+| `bjus_tenshinhan_efeitos` | Tenshinhan · efeitos | Efeitos | 199 | 1883 | Tenshinhan |
+| `bjus_trunks_do_futuro_efeitos` | Trunks do Futuro · efeitos | Efeitos | 218 | 1832 | Trunks do Futuro |
+| `bjus_turles_efeitos` | Turles · efeitos | Efeitos | 212 | 1995 | Turles |
+| `bjus_vegeta_blue_efeitos` | Vegeta Blue · efeitos | Efeitos | 300 | 2345 | Vegeta Blue |
+| `bjus_vegeta_ego_superior_efeitos` | Vegeta Ego Superior · efeitos | Efeitos | 550 | 5143 | Vegeta Ego Superior |
+| `bjus_vegeta_ssj4_efeitos` | Vegeta SSJ4 · efeitos | Efeitos | 421 | 2982 | Vegeta SSJ4 |
+| `bjus_vegeta_efeitos` | Vegeta · efeitos | Efeitos | 256 | 2190 | Vegeta |
+| `bjus_vegetto_blue_efeitos` | Vegetto Blue · efeitos | Efeitos | 329 | 2815 | Vegetto Blue |
+| `bjus_zamasu_fundido_efeitos` | Zamasu Fundido · efeitos | Efeitos | 345 | 2859 | Zamasu Fundido |
+| `bjus_zamasu_efeitos` | Zamasu · efeitos | Efeitos | 200 | 1666 | Zamasu |
 
 ## Drag Warriors (202 sprites)
 

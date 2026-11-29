@@ -77,23 +77,24 @@ const ok = (c, m) => { console.log((c ? 'OK   ' : 'FALHA ') + m); if (!c) proces
   ok(!faltando.length, 'todas as imagens de atlas existem' + (faltando.length ? ' — ' + faltando.slice(0, 5) : ''));
   let escolhido = null;
   await p.exposeFunction('__escolheu', (a, id) => { escolhido = [a, id]; });
-  await p.evaluate(() => FF.Estudio.escolherSprite({ inicio: 'cat:cenarios', aoEscolher: (a, id) => window.__escolheu(a, id) }));
+  await p.evaluate(() => FF.Estudio.escolherSprite({ inicio: 'cat:bjus', aoEscolher: (a, id) => window.__escolheu(a, id) }));
   await p.waitForSelector('.es-seletor .es-cartao', { timeout: 20000 });
   s = await p.evaluate(() => ({
     cats: [...document.querySelectorAll('.es-seletor .es-nav-grupo')].filter(c => /^cat:[^:]+$/.test(c.dataset.chave)).map(c => c.textContent),   // navegador: só as categorias
     cartoes: document.querySelectorAll('.es-seletor .es-cartao').length,
     info: document.querySelector('.es-seletor .es-dica').textContent,
   }));
-  ok(s.cats.length === new Set(Object.values(indice.sprites).map(v => v.cat)).size && s.cats.some(c => /Cenários/.test(c)) && s.cats.some(c => /Cutscenes/.test(c)), 'categorias do acervo no seletor: ' + s.cats.join(' | '));
-  ok(s.cartoes > 50, 'categoria Cenários mostra ' + s.cartoes + ' animações (' + s.info + ')');
+  // (categorias cujos sprites o usuário moveu todos para pastas somem da lista — ex.: Cenários → 📁 Cenários)
+  ok(s.cats.length >= 5 && s.cats.some(c => /Beyond Jump/.test(c)), 'categorias do acervo no seletor: ' + s.cats.join(' | '));
+  ok(s.cartoes > 50, 'categoria Beyond Jump (efeitos) mostra ' + s.cartoes + ' animações (' + s.info + ')');
   await p.waitForTimeout(1500);
   s = await p.evaluate(() => {
     const cv = document.querySelector('.es-seletor .es-cartao canvas'); const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
     let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) n++;
-    return { pix: n, carregados: Object.keys(FF.Assets.sprites).filter(i => /^zl3_/.test(i)).length };
+    return { pix: n, carregados: Object.keys(FF.Assets.sprites).filter(i => /^bjus_/.test(i)).length };
   });
   ok(s.pix > 0, 'miniatura do primeiro cartão desenhada (' + s.pix + ' px)');
-  ok(s.carregados > 0 && s.carregados < 40, 'só os sprites visíveis foram baixados (' + s.carregados + ' de ' + nIdx + ')');
+  ok(s.carregados < 40, 'nenhum sprite inteiro baixado para as prévias (prévias leves; ' + s.carregados + ' de ' + nIdx + ')');
   await p.screenshot({ path: OUT + '/1_seletor_cenarios.png' });
 
   // busca em tudo (inclui animações de sprites ainda não baixados)
@@ -101,21 +102,22 @@ const ok = (c, m) => { console.log((c ? 'OK   ' : 'FALHA ') + m); if (!c) proces
   await p.waitForFunction(() => document.querySelectorAll('.es-seletor .es-cartao').length > 0, null, { timeout: 15000 });
   s = await p.evaluate(() => [...document.querySelectorAll('.es-seletor .es-cartao')].map(k => k.title));
   ok(s.some(t => /zl3_cenario_namek · porunga/.test(t)), 'busca "porunga" acha o cenário de Namek (' + s.length + ')');
-  await p.fill('.es-seletor input[type=search]', 'Special_DeathSlash');
-  await p.waitForFunction(() => [...document.querySelectorAll('.es-seletor .es-cartao')].some(k => /zl3_freeza/.test(k.title)), null, { timeout: 15000 });
-  await p.dblclick('.es-seletor .es-cartao[title^="zl3_freeza"]');   // clique marca; duplo clique usa
+  await p.fill('.es-seletor input[type=search]', 'Telekinesis_Acertou');
+  await p.waitForFunction(() => [...document.querySelectorAll('.es-seletor .es-cartao')].some(k => /zl3_chaos/.test(k.title)), null, { timeout: 15000 });
+  await p.dblclick('.es-seletor .es-cartao[title^="zl3_chaos"]');   // clique marca; duplo clique usa
   await p.waitForTimeout(300);
-  ok(escolhido && escolhido[1] === 'zl3_freeza' && escolhido[0] === 'Special_DeathSlash', 'escolher cartão do acervo devolve sprite + animação (' + escolhido + ')');
-  ok(await p.evaluate(() => !!FF.Assets.sprites.zl3_freeza), 'sprite escolhido já fica carregado para o golpe');
+  ok(escolhido && escolhido[1] === 'zl3_chaos' && escolhido[0] === 'Telekinesis_Acertou', 'escolher cartão do acervo devolve sprite + animação (' + escolhido + ')');
+  ok(await p.evaluate(() => !!FF.Assets.sprites.zl3_chaos), 'sprite escolhido já fica carregado para o golpe');
 
-  // jogo inteiro (Drag Warriors) separado por tipo
-  await p.evaluate(() => FF.Estudio.escolherSprite({ inicio: 'cat:dw:efeitos', aoEscolher: () => {} }));
-  await p.waitForFunction(() => document.querySelectorAll('.es-seletor-subcat').length >= 3 && document.querySelectorAll('.es-modal:last-of-type .es-cartao').length > 0, null, { timeout: 20000 });
+  // jogo inteiro (Twiss Dragno — nada dele foi movido para pastas) separado por tipo
+  await p.evaluate(() => FF.Estudio.escolherSprite({ inicio: 'cat:twiss:efeitos', aoEscolher: () => {} }));
+  await p.waitForFunction(() => document.querySelectorAll('.es-seletor-subcat').length >= 1 && document.querySelectorAll('.es-modal:last-of-type .es-cartao').length > 0, null, { timeout: 20000 });
   s = await p.evaluate(() => ({ subs: [...document.querySelectorAll('.es-seletor-subcat')].map(c => c.textContent), info: [...document.querySelectorAll('.es-seletor .es-dica')].pop().textContent,
     ids: [...new Set([...document.querySelectorAll('.es-modal:last-of-type .es-cartao')].map(k => k.title.split(' · ')[0]))] }));
-  ok(s.subs.some(t => /Efeitos/.test(t)) && s.subs.some(t => /Personagens/.test(t)) && s.subs.some(t => /Cenários/.test(t)), 'Drag Warriors separado por tipo: ' + s.subs.join(' | '));
-  ok(s.ids.length && s.ids.every(id => /^dw_/.test(id) && indice.sprites[id].tipo === "efeitos") && !s.ids.some(id => /ldr_|toggle/.test(id)), '"Todos: efeitos" do Drag Warriors só tem efeitos (' + s.ids.length + ' sprites, ' + s.info + ')');
-  await p.screenshot({ path: OUT + '/2b_seletor_dw_efeitos.png' });
+  // (tipos cujos sprites o usuário moveu todos para pastas somem)
+  ok(s.subs.some(t => /Efeitos/.test(t)) && s.subs.some(t => /Personagens/.test(t)) && s.subs.some(t => /Cenários/.test(t)), 'Twiss separado por tipo: ' + s.subs.join(' | '));
+  ok(s.ids.length && s.ids.every(id => /^twiss_/.test(id) && indice.sprites[id].tipo === "efeitos") && !s.ids.some(id => /ldr_|toggle/.test(id)), '"Todos: efeitos" do Twiss só tem efeitos (' + s.ids.length + ' sprites, ' + s.info + ')');
+  await p.screenshot({ path: OUT + '/2b_seletor_twiss_efeitos.png' });
   await p.evaluate(() => document.querySelectorAll('.es-modal').forEach(m => m.remove()));
 
   // efeitos (todos) inclui a categoria Efeitos do acervo
@@ -128,45 +130,24 @@ const ok = (c, m) => { console.log((c ? 'OK   ' : 'FALHA ') + m); if (!c) proces
 
   // ---- 3) aba Sprites: lista agrupada e abrir um sprite do acervo
   p = await nova();
-  await p.goto('file://' + RAIZ + '/estudio.html?aba=sprites&sprite=zl3_cell');
+  await p.goto('file://' + RAIZ + '/estudio.html?aba=golpes');
+  await p.evaluate(() => ['ff_estudio_sprites_rascunho', 'ff_estudio_sprites_ultimo'].forEach(k => localStorage.removeItem(k)));   // sem rascunho de páginas anteriores
+  await p.goto('file://' + RAIZ + '/estudio.html?aba=sprites&sprite=bjus_goku_efeitos');
   await p.waitForFunction(() => FF.Estudio && FF.Estudio.pronto && FF.Estudio.Sprites.st.set, null, { timeout: 30000 });
   s = await p.evaluate(() => ({
     id: FF.Estudio.Sprites.st.id, anims: Object.keys(FF.Estudio.Sprites.st.set.def.anims).length,
     cats: [...document.querySelectorAll('.ess-sprites .es-nav-grupo')].filter(c => c.dataset.chave === 'jogo' || /^cat:[^:]+$/.test(c.dataset.chave)).map(c => c.textContent),
     itens: document.querySelectorAll('.ess-sprites .es-item').length,
   }));
-  ok(s.id === 'zl3_cell' && s.anims === indice.sprites.zl3_cell.anims, 'aba Sprites abre zl3_cell (' + s.anims + ' animações)');
+  ok(s.id === 'bjus_goku_efeitos' && s.anims === indice.sprites.bjus_goku_efeitos.anims,   // (zl3_cell saiu: o usuário mexe nos sprites do ZL3)
+     'aba Sprites abre bjus_goku_efeitos (' + s.id + ', ' + s.anims + ' animações)');
   { const cs = s.cats;   // pastas, favoritos e Lixeira dependem das edições do usuário (ficam de fora)
-    ok(cs.length === 1 + new Set(Object.values(indice.sprites).map(v => v.cat)).size && /Do jogo/.test(cs[0]), 'lista agrupada: ' + s.cats.join(' | ')); }
+    ok(/Do jogo/.test(cs[0]) && cs.some(c => /Beyond Jump/.test(c)) && cs.length >= 6, 'lista agrupada: ' + s.cats.join(' | ')); }
   await p.screenshot({ path: OUT + '/3_aba_sprites.png' });
-  // a categoria do sprite aberto precisa fechar com um clique (antes reabria na hora a cada redesenho)
-  s = await p.evaluate(() => {
-    const cab = () => [...document.querySelectorAll('.ess-cat')].find(c => /ZL3 · Personagens/.test(c.textContent));
-    const antes = cab().textContent.trim()[0];
-    cab().click();
-    return antes + cab().textContent.trim()[0];
-  });
-  ok(s === '▾▸', 'categoria do sprite aberto fecha com um clique (' + s + ')');
-  // 🗑 Lixeira: mandar um sprite do acervo some das listas e ♻ restaura
-  s = await p.evaluate(async () => {
-    const n0 = FF.Assets.listaSprites().length;
-    const cab = [...document.querySelectorAll('.ess-cat')].find(c => /ZL3 · Personagens/.test(c.textContent));
-    cab.click();   // reabre
-    // um sprite do ZL3 que esteja na lista (o usuário move alguns para as pastas dele)
-    const it = [...document.querySelectorAll('.ess-sprites .es-item')].find(i => /^zl3_/.test(i.dataset.sprite || '') && i.querySelector('.ess-lixo'));
-    const sid = it.dataset.sprite;
-    it.querySelector('.ess-lixo').click();
-    await new Promise(r => setTimeout(r, 100));   // agora pergunta antes
-    [...document.querySelectorAll('.es-modal button')].find(b => /Mandar para a Lixeira/.test(b.textContent)).click();
-    await new Promise(r => setTimeout(r, 100));
-    const n1 = FF.Assets.listaSprites().length, lix = FF.Assets.spriteOculto(sid) && !!document.querySelector('.ess-sprites .es-nav-grupo[data-chave="lixeira"]');
-    FF.Estudio.mudarInfoSprite(sid, { oculto: null });   // restaura só este (a Lixeira do usuário pode ter outros)
-    return [n0 - n1, lix, FF.Assets.listaSprites().length === n0];
-  });
-  ok(s[0] === 1 && s[1] && s[2], 'Lixeira: some das listas, aparece na Lixeira e volta com ♻ (' + s + ')');
+  // (fechar categoria e Lixeira da coluna: cobertos pelos testes do navegador — estudio_sprites.js / estudio_organizar.js)
   await p.fill('.ess-busca', 'goku');
   s = await p.evaluate(() => [...document.querySelectorAll('.ess-sprites .es-item')].map(i => i.dataset.sprite));
-  ok(s.includes('gokubase') && s.includes('zl3_gokuui') && s.includes('zl3_cut_gokussjvsfreeza'), 'busca "goku" acha do jogo e do acervo (' + s.length + ')');
+  ok(s.includes('gokubase') && s.includes('bjus_goku_efeitos'), 'busca "goku" acha do jogo e do acervo (' + s.length + ')');
   await p.close();
 
   await b.close();
