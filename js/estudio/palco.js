@@ -21,9 +21,13 @@ FF.EstudioPalco = class {
     this.cfg = cfg;
     const ids = [cfg.atacante, cfg.alvo, ...(cfg.parceiros || []), ...(cfg.aliadosAlvo || [])].filter(Boolean);
     this.defs = {};
-    for (const id of new Set(ids)) {
+    // ⚡ todos os personagens e formas carregam juntos (antes: um de cada vez)
+    const carregados = await Promise.all([...new Set(ids)].map(async id => {
       const d = await FF.Assets.loadCharacter(id);
-      for (const f of Object.values(d.formas)) await FF.Assets.loadSprite(f.sprite).catch(() => null);
+      await Promise.all(Object.values(d.formas).map(f => FF.Assets.loadSprite(f.sprite).catch(() => null)));
+      return [id, d];
+    }));
+    for (const [id, d] of carregados) {
       // animações derivadas (igual ao FF.start)
       Object.values(d.formas).forEach(f => {
         const set = FF.Assets.sprites[f.sprite];

@@ -16,8 +16,10 @@ FF.Estudio = {
     const nav = document.getElementById('es-abas');
     const corpo = document.getElementById('es-corpo');
     FF.Audio.prepararLocais();
+    // ⚡ guarda código e imagens no aparelho (o mesmo service worker do jogo): da 2ª visita em diante abre sem baixar tudo de novo
+    if (/^https?:/.test(location.protocol) && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
     // sprites básicos (efeitos, cenário) antes de montar as abas
-    await Promise.all(['fx', 'fx_extra', 'stage_campo', 'hud_zl3', 'retratos'].map(id => FF.Assets.loadSprite(id).catch(() => null)));
+    await Promise.all(['fx', 'fx_extra', 'stage_campo', 'retratos'].map(id => FF.Assets.loadSprite(id).catch(() => null)));
     for (const a of this.abas) {
       const b = document.createElement('button');
       b.className = 'es-aba-bt';
@@ -703,6 +705,83 @@ FF.Estudio = {
     m.chave = chave;
     cv.title = f.anim + ' (' + a.frames.length + ' quadros)';
     this.miniatura(cv, f.set, f.anim, k, { max: 3 });
+  },
+
+  // ⚡ prévia leve (seletor de sprites): desenha o quadro do meio de uma animação baixando SÓ a imagem onde ele está
+  // (não o sprite inteiro, que no acervo pode ter várias imagens grandes) e guarda a prévia pronta no aparelho
+  // (IndexedDB) — da próxima vez aparece na hora, sem baixar nada. def = definição do sprite (sem imagens).
+  VER_PREVIA: 1,
+  _dbPrevias: null,
+  dbPrevias() {
+    if (this._dbPrevias) return this._dbPrevias;
+    this._dbPrevias = new Promise((ok) => {
+      try {
+        const r = indexedDB.open('ff_previas', 1);
+        r.onupgradeneeded = () => r.result.createObjectStore('p');
+        r.onsuccess = () => ok(r.result); r.onerror = () => ok(null);
+      } catch (e) { ok(null); }
+    });
+    return this._dbPrevias;
+  },
+  async lerPrevia(chave) {
+    const db = await this.dbPrevias(); if (!db) return null;
+    return new Promise((ok) => { try { const q = db.transaction('p').objectStore('p').get(chave); q.onsuccess = () => ok(q.result || null); q.onerror = () => ok(null); } catch (e) { ok(null); } });
+  },
+  async gravarPrevia(chave, blob) {
+    const db = await this.dbPrevias(); if (!db || !blob) return;
+    try { db.transaction('p', 'readwrite').objectStore('p').put(blob, chave); } catch (e) { /* sem espaço: segue sem guardar */ }
+  },
+  async previaLeve(cv, id, anim, def) {
+    const a = def && def.anims && def.anims[anim];
+    if (!a || !a.frames || !a.frames.length) return false;
+    const k = Math.floor(a.frames.length / 2), f = a.frames[k], atlas = def.atlases && def.atlases[f[0]];
+    if (!atlas) return false;
+    const chave = [this.VER_PREVIA, id, anim, cv.width, cv.height, atlas, f.slice(1, 5).join(',')].join('|');
+    const ctx = cv.getContext('2d');
+    const guardada = await this.lerPrevia(chave);
+    if (guardada) {
+      try { const bm = await createImageBitmap(guardada); ctx.clearRect(0, 0, cv.width, cv.height); ctx.drawImage(bm, 0, 0); return true; } catch (e) { /* refaz abaixo */ }
+    }
+    const img = await FF.Assets.loadImage(FF.urlAcervo ? FF.urlAcervo(atlas) : atlas);
+    let maxW = 1, maxH = 1;
+    a.frames.forEach(q => { maxW = Math.max(maxW, q[3]); maxH = Math.max(maxH, q[4]); });
+    const sc = Math.min((cv.width - 4) / maxW, (cv.height - 4) / maxH, 4);
+    ctx.imageSmoothingEnabled = false;
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    ctx.drawImage(img, f[1], f[2], f[3], f[4], (cv.width - f[3] * sc) / 2, (cv.height - f[4] * sc) / 2, f[3] * sc, f[4] * sc);
+    try { cv.toBlob(b => this.gravarPrevia(chave, b), 'image/png'); } catch (e) { /* file://: a imagem não pode ser lida de volta */ }
+    return true;
+  },
+
+  // prévia de um sprite/animação em qualquer lugar (coluna, Organizar): leve quando dá, senão o sprite inteiro
+  // anim = null → a primeira animação (que não foi apagada)
+  podePreviaLeve(id, anim) {
+    if (FF.Assets.sprites[id]) return false;
+    const m = (FF.Mods && FF.Mods.ler()[id]) || {};
+    if (anim && m[anim]) return false;
+    const inf = FF.Assets.infoSprite(id);
+    return !(inf.atlas && inf.atlas.length) && !inf.escala && !(FF.Elenco && FF.Elenco.ajustes[id]) && !((FF.Edicoes.dados().spritesNovos || {})[id]);
+  },
+  defSemImagem(id) {
+    const b = window.FF_BUNDLE && FF_BUNDLE['data/sprites/' + id + '.json'];
+    if (b) return Promise.resolve(b);
+    return FF.Assets.doAcervo(id) ? FF.Assets.defAcervo(id).catch(() => null) : Promise.resolve(null);
+  },
+  async previa(cv, id, anim) {
+    const primeira = (anims) => { const m = (FF.Mods && FF.Mods.ler()[id]) || {}; return Object.keys(anims).find(a => !(m[a] && m[a].apagada) && anims[a].frames && anims[a].frames.length) || Object.keys(anims)[0]; };
+    const s0 = FF.Assets.sprites[id];
+    if (s0) { const a = anim && s0.has(anim) ? anim : primeira(s0.def.anims); this.miniatura(cv, s0, a, Math.floor(((s0.anim(a) || {}).frames || []).length / 2)); return s0; }
+    if (this.podePreviaLeve(id, anim)) {
+      const d = await this.defSemImagem(id);
+      if (d && d.anims) {
+        const a = anim && d.anims[anim] ? anim : primeira(d.anims);
+        if (a && (!anim || this.podePreviaLeve(id, a)) && await this.previaLeve(cv, id, a, d).catch(() => false)) return true;
+      }
+    }
+    const s = await FF.Assets.loadSprite(id);
+    const a = anim && s.has(anim) ? anim : primeira(s.def.anims);
+    this.miniatura(cv, s, a, Math.floor(((s.anim(a) || {}).frames || []).length / 2));
+    return s;
   },
 
   // desenha um quadro centralizado num canvas (miniaturas)

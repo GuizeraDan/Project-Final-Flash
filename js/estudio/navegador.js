@@ -53,7 +53,7 @@ window.FF = window.FF || {};
       if (!en.isIntersecting) return;
       const p = pend.get(en.target); if (!p) return;
       pend.delete(en.target); obs.unobserve(en.target);
-      FF.Assets.loadSprite(p.id).then(s => { if (s) E.miniatura(en.target, s, Object.keys(s.def.anims)[0], 0); }).catch(() => {});
+      E.previa(en.target, p.id).catch(() => {});   // ⚡ leve: só a imagem do quadro (e guardada no aparelho)
     }), { root: caixa, rootMargin: '120px' });
     const mini = (id) => {
       const cv = document.createElement('canvas'); cv.width = 24; cv.height = 24; cv.className = 'es-nav-mini';

@@ -749,3 +749,6 @@ Cache do app: `finalflash-v47`.
 ### 2026-11-29 — Estúdio mais rápido nos menus
 - Gargalo: a coluna de pastas percorria a lista inteira da organização assada (~7 mil sprites) para cada pasta. Índice em cache. Seletor: carregamento em paralelo, cartões em levas, sem concat quadrático; nomes das animações do acervo baixados em segundo plano.
 - Antes → depois (CPU 4×): abrir o seletor 5 s → 1,6 s (1ª) e 0,4 s (seguintes); trocar de pasta ~3,7 s → ~0,5 s; aba Sprites 6 s → 1,2 s. No computador: seletor 1,2 s → 0,5 s, troca de pasta 0,8 → ~0,1 s, aba Sprites 1,3 → 0,3 s.
+
+### 2026-11-29 — Estúdio: prévias leves e cache no aparelho
+- Medido no site: o Estúdio levava ~14 s para ficar pronto (10 MB) e cada prévia do seletor baixava o sprite inteiro (16 prévias = 7,7 MB). Agora: a prévia baixa só a imagem do quadro e fica guardada no aparelho (IndexedDB); coluna e Organizar usam o mesmo; o Estúdio registra o service worker (segunda visita sem baixar de novo); palco carrega em paralelo; sem `hud_zl3` ao abrir.

@@ -2,7 +2,9 @@
 // - Código e dados (html, js, css, json): rede primeiro → sempre a versão mais nova quando há internet;
 //   sem internet, usa a cópia guardada.
 // - Imagens e sons: cache primeiro (rápido) e atualiza a cópia em segundo plano.
-const CACHE = 'finalflash-v50';
+const CACHE = 'finalflash-v51';
+const CACHE_ACERVO = 'finalflash-acervo';   // imagens/sons do acervo (outro repositório): guardadas ao usar, com limite
+const MAX_ACERVO = 900;
 const ESSENCIAIS = [
   './', 'index.html', 'estudio.html', 'manifest.webmanifest', 'versao.json',
   'css/style.css', 'css/estudio.css', 'css/estudio_sprites.css', 'css/estudio_personagens.css', 'data/bundle.js', 'data/acervo/indice.js',
@@ -31,7 +33,7 @@ self.addEventListener('install', (e) => {
 
 self.addEventListener('activate', (e) => {
   e.waitUntil((async () => {
-    for (const k of await caches.keys()) if (k !== CACHE) await caches.delete(k);
+    for (const k of await caches.keys()) if (k !== CACHE && k !== CACHE_ACERVO) await caches.delete(k);
     await self.clients.claim();
   })());
 });
@@ -56,8 +58,17 @@ async function redeParaCache(req) {
   }
 }
 
+// acervo cheio: tira os mais antigos (a ordem das chaves é a de entrada)
+let aparando = false;
+async function aparar(c) {
+  if (aparando) return; aparando = true;
+  try { const ks = await c.keys(); for (let i = 0; i < ks.length - MAX_ACERVO; i++) await c.delete(ks[i]); } catch (err) { /* segue */ }
+  aparando = false;
+}
 async function cacheParaRede(req, e) {
-  const c = await caches.open(CACHE);
+  const acervo = /\/(assets\/img\/acervo|assets\/audio\/acervo)\//.test(new URL(req.url).pathname);
+  const c = await caches.open(acervo ? CACHE_ACERVO : CACHE);
+  if (acervo) e.waitUntil(aparar(c));
   const guardado = await c.match(req);
   const rede = fetch(req).then(r => { if (r.ok && r.status === 200) c.put(req, r.clone()); return r; }).catch(() => null);
   if (guardado) { e.waitUntil(rede); return guardado; }

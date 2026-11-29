@@ -191,7 +191,7 @@
       if (!en.isIntersecting) return;
       const id = pend.get(en.target); if (!id) return;
       pend.delete(en.target); obs.unobserve(en.target);
-      FF.Assets.loadSprite(id).then(s => { if (s) E.miniatura(en.target, s, Object.keys(s.def.anims)[0], 0); }).catch(() => {});
+      E.previa(en.target, id).catch(() => {});   // ⚡ leve
     }), { root: grade, rootMargin: '200px' });
 
     // ---- capas das pastas (1º sprite/animação de dentro), só quando aparecem
@@ -200,7 +200,7 @@
       if (!en.isIntersecting) return;
       const v = pendCapa.get(en.target); if (!v) return;
       pendCapa.delete(en.target); obsCapa.unobserve(en.target);
-      FF.Assets.loadSprite(v.sprite).then(s => { if (s) E.miniatura(en.target, s, v.anim && s.has(v.anim) ? v.anim : Object.keys(s.def.anims)[0], 0); }).catch(() => {});
+      E.previa(en.target, v.sprite, v.anim).catch(() => {});   // ⚡ leve
     }), { root: pastasEl, rootMargin: '150px' });
     function capa(nome, tam) {
       const cv = document.createElement('canvas'); cv.width = tam; cv.height = tam; cv.className = 'es-org-capa';

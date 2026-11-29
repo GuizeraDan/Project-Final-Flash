@@ -186,14 +186,30 @@ window.FF = window.FF || {};
 
     // ---- miniaturas preguiçosas: só desenha (e baixa o sprite) quando aparece na tela
     const pendentes = new Map();
-    const desenharQuando = (el, id, fazer) => { pendentes.set(el, { id, fazer }); obs.observe(el); };
+    const desenharQuando = (el, id, fazer, leve) => { pendentes.set(el, { id, fazer, leve }); obs.observe(el); };
+    // prévia leve; se não der (sem definição, imagem que falhou), carrega o sprite inteiro como antes
+    const tentarLeve = async (p) => {
+      const L = p.leve;
+      const d = L.def || await defLeve(p.id).catch(() => null);
+      if (!d || !(await E.previaLeve(L.cv, p.id, L.a, d).catch(() => false))) return false;
+      L.inf.textContent = infoDef(d, L.a);
+      L.k.title = p.id + ' · ' + L.a + ' — ' + L.inf.textContent;
+      // passar o mouse anima: aí sim carrega o sprite inteiro (uma vez)
+      const animar = () => {
+        L.k.removeEventListener('mouseenter', animar);
+        FF.Assets.loadSprite(p.id).then(s => { if (!s || !L.k.isConnected) return; p.fazer(s); if (L.k.matches(':hover')) L.k.dispatchEvent(new Event('mouseenter')); }).catch(() => {});
+      };
+      L.k.addEventListener('mouseenter', animar);
+      return true;
+    };
     const obs = new IntersectionObserver((ents) => {
       ents.forEach(en => {
         if (!en.isIntersecting) return;
         const p = pendentes.get(en.target);
         obs.unobserve(en.target); pendentes.delete(en.target);
         if (!p) return;
-        FF.Assets.loadSprite(p.id).then(s => { if (s) p.fazer(s); })
+        (p.leve && podeLeve(p.id, p.leve.a) ? tentarLeve(p) : Promise.resolve(false))
+          .then(ok => ok || FF.Assets.loadSprite(p.id).then(s => { if (s) p.fazer(s); }))
           .catch(() => { if (en.target.isConnected) { pendentes.set(en.target, p); setTimeout(() => { if (en.target.isConnected) obs.observe(en.target); }, 3000); } });   // falhou: tenta de novo quando estiver na tela
       });
     }, { rootMargin: '150px' });
@@ -211,7 +227,34 @@ window.FF = window.FF || {};
       return fr.length + ' quadro' + (fr.length === 1 ? '' : 's') + ' · ' + dur + ' · ' + Math.round(w * esc) + '×' + Math.round(h * esc);
     };
     const carregar = (lista) => Promise.all(lista.map(id => FF.Assets.loadSprite(id).catch(() => null)));   // ⚡ todos juntos (antes: um de cada vez)
-    const itensJogo = (id) => { const s = FF.Assets.sprites[id]; return s ? Object.keys(s.def.anims).filter(a => !a.includes('#')).map(a => ({ id, a, s, n: s.anim(a).frames.length })) : []; };
+    // ⚡ sprites do jogo sem edições: a lista sai da definição que já está no bundle (sem baixar as imagens);
+    // a prévia de cada cartão baixa só a imagem que precisa (E.previaLeve)
+    const defBundle = (id) => (window.FF_BUNDLE && FF_BUNDLE['data/sprites/' + id + '.json']) || null;
+    const semEdicao = (id) => { const m = FF.Mods && FF.Mods.ler()[id]; if (m && Object.keys(m).length) return false; const inf = FF.Assets.infoSprite(id); return !(inf.atlas && inf.atlas.length) && !inf.escala && !(FF.Elenco && FF.Elenco.ajustes[id]) && !((FF.Edicoes.dados().spritesNovos || {})[id]); };
+    const precisaCarregar = (id) => !FF.Assets.sprites[id] && !(defBundle(id) && semEdicao(id));
+    const itensJogo = (id) => {
+      const s = FF.Assets.sprites[id];
+      if (s) return Object.keys(s.def.anims).filter(a => !a.includes('#')).map(a => ({ id, a, s, n: s.anim(a).frames.length }));
+      const d = defBundle(id);
+      return d ? Object.keys(d.anims).filter(a => !a.includes('#')).map(a => ({ id, a, s: null, def: d, n: d.anims[a].frames.length })) : [];
+    };
+    // a prévia leve vale se esta animação não foi editada (quadros mudados) e o sprite não ganhou imagens/escala extras
+    const podeLeve = (id, a) => {
+      if (FF.Assets.sprites[id]) return false;
+      const m = (FF.Mods && FF.Mods.ler()[id]) || {};
+      if (m[a]) return false;
+      const inf = FF.Assets.infoSprite(id);
+      return !(inf.atlas && inf.atlas.length) && !inf.escala && !(FF.Elenco && FF.Elenco.ajustes[id]) && !((FF.Edicoes.dados().spritesNovos || {})[id]);
+    };
+    const defLeve = (id) => defBundle(id) ? Promise.resolve(defBundle(id)) : FF.Assets.doAcervo(id) ? FF.Assets.defAcervo(id) : Promise.resolve(null);
+    const infoDef = (d, a) => {
+      const an = d.anims[a], fr = an.frames || [];
+      let w = 0, h = 0, t = 0;
+      fr.forEach(f => { w = Math.max(w, f[3] || 0); h = Math.max(h, f[4] || 0); t += f[7] || 1; });
+      const esc = d.escala || 1;
+      const dur = an.fps > 0 ? (t / an.fps).toFixed(t / an.fps < 10 ? 2 : 1).replace('.', ',') + ' s' + (an.loop ? ' 🔁' : '') : 'parado';
+      return fr.length + ' quadro' + (fr.length === 1 ? '' : 's') + ' · ' + dur + ' · ' + Math.round(w * esc) + '×' + Math.round(h * esc);
+    };
     const itensAcervo = (id, idx) => {
       const s = FF.Assets.sprites[id];
       if (s) return itensJogo(id);
@@ -268,7 +311,7 @@ window.FF = window.FF || {};
       const doJogo = lista.filter(id => !FF.Assets.doAcervo(id));
       const doAcervo = lista.filter(id => FF.Assets.doAcervo(id));
       if (doAcervo.length === 1) await FF.Assets.loadSprite(doAcervo[0]).catch(() => null);   // um sprite só: abre de vez
-      const [, idx] = await Promise.all([carregar(doJogo), doAcervo.length ? FF.Assets.animsAcervo() : {}]);
+      const [, idx] = await Promise.all([carregar(doJogo.filter(precisaCarregar)), doAcervo.length ? FF.Assets.animsAcervo() : {}]);
       if (g !== geracao) return;
       let itens = [];
       doJogo.forEach(id => { for (const x of itensJogo(id)) itens.push(x); });   // ⚡ push (concat recopiava tudo a cada sprite)
@@ -347,7 +390,7 @@ window.FF = window.FF || {};
           k.title = x.id + ' · ' + x.a + ' — ' + inf.textContent + (s.def.escala && s.def.escala !== 1 ? ' · escala ' + s.def.escala + '×' : '');
           if (FF.EstudioProps && FF.EstudioProps.animarNoMouse) FF.EstudioProps.animarNoMouse(k, cv, s, x.a);
         };
-        if (x.s) desenhar(x.s); else desenharQuando(k, x.id, desenhar);
+        if (x.s) desenhar(x.s); else desenharQuando(k, x.id, desenhar, { cv, a: x.a, inf, k, def: x.def });
         k.onclick = (ev) => alternar(x, idx, ev);   // clique marca/desmarca; Shift = intervalo
         k.addEventListener('dblclick', (ev) => { ev.preventDefault(); usar([{ id: x.id, a: x.a }]); });   // atalho: usa este na hora
         lote.appendChild(k);
@@ -412,7 +455,7 @@ window.FF = window.FF || {};
       if (fv) return fv === 'efeitos' || fv === 'explosoes';
       if (x.id === 'fx' || x.id === 'fx_extra') return true;
       if (UTIL.includes(x.id)) return false;
-      if (x.s.def.tipo === 'efeito') return true;
+      if ((x.s ? x.s.def : x.def || {}).tipo === 'efeito') return true;
       return !POSES.test(x.a) && /_/.test(x.a) && !/^(parado|dano|guarda|lancado|caido|avancar|recuar|teleporte)/i.test(x.a);
     }
     busca.oninput = () => render();
