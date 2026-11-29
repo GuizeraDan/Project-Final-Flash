@@ -44,7 +44,7 @@ FF.criarFavoritos = (secao, TIPOS, plural) => ({
   folha(nome) { const i = nome.lastIndexOf('/'); return i < 0 ? nome : nome.slice(i + 1); },
   paiDe(nome) { const i = nome.lastIndexOf('/'); return i < 0 ? '' : nome.slice(0, i); },
   nivel(nome) { return nome.split('/').length - 1; },
-  descendentes(nome) { return this.nomesPastas().filter(n => n.startsWith(nome + '/')); },
+  descendentes(nome) { const c = this._cacheP(); if (!c.desc) c.desc = new Map(); let d = c.desc.get(nome); if (!d) c.desc.set(nome, d = c.nomes.filter(n => n.startsWith(nome + '/'))); return d.slice(); },
   // árvore em ordem de exibição: [{nome, folha, nivel, temFilhas}] (pais que só existem pelo caminho também entram)
   arvorePastas() {
     const c = this._cacheP();
@@ -62,18 +62,25 @@ FF.criarFavoritos = (secao, TIPOS, plural) => ({
   },
   itensPasta(nome, comSub) {
     const nomes = comSub ? [nome].concat(this.descendentes(nome)) : [nome];
-    const l = [];
+    const l = [], vistos = new Set(), P = this.pastas(), T = this.todos();   // ⚡ Set no lugar de procurar na lista a cada item
     nomes.forEach(pn => {
-      (this.pastas()[pn] || []).forEach(k => { const i = k.indexOf('#'); const v = { sprite: i < 0 ? k : k.slice(0, i), anim: i < 0 ? null : k.slice(i + 1), tipo: this.todos()[k] || null, pasta: pn }; if (!l.some(x => x.sprite === v.sprite && x.anim === v.anim)) l.push(v); });
-      this.movidos(pn).forEach(id => { if (!l.some(v => v.sprite === id && !v.anim)) l.push({ sprite: id, anim: null, tipo: this.todos()[id] || null, movido: true, pasta: pn }); });
+      (P[pn] || []).forEach(k => { const i = k.indexOf('#'); const v = { sprite: i < 0 ? k : k.slice(0, i), anim: i < 0 ? null : k.slice(i + 1), tipo: T[k] || null, pasta: pn }; const ch = v.sprite + '#' + (v.anim || ''); if (!vistos.has(ch)) { vistos.add(ch); l.push(v); } });
+      this.movidos(pn).forEach(id => { const ch = id + '#'; if (!vistos.has(ch)) { vistos.add(ch); l.push({ sprite: id, anim: null, tipo: T[id] || null, movido: true, pasta: pn }); } });
     });
     return l;
   },
   // ---- sprites movidos para pastas (organizar o acervo) ----
+  // ⚡ índice pasta → sprites, refeito só quando as edições mudam (antes: a lista inteira de spritesInfo — ~7 mil
+  // depois da organização assada — era percorrida para CADA pasta, a cada vez que a coluna se desenhava)
   movidos(nome) {
     if (this.secao !== 'favoritos') return [];
     const info = (FF.Edicoes && FF.Edicoes.dados().spritesInfo) || {};
-    return Object.keys(info).filter(id => info[id] && info[id].pasta === nome && !info[id].oculto);
+    if (!this._mov || this._mov.info !== info) {
+      const idx = new Map();
+      for (const id in info) { const v = info[id]; if (v && v.pasta && !v.oculto) { let a = idx.get(v.pasta); if (!a) idx.set(v.pasta, a = []); a.push(id); } }
+      this._mov = { info, idx };
+    }
+    return (this._mov.idx.get(nome) || []).slice();
   },
   // pasta onde o sprite mora (só se a pasta ainda existe); null = no lugar original
   pastaDoSprite(id) {

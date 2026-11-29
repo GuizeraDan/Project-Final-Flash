@@ -56,6 +56,10 @@ FF.Estudio = {
     // tenta mandar o que ficou pendente de outra vez
     if (FF.Edicoes.conectado()) FF.Edicoes.enviar();
     this.pronto = true;
+    // ⚡ com o Estúdio já na tela e parado: baixa os nomes das animações do acervo (1,6 MB, usados pelo seletor de
+    // sprites e pela busca) — a primeira vez que o seletor abre não espera mais por eles
+    const ocioso = window.requestIdleCallback || ((fn) => setTimeout(fn, 1));
+    setTimeout(() => ocioso(() => FF.Assets.animsAcervo(), { timeout: 4000 }), 1500);
   },
 
   async abrir(id) {

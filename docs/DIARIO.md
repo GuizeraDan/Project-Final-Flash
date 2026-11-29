@@ -745,3 +745,7 @@ Cache do app: `finalflash-v47`.
 
 ### 2026-11-28 (noite) — Elenco da Batalha Livre desligado
 - A pedido (o teste já foi feito): `FF.Elenco.ATIVO = false`. A seleção mostra só os personagens do jogo, sem as abas dos pacotes; nada foi apagado. Para voltar: `ATIVO: true` em `js/core/elenco.js`.
+
+### 2026-11-29 — Estúdio mais rápido nos menus
+- Gargalo: a coluna de pastas percorria a lista inteira da organização assada (~7 mil sprites) para cada pasta. Índice em cache. Seletor: carregamento em paralelo, cartões em levas, sem concat quadrático; nomes das animações do acervo baixados em segundo plano.
+- Antes → depois (CPU 4×): abrir o seletor 5 s → 1,6 s (1ª) e 0,4 s (seguintes); trocar de pasta ~3,7 s → ~0,5 s; aba Sprites 6 s → 1,2 s. No computador: seletor 1,2 s → 0,5 s, troca de pasta 0,8 → ~0,1 s, aba Sprites 1,3 → 0,3 s.

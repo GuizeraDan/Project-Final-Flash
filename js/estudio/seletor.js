@@ -210,12 +210,12 @@ window.FF = window.FF || {};
       const dur = an.fps > 0 ? (t / an.fps).toFixed(t / an.fps < 10 ? 2 : 1).replace('.', ',') + ' s' + (an.loop ? ' 🔁' : '') : 'parado';
       return fr.length + ' quadro' + (fr.length === 1 ? '' : 's') + ' · ' + dur + ' · ' + Math.round(w * esc) + '×' + Math.round(h * esc);
     };
-    const carregar = async (lista) => { for (const id of lista) await FF.Assets.loadSprite(id).catch(() => null); };
+    const carregar = (lista) => Promise.all(lista.map(id => FF.Assets.loadSprite(id).catch(() => null)));   // ⚡ todos juntos (antes: um de cada vez)
     const itensJogo = (id) => { const s = FF.Assets.sprites[id]; return s ? Object.keys(s.def.anims).filter(a => !a.includes('#')).map(a => ({ id, a, s, n: s.anim(a).frames.length })) : []; };
     const itensAcervo = (id, idx) => {
       const s = FF.Assets.sprites[id];
       if (s) return itensJogo(id);
-      const apag = (FF.Mods && FF.Mods.ler()[id]) || {};
+      const apag = ((FF.Mods && FF.Mods.ler()) || {})[id] || {};
       return Object.entries(idx[id] || {}).filter(([a]) => !(apag[a] && apag[a].apagada)).map(([a, n]) => ({ id, a, s: null, n }));
     };
 
@@ -271,9 +271,9 @@ window.FF = window.FF || {};
       const [, idx] = await Promise.all([carregar(doJogo), doAcervo.length ? FF.Assets.animsAcervo() : {}]);
       if (g !== geracao) return;
       let itens = [];
-      doJogo.forEach(id => { itens = itens.concat(itensJogo(id)); });
+      doJogo.forEach(id => { for (const x of itensJogo(id)) itens.push(x); });   // ⚡ push (concat recopiava tudo a cada sprite)
       if (fonte === 'efeitos' && !f) itens = itens.filter(x => ehEfeito(x));
-      doAcervo.forEach(id => { itens = itens.concat(itensAcervo(id, idx)); });
+      doAcervo.forEach(id => { for (const x of itensAcervo(id, idx)) itens.push(x); });
       if (favs) {
         // pasta com o sprite inteiro: as animações que foram MOVIDAS para outra pasta (fora desta e das subpastas)
         // não aparecem aqui (🗂 Organizar → mover animações; opção A combinada com o usuário)
@@ -308,11 +308,12 @@ window.FF = window.FF || {};
       visiveis = itens.slice(0, 400); ultimoMarcado = -1;
       const inicioGrupo = new Map();
       if (grupos) { let k = 0; grupos.forEach(g => { inicioGrupo.set(k, g); k += g.itens.length; }); }
-      visiveis.forEach((x, idx) => {
+      let lote = grade;
+      const criarCartao = (x, idx) => {
         if (inicioGrupo.has(idx)) {   // título da subpasta, ocupando a linha inteira da grade
           const g = inicioGrupo.get(idx), raiz = fonte.slice(6);
           const t = E.el('div', 'es-grade-grupo', '📁 ' + (g.nome === raiz ? 'Soltos na pasta' : g.nome.slice(raiz.length + 1).replace(/\//g, ' › ')) + ' (' + g.itens.length + ')');
-          grade.appendChild(t);
+          lote.appendChild(t);
         }
         const sel = o.atual && x.a === o.atual.anim && (!o.atual.sprite || o.atual.sprite === x.id);
         const k = E.el('div', 'es-cartao' + (sel ? ' sel' : ''));
@@ -349,8 +350,20 @@ window.FF = window.FF || {};
         if (x.s) desenhar(x.s); else desenharQuando(k, x.id, desenhar);
         k.onclick = (ev) => alternar(x, idx, ev);   // clique marca/desmarca; Shift = intervalo
         k.addEventListener('dblclick', (ev) => { ev.preventDefault(); usar([{ id: x.id, a: x.a }]); });   // atalho: usa este na hora
-        grade.appendChild(k);
-      });
+        lote.appendChild(k);
+      };
+      // ⚡ em levas: os primeiros cartões aparecem na hora, o resto entra nos quadros seguintes (a tela não trava)
+      const LEVA = 48;
+      const montarLeva = (ini) => {
+        if (g !== geracao) return;
+        lote = document.createDocumentFragment();
+        for (let k = ini; k < Math.min(visiveis.length, ini + LEVA); k++) criarCartao(visiveis[k], k);
+        grade.appendChild(lote); lote = grade;
+        pintarMarcas();
+        if (ini + LEVA < visiveis.length) requestAnimationFrame(() => montarLeva(ini + LEVA));
+        else if (sel0) { const s = grade.querySelector('.es-cartao.sel'); if (s) s.scrollIntoView({ block: 'center' }); sel0 = false; }
+      };
+      montarLeva(0);
       // pasta com itens de sprites que estão na Lixeira: avisa e deixa restaurar dali mesmo
       if (favs && /^pasta:/.test(fonte) && FF.Favoritos) {
         const todosDaPasta = FF.Favoritos.itensPasta(fonte.slice(6), true);
@@ -368,7 +381,6 @@ window.FF = window.FF || {};
       }
       if (!itens.length && !grade.querySelector('.es-grade-lixo')) grade.innerHTML = '<p class="es-vazio">Nada encontrado.</p>';
       pintarMarcas();
-      if (sel0) { const s = grade.querySelector('.es-cartao.sel'); if (s) s.scrollIntoView({ block: 'center' }); sel0 = false; }
     };
     let sel0 = true;
     // 🗑 Lixeira: sprites e animações excluídos, com "Restaurar"
