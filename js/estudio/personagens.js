@@ -687,6 +687,36 @@
     },
 
     // ---------- IA ----------
+    // 🤖 simulador (014): numa situação (vida, ki, forma), quais regras valem, a chance de cada uma e por que as outras não
+    simularIA(d, disp) {
+      const g = E().grupo('🤖 Simular a escolha', true);
+      const st = this._simIA = this._simIA || { hp: 100, ki: 100, forma: d.formaInicial || Object.keys(d.formas || {})[0] };
+      const saida = E().el('div', 'ep-ia-sim');
+      const calc = () => {
+        saida.innerHTML = '';
+        const form = Object.assign({}, (d.formas || {})[st.forma] || {});
+        const kiMax = (d.atributos && d.atributos.ki) || 100;
+        const actor = { def: Object.assign({}, d, { golpes: disp }), form, formId: st.forma, nome: d.nome, hp: st.hp, hpMax: 100, ki: st.ki * kiMax / 100, kiMax, buffs: [], rage: 0, impulso: 0, stat: () => 50, temBuff: () => false };
+        let av;
+        try { av = FF.AI.avaliar(actor); } catch (e) { saida.textContent = 'Não deu para simular: ' + e.message; return; }
+        const ok = av.filter(a => !a.motivo), tot = ok.reduce((s, a) => s + a.peso, 0);
+        const tb = document.createElement('table'); tb.className = 'ep-ia';
+        tb.innerHTML = '<thead><tr><th>Golpe</th><th>Peso</th><th>Chance</th><th>Por quê</th></tr></thead>';
+        av.forEach(a => {
+          const tr = document.createElement('tr'); if (a.motivo) tr.style.opacity = 0.55;
+          [((disp[a.golpe] || {}).nome || a.golpe), String(a.peso), a.motivo ? '—' : Math.round(100 * a.peso / tot) + '%', a.motivo || '✓ elegível'].forEach(t => { const td = document.createElement('td'); td.textContent = t; tr.appendChild(td); });
+          tb.appendChild(tr);
+        });
+        saida.appendChild(tb);
+        if (!ok.length) { let r = null; try { r = FF.AI.reserva(actor); } catch (e) { /* nada */ } saida.appendChild(E().el('p', 'es-dica', 'Nenhuma regra serve: usa a reserva ' + (r ? '"' + ((disp[r] || {}).nome || r) + '"' : '— nenhuma (espera a vez)') + '.')); }
+      };
+      g.appendChild(E().campo('select', 'Forma', st.forma, (v) => { st.forma = v; calc(); }, { lista: Object.keys(d.formas || {}).map(k => [k, (d.formas[k].nome || k)]) }));
+      g.appendChild(E().campo('numero', 'Vida (%)', st.hp, (v) => { st.hp = Math.max(1, Math.min(100, +v || 1)); calc(); }, { min: 1, max: 100, passo: 5 }));
+      g.appendChild(E().campo('numero', 'Ki (%)', st.ki, (v) => { st.ki = Math.max(0, Math.min(100, +v || 0)); calc(); }, { min: 0, max: 100, passo: 5 }));
+      g.appendChild(saida);
+      calc();
+      return g;
+    },
     pIA() {
       const d = this.doc;
       const disp = this.golpesDisp(true);
@@ -720,17 +750,19 @@
         g.appendChild(E().botao('＋ Regra', () => { d.ia.push({ golpe: Object.keys(disp)[0], peso: 3 }); this.mudar('Nova regra'); this.renderPainel(); }));
         // chance de cada golpe (sem condições)
         const sup = (r) => !!(disp[r.golpe] || {}).supremo;
-        const base = d.ia.filter(r => !r.hpAbaixo && !r.kiAbaixo && !sup(r));
-        const tot = base.reduce((s, r) => s + (r.peso || 1), 0);
+        const pesoDe = (r) => FF.AI.peso(r);   // 0 = desativada (antes "peso || 1" contava a regra com peso 0)
+        const base = d.ia.filter(r => !r.hpAbaixo && !r.kiAbaixo && !sup(r) && pesoDe(r) > 0);
+        const tot = base.reduce((s, r) => s + pesoDe(r), 0);
         const sups = d.ia.filter(sup);
         if (sups.length) g.appendChild(E().el('p', 'es-dica', '⚡ ' + sups.map(r => (disp[r.golpe] || {}).nome || r.golpe).join(', ') + ': supremo — o computador só usa quando a barra de Fúria (Rage) enche; o peso não vale para ele.'));
         if (tot) {
           const p = E().el('p', 'es-dica');
-          p.textContent = 'Chance (sem condições, ki sobrando): ' + base.map(r => ((disp[r.golpe] || {}).nome || r.golpe) + ' ' + Math.round(100 * (r.peso || 1) / tot) + '%').join(' · ');
+          p.textContent = 'Chance (sem condições, ki sobrando): ' + base.map(r => ((disp[r.golpe] || {}).nome || r.golpe) + ' ' + Math.round(100 * pesoDe(r) / tot) + '%').join(' · ');
           g.appendChild(p);
         }
       }
       this.painel.appendChild(g);
+      this.painel.appendChild(this.simularIA(d, disp));
       const gj = E().grupo('JSON da IA', false);
       gj.appendChild(E().campo('json', 'ia', d.ia || null, (v) => {
         if (v != null && !Array.isArray(v)) return E().aviso('A IA é uma lista: [{"golpe": "combo", "peso": 5}]', 'erro');

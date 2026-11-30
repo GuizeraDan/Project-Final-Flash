@@ -213,7 +213,9 @@
       } else {
         for (let k = 0; k < cols * lin; k++) lidos.push({ img: I.recortar(img, { x: (k % cols) * g.W, y: Math.floor(k / cols) * g.H, w: g.W, h: g.H }) });
         // células vazias no fim (folha com espaço sobrando) saem
-        while (lidos.length > 1 && vazia(lidos[lidos.length - 1].img)) lidos.pop();
+        // 062: um quadro transparente de propósito (piscar/sumir) no fim fica — o anim.json/tEXt diz quantos quadros a animação tem
+        const minimo = m && Array.isArray(m.quadros) ? m.quadros.length : (m && m.n) || 1;
+        while (lidos.length > Math.max(1, minimo) && vazia(lidos[lidos.length - 1].img)) lidos.pop();
       }
     } else {
       dec.itens.forEach(it => it.quadros.forEach(q => lidos.push({ img: I.deCanvas(q.canvas), atraso: dec.tipo === 'animacao' ? q.atraso : undefined })));

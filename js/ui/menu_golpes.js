@@ -58,6 +58,14 @@ FF.MenuGolpes = {
         bz.onclick = () => done('__ataquez');
         box.appendChild(bz);
       }
+      // 🔁 Treinamento (083): repete o último golpe (e o Impulso) do herói com um toque ou a tecla R
+      const ult = battle && battle.treino && hero.ultimoGolpe && info.find(x => x.id === hero.ultimoGolpe.id && x.pode);
+      if (ult) {
+        const br = document.createElement('button'); br.className = 'mg-repetir'; br.textContent = '🔁 Repetir: ' + ult.m.nome + ' (R)';
+        br.onclick = () => { boost = Math.min(hero.ultimoGolpe.boost || 0, maxB()); done(ult.id); };
+        box.appendChild(br);
+        opts._repetir = br;
+      }
       const imp = document.createElement('div'); imp.className = 'mg-imp';
       if (mini) box.appendChild(imp);
       const desenharImp = () => {
@@ -68,6 +76,10 @@ FF.MenuGolpes = {
         const orbs = document.createElement('div'); orbs.className = 'mg-imp-orbs';
         for (let i = 0; i < 5; i++) { const o = document.createElement('i'); o.className = i < boost ? 'usar' : i < (hero.impulso || 0) ? 'tem' : ''; orbs.appendChild(o); }
         const t = document.createElement('span'); t.className = 'mg-imp-txt'; t.textContent = boost ? 'IMPULSO ×' + (boost + 1) : 'IMPULSO';
+        // efeito real (mesmas regras do motor: +25% de dano por nível, +1 escudo na fraqueza, efeitos maiores; não ganha Impulso no turno)
+        t.title = boost ? '+' + (25 * boost) + '% de dano · tira ' + (1 + boost) + ' escudo(s) se acertar a fraqueza · efeitos maiores · não ganha Impulso neste turno'
+          : 'Q/E: gaste Impulso para +25% de dano por nível e +1 escudo na fraqueza';
+        if (boost) { const ef = document.createElement('small'); ef.className = 'mg-imp-ef'; ef.textContent = '+' + (25 * boost) + '% dano · ' + (1 + boost) + ' escudo' + (boost ? 's' : ''); t.appendChild(document.createElement('br')); t.appendChild(ef); }
         imp.append(t, menos, orbs, mais);
         menos.disabled = boost <= 0; mais.disabled = boost >= maxB();
       };
@@ -86,10 +98,10 @@ FF.MenuGolpes = {
 
       const doCat = () => info.filter(x => x.cat === cat);
       // Minimalista: a lista de golpes só aparece com o mouse na esfera (ou pelo teclado)
-      let fecharT = null;
+      let fecharT = null, porHover = false, fixo = false;   // fixo = aberto por clique/toque: tirar o mouse não fecha
       let renderCat = null;
       const abrir = () => { const ja = box.classList.contains('mg-aberto'); if (!ja) box.classList.add('mg-aberto'); if (!ja || renderCat !== cat) render(); };
-      const fechar = () => { box.classList.remove('mg-aberto'); desc.innerHTML = ''; };
+      const fechar = () => { box.classList.remove('mg-aberto'); desc.innerHTML = ''; porHover = false; fixo = false; };
       const CATS = mini ? this.CATS.concat([{ id: 'ki', nome: 'Ki', ic: '✦' }]) : this.CATS;
       const botoesCat = CATS.map(c => {
         const b = document.createElement('button');
@@ -102,16 +114,17 @@ FF.MenuGolpes = {
           // círculo do Ki: um toque já carrega
           if (c.id === 'ki') { const x = info.find(y => y.cat === 'ki'); if (x.pode) return done(x.id); }
           // toque (celular) ou clique: abre / fecha a lista da esfera
-          if (mini && cat === c.id && box.classList.contains('mg-aberto')) { fechar(); return; }
-          cat = c.id; sel = 0; FF.Audio.play('tap_sound', 0.5); if (mini) abrir(); render();
+          // o 1º clique numa esfera que o mouse acabou de abrir FIXA a lista (antes fechava); o 2º fecha
+          if (mini && cat === c.id && box.classList.contains('mg-aberto')) { if (porHover && !fixo) { fixo = true; porHover = false; clearTimeout(fecharT); return; } fechar(); return; }
+          cat = c.id; sel = 0; FF.Audio.play('tap_sound', 0.5); if (mini) { abrir(); fixo = true; porHover = false; } render();
         };
         if (mini) {   // cada círculo num "encaixe": as pílulas dos golpes abrem em cima do escolhido
           const slot = document.createElement('div'); slot.className = 'mg-slot'; slot.appendChild(b);
           if (!n) slot.hidden = true;
           // passar o mouse abre os golpes da esfera; tirar o mouse (da esfera e da lista) minimiza
           if (c.id !== 'ki') {
-            slot.addEventListener('mouseenter', () => { if (!n) return; clearTimeout(fecharT); if (cat !== c.id) { cat = c.id; sel = 0; FF.Audio.play('tap_sound', 0.35); } abrir(); });
-            slot.addEventListener('mouseleave', () => { clearTimeout(fecharT); fecharT = setTimeout(fechar, 280); });
+            slot.addEventListener('mouseenter', () => { if (!n) return; clearTimeout(fecharT); const ja = box.classList.contains('mg-aberto'); if (cat !== c.id) { cat = c.id; sel = 0; fixo = false; FF.Audio.play('tap_sound', 0.35); } if (!ja || !fixo) porHover = true; abrir(); });
+            slot.addEventListener('mouseleave', () => { clearTimeout(fecharT); if (!fixo) fecharT = setTimeout(fechar, 280); });
           }
           cats.appendChild(slot);
           return { c, b, slot };
@@ -127,7 +140,7 @@ FF.MenuGolpes = {
         const d = document.createElement('span'); d.textContent = ' ' + (x.m.descricao || '');
         desc.append(t, d);
         const mot = UI.motivo(hero, x.m);
-        if (mot) { const e = document.createElement('em'); e.textContent = ' ' + mot; desc.appendChild(e); }
+        if (mot) { const e = document.createElement('em'); e.className = 'mg-motivo'; e.textContent = ' 🚫 ' + mot; desc.appendChild(e); }
       };
 
       const render = () => {
@@ -141,7 +154,9 @@ FF.MenuGolpes = {
           b.innerHTML = '<span class="mg-ic">' + UI.icone(x.m) + '</span><span class="mg-nome"></span>' + (x.m.custoKi ? '<span class="mg-ki">' + x.m.custoKi + '</span>' : '');
           b.querySelector('.mg-nome').textContent = x.m.nome + (mini && boost && k === sel ? ' ×' + (boost + 1) : '');
           b.onmouseenter = () => { sel = k; marcar(); };
-          b.onclick = () => { sel = k; marcar(); if (x.pode) done(x.id); else FF.Audio.play('tap_sound', 0.3); };
+          b.onfocus = () => { sel = k; marcar(); };   // teclado/controle também mostra o motivo
+          // bloqueado: o toque mostra por que (no celular não existe "passar o mouse")
+          b.onclick = () => { sel = k; marcar(); if (x.pode) done(x.id); else { FF.Audio.play('tap_sound', 0.3); const em = desc.querySelector('.mg-motivo'); if (em) { em.classList.remove('pisca'); void em.offsetWidth; em.classList.add('pisca'); } } };
           lista.appendChild(b);
         });
         if (mini) { const o = botoesCat.find(o => o.c.id === cat); if (o) o.slot.appendChild(lista); }
@@ -174,6 +189,7 @@ FF.MenuGolpes = {
         else if (mvC) { e.preventDefault(); trocarCat(mvC); }
         else if (e.code === 'Enter' && mini && !box.classList.contains('mg-aberto')) { e.preventDefault(); abrir(); }
         else if (e.code === 'Enter') { e.preventDefault(); const x = l[sel]; if (x && x.pode) done(x.id); }
+        else if (e.code === 'KeyR' && opts._repetir) { e.preventDefault(); opts._repetir.click(); }
         else if (mini && (e.code === 'KeyE' || e.code === 'NumpadAdd' || e.code === 'Equal')) { e.preventDefault(); mudarBoost(1); }
         else if (mini && (e.code === 'KeyQ' || e.code === 'NumpadSubtract' || e.code === 'Minus')) { e.preventDefault(); mudarBoost(-1); }
         else if (mini && opts.ataqueZ && e.code === 'KeyZ') { e.preventDefault(); done('__ataquez'); }
@@ -183,6 +199,7 @@ FF.MenuGolpes = {
       const done = (id) => {
         hero.impulsoPlan = id === '__voltar' || id === '__ataquez' ? 0 : boost;
         hero.impulsoMostra = 0;
+        if (id && id.indexOf('__') !== 0) hero.ultimoGolpe = { id, boost };   // 🔁 Repetir (Treinamento)
         clearTimeout(fecharT);
         window.removeEventListener('keydown', key, true);
         box.classList.remove('open');

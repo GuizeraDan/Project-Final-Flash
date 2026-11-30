@@ -471,7 +471,15 @@
       grade.innerHTML = '';
       const tot = (porCat[st.cat] || []).length;
       info.textContent = lista.length + ' sprite(s)' + (st.semPasta ? ' sem pasta' : '') + ' de ' + tot + ' em "' + (NOME_CAT[st.cat] || st.cat) + '"' + (lista.length > st.limite ? ' · mostrando ' + st.limite : '');
-      if (!lista.length) grade.appendChild(E.el('p', 'es-vazio', st.semPasta ? '✔ Tudo daqui já está em pastas.' : 'Nenhum sprite.'));
+      // 043: estado vazio explica o porquê e oferece mostrar os que estão em pastas (antes parecia uma categoria vazia)
+      if (!lista.length) {
+        const v = E.el('div', 'es-vazio');
+        if (st.semPasta && tot) {
+          v.appendChild(E.el('p', null, '✔ Os ' + tot + ' sprite(s) de "' + (NOME_CAT[st.cat] || st.cat) + '" já estão em pastas.'));
+          v.appendChild(E.botao('Mostrar os ' + tot, () => { st.semPasta = false; E.rascunho.gravar('org_sem_pasta', false); const ci = chkSem.querySelector('input'); if (ci) ci.checked = false; st.limite = LIMITE; tudo(); }, 'Desliga "Só sem pasta"'));
+        } else v.appendChild(E.el('p', null, st.busca ? 'Nenhum sprite com "' + st.busca + '" aqui.' : 'Nenhum sprite nesta categoria.'));
+        grade.appendChild(v);
+      }
       lista.slice(0, st.limite).forEach(id => grade.appendChild(cartao(id)));
       if (lista.length > st.limite) grade.appendChild(E.botao('Mostrar mais ' + Math.min(LIMITE, lista.length - st.limite), () => { st.limite += LIMITE; renderGrade(); }, null, 'es-org-mais'));
       pintar();

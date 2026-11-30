@@ -495,7 +495,13 @@ FF.EstudioProps = {
     const a = E.grupo('⚔ Golpe');
     a.appendChild(txt(g, 'nome', 'Nome'));
     a.appendChild(E.campo('area', 'Descrição', g.descricao, (v) => { if (v) g.descricao = v; else delete g.descricao; host.mudou('Descrição'); }, { linhas: 2 }));
-    a.appendChild(sel(g, 'tipo', 'Tipo', [['', 'automático'], ['corpo', '👊 corpo a corpo'], ['energia', '🔥 energia'], ['suporte', '✨ suporte'], ['transformacao', '⚡ transformação']], 'Ícone no menu', ''));
+    {
+      // afinidade explícita (fraqueza/escudo) separada da coreografia: sem valor, mostra o tipo inferido do roteiro
+      const inf = FF.Battle.tipoGolpe(Object.assign({}, g, { tipo: null, roteiro: [{ linha: host.doc.linha }] }));
+      const nInf = { corpo: '👊 corpo', energia: '🔥 energia' }[inf] || 'nenhuma (não tira escudo)';
+      a.appendChild(sel(g, 'tipo', 'Afinidade', [['', 'Automática — agora: ' + nInf], ['corpo', '👊 Corpo (fixa)'], ['energia', '🔥 Energia (fixa)'], ['suporte', '✨ Suporte'], ['transformacao', '⚡ Transformação']],
+        'Decide fraqueza e escudo (e o ícone do menu). "Automática" é inferida do roteiro: projétil/raio = Energia, avanço = Corpo. Fixe aqui para que mexer na coreografia não mude a regra de combate.', ''));
+    }
     a.appendChild(num(g, 'custoKi', 'Custo de ki', null, { min: 0, passo: 1 }));
     a.appendChild(num(g, 'poder', 'Poder', 'Multiplicador de dano (ex.: 1.7 sequência, 3 Kamehameha)', { passo: 0.1, min: 0 }));
     a.appendChild(chk(g, 'supremo', 'Supremo (Fúria cheia)'));
@@ -508,6 +514,7 @@ FF.EstudioProps = {
     }
     a.appendChild(E.campo('check', 'Anunciar o nome', g.anuncio !== false, (v) => { if (v) delete g.anuncio; else g.anuncio = false; host.mudou('Anúncio'); }));
     box.appendChild(a);
+    if (FF.EstudioFicha) { box.appendChild(FF.EstudioFicha.grupo(g, host)); box.appendChild(FF.EstudioFicha.diagnostico(g, host)); }
     // 🪪 cartão de ataque: arte própria deste golpe (sem ela: a da forma / do personagem / a do Z Legends 3)
     if (FF.EstudioArte && FF.Cartao) {
       const k = E.grupo('🪪 Cartão de ataque', !!g.arte);

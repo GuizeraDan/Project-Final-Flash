@@ -795,3 +795,13 @@ Cache do app: `finalflash-v47`.
 
 ### 2026-11-30 (noite) — Ponto de restauração
 - Branch `restauracao-2026-11-30` (commit 650b8b88) no Project-Final-Flash e no Final-Flash-Acervo-2, antes da leva de melhorias que o usuário vai mandar. Para voltar: `git checkout restauracao-2026-11-30 -- .` (ou reset do main para ela), tomando cuidado com o `data/edicoes.js` (edições feitas depois pelo Estúdio).
+
+## 30/11/2026 — 112 melhorias (1ª rodada)
+- Ponto de restauração: branch `restauracao-2026-11-30` (aqui e no Final-Flash-Acervo-2).
+- Situação item a item em `docs/MELHORIAS_112.md` (✅ 28 · 🟡 12 · ⏳ 43 · 📝 29).
+- **Motor:** IA com peso 0 = desativada, reserva válida, log do sorteio (`FF.AI.historico`, `FF.AI.explicar`); plano inválido substituído pela causa real (`Battle.causaInvalida`), sem gastar Impulso; guarda perfeita antes da quebra de escudo; poder/fração 0 = sem dano; toque de guarda/crítico com tolerância de 60 ms e bloqueio de 150 ms, registrado em `b.tentativas`; eventos em `b.eventos` (`Battle.registrar`); `FF.Input.onAction` devolve remover; afinidade inferida não vira Corpo só por ter movimento.
+- **Jogo:** clique na esfera de Ataques fixa a lista; motivo do bloqueio no toque/foco; intenção escrita do inimigo; Impulso mostra o efeito real; linha "próx." com a ordem da rodada seguinte; Voltar limpa o plano; Opções: Clarão e Tremor separados.
+- **Treinamento:** toques em ms, 🔁 Repetir (R), golpe fixo da CPU, "por que a CPU escolheu isso".
+- **Estúdio:** campo Afinidade, 📋 Ficha do golpe, 🩺 Diagnóstico (`js/estudio/ficha.js`), 🤖 Simular a escolha da IA (Personagens → IA), zoom na seleção, rótulo de clipe sem invadir o vizinho, estado vazio do Organizar, PNG com último quadro transparente.
+- Testes novos: `tools/testes/melhorias_112.js`, `tools/testes/menu_treino.js`.
+- Falta: editor de pixels (052–061), itens ⏳ do Estúdio (029, 033–042, 044–051), replays (069), A/B de golpe (086), revisar o time (100), simular rodada (106).

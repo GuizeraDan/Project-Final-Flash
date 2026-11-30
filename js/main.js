@@ -208,6 +208,21 @@ FF.UI = {
   },
 };
 
+// 027 · CONFORTO: clarão e tremor da tela ajustados separados (Opções; FF.Save "flashPct"/"tremorPct", 0–100%).
+// Com o tremor baixo o impacto continua no hitstop/som/faísca; com o clarão baixo a quebra continua com o selo e o som.
+FF.Conforto = {
+  pct(k) { const v = FF.Save && FF.Save.get && FF.Save.get()[k]; return v == null || isNaN(+v) ? 1 : Math.max(0, Math.min(1, +v / 100)); },
+  flash() { return this.pct('flashPct'); },
+  tremor() { return this.pct('tremorPct'); },
+  ligar() {
+    [['#flash-pct', 'flashPct'], ['#tremor-pct', 'tremorPct']].forEach(([sel, k]) => {
+      const el = document.querySelector(sel); if (!el) return;
+      el.value = Math.round(this.pct(k) * 100);
+      el.oninput = () => { if (FF.Save) FF.Save.set({ [k]: +el.value }); if (k === 'tremorPct' && FF.battle) FF.battle.shake(9); if (k === 'flashPct' && FF.battle) FF.battle.flash(0.6); };
+    });
+  },
+};
+
 // ⚡ QUALIDADE (Opções e pausa; FF.Save "qualidade"): alta = resolução da tela (até 2×) · leve = 1× (bem menos
 // pixels por quadro) · auto = começa na alta e, se a luta ficar abaixo de ~45 quadros/s por uns segundos, passa para 1×
 FF.Qualidade = {
@@ -234,7 +249,7 @@ FF.Qualidade = {
     if (this._lentos >= 3) { this.rebaixada = true; FF.aplicarResolucao(); console.log('[FF] qualidade automática: resolução 1× (aparelho lento)'); }
   },
 };
-if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded', () => FF.Qualidade.ligar());
+if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded', () => { FF.Qualidade.ligar(); FF.Conforto.ligar(); });
 
 // Ajusta a largura lógica do jogo à proporção da tela (celulares compridos ganham campo mais largo
 // em vez de faixas pretas). Altura fixa em FF.H (720); largura entre FF.BW (1280, 16:9) e 1600.

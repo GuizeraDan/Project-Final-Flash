@@ -96,7 +96,7 @@ FF.Battle = class {
     this.objs = {};
     this.paralelos = [];                             // sub-roteiros de parceiros (Sparking Combo)                                  // objetos persistentes de golpes (ex.: Genki Dama crescendo)
     this.stageSprite = FF.Assets.sprites[stage.sprite];
-    FF.Input.onAction(() => this.onPress());
+    this._tirarInput = FF.Input.onAction(() => this.onPress());
   }
 
   get all() { return this.heroes.concat(this.enemies); }
@@ -174,6 +174,26 @@ FF.Battle = class {
     return t === 'corpo' ? '👊' : t === 'energia' ? '🔥' : '✨';
   }
 
+  // ordem prevista da PRÓXIMA rodada (095/099): mesma regra do run(); quem ainda não agiu conta com o golpe planejado/pretendido
+  previsaoOrdem(planos) {
+    const ini = (f) => {
+      let prox = f.iniciativaProx || 0;
+      const p = planos && planos.get && planos.get(f);
+      if (p && !(this.jaAgiu && this.jaAgiu.has(f))) prox = FF.Battle.velGolpe(f.def.golpes[p.moveId]);
+      return f.stat('velocidade') + prox - (f.atordoado > 1 ? 1000 : 0);
+    };
+    return this.all.filter(f => !f.ko).sort((a, b) => (ini(b) - ini(a)) || ((b.isHero ? 1 : 0) - (a.isHero ? 1 : 0)));
+  }
+
+  // intenção escrita (002): além do ícone, uma palavra que diz o que vem
+  static textoIntencao(m) {
+    if (m.supremo) return 'Supremo';
+    if (/carregar/i.test(m.nome || '')) return 'Carregar Ki';
+    if (m.tipo === 'transformacao' || /"transformar"/.test(JSON.stringify(m.roteiro || []))) return 'Transformar';
+    const t = FF.Battle.tipoGolpe(m);
+    return t === 'corpo' ? 'Corpo' : t === 'energia' ? 'Energia' : 'Suporte';
+  }
+
   // tipo de golpe para as fraquezas: "corpo" | "energia" | null (suporte)
   // o golpe leva quem ataca até o alvo? (passo "irAte" ou clipe mover/teleporte "até o alvo" na trilha de quem solta)
   static vaiAteAlvo(m) {
@@ -201,9 +221,12 @@ FF.Battle = class {
     if (!m) return null;
     if (m.tipo === 'corpo' || m.tipo === 'energia') return m.tipo;
     if (m.tipo === 'suporte' || m.tipo === 'transformacao') return null;
+    // sem afinidade escrita: inferida do roteiro. Projétil/raio = Energia mesmo com movimento ou câmera de rush
+    // (antes acrescentar um "mover" num golpe de projétil o transformava em Corpo). Para fixar: campo "tipo".
     const j = JSON.stringify(m.roteiro || []);
-    if (/"irAte"|"tipo":"mover"/.test(j)) return 'corpo';
-    if (/"projetil"|"acerto"/.test(j)) return 'energia';
+    if (/"projetil"|"tipo":"raio"|"disparo"/.test(j)) return 'energia';
+    if (/"irAte"|"tipo":"mover"|"tipo":"caminho"/.test(j)) return 'corpo';
+    if (/"acerto"/.test(j)) return 'energia';
     return null;
   }
 
@@ -259,10 +282,11 @@ FF.Battle = class {
   //    sem ki na hora → carrega ki
   async rodadaPlanejada(ordem) {
     const plano = new Map();
+    this.planoAtual = plano;   // para a previsão da próxima rodada no HUD
     const herois = ordem.filter(f => f.isHero && !f.ko && !(f.atordoado > 0));
     // inimigos decidem ANTES dos heróis e mostram a intenção (ícone e alvo sobre cada um)
     for (const e of ordem.filter(f => !f.isHero && !f.ko)) {
-      if (e.atordoado > 0) { e.intencao = { icone: '💫', alvo: null }; continue; }
+      if (e.atordoado > 0) { e.intencao = { icone: '💫', texto: 'Atordoado', alvo: null }; continue; }
       const alvo = this.alvoInimigo(e);
       if (!alvo) continue;
       const mid = this.escolhaCPU(e, alvo);
@@ -273,7 +297,7 @@ FF.Battle = class {
       const imp = ofens && e.impulso >= 3 ? (e.impulso >= 5 ? 2 : 1) : 0;
       plano.set(e, { moveId: mid, alvo, impulso: imp });
       e.impulsoReservado = imp;   // a aura do Impulso aparece nele também (dá para ver que vem golpe forte)
-      e.intencao = { icone: FF.Battle.iconeIntencao(mv) + (imp ? '×' + (imp + 1) : ''), alvo: ofens ? alvo : null };
+      e.intencao = { icone: FF.Battle.iconeIntencao(mv) + (imp ? '×' + (imp + 1) : ''), texto: FF.Battle.textoIntencao(mv) + (imp ? ' forte' : ''), alvo: ofens ? alvo : null };
     }
     this.planejando = true;
     for (let i = 0; i < herois.length;) {
@@ -298,11 +322,12 @@ FF.Battle = class {
         if (!this.over) for (const x of herois) if (!x.ko) await this.endTurn(x);
         return;
       }
-      if (moveId === '__voltar') { i--; plano.delete(herois[i]); herois[i].impulsoReservado = 0; continue; }
+      // ↩ Voltar: desfaz tudo o que o plano do herói anterior mostrava (ícone ✔, aura do Impulso reservado, plano de Impulso)
+      if (moveId === '__voltar') { h.impulsoPlan = 0; i--; const ant = herois[i]; plano.delete(ant); ant.impulsoReservado = 0; ant.impulsoPlan = 0; ant.planoIcone = null; this.registrar('voltar', { ator: ant.nome }); continue; }
       const mv = h.def.golpes[moveId];
       let alvo = foes[0];
       if (foes.length > 1 && FF.Battle.ofensivo(mv)) alvo = await this.ui.chooseTarget(foes, this);
-      if (!alvo) { h.impulsoPlan = 0; continue; }   // "↩ Trocar golpe": volta ao menu do mesmo herói
+      if (!alvo) { h.impulsoPlan = 0; h.impulsoReservado = 0; h.planoIcone = null; continue; }   // "↩ Trocar golpe": volta ao menu do mesmo herói
       plano.set(h, { moveId, alvo, impulso: Math.min(h.impulsoPlan || 0, h.impulso) });
       h.planoIcone = (FF.UI && FF.UI.icone ? FF.UI.icone(mv) : '✔') + (h.impulsoPlan ? ' ×' + (h.impulsoPlan + 1) : '');
       h.impulsoReservado = h.impulsoPlan || 0;
@@ -351,6 +376,8 @@ FF.Battle = class {
   escolhaCPU(e, alvo) {
     const t = this.treino, acao = t ? t.cpuAcao : 'normal';
     if (acao === 'parado') return null;
+    // 🥋 golpe fixo da CPU (084): sempre o mesmo, se der para usar agora (senão a escolha normal)
+    if (t && t.cpuGolpe && e.def.golpes[t.cpuGolpe] && (e.form.golpes || []).includes(t.cpuGolpe) && !FF.Battle.causaInvalida(e, t.cpuGolpe, e.def.golpes[t.cpuGolpe])) return t.cpuGolpe;
     if (acao === 'carregar') {
       const c = (e.form.golpes || []).find(id => /carregar/i.test(id) && e.def.golpes[id]);
       if (c) return c;
@@ -394,21 +421,30 @@ FF.Battle = class {
     if (!foes.length) return;
     let { moveId, alvo } = p;
     let mv = actor.def.golpes[moveId];
-    // o que foi escolhido pode não valer mais (gastou ki, a forma mudou, parceiro caiu...)
-    const ok = (m) => m && (actor.form.golpes || []).includes(moveId) && (m.custoKi || 0) <= actor.ki && !(m.supremo && !actor.rageCheia) &&
-      !(m.requer && FF.UI && FF.UI.meets && !FF.UI.meets(actor, m.requer));
-    if (!ok(mv)) {
-      const carregar = (actor.form.golpes || []).find(id => /carregar/i.test(id) && actor.def.golpes[id]);
-      if (carregar) { this.popup(actor, 'SEM KI!', '#7fd0ff'); moveId = carregar; mv = actor.def.golpes[carregar]; }
-      else { moveId = actor.isHero ? (actor.form.golpes || []).find(id => ok(actor.def.golpes[id])) : FF.AI.choose(actor, foes[0], this); mv = actor.def.golpes[moveId]; }
-      if (!mv) { await this.endTurn(actor); return; }
+    // o que foi escolhido pode não valer mais (gastou ki, a forma mudou, parceiro caiu...): troca pela ação certa para a
+    // causa real e NÃO gasta o Impulso reservado (a reserva volta) — antes virava "Carregar Ki" com "SEM KI!" e gastava tudo
+    const causa = FF.Battle.causaInvalida(actor, moveId, mv);
+    let substituida = false;
+    if (causa) {
+      substituida = true;
+      const g = actor.form.golpes || [];
+      const valido = (id) => !FF.Battle.causaInvalida(actor, id, actor.def.golpes[id]);
+      let novo = null;
+      if (causa.tipo === 'ki') novo = g.find(id => /carregar/i.test(id) && valido(id));
+      if (!novo && causa.tipo === 'forma' && valido(moveId)) novo = moveId;
+      if (!novo) novo = actor.isHero ? (g.find(id => valido(id) && FF.Battle.ofensivo(actor.def.golpes[id]) && !actor.def.golpes[id].custoKi) || g.find(valido)) : (FF.AI.choose(actor, foes[0], this));
+      if (novo && !valido(novo)) novo = null;
+      this.popup(actor, causa.curto, '#7fd0ff');
+      this.registrar('substituicao', { ator: actor, de: moveId, para: novo, causa: causa.texto });
+      moveId = novo; mv = novo ? actor.def.golpes[novo] : null;
+      if (!mv) { actor.impulsoReservado = 0; await this.endTurn(actor); return; }
     }
     if (!alvo || alvo.ko) alvo = actor.isHero ? foes[0] : this.alvoInimigo(actor);
     this.turnLabel = 'Vez de ' + actor.nome;
     this.atual = actor;
     await FF.Clock.wait(actor.isHero ? 0.15 : 0.35);
     // Impulso: gasta os pontos escolhidos (não ganha ponto no fim deste turno)
-    const imp = Math.min(p.impulso || 0, actor.impulso || 0);
+    const imp = substituida ? 0 : Math.min(p.impulso || 0, actor.impulso || 0);
     actor.impulsoReservado = 0;
     if (imp > 0) { actor.impulso -= imp; actor.boost = imp; actor._impulsou = true; }
     await this.execute(actor, alvo, mv);
@@ -474,6 +510,7 @@ FF.Battle = class {
   }
 
   async execute(actor, target, move) {
+    this.registrar('acao', { ator: actor, alvo: target, golpe: move.nome || '', custoKi: move.custoKi || 0, impulso: actor.boost || 0 });
     actor.addKi(-(move.custoKi || 0));
     if (move.custoKi) this.popup(actor, '-' + move.custoKi + ' KI', '#7fd0ff');
     const parc = move.requer && move.requer.parceiro;
@@ -821,6 +858,7 @@ FF.Battle = class {
     const enemiesDown = this.enemies.every(e => e.ko);
     if (!heroesDown && !enemiesDown) return false;
     this.over = true;
+    if (this._tirarInput) { this._tirarInput(); this._tirarInput = null; }
     this.finish(enemiesDown);
     return true;
   }
@@ -867,19 +905,36 @@ FF.Battle = class {
     return q.result;
   }
 
+  // ⏱ toque de guarda/crítico. Tolerância curta na borda (até 60 ms antes da janela conta como dentro) e o bloqueio por
+  // "cedo demais" caiu de 350 para 150 ms: uma tentativa adiantada não impede mais a certa logo depois (antes uma entrada
+  // 310 ms antes bloqueava a de 10 ms). Cada toque fica em this.tentativas (Treinamento mostra em milissegundos).
   onPress() {
     if (this.over || FF.Clock.pausado) return;
     const now = FF.Clock.t;
-    if (now < this.lockUntil) return;
     const pend = this.qtes.filter(q => q.result === undefined && !q.press).sort((a, b) => a.at - b.at)[0];
+    const reg = (r, left) => {
+      const tt = { t: +now.toFixed(3), ms: left == null ? null : Math.round(left * 1000), resultado: r, modo: pend && pend.mode, janela: Math.round((FF.janela || 0.30) * 1000), perfeito: Math.round(FF.Dificuldade.atual().janelaPerf * 1000) };
+      (this.tentativas = this.tentativas || []).push(tt); if (this.tentativas.length > 40) this.tentativas.shift();
+      if (pend) (pend.toques = pend.toques || []).push(tt);
+      this.registrar('input', { ms: tt.ms, resultado: r, modo: tt.modo });
+      // 🥋 Treinamento: mostra na hora em quantos ms antes do impacto foi o toque (010/085)
+      if (this.treino && tt.ms != null && pend) {
+        const cor = { perfeita: '#7dffb0', aceita: '#a0e0ff', adiantada: '#ffcf6b', atrasada: '#ff8a7a', bloqueada: '#bbbbbb' }[r];
+        this.popup(pend.mode === 'guarda' ? pend.alvo : (pend.atacante || pend.alvo), (r === 'perfeita' ? '⭐ ' : '') + tt.ms + ' ms', cor, -78);
+      }
+      return tt;
+    };
+    if (now < this.lockUntil) { reg('bloqueada', pend ? pend.at - now : null); return; }
     if (!pend) return;
-    const left = pend.at - now;
-    if (left <= (FF.janela || 0.30) && left >= -0.02) {
-      pend.press = now;
-    } else if (left > (FF.janela || 0.30)) {
-      this.lockUntil = now + 0.35;
+    const left = pend.at - now, jan = FF.janela || 0.30, borda = 0.06;
+    if (left <= jan + borda && left >= -0.02) {
+      pend.press = Math.max(now, pend.at - jan);   // na borda: conta como o começo da janela
+      reg(pend.at - pend.press <= FF.Dificuldade.atual().janelaPerf ? 'perfeita' : 'aceita', left);
+    } else if (left > jan + borda) {
+      this.lockUntil = now + 0.15;
+      reg('adiantada', left);
       this.popup(pend.alvo, 'Cedo demais!', '#ffcf6b', -40);
-    }
+    } else reg('atrasada', left);
   }
 
   applyHit(att, def, move, spec, qte) {
@@ -887,28 +942,14 @@ FF.Battle = class {
     const res = this.resolveQte(qte);
     const mode = qte ? qte.mode : null;
     const forca = spec.forca || 'leve';
-    let dmg = (move.poder || 1) * (spec.fracao || 1) * att.stat('ataque') * 100 / (100 + def.stat('defesa'));
+    // poder/fração 0 valem zero (finta, pressão sem dano); vazio = 1 (antes 0 virava 1 e causava dano cheio)
+    const num1 = (v) => v == null || v === '' || isNaN(+v) ? 1 : +v;
+    const semDano = num1(move.poder) === 0 || num1(spec.fracao) === 0;
+    let dmg = num1(move.poder) * num1(spec.fracao) * att.stat('ataque') * 100 / (100 + def.stat('defesa'));
     dmg *= 0.9 + Math.random() * 0.2;
     if (att.boost) dmg *= 1 + 0.25 * att.boost;   // Impulso: +25% por nível (×1,75 com 3)
     if (att.desafioMult) dmg *= att.desafioMult;   // desafio de botão do golpe
     let guard = false;
-    // escudos: o golpe da fraqueza tira escudo (1 por golpe, +1 por nível de Impulso, +1 no supremo); zerou = QUEBRA
-    if (def.escudosMax && att.lado !== def.lado && !def.ko) {
-      const tipo = FF.Battle.tipoGolpe(move);
-      if (tipo && def.fraquezas.includes(tipo)) {
-        dmg *= 1.15;
-        if (!this._escudoMarcado || !this._escudoMarcado.has(def)) {
-          if (this._escudoMarcado) this._escudoMarcado.add(def);
-          def.fraqVistas.add(tipo);
-          if (!def.quebrado) {
-            const tira = 1 + (att.boost || 0) + (move.supremo ? 1 : 0);
-            def.escudos = Math.max(0, def.escudos - tira);
-            this.popup(def, '🛡 -' + tira, '#9fd8ff', -62);
-            if (def.escudos <= 0) this.quebrar(def);
-          }
-        }
-      }
-    }
     if (def.quebrado) dmg *= 1.6;   // sem guarda: leva bem mais dano
     if ((def.capsulas || []).includes('armadura')) dmg *= 0.9;   // cápsula Armadura Saiyajin
 
@@ -950,8 +991,26 @@ FF.Battle = class {
       }
     }
 
-    dmg = guard && guardaRes === 'perfeito' ? 0 : Math.max(1, Math.round(dmg));
-    this.ultimoAcerto = { def, guarda: guard, res: guardaRes };   // 🛡 regra da defesa no último acerto (linha.js)
+    // escudos (depois da defesa): o golpe da fraqueza tira escudo (1 por golpe, +1 por nível de Impulso, +1 no supremo); zerou = QUEBRA
+    if (def.escudosMax && att.lado !== def.lado && !def.ko) {
+      const tipo = FF.Battle.tipoGolpe(move);
+      if (tipo && def.fraquezas.includes(tipo)) {
+        dmg *= 1.15;
+        if (!this._escudoMarcado || !this._escudoMarcado.has(def)) {
+          if (this._escudoMarcado) this._escudoMarcado.add(def);
+          def.fraqVistas.add(tipo);
+          if (!def.quebrado && guardaRes !== 'perfeito') {   // 🛡 guarda perfeita protege o escudo também (precedência: defesa antes da quebra)
+            const tira = 1 + (att.boost || 0) + (move.supremo ? 1 : 0);
+            def.escudos = Math.max(0, def.escudos - tira);
+            this.popup(def, '🛡 -' + tira, '#9fd8ff', -62);
+            if (def.escudos <= 0) this.quebrar(def);
+          }
+        }
+      }
+    }
+    dmg = (guard && guardaRes === 'perfeito') || semDano ? 0 : Math.max(1, Math.round(dmg));
+    this.ultimoAcerto = { def, guarda: guard, res: guardaRes };
+    this.registrar('contato', { ator: att, alvo: def, golpe: move.nome, dano: dmg, guarda: guardaRes || (guard ? 'bom' : null), qte: mode ? mode + ':' + (res || 'nada') : null, escudos: def.escudosMax ? def.escudos : null, semDano: semDano || undefined });   // 🛡 regra da defesa no último acerto (linha.js)
     const hpAntes = def.hp;
     def.hp = Math.max(0, def.hp - dmg);
     if (def.hp <= 0 && this.vidaInfinita(def)) def.hp = 1;   // treino: vida infinita (enche de novo no fim do golpe)
@@ -1241,6 +1300,7 @@ FF.Battle = class {
   // QUEBRA DE GUARDA (escudos zerados): perde a próxima vez e leva +60% de dano até ela passar
   quebrar(def) {
     def.quebrado = true;
+    this.registrar('quebra', { alvo: def });
     if (this.stats) this.stats.quebras++;
     def.atordoado = Math.max(def.atordoado || 0, 1);
     const p = def.peito();
@@ -1543,6 +1603,15 @@ FF.Battle = class {
 
   // deslocamento do desenho em relação ao caminho: "centro" (meio do quadro no caminho) + ajuste livre (Estúdio)
   // cor (círculo cromático do Estúdio): pinta o sprite com o matiz "cor" (0–359°) mantendo o claro/escuro
+  // por que uma ação planejada não vale mais (null = vale): forma, Ki, Fúria, requisito
+  static causaInvalida(actor, id, m) {
+    if (!m) return { tipo: 'inexistente', curto: 'SEM AÇÃO', texto: 'o golpe não existe' };
+    if (!(actor.form.golpes || []).includes(id)) return { tipo: 'forma', curto: 'FORMA MUDOU', texto: 'o golpe não existe na forma ' + (actor.form.nome || actor.formId) };
+    if (m.supremo && !actor.rageCheia) return { tipo: 'furia', curto: 'SEM FÚRIA', texto: 'Fúria em ' + Math.round(actor.rage || 0) + '%' };
+    if ((m.custoKi || 0) > actor.ki) return { tipo: 'ki', curto: 'SEM KI!', texto: 'faltam ' + Math.ceil((m.custoKi || 0) - actor.ki) + ' Ki' };
+    if (m.requer && FF.UI && FF.UI.meets && !FF.UI.meets(actor, m.requer)) return { tipo: 'requisito', curto: 'NÃO DÁ', texto: (FF.UI.motivo && FF.UI.motivo(actor, m)) || 'requisito não cumprido' };
+    return null;
+  }
   static filtroCor(cor, forca) {
     if (cor == null || cor === '') return null;
     const f = forca != null ? forca : 1;
@@ -1665,7 +1734,7 @@ FF.Battle = class {
       FF.HUD.text(ctx, q ? '✕' : String(f.escudos), x - 30 + s * 0.8, y + 2, 14, '#fff', 'center');
       // intenção (Planejamento): o que vai fazer e em quem
       if (f.intencao) {
-        const it = f.intencao, txt = it.icone + (it.alvo ? ' → ' + it.alvo.nome + (it.alvo.sufixo || '') : '');
+        const it = f.intencao, txt = it.icone + (it.texto ? ' ' + it.texto : '') + (it.alvo ? ' → ' + it.alvo.nome + (it.alvo.sufixo || '') : '');
         ctx.font = 'bold 13px sans-serif';
         const tw = ctx.measureText(txt).width + 14, iy = y - s - 16;
         ctx.fillStyle = 'rgba(10,8,24,0.82)'; ctx.strokeStyle = it.icone.startsWith('💥') ? '#ff7a3a' : '#ffcf3a'; ctx.lineWidth = 1.5;
@@ -1717,6 +1786,16 @@ FF.Battle = class {
   }
 
   // ---------- feedback ----------
+  // 📜 registro de eventos compartilhado (treino, Estúdio e testes): {t, tipo, ator, alvo, ...}
+  registrar(tipo, dados) {
+    const ev = Object.assign({ t: +((FF.Clock && FF.Clock.t) || 0).toFixed(3), tipo }, dados || {});
+    for (const k of ['ator', 'alvo']) if (ev[k] && typeof ev[k] === 'object') ev[k] = ev[k].nome || ev[k].id;
+    (this.eventos = this.eventos || []).push(ev);
+    if (this.eventos.length > 600) this.eventos.splice(0, 100);
+    if (this.aoEvento) try { this.aoEvento(ev); } catch (e) { /* nada */ }
+    return ev;
+  }
+
   popup(f, text, color, dy) {
     const p = f.peito();
     this.texts.push({ text, color: color || '#fff', x: p.x + (Math.random() * 16 - 8), y: p.y - 40 + (dy || 0), t: 0, life: 1.0 });
@@ -1732,8 +1811,8 @@ FF.Battle = class {
   }
   banner(text, dur) { this.bannerTxt = { text, until: FF.Clock.t + (dur || 1.2), start: FF.Clock.t }; }
   // d (s): tremor/flash com duração (clipe esticado no Estúdio) — segura a força até o fim e some nos últimos instantes
-  shake(n, d) { this.shakeAmt = Math.max(this.shakeAmt, n); if (d > 0) (this.telaDur = this.telaDur || []).push({ k: 'shakeAmt', n, ate: FF.Clock.t + d, sai: Math.min(0.15, d / 2) }); }
-  flash(n, d, cor) { this.flashCor = cor || null; this.flashAmt = Math.max(this.flashAmt, n); if (d > 0) (this.telaDur = this.telaDur || []).push({ k: 'flashAmt', n, ate: FF.Clock.t + d, sai: Math.min(0.2, d / 2) }); }
+  shake(n, d) { n *= FF.Conforto ? FF.Conforto.tremor() : 1; if (!n) return; this.shakeAmt = Math.max(this.shakeAmt, n); if (d > 0) (this.telaDur = this.telaDur || []).push({ k: 'shakeAmt', n, ate: FF.Clock.t + d, sai: Math.min(0.15, d / 2) }); }
+  flash(n, d, cor) { n *= FF.Conforto ? FF.Conforto.flash() : 1; if (!n) return; this.flashCor = cor || null; this.flashAmt = Math.max(this.flashAmt, n); if (d > 0) (this.telaDur = this.telaDur || []).push({ k: 'flashAmt', n, ate: FF.Clock.t + d, sai: Math.min(0.2, d / 2) }); }
 
   // ---------- loop ----------
   update(dt) {

@@ -94,6 +94,14 @@ Jogo de Dragon Ball por turnos (projeto pessoal, não distribuído), inspirado n
 - Sprite `retratos`: anim `retrato` (46 rostos de seleção do ZL3) e `banner` (44 artes inclinadas). Cada forma do personagem aponta os seus em `"retrato": {"quadro": N, "banner": M}` (sem isso, usa o sprite de batalha). Personagem sem arte no ZL3 (ex.: Saibaman): `tools/gerar_retrato.py` cria retrato + banner a partir do sprite e grava em `assets/img/retratos_extra.png`. `cenarios_preview` tem as 32 prévias de cenário do ZL3 (para uma futura escolha de cenário).
 - Batalha Livre: `js/ui/selecao.js` monta a batalha na hora (até 3 por lado, qualquer personagem). Personagens sem `ia` usam a IA automática de `js/battle/ai.js`.
 
+## 112 melhorias (30/11)
+- Situação em `docs/MELHORIAS_112.md`. Testes: `node tools/testes/melhorias_112.js` e `node tools/testes/menu_treino.js`.
+- IA: `FF.AI.peso` (vazio = 1, 0 = desativada), `avaliar/motivo/reserva`, log em `FF.AI.ultimo/historico`, `FF.AI.explicar(log)`. Plano inválido: `Battle.causaInvalida(actor, id, m)`.
+- Eventos da luta: `b.registrar(tipo, dados)` → `b.eventos` (ia, acao, contato, quebra, input, substituicao, voltar) e `b.aoEvento`. Toques: `b.tentativas` ({ms, resultado}).
+- Afinidade: campo `tipo` do golpe (Estúdio "Afinidade"); sem ele, projétil/raio = energia antes de olhar movimento (`FF.Battle.tipoGolpe`).
+- Treino: `def.treino.cpuGolpe`, 🔁 Repetir (`hero.ultimoGolpe`). Conforto: `FF.Conforto` (FF.Save `flashPct`/`tremorPct`).
+- Estúdio: `js/estudio/ficha.js` (`FF.EstudioFicha.grupo` = 📋 ficha, `diagnostico` = 🩺), Personagens → IA → 🤖 Simular, linha do tempo ⤢▣ (`enquadrarSelecao`).
+
 ## Onde está o quê
 - `docs/ROADMAP.md` — lista priorizada de tarefas.
 - `docs/DIARIO.md` — registro de cada sessão de trabalho (o que foi feito, o que falta). Leia antes de começar; atualize ao terminar.

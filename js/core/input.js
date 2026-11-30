@@ -15,5 +15,6 @@ FF.Input = {
     });
     canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); fire(e); });
   },
-  onAction(fn) { this.listeners.push(fn); },
+  // devolve uma função que tira o ouvinte (a batalha remove o seu ao acabar: antes cada luta deixava um ouvinte vivo)
+  onAction(fn) { this.listeners.push(fn); return () => { const i = this.listeners.indexOf(fn); if (i >= 0) this.listeners.splice(i, 1); }; },
 };

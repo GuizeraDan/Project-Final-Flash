@@ -6,8 +6,8 @@
 window.FF = window.FF || {};
 
 FF.Treinar = {
-  PADRAO: { cpuAcao: 'normal', cpuGuarda: 'dificuldade', vida: 'cpu', kiInf: false, furia: false },
-  cfg() { const c = Object.assign({}, this.PADRAO, FF.Save.get().treinoCfg || {}); return { cpuAcao: c.cpuAcao, cpuGuarda: c.cpuGuarda, vida: c.vida, kiInf: !!c.kiInf, furia: !!c.furia }; },
+  PADRAO: { cpuAcao: 'normal', cpuGuarda: 'dificuldade', vida: 'cpu', kiInf: false, furia: false, cpuGolpe: '' },
+  cfg() { const c = Object.assign({}, this.PADRAO, FF.Save.get().treinoCfg || {}); return { cpuAcao: c.cpuAcao, cpuGuarda: c.cpuGuarda, vida: c.vida, kiInf: !!c.kiInf, furia: !!c.furia, cpuGolpe: c.cpuGolpe || '' }; },
   // título → Treinamento: abre a escolha de lutadores no modo treino
   abrir() { FF.Selecao.abrir('treino'); },
   // painel na pausa: lê e grava direto em FF.battle.def.treino (vale na hora)
@@ -23,11 +23,30 @@ FF.Treinar = {
       sel(k).checked = !!t[k];
       sel(k).onchange = () => { t[k] = sel(k).checked; this.gravar(t); };
     });
+    // golpe fixo da CPU (084): golpes de todos os inimigos (um id que o inimigo não tem é ignorado)
+    const cg = sel('cpuGolpe');
+    if (cg) {
+      cg.length = 1;
+      const vistos = new Set();
+      b.enemies.forEach(e => (e.form.golpes || []).forEach(id => { const m = e.def.golpes[id]; if (!m || vistos.has(id)) return; vistos.add(id); const o = document.createElement('option'); o.value = id; o.textContent = e.nome + ': ' + (m.nome || id); cg.appendChild(o); }));
+      cg.value = t.cpuGolpe || '';
+      cg.onchange = () => { t.cpuGolpe = cg.value; this.gravar(t); };
+    }
+    // ⏱ toques em ms (010/085) e 🤖 explicação da IA (014)
+    const tq = sel('toques');
+    if (tq) {
+      const l = (b.tentativas || []).slice(-12).reverse();
+      const nome = { perfeita: '⭐ perfeita', aceita: '✓ aceita', adiantada: '⏪ cedo', atrasada: '⏩ tarde', bloqueada: '⛔ bloqueada (toque cedo antes)' };
+      tq.innerHTML = l.length ? '' : '<p class="hab-dica">Nenhum toque ainda.</p>';
+      l.forEach(x => { const d = document.createElement('div'); d.className = 'treino-toque t-' + x.resultado; d.textContent = (nome[x.resultado] || x.resultado) + ' · ' + (x.ms == null ? '—' : x.ms + ' ms') + ' · ' + (x.modo === 'guarda' ? 'guarda' : 'crítico') + ' (janela ' + x.janela + ' ms, perfeita ≤' + x.perfeito + ' ms)'; tq.appendChild(d); });
+    }
+    const ia = sel('ia');
+    if (ia && FF.AI.explicar) ia.textContent = FF.AI.explicar(FF.AI.ultimo);
     sel('dificuldade').value = FF.Dificuldade.id();
     sel('dificuldade').onchange = () => FF.Dificuldade.mudar(sel('dificuldade').value);
   },
   gravar(t) {
-    FF.Save.set({ treinoCfg: { cpuAcao: t.cpuAcao, cpuGuarda: t.cpuGuarda, vida: t.vida, kiInf: t.kiInf, furia: t.furia } });
+    FF.Save.set({ treinoCfg: { cpuAcao: t.cpuAcao, cpuGuarda: t.cpuGuarda, vida: t.vida, kiInf: t.kiInf, furia: t.furia, cpuGolpe: t.cpuGolpe || '' } });
     // "Lutar de novo" recarrega a definição guardada: leva as opções novas
     try { const d = JSON.parse(sessionStorage.getItem('ff_livre_def') || 'null'); if (d && d.treino) { d.treino = Object.assign({}, t); sessionStorage.setItem('ff_livre_def', JSON.stringify(d)); } } catch (e) { /* nada */ }
     // vida infinita desligada no meio do treino: quem estava "segurado" em 1 continua de pé

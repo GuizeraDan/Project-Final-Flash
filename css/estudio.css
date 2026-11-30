@@ -400,3 +400,12 @@ a { color: var(--ouro); }
 .es-cor-faixa input[type=range] { width: 100%; min-width: 60px; }
 .es-cor-faixa .es-cor-val { color: var(--ouro, #ffb800); font-size: 11px; white-space: nowrap; }
 .es-cor-faixa button { padding: 0 6px; min-width: 0; }
+
+/* 📋 ficha do golpe / 🩺 diagnóstico */
+.es-ficha-linha { display: flex; justify-content: space-between; gap: 8px; padding: 2px 0; font-size: 12px; border-bottom: 1px dashed rgba(255,255,255,.08); }
+.es-ficha-rot { opacity: .75; }
+.es-ficha-tab { width: 100%; margin: 6px 0; font-size: 12px; border-collapse: collapse; text-align: center; }
+.es-ficha-tab th, .es-ficha-tab td { border: 1px solid rgba(255,255,255,.12); padding: 2px 4px; }
+.es-diag { font-size: 12px; padding: 3px 6px; margin: 2px 0; border-radius: 4px; }
+.es-diag-erro { background: rgba(255,70,70,.15); }
+.es-diag-aviso { background: rgba(255,190,60,.12); }

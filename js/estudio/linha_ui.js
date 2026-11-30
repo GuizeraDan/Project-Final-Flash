@@ -55,6 +55,7 @@ FF.EstudioLinha = class {
     b.appendChild(E.botao('−', () => this.zoom(1 / 1.4), 'Diminuir zoom (Ctrl + roda)'));
     b.appendChild(E.botao('＋', () => this.zoom(1.4), 'Aumentar zoom (Ctrl + roda)'));
     b.appendChild(E.botao('⤢', () => this.enquadrar(), 'Mostrar tudo'));
+    b.appendChild(E.botao('⤢▣', () => this.enquadrarSelecao(), 'Zoom na seleção (os clipes marcados enchem a linha do tempo)'));
     this.btIma = E.botao('🧲 Ímã', () => { this.ima = !this.ima; this.btIma.classList.toggle('on', this.ima); }, 'Encaixar nos quadros das animações, no cursor e nos outros clipes (segure Alt para soltar)');
     this.btIma.classList.add('on');
     b.appendChild(this.btIma);
@@ -81,6 +82,18 @@ FF.EstudioLinha = class {
     this.pxs = Math.max(30, Math.min(3000, (this.area.clientWidth - 20) / d));
     this.area.scrollLeft = 0;
     this.render();
+  }
+
+  // 031: zoom que encaixa os clipes selecionados (sem seleção = tudo)
+  enquadrarSelecao() {
+    const ids = this.host.multi && this.host.multi.size ? [...this.host.multi] : (this.host.sel ? [this.host.sel] : []);
+    const cs = this.todos().filter(o => ids.includes(o.c.id)).map(o => o.c);
+    if (!cs.length) return this.enquadrar();
+    const a = Math.min(...cs.map(c => c.t || 0)), b = Math.max(...cs.map(c => (c.t || 0) + Math.max(c.d || 0, 0.15)));
+    const marg = Math.max(0.05, (b - a) * 0.1);
+    this.pxs = Math.max(30, Math.min(3000, (this.area.clientWidth - 20) / (b - a + 2 * marg)));
+    this.render();
+    this.area.scrollLeft = Math.max(0, (a - marg) * this.pxs);
   }
 
   // ---------- camadas: clipes que se sobrepõem vão para uma linha embaixo (como num editor de vídeo) ----------
@@ -286,7 +299,10 @@ FF.EstudioLinha = class {
       }
       if (sel) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; this.ret(ctx, x, y, w, LH - 7, 4); ctx.stroke(); }
       ctx.save();
-      ctx.beginPath(); ctx.rect(x, y, Math.max(w, 160), LH - 7); ctx.clip();
+      // o rótulo não invade o próximo clipe da mesma fileira (antes cobria até 160 px por cima dos vizinhos)
+      let lim = Math.max(w, 160);
+      for (const o of this.todos()) if (o.c !== c && o.tr === tr && this.yDe(o.c, o.tr) === this.yDe(c, tr) && (o.c.t || 0) > (c.t || 0)) lim = Math.min(lim, Math.max(w, (o.c.t - c.t) * pxs - 2));
+      ctx.beginPath(); ctx.rect(x, y, lim, LH - 7); ctx.clip();
       ctx.font = (sel ? 'bold ' : '') + '11px sans-serif'; ctx.textBaseline = 'middle';
       ctx.fillStyle = d * pxs > 40 ? '#10081c' : '#e8e0ff';
       ctx.fillText(this.rotulo(c), x + (d * pxs > 40 ? 4 : 14), y + (LH - 7) / 2);

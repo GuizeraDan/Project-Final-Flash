@@ -386,6 +386,20 @@ FF.HUD = {
       if (prox) this.text(ctx, prox > 0 ? '▲' : '▼', x + w / 2, y + h + 8, 11, prox > 0 ? '#7dff9a' : '#ff8a7a', 'center');
       x += w + gap;
     }
+    // próxima rodada (prevista): rostinhos menores embaixo, com o golpe planejado já contando
+    if (b.previsaoOrdem && b.planejando) {
+      const prox = b.previsaoOrdem(b.planoAtual), w2 = 14, h2 = 19, g2 = 3;
+      let x2 = FF.W / 2 - (prox.length * (w2 + g2) - g2) / 2;
+      const y2 = y + h + 14;
+      this.text(ctx, 'próx.', x2 - 20, y2 + h2 / 2, 9, '#bfb4e8', 'center');
+      ctx.save(); ctx.globalAlpha = 0.8;
+      for (const f of prox) {
+        ctx.fillStyle = f.isHero ? '#3a6ad0' : '#c03030'; ctx.fillRect(x2 - 1, y2 - 1, w2 + 2, h2 + 2);
+        FF.Retrato.desenhar(ctx, f.def, f.formId, 'retrato', x2, y2, w2, h2, { espelhar: !f.isHero });
+        x2 += w2 + g2;
+      }
+      ctx.restore();
+    }
   },
 
   // aviso de pré-alpha no canto da batalha
