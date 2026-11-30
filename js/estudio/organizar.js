@@ -344,8 +344,10 @@
       const ren = E.botao('✏', (ev) => { ev.stopPropagation(); renomear(nm, id, anim); }, anim ? 'Renomear esta animação (só o nome que aparece)' : 'Renomear este sprite (só o nome que aparece)');
       const del = E.botao('🗑', (ev) => { ev.stopPropagation(); if (anim) lixeira([], [id + '#' + anim]); else lixeira([id], []); }, 'Mandar para a Lixeira', 'es-bt-perigo');
       bx.append(ren, del);
-      if (!anim) bx.prepend(E.botao('✂', (ev) => { ev.stopPropagation(); m.fechar(); E.editarSprite && E.editarSprite(id); }, 'Abrir na aba Sprites (editar quadros)'));
-      [ren, del].forEach(b => b.addEventListener('dblclick', (ev) => ev.stopPropagation()));
+      // ✂ abrir na aba Sprites — no cartão de animação vai direto nela
+      const ed = E.botao('✂', (ev) => { ev.stopPropagation(); m.fechar(); E.editarSprite && E.editarSprite(id, anim || undefined); }, anim ? 'Editar esta animação na aba Sprites (abre direto nela)' : 'Abrir na aba Sprites (editar quadros)');
+      bx.prepend(ed);
+      [ren, del, ed].forEach(b => b.addEventListener('dblclick', (ev) => ev.stopPropagation()));
       k.appendChild(bx);
     }
 
@@ -571,6 +573,7 @@
           setTimeout(tudo, 0);
         }, 'Tirar desta pasta (volta para o lugar de origem)', 'es-org-tirar');
         k.append(cv, nm, sub, tirar);
+        k.appendChild(E.botao('✂', (ev) => { ev.stopPropagation(); m.fechar(); E.editarSprite && E.editarSprite(v.sprite, v.anim || undefined); }, v.anim ? 'Editar esta animação na aba Sprites (abre direto nela)' : 'Abrir este sprite na aba Sprites', 'es-org-editar-item'));
         if (v.anim && !v.movido) {
           const sep = E.botao('⇱', async (ev) => {
             ev.stopPropagation();

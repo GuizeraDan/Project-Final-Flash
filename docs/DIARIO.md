@@ -788,3 +788,7 @@ Cache do app: `finalflash-v47`.
 
 ### 2026-11-30 (tarde) — Pendência anotada: quadros cortados no Mini Champion, Super Pixel Warriors e Ultimate Heroes
 - O usuário viu quadros com pedaço do quadro vizinho (ex.: cópia do personagem cortada na borda direita) nos dois jogos de Construct 3. Os quadros de colunas coloridas são o teleporte do jogo, mas o vazamento é erro de verdade. Vai dar acesso aos originais em casa; anotado no ROADMAP (seção "🔧 Acervo — consertar").
+
+### 2026-11-30 (noite) — Organizar: ✂ direto na animação + menos travadas
+- Dentro de um sprite no 🗂 Organizar, cada cartão de animação ganhou ✂ (abre a aba Sprites já naquela animação); os itens do painel da pasta também.
+- Desempenho: palco não redesenha com Organizar/seletor por cima; prévias guardadas no IndexedDB aos poucos (fila ociosa) em vez de centenas de toBlob de uma vez. `tools/testes/organizar_tempo.js` mede (CPU 4×; os números variam bastante). Proposto: folhas de prévias prontas por sprite (esperando o usuário).
