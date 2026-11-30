@@ -792,3 +792,6 @@ Cache do app: `finalflash-v47`.
 ### 2026-11-30 (noite) — Organizar: ✂ direto na animação + menos travadas
 - Dentro de um sprite no 🗂 Organizar, cada cartão de animação ganhou ✂ (abre a aba Sprites já naquela animação); os itens do painel da pasta também.
 - Desempenho: palco não redesenha com Organizar/seletor por cima; prévias guardadas no IndexedDB aos poucos (fila ociosa) em vez de centenas de toBlob de uma vez. `tools/testes/organizar_tempo.js` mede (CPU 4×; os números variam bastante). Proposto: folhas de prévias prontas por sprite (esperando o usuário).
+
+### 2026-11-30 (noite) — Ponto de restauração
+- Branch `restauracao-2026-11-30` (commit 650b8b88) no Project-Final-Flash e no Final-Flash-Acervo-2, antes da leva de melhorias que o usuário vai mandar. Para voltar: `git checkout restauracao-2026-11-30 -- .` (ou reset do main para ela), tomando cuidado com o `data/edicoes.js` (edições feitas depois pelo Estúdio).
