@@ -786,5 +786,5 @@ Cache do app: `finalflash-v47`.
 - Palco: botão "➡ Solta da esquerda / ⬅ Solta da direita" ao lado do ⚔ Na batalha (atalho L) — o mesmo "Quem solta é" do painel, à mão.
 - Cor: novos `corLuz` (claro/escuro), `corSat` (saturação) e `corSolido` (mais opaco) no `FF.Pintura`; no Estúdio a "Intensidade" virou controle deslizante (até 3 = cor cobre o miolo branco) + Claro/escuro, Saturação, Mais sólido, e botões Marrom, Marrom-escuro e Bege.
 
-### 2026-11-30 (tarde) — Pendência anotada: quadros cortados no Mini Champion e Super Pixel Warriors
+### 2026-11-30 (tarde) — Pendência anotada: quadros cortados no Mini Champion, Super Pixel Warriors e Ultimate Heroes
 - O usuário viu quadros com pedaço do quadro vizinho (ex.: cópia do personagem cortada na borda direita) nos dois jogos de Construct 3. Os quadros de colunas coloridas são o teleporte do jogo, mas o vazamento é erro de verdade. Vai dar acesso aos originais em casa; anotado no ROADMAP (seção "🔧 Acervo — consertar").
