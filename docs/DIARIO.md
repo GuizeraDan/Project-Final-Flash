@@ -776,3 +776,8 @@ Cache do app: `finalflash-v47`.
 
 ### 2026-11-29 (noite) — Beyond Jump: letra B
 - 14 personagens (os de Dragon Ball da B já estavam), 3.308 efeitos, +13 MB (Acervo-2 com ~154 MB). Séries novas: Baki, Nanatsu no Taizai, Marvel, Hunter x Hunter, Bobobo-bo Bo-bobo, One Punch Man, Naruto. Próximo: C.
+
+### 2026-11-30 (madrugada) — Beyond Jump: C e começo da D
+- 18 personagens (Caesar … Dante). O computador desconectou no meio da D: falta de Deadpool até Hyoga (lista com nomes/séries já pronta em `tools/bjus_lista.json`; lotes em ordem alfabética).
+- `acervo_comum.slug` agora tira acentos (Cú Chulainn → `bjus_cu_chulainn_efeitos`).
+- Arrastar para pastas: testado na coluna da aba Sprites, no seletor e no Organizar — funcionando; esperando o usuário dizer de onde para onde aparece o 🚫.

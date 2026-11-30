@@ -7421,6 +7421,45 @@
 ],
 "serie": "Bleach"
 },
+"bjus_caesar_efeitos": {
+"nome": "Caesar · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 292,
+"quadros": 2140,
+"atlas": 52,
+"objs": [
+"Caesar"
+],
+"serie": "JoJo"
+},
+"bjus_captain_falcon_efeitos": {
+"nome": "Captain Falcon · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 209,
+"quadros": 1778,
+"atlas": 55,
+"objs": [
+"Captain Falcon"
+],
+"serie": "Nintendo"
+},
+"bjus_carmen_efeitos": {
+"nome": "Carmen · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 209,
+"quadros": 1671,
+"atlas": 27,
+"objs": [
+"Carmen"
+],
+"serie": "Outros"
+},
 "bjus_caulifla_efeitos": {
 "nome": "Caulifla · efeitos",
 "cat": "bjus",
@@ -7460,6 +7499,84 @@
 ],
 "serie": "Dragon Ball"
 },
+"bjus_chitoge_efeitos": {
+"nome": "Chitoge · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 183,
+"quadros": 1571,
+"atlas": 23,
+"objs": [
+"Chitoge"
+],
+"serie": "Nisekoi"
+},
+"bjus_chrollo_efeitos": {
+"nome": "Chrollo · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 224,
+"quadros": 1947,
+"atlas": 44,
+"objs": [
+"Chrollo"
+],
+"serie": "Hunter x Hunter"
+},
+"bjus_chu_efeitos": {
+"nome": "Chu · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 205,
+"quadros": 1870,
+"atlas": 30,
+"objs": [
+"Chu"
+],
+"serie": "Outros"
+},
+"bjus_chun_li_efeitos": {
+"nome": "Chun-Li · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 197,
+"quadros": 1836,
+"atlas": 30,
+"objs": [
+"Chun-Li"
+],
+"serie": "Street Fighter"
+},
+"bjus_ciel_efeitos": {
+"nome": "Ciel · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 203,
+"quadros": 1828,
+"atlas": 38,
+"objs": [
+"Ciel"
+],
+"serie": "Tsukihime"
+},
+"bjus_cloud_efeitos": {
+"nome": "Cloud · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 281,
+"quadros": 3704,
+"atlas": 31,
+"objs": [
+"Cloud"
+],
+"serie": "Final Fantasy"
+},
 "bjus_cooler_efeitos": {
 "nome": "Cooler · efeitos",
 "cat": "bjus",
@@ -7472,6 +7589,123 @@
 "Cooler"
 ],
 "serie": "Dragon Ball"
+},
+"bjus_cream_efeitos": {
+"nome": "Cream · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 267,
+"quadros": 2171,
+"atlas": 72,
+"objs": [
+"Cream"
+],
+"serie": "Sonic"
+},
+"bjus_crewmate_efeitos": {
+"nome": "Crewmate · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 206,
+"quadros": 1824,
+"atlas": 36,
+"objs": [
+"Crewmate"
+],
+"serie": "Memes"
+},
+"bjus_crocodile_efeitos": {
+"nome": "Crocodile · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 211,
+"quadros": 1842,
+"atlas": 23,
+"objs": [
+"Crocodile"
+],
+"serie": "One Piece"
+},
+"bjus_crono_efeitos": {
+"nome": "Crono · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 297,
+"quadros": 5500,
+"atlas": 35,
+"objs": [
+"Crono"
+],
+"serie": "Chrono Trigger"
+},
+"bjus_cumber_efeitos": {
+"nome": "Cumber · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 205,
+"quadros": 1958,
+"atlas": 51,
+"objs": [
+"Cumber"
+],
+"serie": "Outros"
+},
+"bjus_cu_chulainn_efeitos": {
+"nome": "Cú Chulainn · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 198,
+"quadros": 1656,
+"atlas": 29,
+"objs": [
+"Cú Chulainn"
+],
+"serie": "Fate"
+},
+"bjus_daisy_efeitos": {
+"nome": "Daisy · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 203,
+"quadros": 1940,
+"atlas": 28,
+"objs": [
+"Daisy"
+],
+"serie": "Nintendo"
+},
+"bjus_danny_efeitos": {
+"nome": "Danny · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 208,
+"quadros": 1853,
+"atlas": 35,
+"objs": [
+"Danny"
+],
+"serie": "Danny Phantom"
+},
+"bjus_dante_efeitos": {
+"nome": "Dante · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 206,
+"quadros": 1775,
+"atlas": 29,
+"objs": [
+"Dante"
+],
+"serie": "Devil May Cry"
 },
 "bjus_faiscas_comuns_efeitos": {
 "nome": "Faíscas comuns · efeitos",

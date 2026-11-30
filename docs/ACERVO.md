@@ -2,7 +2,7 @@
 
 Sprites extraídos dos jogos da pasta `Project Final Flash Sprites` (`tools/extrair_acervo.py` para o Z Legends 3, `tools/extrair_jogos.py` para os outros). Cada sprite fica em `data/acervo/<id>.js` + `assets/img/acervo/<id>_<n>.png` e aparece no Estúdio (aba Sprites e seletor de sprites). Nomes de animação são os do jogo de origem.
 
-**15730 sprites · 115841 animações · 587610 quadros.**
+**15748 sprites · 119845 animações · 626474 quadros.**
 
 ## Z Legends 3 (326 sprites)
 
@@ -577,9 +577,9 @@ Deixados de fora (invisíveis/vazios): t383, t384, t385, t386, t392
 | `ast_assets_separados_retratos_personagens` | Assets_Separados / Retratos_personagens | Interface | 36 | 65 | Assets_Separados/Retratos_personagens |
 | `ast_assets_separados_texturas_sem_sprite` | Assets_Separados / Texturas_sem_sprite | Interface | 1 | 4 | Assets_Separados/Texturas_sem_sprite |
 
-## Beyond Jump Ultimate Stars (102 sprites)
+## Beyond Jump Ultimate Stars (120 sprites)
 
-### Beyond Jump Ultimate Stars (102)
+### Beyond Jump Ultimate Stars (120)
 
 | Sprite | Nome | Tipo | Animações | Quadros | Origem |
 |---|---|---|---|---|---|
@@ -643,10 +643,28 @@ Deixados de fora (invisíveis/vazios): t383, t384, t385, t386, t392
 | `bjus_brook_pts_efeitos` | Brook (PTS) · efeitos | Efeitos | 183 | 1540 | Brook (PTS) |
 | `bjus_brook_efeitos` | Brook · efeitos | Efeitos | 219 | 1947 | Brook |
 | `bjus_byakuya_efeitos` | Byakuya · efeitos | Efeitos | 215 | 1787 | Byakuya |
+| `bjus_caesar_efeitos` | Caesar · efeitos | Efeitos | 292 | 2140 | Caesar |
+| `bjus_captain_falcon_efeitos` | Captain Falcon · efeitos | Efeitos | 209 | 1778 | Captain Falcon |
+| `bjus_carmen_efeitos` | Carmen · efeitos | Efeitos | 209 | 1671 | Carmen |
 | `bjus_caulifla_efeitos` | Caulifla · efeitos | Efeitos | 193 | 1736 | Caulifla |
 | `bjus_cell_perfeito_efeitos` | Cell Perfeito · efeitos | Efeitos | 239 | 2108 | Cell Perfeito |
 | `bjus_champa_efeitos` | Champa · efeitos | Efeitos | 308 | 2510 | Champa |
+| `bjus_chitoge_efeitos` | Chitoge · efeitos | Efeitos | 183 | 1571 | Chitoge |
+| `bjus_chrollo_efeitos` | Chrollo · efeitos | Efeitos | 224 | 1947 | Chrollo |
+| `bjus_chu_efeitos` | Chu · efeitos | Efeitos | 205 | 1870 | Chu |
+| `bjus_chun_li_efeitos` | Chun-Li · efeitos | Efeitos | 197 | 1836 | Chun-Li |
+| `bjus_ciel_efeitos` | Ciel · efeitos | Efeitos | 203 | 1828 | Ciel |
+| `bjus_cloud_efeitos` | Cloud · efeitos | Efeitos | 281 | 3704 | Cloud |
 | `bjus_cooler_efeitos` | Cooler · efeitos | Efeitos | 255 | 2369 | Cooler |
+| `bjus_cream_efeitos` | Cream · efeitos | Efeitos | 267 | 2171 | Cream |
+| `bjus_crewmate_efeitos` | Crewmate · efeitos | Efeitos | 206 | 1824 | Crewmate |
+| `bjus_crocodile_efeitos` | Crocodile · efeitos | Efeitos | 211 | 1842 | Crocodile |
+| `bjus_crono_efeitos` | Crono · efeitos | Efeitos | 297 | 5500 | Crono |
+| `bjus_cumber_efeitos` | Cumber · efeitos | Efeitos | 205 | 1958 | Cumber |
+| `bjus_cu_chulainn_efeitos` | Cú Chulainn · efeitos | Efeitos | 198 | 1656 | Cú Chulainn |
+| `bjus_daisy_efeitos` | Daisy · efeitos | Efeitos | 203 | 1940 | Daisy |
+| `bjus_danny_efeitos` | Danny · efeitos | Efeitos | 208 | 1853 | Danny |
+| `bjus_dante_efeitos` | Dante · efeitos | Efeitos | 206 | 1775 | Dante |
 | `bjus_faiscas_comuns_efeitos` | Faíscas comuns · efeitos | Efeitos | 9 | 184 | Faíscas comuns |
 | `bjus_freeza_efeitos` | Freeza · efeitos | Efeitos | 320 | 2447 | Freeza |
 | `bjus_gogeta_ssj4_efeitos` | Gogeta SSJ4 · efeitos | Efeitos | 344 | 2712 | Gogeta SSJ4 |

@@ -12,7 +12,7 @@ e entra na ficha da fonte data/acervo/fontes/<fonte>.json. recompor() junta toda
 Quadro de entrada (dict): img (chave da imagem de origem), x, y, w, h (recorte), ox, oy (origem em pixels do
 recorte), dur (multiplicador), pts ([[dx, dy], …] relativos à origem, opcional).
 """
-import json, os, re
+import unicodedata, json, os, re
 from PIL import Image
 
 MAX = 2048
@@ -23,6 +23,8 @@ NOME_TIPO = {'personagens': 'Personagens', 'efeitos': 'Efeitos', 'cenarios': 'Ce
 
 
 def slug(s):
+    s = unicodedata.normalize('NFD', s)   # acentos fora (Cú → cu), antes de trocar o resto por _
+    s = ''.join(c for c in s if unicodedata.category(c) != 'Mn')
     return re.sub(r'[^a-z0-9]+', '_', s.lower()).strip('_')
 
 
