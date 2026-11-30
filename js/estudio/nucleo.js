@@ -51,10 +51,14 @@ FF.Estudio = {
       const dt = Math.min(0.05, (agora - ult) / 1000);
       ult = agora;
       const a = this.ativa;
-      if (a && a.quadro) { try { a.quadro(dt); } catch (e) { if (!this._erroLoop) { this._erroLoop = 1; console.error(e); } } }
+      // ⚡ com uma janela por cima (🗂 Organizar, seletor de sprites…) ou a aba escondida, o palco de baixo não redesenha
+      const coberto = document.hidden || (this._modalCache !== undefined ? this._modalCache : false);
+      if (a && a.quadro && !coberto) { try { a.quadro(dt); } catch (e) { if (!this._erroLoop) { this._erroLoop = 1; console.error(e); } } }
       requestAnimationFrame(loop);
     };
     requestAnimationFrame(loop);
+    const verModal = () => { this._modalCache = !!document.querySelector('.es-modal .es-org, .es-modal .es-seletor'); };
+    new MutationObserver(verModal).observe(document.body, { childList: true }); verModal();
     // tenta mandar o que ficou pendente de outra vez
     if (FF.Edicoes.conectado()) FF.Edicoes.enviar();
     this.pronto = true;
@@ -731,6 +735,27 @@ FF.Estudio = {
     const db = await this.dbPrevias(); if (!db || !blob) return;
     try { db.transaction('p', 'readwrite').objectStore('p').put(blob, chave); } catch (e) { /* sem espaço: segue sem guardar */ }
   },
+  // ⚡ guardar a prévia (PNG no IndexedDB) fica para depois: uma de cada vez, com o navegador parado — antes eram
+  // centenas de toBlob juntos ao abrir uma grade, e a tela travava
+  filaPrevia(cv, chave) {
+    const f = this._filaPrev || (this._filaPrev = []);
+    if (f.length > 600) return;
+    // copia o desenho agora (o canvas do cartão pode ser redesenhado ao passar o mouse)
+    let c = cv; try { c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height; c.getContext('2d').drawImage(cv, 0, 0); } catch (e) { return; }
+    f.push([c, chave]);
+    if (this._filaRodando) return;
+    this._filaRodando = true;
+    const ocioso = window.requestIdleCallback || ((fn) => setTimeout(() => fn({ timeRemaining: () => 8 }), 50));
+    const passo = (dl) => {
+      while (f.length && dl.timeRemaining() > 6) {
+        const [cc, ch] = f.shift();
+        try { cc.toBlob(b => this.gravarPrevia(ch, b), 'image/png'); } catch (e) { /* file://: não dá para ler de volta */ }
+        if (f.length % 4 === 0) break;   // poucas por vez
+      }
+      if (f.length) ocioso(passo, { timeout: 3000 }); else this._filaRodando = false;
+    };
+    ocioso(passo, { timeout: 3000 });
+  },
   async previaLeve(cv, id, anim, def) {
     const a = def && def.anims && def.anims[anim];
     if (!a || !a.frames || !a.frames.length) return false;
@@ -751,7 +776,7 @@ FF.Estudio = {
     ctx.clearRect(0, 0, cv.width, cv.height);
     const [src, sx, sy] = this.fonteQuadro({ def: { id }, images: { [f[0]]: img } }, f, a);
     ctx.drawImage(src, sx, sy, f[3], f[4], (cv.width - f[3] * sc) / 2, (cv.height - f[4] * sc) / 2, f[3] * sc, f[4] * sc);
-    try { cv.toBlob(b => this.gravarPrevia(chave, b), 'image/png'); } catch (e) { /* file://: a imagem não pode ser lida de volta */ }
+    this.filaPrevia(cv, chave);
     return true;
   },
 
