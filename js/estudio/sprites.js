@@ -279,7 +279,7 @@
     if (st.id && st.catAbertaDe !== st.id && FF.Assets.doAcervo(st.id)) {
       st.catAbertaDe = st.id;
       const c = FF.Assets.categoriaSprite(st.id);
-      ui.nav.abrir('cat:' + c); ui.nav.abrir('cat:' + c + ':' + FF.Assets.tipoSprite(st.id));
+      ui.nav.abrir('cat:' + c); ui.nav.abrir('cat:' + c + ':' + FF.Assets.tipoSprite(st.id)); if (FF.Assets.serieSprite(st.id)) ui.nav.abrir('cat:' + c + ':@' + FF.Assets.serieSprite(st.id));
     }
     ui.nav.render();
   }

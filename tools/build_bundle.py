@@ -31,7 +31,7 @@ if os.path.isfile(_ac):
         _ac = json.load(fh)
     with open(os.path.join(root, 'data', 'acervo', 'indice.js'), 'w', encoding='utf-8') as fh:
         fh.write('// Gerado por tools/build_bundle.py — índice do acervo de sprites (Estúdio).\nwindow.FF_ACERVO_INDICE = ')
-        json.dump({'acervo': {k: [v['cat'], v['nome'], v['anims'], v.get('tipo', v['cat']), v.get('fonte', '')] for k, v in _ac['sprites'].items()},
+        json.dump({'acervo': {k: ([v['cat'], v['nome'], v['anims'], v.get('tipo', v['cat']), v.get('fonte', '')] + ([v['serie']] if v.get('serie') else [])) for k, v in _ac['sprites'].items()},
                    'categorias': _ac['categorias'], 'fontes': _ac.get('fontes', {})}, fh, ensure_ascii=False, separators=(',', ':'))
         fh.write(';\n')
 with open(os.path.join(root, 'data', 'bundle.js'), 'w', encoding='utf-8') as fh:

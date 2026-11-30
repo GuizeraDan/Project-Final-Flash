@@ -2,7 +2,7 @@
 
 Sprites extraídos dos jogos da pasta `Project Final Flash Sprites` (`tools/extrair_acervo.py` para o Z Legends 3, `tools/extrair_jogos.py` para os outros). Cada sprite fica em `data/acervo/<id>.js` + `assets/img/acervo/<id>_<n>.png` e aparece no Estúdio (aba Sprites e seletor de sprites). Nomes de animação são os do jogo de origem.
 
-**15677 sprites · 103368 animações · 480946 quadros.**
+**15716 sprites · 112533 animações · 560048 quadros.**
 
 ## Z Legends 3 (326 sprites)
 
@@ -577,14 +577,53 @@ Deixados de fora (invisíveis/vazios): t383, t384, t385, t386, t392
 | `ast_assets_separados_retratos_personagens` | Assets_Separados / Retratos_personagens | Interface | 36 | 65 | Assets_Separados/Retratos_personagens |
 | `ast_assets_separados_texturas_sem_sprite` | Assets_Separados / Texturas_sem_sprite | Interface | 1 | 4 | Assets_Separados/Texturas_sem_sprite |
 
-## Beyond Jump Ultimate Stars (49 sprites)
+## Beyond Jump Ultimate Stars (88 sprites)
 
-### Beyond Jump Ultimate Stars (49)
+### Beyond Jump Ultimate Stars (88)
 
 | Sprite | Nome | Tipo | Animações | Quadros | Origem |
 |---|---|---|---|---|---|
+| `bjus_abigail_efeitos` | Abigail · efeitos | Efeitos | 191 | 1857 | Abigail |
+| `bjus_accelerator_efeitos` | Accelerator · efeitos | Efeitos | 461 | 2779 | Accelerator |
+| `bjus_ace_efeitos` | Ace · efeitos | Efeitos | 431 | 3322 | Ace |
+| `bjus_adam_efeitos` | Adam · efeitos | Efeitos | 268 | 2648 | Adam |
+| `bjus_aeon_efeitos` | Aeon · efeitos | Efeitos | 284 | 2203 | Aeon |
+| `bjus_ainz_efeitos` | Ainz · efeitos | Efeitos | 293 | 2265 | Ainz |
+| `bjus_aiolia_efeitos` | Aiolia · efeitos | Efeitos | 218 | 1844 | Aiolia |
+| `bjus_aizen_tybw_efeitos` | Aizen (TYBW) · efeitos | Efeitos | 230 | 1983 | Aizen (TYBW) |
+| `bjus_aizen_efeitos` | Aizen · efeitos | Efeitos | 200 | 1622 | Aizen |
+| `bjus_akainu_efeitos` | Akainu · efeitos | Efeitos | 255 | 2364 | Akainu |
+| `bjus_akame_efeitos` | Akame · efeitos | Efeitos | 214 | 1819 | Akame |
+| `bjus_akaza_efeitos` | Akaza · efeitos | Efeitos | 215 | 1952 | Akaza |
+| `bjus_akira_efeitos` | Akira · efeitos | Efeitos | 208 | 2009 | Akira |
+| `bjus_aladdin_efeitos` | Aladdin · efeitos | Efeitos | 194 | 1765 | Aladdin |
+| `bjus_alibaba_efeitos` | Alibaba · efeitos | Efeitos | 192 | 1696 | Alibaba |
+| `bjus_all_might_efeitos` | All Might · efeitos | Efeitos | 226 | 2112 | All Might |
+| `bjus_allen_efeitos` | Allen · efeitos | Efeitos | 207 | 1743 | Allen |
+| `bjus_amy_rose_efeitos` | Amy Rose · efeitos | Efeitos | 231 | 1952 | Amy Rose |
+| `bjus_anakin_efeitos` | Anakin · efeitos | Efeitos | 265 | 2350 | Anakin |
 | `bjus_androide_17_efeitos` | Androide 17 · efeitos | Efeitos | 410 | 3309 | Androide 17 |
 | `bjus_androide_21_efeitos` | Androide 21 · efeitos | Efeitos | 247 | 2177 | Androide 21 |
+| `bjus_andy_efeitos` | Andy · efeitos | Efeitos | 196 | 1763 | Andy |
+| `bjus_annie_efeitos` | Annie · efeitos | Efeitos | 213 | 1868 | Annie |
+| `bjus_aoi_todo_efeitos` | Aoi Todo · efeitos | Efeitos | 201 | 1770 | Aoi Todo |
+| `bjus_aokiji_efeitos` | Aokiji · efeitos | Efeitos | 228 | 2125 | Aokiji |
+| `bjus_aquaman_efeitos` | Aquaman · efeitos | Efeitos | 213 | 1952 | Aquaman |
+| `bjus_arale_efeitos` | Arale · efeitos | Efeitos | 188 | 1644 | Arale |
+| `bjus_arcueid_efeitos` | Arcueid · efeitos | Efeitos | 196 | 1723 | Arcueid |
+| `bjus_aria_efeitos` | Aria · efeitos | Efeitos | 280 | 2669 | Aria |
+| `bjus_arlong_efeitos` | Arlong · efeitos | Efeitos | 191 | 1608 | Arlong |
+| `bjus_armstrong_efeitos` | Armstrong · efeitos | Efeitos | 233 | 2008 | Armstrong |
+| `bjus_artoria_alter_efeitos` | Artoria Alter · efeitos | Efeitos | 228 | 2796 | Artoria Alter |
+| `bjus_artoria_efeitos` | Artoria · efeitos | Efeitos | 248 | 2179 | Artoria |
+| `bjus_ash_efeitos` | Ash · efeitos | Efeitos | 196 | 1651 | Ash |
+| `bjus_asta_efeitos` | Asta · efeitos | Efeitos | 226 | 1887 | Asta |
+| `bjus_astolfo_efeitos` | Astolfo · efeitos | Efeitos | 214 | 1954 | Astolfo |
+| `bjus_asuka_efeitos` | Asuka · efeitos | Efeitos | 219 | 1710 | Asuka |
+| `bjus_asuna_efeitos` | Asuna · efeitos | Efeitos | 203 | 1821 | Asuna |
+| `bjus_aubrey_efeitos` | Aubrey · efeitos | Efeitos | 198 | 1665 | Aubrey |
+| `bjus_avdol_efeitos` | Avdol · efeitos | Efeitos | 225 | 2184 | Avdol |
+| `bjus_ayato_efeitos` | Ayato · efeitos | Efeitos | 286 | 1840 | Ayato |
 | `bjus_bardock_efeitos` | Bardock · efeitos | Efeitos | 287 | 1946 | Bardock |
 | `bjus_beerus_efeitos` | Beerus · efeitos | Efeitos | 258 | 2161 | Beerus |
 | `bjus_black_freeza_efeitos` | Black Freeza · efeitos | Efeitos | 320 | 2447 | Black Freeza |

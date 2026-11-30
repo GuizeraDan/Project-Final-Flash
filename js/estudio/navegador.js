@@ -330,6 +330,17 @@ window.FF = window.FF || {};
           botaoLixoGrupo(g.cab, ids, NOME_CAT[c] || c);
           if (!g.aberto) return;
           const tipos = TIPOS.filter(t => ids.some(id => FF.Assets.tipoSprite(id) === t));
+          // categoria com séries (Beyond Jump): subgrupo por série (Dragon Ball, Naruto…), em ordem alfabética
+          const series = [...new Set(ids.map(id => FF.Assets.serieSprite(id)).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt'));
+          if (tipos.length < 2 && series.length > 1) {
+            series.concat(ids.some(id => !FF.Assets.serieSprite(id)) ? [''] : []).forEach(sr => {
+              const it = ids.filter(id => FF.Assets.serieSprite(id) === sr), ch = 'cat:' + c + ':@' + (sr || '-');
+              const gs = grupo(g.corpo, ch, '📚 ' + (sr || 'Outros'), it.length, 1, { fonte: seletor ? ch : null, forcarAberto: !!f });
+              gs.cab.classList.add('es-seletor-subcat');
+              if (gs.aberto) ordenar(it).forEach(id => linhaSprite(gs.corpo, id, 2));
+            });
+            return;
+          }
           if (tipos.length < 2) { ordenar(ids).forEach(id => linhaSprite(g.corpo, id, 1)); return; }
           tipos.forEach(t => {
             const it = ids.filter(id => FF.Assets.tipoSprite(id) === t);

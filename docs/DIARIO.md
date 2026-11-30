@@ -768,3 +768,8 @@ Cache do app: `finalflash-v47`.
 - Estúdio: o grupo "🎨 Cor" (antes só no projétil) aparece também em efeito, camada e raio, com "Jeito de pintar". Prévias do seletor mostram a cor padrão.
 - Cor padrão: `tools/bjus_cores.py` lê nos .cns qual paleta colorida cada efeito usa e grava o matiz na animação — 1.792 efeitos dos 48 personagens (Raditz roxo, Kamehameha azul, auras douradas…). Os outros não são usados por Explod com paleta fixa e ficam cinza (dá para pintar no clipe).
 - `estudio_melhorias.js`: a checagem da cor do projétil agora confere o modo brilho. Falhas antigas do mesmo teste (lançamento/explosões, efeitos empilhados, teleporte, encaixe da saída, sons) já existiam antes.
+
+### 2026-11-29 (noite) — Beyond Jump: letra A
+- Combinado fazer os outros personagens do BJUS por letra. Letra A: 39 personagens, 9.165 efeitos, +47 MB no Final-Flash-Acervo-2 (agora ~141 MB lá), já com as cores padrão (`bjus_cores.py`).
+- Série de cada personagem (`tools/bjus_lista.json`, por conhecimento; os que eu não soube — Adam, Aeon, Akira, Aria, Ash — ficaram em "Outros"): no Estúdio a categoria Beyond Jump abre em subgrupos 📚 por série. Os de Dragon Ball ganharam a série "Dragon Ball".
+- Próximo: letra B.

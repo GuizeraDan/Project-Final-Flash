@@ -275,7 +275,7 @@ window.FF = window.FF || {};
     function montarLado() { recalcular(); nav.render(); }
     const contarFav = () => nav.render();
     // a fonte inicial (ex.: um sprite do acervo): abre os grupos até ela
-    if (FF.Assets.doAcervo(fonte)) { nav.abrir('cat:' + FF.Assets.categoriaSprite(fonte)); nav.abrir('cat:' + FF.Assets.categoriaSprite(fonte) + ':' + FF.Assets.tipoSprite(fonte)); }
+    if (FF.Assets.doAcervo(fonte)) { nav.abrir('cat:' + FF.Assets.categoriaSprite(fonte)); nav.abrir('cat:' + FF.Assets.categoriaSprite(fonte) + ':' + FF.Assets.tipoSprite(fonte)); if (FF.Assets.serieSprite(fonte)) nav.abrir('cat:' + FF.Assets.categoriaSprite(fonte) + ':@' + FF.Assets.serieSprite(fonte)); }
     if (/^cat:/.test(fonte)) nav.abrir('cat:' + fonte.slice(4).split(':')[0]);
     if (/^pasta:/.test(fonte)) nav.abrir('pastas');
     montarLado();
@@ -303,7 +303,7 @@ window.FF = window.FF || {};
         // + animações do acervo que o usuário favoritou como efeito (de sprites de outro tipo)
         if (FF.Favoritos) FF.Favoritos.lista('efeitos').concat(FF.Favoritos.lista('explosoes')).forEach(v => { if (v.anim && FF.Assets.doAcervo(v.sprite) && !lista.includes(v.sprite)) lista.push(v.sprite); });
       }
-      else if (/^cat:/.test(fonte)) { const [cc, tp] = fonte.slice(4).split(':'); lista = (porCat[cc] || []).filter(id => !tp || FF.Assets.tipoSprite(id) === tp); }
+      else if (/^cat:/.test(fonte)) { const [cc, tp] = fonte.slice(4).split(':'); lista = (porCat[cc] || []).filter(id => !tp || (tp[0] === '@' ? (FF.Assets.serieSprite(id) || '-') === tp.slice(1) : FF.Assets.tipoSprite(id) === tp)); }   // cat:<c>:@<série>
       else if (fonte === 'jogo') lista = jogo;
       else lista = [fonte];
       if (fonte === 'lixeira') return renderLixeira();

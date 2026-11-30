@@ -6641,6 +6641,253 @@
 "Assets_Separados/Texturas_sem_sprite"
 ]
 },
+"bjus_abigail_efeitos": {
+"nome": "Abigail · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 191,
+"quadros": 1857,
+"atlas": 26,
+"objs": [
+"Abigail"
+],
+"serie": "Fate"
+},
+"bjus_accelerator_efeitos": {
+"nome": "Accelerator · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 461,
+"quadros": 2779,
+"atlas": 67,
+"objs": [
+"Accelerator"
+],
+"serie": "A Certain Magical Index"
+},
+"bjus_ace_efeitos": {
+"nome": "Ace · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 431,
+"quadros": 3322,
+"atlas": 64,
+"objs": [
+"Ace"
+],
+"serie": "One Piece"
+},
+"bjus_adam_efeitos": {
+"nome": "Adam · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 268,
+"quadros": 2648,
+"atlas": 49,
+"objs": [
+"Adam"
+],
+"serie": "Outros"
+},
+"bjus_aeon_efeitos": {
+"nome": "Aeon · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 284,
+"quadros": 2203,
+"atlas": 57,
+"objs": [
+"Aeon"
+],
+"serie": "Outros"
+},
+"bjus_ainz_efeitos": {
+"nome": "Ainz · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 293,
+"quadros": 2265,
+"atlas": 38,
+"objs": [
+"Ainz"
+],
+"serie": "Overlord"
+},
+"bjus_aiolia_efeitos": {
+"nome": "Aiolia · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 218,
+"quadros": 1844,
+"atlas": 25,
+"objs": [
+"Aiolia"
+],
+"serie": "Saint Seiya"
+},
+"bjus_aizen_tybw_efeitos": {
+"nome": "Aizen (TYBW) · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 230,
+"quadros": 1983,
+"atlas": 31,
+"objs": [
+"Aizen (TYBW)"
+],
+"serie": "Bleach"
+},
+"bjus_aizen_efeitos": {
+"nome": "Aizen · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 200,
+"quadros": 1622,
+"atlas": 30,
+"objs": [
+"Aizen"
+],
+"serie": "Bleach"
+},
+"bjus_akainu_efeitos": {
+"nome": "Akainu · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 255,
+"quadros": 2364,
+"atlas": 53,
+"objs": [
+"Akainu"
+],
+"serie": "One Piece"
+},
+"bjus_akame_efeitos": {
+"nome": "Akame · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 214,
+"quadros": 1819,
+"atlas": 34,
+"objs": [
+"Akame"
+],
+"serie": "Akame ga Kill"
+},
+"bjus_akaza_efeitos": {
+"nome": "Akaza · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 215,
+"quadros": 1952,
+"atlas": 49,
+"objs": [
+"Akaza"
+],
+"serie": "Demon Slayer"
+},
+"bjus_akira_efeitos": {
+"nome": "Akira · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 208,
+"quadros": 2009,
+"atlas": 35,
+"objs": [
+"Akira"
+],
+"serie": "Outros"
+},
+"bjus_aladdin_efeitos": {
+"nome": "Aladdin · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 194,
+"quadros": 1765,
+"atlas": 30,
+"objs": [
+"Aladdin"
+],
+"serie": "Magi"
+},
+"bjus_alibaba_efeitos": {
+"nome": "Alibaba · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 192,
+"quadros": 1696,
+"atlas": 25,
+"objs": [
+"Alibaba"
+],
+"serie": "Magi"
+},
+"bjus_all_might_efeitos": {
+"nome": "All Might · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 226,
+"quadros": 2112,
+"atlas": 51,
+"objs": [
+"All Might"
+],
+"serie": "My Hero Academia"
+},
+"bjus_allen_efeitos": {
+"nome": "Allen · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 207,
+"quadros": 1743,
+"atlas": 28,
+"objs": [
+"Allen"
+],
+"serie": "D.Gray-man"
+},
+"bjus_amy_rose_efeitos": {
+"nome": "Amy Rose · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 231,
+"quadros": 1952,
+"atlas": 36,
+"objs": [
+"Amy Rose"
+],
+"serie": "Sonic"
+},
+"bjus_anakin_efeitos": {
+"nome": "Anakin · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 265,
+"quadros": 2350,
+"atlas": 46,
+"objs": [
+"Anakin"
+],
+"serie": "Star Wars"
+},
 "bjus_androide_17_efeitos": {
 "nome": "Androide 17 · efeitos",
 "cat": "bjus",
@@ -6651,7 +6898,8 @@
 "atlas": 85,
 "objs": [
 "Androide 17"
-]
+],
+"serie": "Dragon Ball"
 },
 "bjus_androide_21_efeitos": {
 "nome": "Androide 21 · efeitos",
@@ -6663,7 +6911,268 @@
 "atlas": 51,
 "objs": [
 "Androide 21"
-]
+],
+"serie": "Dragon Ball"
+},
+"bjus_andy_efeitos": {
+"nome": "Andy · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 196,
+"quadros": 1763,
+"atlas": 28,
+"objs": [
+"Andy"
+],
+"serie": "Undead Unluck"
+},
+"bjus_annie_efeitos": {
+"nome": "Annie · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 213,
+"quadros": 1868,
+"atlas": 40,
+"objs": [
+"Annie"
+],
+"serie": "Attack on Titan"
+},
+"bjus_aoi_todo_efeitos": {
+"nome": "Aoi Todo · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 201,
+"quadros": 1770,
+"atlas": 28,
+"objs": [
+"Aoi Todo"
+],
+"serie": "Jujutsu Kaisen"
+},
+"bjus_aokiji_efeitos": {
+"nome": "Aokiji · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 228,
+"quadros": 2125,
+"atlas": 25,
+"objs": [
+"Aokiji"
+],
+"serie": "One Piece"
+},
+"bjus_aquaman_efeitos": {
+"nome": "Aquaman · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 213,
+"quadros": 1952,
+"atlas": 35,
+"objs": [
+"Aquaman"
+],
+"serie": "DC"
+},
+"bjus_arale_efeitos": {
+"nome": "Arale · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 188,
+"quadros": 1644,
+"atlas": 29,
+"objs": [
+"Arale"
+],
+"serie": "Dr. Slump"
+},
+"bjus_arcueid_efeitos": {
+"nome": "Arcueid · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 196,
+"quadros": 1723,
+"atlas": 25,
+"objs": [
+"Arcueid"
+],
+"serie": "Tsukihime"
+},
+"bjus_aria_efeitos": {
+"nome": "Aria · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 280,
+"quadros": 2669,
+"atlas": 35,
+"objs": [
+"Aria"
+],
+"serie": "Outros"
+},
+"bjus_arlong_efeitos": {
+"nome": "Arlong · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 191,
+"quadros": 1608,
+"atlas": 25,
+"objs": [
+"Arlong"
+],
+"serie": "One Piece"
+},
+"bjus_armstrong_efeitos": {
+"nome": "Armstrong · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 233,
+"quadros": 2008,
+"atlas": 58,
+"objs": [
+"Armstrong"
+],
+"serie": "Fullmetal Alchemist"
+},
+"bjus_artoria_alter_efeitos": {
+"nome": "Artoria Alter · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 228,
+"quadros": 2796,
+"atlas": 34,
+"objs": [
+"Artoria Alter"
+],
+"serie": "Fate"
+},
+"bjus_artoria_efeitos": {
+"nome": "Artoria · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 248,
+"quadros": 2179,
+"atlas": 58,
+"objs": [
+"Artoria"
+],
+"serie": "Fate"
+},
+"bjus_ash_efeitos": {
+"nome": "Ash · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 196,
+"quadros": 1651,
+"atlas": 32,
+"objs": [
+"Ash"
+],
+"serie": "Outros"
+},
+"bjus_asta_efeitos": {
+"nome": "Asta · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 226,
+"quadros": 1887,
+"atlas": 28,
+"objs": [
+"Asta"
+],
+"serie": "Black Clover"
+},
+"bjus_astolfo_efeitos": {
+"nome": "Astolfo · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 214,
+"quadros": 1954,
+"atlas": 46,
+"objs": [
+"Astolfo"
+],
+"serie": "Fate"
+},
+"bjus_asuka_efeitos": {
+"nome": "Asuka · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 219,
+"quadros": 1710,
+"atlas": 28,
+"objs": [
+"Asuka"
+],
+"serie": "Evangelion"
+},
+"bjus_asuna_efeitos": {
+"nome": "Asuna · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 203,
+"quadros": 1821,
+"atlas": 30,
+"objs": [
+"Asuna"
+],
+"serie": "Sword Art Online"
+},
+"bjus_aubrey_efeitos": {
+"nome": "Aubrey · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 198,
+"quadros": 1665,
+"atlas": 29,
+"objs": [
+"Aubrey"
+],
+"serie": "Omori"
+},
+"bjus_avdol_efeitos": {
+"nome": "Avdol · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 225,
+"quadros": 2184,
+"atlas": 43,
+"objs": [
+"Avdol"
+],
+"serie": "JoJo"
+},
+"bjus_ayato_efeitos": {
+"nome": "Ayato · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 286,
+"quadros": 1840,
+"atlas": 46,
+"objs": [
+"Ayato"
+],
+"serie": "Tokyo Ghoul"
 },
 "bjus_bardock_efeitos": {
 "nome": "Bardock · efeitos",
@@ -6675,7 +7184,8 @@
 "atlas": 71,
 "objs": [
 "Bardock"
-]
+],
+"serie": "Dragon Ball"
 },
 "bjus_beerus_efeitos": {
 "nome": "Beerus · efeitos",
@@ -6687,7 +7197,8 @@
 "atlas": 54,
 "objs": [
 "Beerus"
-]
+],
+"serie": "Dragon Ball"
 },
 "bjus_black_freeza_efeitos": {
 "nome": "Black Freeza · efeitos",
@@ -6699,7 +7210,8 @@
 "atlas": 73,
 "objs": [
 "Black Freeza"
-]
+],
+"serie": "Dragon Ball"
 },
 "bjus_broly_super_efeitos": {
 "nome": "Broly (Super) · efeitos",
@@ -6711,7 +7223,8 @@
 "atlas": 62,
 "objs": [
 "Broly (Super)"
-]
+],
+"serie": "Dragon Ball"
 },
 "bjus_broly_efeitos": {
 "nome": "Broly · efeitos",
@@ -6723,7 +7236,8 @@
 "atlas": 32,
 "objs": [
 "Broly"
-]
+],
+"serie": "Dragon Ball"
 },
 "bjus_caulifla_efeitos": {
 "nome": "Caulifla · efeitos",
@@ -6735,7 +7249,8 @@
 "atlas": 35,
 "objs": [
 "Caulifla"
-]
+],
+"serie": "Dragon Ball"
 },
 "bjus_cell_perfeito_efeitos": {
 "nome": "Cell Perfeito · efeitos",
@@ -6747,7 +7262,8 @@
 "atlas": 47,
 "objs": [
 "Cell Perfeito"
-]
+],
+"serie": "Dragon Ball"
 },
 "bjus_champa_efeitos": {
 "nome": "Champa · efeitos",
@@ -6759,7 +7275,8 @@
 "atlas": 92,
 "objs": [
 "Champa"
-]
+],
+"serie": "Dragon Ball"
 },
 "bjus_cooler_efeitos": {
 "nome": "Cooler · efeitos",
@@ -6771,7 +7288,8 @@
 "atlas": 71,
 "objs": [
 "Cooler"
-]
+],
+"serie": "Dragon Ball"
 },
 "bjus_faiscas_comuns_efeitos": {
 "nome": "Faíscas comuns · efeitos",
@@ -6783,7 +7301,8 @@
 "atlas": 1,
 "objs": [
 "Faíscas comuns"
-]
+],
+"serie": "Comuns (faíscas)"
 },
 "bjus_freeza_efeitos": {
 "nome": "Freeza · efeitos",
@@ -6795,7 +7314,8 @@
 "atlas": 73,
 "objs": [
 "Freeza"
-]
+],
+"serie": "Dragon Ball"
 },
 "bjus_gogeta_ssj4_efeitos": {
 "nome": "Gogeta SSJ4 · efeitos",
@@ -6807,7 +7327,8 @@
 "atlas": 80,
 "objs": [
 "Gogeta SSJ4"
-]
+],
+"serie": "Dragon Ball"
 },
 "bjus_gohan_beast_efeitos": {
 "nome": "Gohan Beast · efeitos",
@@ -6819,7 +7340,8 @@
 "atlas": 69,
 "objs": [
 "Gohan Beast"
-]
+],
+"serie": "Dragon Ball"
 },
 "bjus_gohan_do_futuro_efeitos": {
 "nome": "Gohan do Futuro · efeitos",
@@ -6831,7 +7353,8 @@
 "atlas": 42,
 "objs": [
 "Gohan do Futuro"
-]
+],
+"serie": "Dragon Ball"
 },
 "bjus_gohan_ssj2_jovem_efeitos": {
 "nome": "Gohan SSJ2 (jovem) · efeitos",
@@ -6843,7 +7366,8 @@
 "atlas": 64,
 "objs": [
 "Gohan SSJ2 (jovem)"
-]
+],
+"serie": "Dragon Ball"
 },
 "bjus_gohan_efeitos": {
 "nome": "Gohan · efeitos",
@@ -6855,7 +7379,8 @@
 "atlas": 42,
 "objs": [
 "Gohan"
-]
+],
+"serie": "Dragon Ball"
 },
 "bjus_goku_black_efeitos": {
 "nome": "Goku Black · efeitos",
@@ -6867,7 +7392,8 @@
 "atlas": 36,
 "objs": [
 "Goku Black"
-]
+],
+"serie": "Dragon Ball"
 },
 "bjus_goku_blue_efeitos": {
 "nome": "Goku Blue · efeitos",
@@ -6879,7 +7405,8 @@
 "atlas": 35,
 "objs": [
 "Goku Blue"
-]
+],
+"serie": "Dragon Ball"
 },
 "bjus_goku_deus_efeitos": {
 "nome": "Goku Deus · efeitos",
@@ -6891,7 +7418,8 @@
 "atlas": 49,
 "objs": [
 "Goku Deus"
-]
+],
+"serie": "Dragon Ball"
 },
 "bjus_goku_instinto_superior_efeitos": {
 "nome": "Goku Instinto Superior · efeitos",
@@ -6903,7 +7431,8 @@
 "atlas": 40,
 "objs": [
 "Goku Instinto Superior"
-]
+],
+"serie": "Dragon Ball"
 },
 "bjus_goku_ssj_efeitos": {
 "nome": "Goku SSJ · efeitos",
@@ -6915,7 +7444,8 @@
 "atlas": 34,
 "objs": [
 "Goku SSJ"
-]
+],
+"serie": "Dragon Ball"
 },
 "bjus_goku_ssj3_efeitos": {
 "nome": "Goku SSJ3 · efeitos",
@@ -6927,7 +7457,8 @@
 "atlas": 47,
 "objs": [
 "Goku SSJ3"
-]
+],
+"serie": "Dragon Ball"
 },
 "bjus_goku_ssj4_efeitos": {
 "nome": "Goku SSJ4 · efeitos",
@@ -6939,7 +7470,8 @@
 "atlas": 47,
 "objs": [
 "Goku SSJ4"
-]
+],
+"serie": "Dragon Ball"
 },
 "bjus_goku_efeitos": {
 "nome": "Goku · efeitos",
@@ -6951,7 +7483,8 @@
 "atlas": 35,
 "objs": [
 "Goku"
-]
+],
+"serie": "Dragon Ball"
 },
 "bjus_gotenks_efeitos": {
 "nome": "Gotenks · efeitos",
@@ -6963,7 +7496,8 @@
 "atlas": 38,
 "objs": [
 "Gotenks"
-]
+],
+"serie": "Dragon Ball"
 },
 "bjus_hit_efeitos": {
 "nome": "Hit · efeitos",
@@ -6975,7 +7509,8 @@
 "atlas": 49,
 "objs": [
 "Hit"
-]
+],
+"serie": "Dragon Ball"
 },
 "bjus_janemba_efeitos": {
 "nome": "Janemba · efeitos",
@@ -6987,7 +7522,8 @@
 "atlas": 83,
 "objs": [
 "Janemba"
-]
+],
+"serie": "Dragon Ball"
 },
 "bjus_jiren_efeitos": {
 "nome": "Jiren · efeitos",
@@ -6999,7 +7535,8 @@
 "atlas": 76,
 "objs": [
 "Jiren"
-]
+],
+"serie": "Dragon Ball"
 },
 "bjus_kale_efeitos": {
 "nome": "Kale · efeitos",
@@ -7011,7 +7548,8 @@
 "atlas": 32,
 "objs": [
 "Kale"
-]
+],
+"serie": "Dragon Ball"
 },
 "bjus_kefla_efeitos": {
 "nome": "Kefla · efeitos",
@@ -7023,7 +7561,8 @@
 "atlas": 50,
 "objs": [
 "Kefla"
-]
+],
+"serie": "Dragon Ball"
 },
 "bjus_kid_buu_efeitos": {
 "nome": "Kid Buu · efeitos",
@@ -7035,7 +7574,8 @@
 "atlas": 50,
 "objs": [
 "Kid Buu"
-]
+],
+"serie": "Dragon Ball"
 },
 "bjus_majin_vegeta_efeitos": {
 "nome": "Majin Vegeta · efeitos",
@@ -7047,7 +7587,8 @@
 "atlas": 40,
 "objs": [
 "Majin Vegeta"
-]
+],
+"serie": "Dragon Ball"
 },
 "bjus_piccolo_efeitos": {
 "nome": "Piccolo · efeitos",
@@ -7059,7 +7600,8 @@
 "atlas": 37,
 "objs": [
 "Piccolo"
-]
+],
+"serie": "Dragon Ball"
 },
 "bjus_raditz_efeitos": {
 "nome": "Raditz · efeitos",
@@ -7071,7 +7613,8 @@
 "atlas": 24,
 "objs": [
 "Raditz"
-]
+],
+"serie": "Dragon Ball"
 },
 "bjus_rei_cold_efeitos": {
 "nome": "Rei Cold · efeitos",
@@ -7083,7 +7626,8 @@
 "atlas": 47,
 "objs": [
 "Rei Cold"
-]
+],
+"serie": "Dragon Ball"
 },
 "bjus_super_17_efeitos": {
 "nome": "Super 17 · efeitos",
@@ -7095,7 +7639,8 @@
 "atlas": 102,
 "objs": [
 "Super 17"
-]
+],
+"serie": "Dragon Ball"
 },
 "bjus_tapion_efeitos": {
 "nome": "Tapion · efeitos",
@@ -7107,7 +7652,8 @@
 "atlas": 24,
 "objs": [
 "Tapion"
-]
+],
+"serie": "Dragon Ball"
 },
 "bjus_tenshinhan_efeitos": {
 "nome": "Tenshinhan · efeitos",
@@ -7119,7 +7665,8 @@
 "atlas": 41,
 "objs": [
 "Tenshinhan"
-]
+],
+"serie": "Dragon Ball"
 },
 "bjus_trunks_do_futuro_efeitos": {
 "nome": "Trunks do Futuro · efeitos",
@@ -7131,7 +7678,8 @@
 "atlas": 40,
 "objs": [
 "Trunks do Futuro"
-]
+],
+"serie": "Dragon Ball"
 },
 "bjus_turles_efeitos": {
 "nome": "Turles · efeitos",
@@ -7143,7 +7691,8 @@
 "atlas": 31,
 "objs": [
 "Turles"
-]
+],
+"serie": "Dragon Ball"
 },
 "bjus_vegeta_blue_efeitos": {
 "nome": "Vegeta Blue · efeitos",
@@ -7155,7 +7704,8 @@
 "atlas": 70,
 "objs": [
 "Vegeta Blue"
-]
+],
+"serie": "Dragon Ball"
 },
 "bjus_vegeta_ego_superior_efeitos": {
 "nome": "Vegeta Ego Superior · efeitos",
@@ -7167,7 +7717,8 @@
 "atlas": 114,
 "objs": [
 "Vegeta Ego Superior"
-]
+],
+"serie": "Dragon Ball"
 },
 "bjus_vegeta_ssj4_efeitos": {
 "nome": "Vegeta SSJ4 · efeitos",
@@ -7179,7 +7730,8 @@
 "atlas": 57,
 "objs": [
 "Vegeta SSJ4"
-]
+],
+"serie": "Dragon Ball"
 },
 "bjus_vegeta_efeitos": {
 "nome": "Vegeta · efeitos",
@@ -7191,7 +7743,8 @@
 "atlas": 46,
 "objs": [
 "Vegeta"
-]
+],
+"serie": "Dragon Ball"
 },
 "bjus_vegetto_blue_efeitos": {
 "nome": "Vegetto Blue · efeitos",
@@ -7203,7 +7756,8 @@
 "atlas": 78,
 "objs": [
 "Vegetto Blue"
-]
+],
+"serie": "Dragon Ball"
 },
 "bjus_zamasu_fundido_efeitos": {
 "nome": "Zamasu Fundido · efeitos",
@@ -7215,7 +7769,8 @@
 "atlas": 84,
 "objs": [
 "Zamasu Fundido"
-]
+],
+"serie": "Dragon Ball"
 },
 "bjus_zamasu_efeitos": {
 "nome": "Zamasu · efeitos",
@@ -7227,7 +7782,8 @@
 "atlas": 28,
 "objs": [
 "Zamasu"
-]
+],
+"serie": "Dragon Ball"
 },
 "dw_active_skill_r": {
 "nome": "active_skill_r",

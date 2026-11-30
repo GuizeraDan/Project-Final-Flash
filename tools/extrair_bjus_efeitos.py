@@ -7,7 +7,7 @@ Cada quadro aditivo perde o fundo escuro (alfa = canal mais forte, cor normaliza
 e guardado em meia resolução (o sprite tem "escala": 2). Imagens iguais entre personagens são guardadas uma vez só:
 o sprite de um personagem pode usar o atlas de outro (estado em --estado, para rodar um personagem por vez).
 
-Uso: python3 -I tools/extrair_bjus_efeitos.py <pasta do personagem (com o .def)> --id <nome> [--estado arq.json]
+Uso: python3 -I tools/extrair_bjus_efeitos.py <pasta do personagem (com o .def)> --id <nome> [--serie <série>] [--estado arq.json]
      python3 -I tools/extrair_bjus_efeitos.py --fechar [--estado arq.json]   (grava a ficha da fonte e o índice)
 """
 import hashlib, io, json, math, os, sys, tempfile, shutil
@@ -144,7 +144,7 @@ def personagem(pasta, nome, est):
         with open(os.path.join(RAIZ, 'data/acervo', sid + '.js'), 'w', encoding='utf-8') as fh:
             fh.write('FF_ACERVO_DEF(%s,' % json.dumps(sid)); json.dump(d, fh, ensure_ascii=False, separators=(',', ':')); fh.write(');\n')
         nq = len({tuple(f[:3]) for a in d['anims'].values() for f in a['frames']})
-        est['sprites'][sid] = dict(nome=nome + ' · efeitos', cat=FONTE, tipo='efeitos', quadros=nq, atlas=len(atl),
+        est['sprites'][sid] = dict(nome=nome + ' · efeitos', cat=FONTE, tipo='efeitos', quadros=nq, atlas=len(atl), **({'serie': SERIE} if SERIE else {}),
                                    objs=[nome], anims={n: len(v['frames']) for n, v in d['anims'].items()})
         kb = sum(os.path.getsize(os.path.join(RAIZ, 'assets/img/acervo/%s_%d.png' % (sid, n0 + i))) for i in range(len(atl_imgs))) // 1024
         print('%-36s %4d efeitos %5d quadros (%d novos) %2d atlas novos %6d KB' % (sid, len(anims), nq, len(novas), len(atl_imgs), kb), flush=True)
@@ -157,6 +157,9 @@ def fechar(est):
     f.sprites = est['sprites']
     f.fechar({FONTE: NOME_FONTE}, extra=dict(obs='Só efeitos (ações de mistura aditiva), sem o fundo escuro, em meia resolução.'))
     A.recompor(RAIZ)
+
+
+SERIE = arg('--serie', '')   # série do personagem (Naruto, One Piece…): subgrupo no Estúdio
 
 
 if __name__ == '__main__':

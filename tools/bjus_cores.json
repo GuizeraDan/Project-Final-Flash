@@ -1,4 +1,2794 @@
 {
+"bjus_abigail_efeitos": {
+"Acao_1005": [
+228,
+"brilho"
+],
+"Acao_1150": [
+228,
+"brilho"
+],
+"Acao_1320": [
+281,
+"tingir"
+],
+"Acao_1455": [
+228,
+"brilho"
+],
+"Acao_30101": [
+228,
+"brilho"
+],
+"Acao_30111": [
+228,
+"brilho"
+],
+"Acao_30112": [
+228,
+"brilho"
+],
+"Acao_30202": [
+228,
+"brilho"
+],
+"Acao_30206": [
+228,
+"brilho"
+],
+"Acao_30209": [
+228,
+"brilho"
+],
+"Acao_30316": [
+228,
+"brilho"
+],
+"Acao_30324": [
+228,
+"brilho"
+],
+"Acao_30500": [
+228,
+"brilho"
+],
+"Acao_30507": [
+199,
+"tingir"
+],
+"Acao_30520": [
+228,
+"brilho"
+],
+"Acao_30806": [
+228,
+"brilho"
+],
+"Acao_30820": [
+228,
+"brilho"
+],
+"Acao_30821": [
+228,
+"brilho"
+],
+"Acao_30902": [
+228,
+"brilho"
+],
+"Acao_6": [
+228,
+"brilho"
+]
+},
+"bjus_accelerator_efeitos": {
+"Acao_1005": [
+356,
+"tingir"
+],
+"Acao_1011": [
+356,
+"tingir"
+],
+"Acao_1012": [
+356,
+"tingir"
+],
+"Acao_1016": [
+356,
+"tingir"
+],
+"Acao_1017": [
+356,
+"tingir"
+],
+"Acao_1018": [
+356,
+"tingir"
+],
+"Acao_1019": [
+356,
+"tingir"
+],
+"Acao_1020": [
+356,
+"tingir"
+],
+"Acao_1115": [
+33,
+"brilho"
+],
+"Acao_1116": [
+356,
+"tingir"
+],
+"Acao_1117": [
+33,
+"brilho"
+],
+"Acao_1118": [
+356,
+"tingir"
+],
+"Acao_1119": [
+356,
+"tingir"
+],
+"Acao_1120": [
+356,
+"tingir"
+],
+"Acao_1121": [
+356,
+"tingir"
+],
+"Acao_1122": [
+210,
+"tingir"
+],
+"Acao_1124": [
+210,
+"tingir"
+],
+"Acao_1330": [
+228,
+"brilho"
+],
+"Acao_1340": [
+356,
+"tingir"
+],
+"Acao_1350": [
+228,
+"brilho"
+],
+"Acao_1362": [
+228,
+"brilho"
+],
+"Acao_1363": [
+228,
+"brilho"
+],
+"Acao_1364": [
+228,
+"brilho"
+],
+"Acao_1411": [
+33,
+"brilho"
+],
+"Acao_1413": [
+33,
+"brilho"
+],
+"Acao_1420": [
+356,
+"tingir"
+],
+"Acao_1421": [
+356,
+"tingir"
+],
+"Acao_1422": [
+356,
+"tingir"
+],
+"Acao_1423": [
+356,
+"tingir"
+],
+"Acao_1427": [
+356,
+"tingir"
+],
+"Acao_1431": [
+33,
+"brilho"
+],
+"Acao_1432": [
+33,
+"brilho"
+],
+"Acao_1439": [
+356,
+"tingir"
+],
+"Acao_1440": [
+356,
+"tingir"
+],
+"Acao_1442": [
+356,
+"tingir"
+],
+"Acao_1443": [
+356,
+"tingir"
+],
+"Acao_1451": [
+33,
+"brilho"
+],
+"Acao_1453": [
+33,
+"brilho"
+],
+"Acao_1460": [
+356,
+"tingir"
+],
+"Acao_1461": [
+356,
+"tingir"
+],
+"Acao_1462": [
+356,
+"tingir"
+],
+"Acao_1463": [
+356,
+"tingir"
+],
+"Acao_1467": [
+356,
+"tingir"
+],
+"Acao_1471": [
+356,
+"tingir"
+],
+"Acao_1472": [
+33,
+"brilho"
+],
+"Acao_1479": [
+356,
+"tingir"
+],
+"Acao_1480": [
+356,
+"tingir"
+],
+"Acao_1482": [
+356,
+"tingir"
+],
+"Acao_1508": [
+356,
+"tingir"
+],
+"Acao_1511": [
+356,
+"tingir"
+],
+"Acao_1512": [
+356,
+"tingir"
+],
+"Acao_1513": [
+356,
+"tingir"
+],
+"Acao_1514": [
+210,
+"tingir"
+],
+"Acao_1516": [
+356,
+"tingir"
+],
+"Acao_1521": [
+356,
+"tingir"
+],
+"Acao_1522": [
+356,
+"tingir"
+],
+"Acao_1523": [
+356,
+"tingir"
+],
+"Acao_1525": [
+356,
+"tingir"
+],
+"Acao_1526": [
+210,
+"tingir"
+],
+"Acao_1527": [
+210,
+"tingir"
+],
+"Acao_1528": [
+210,
+"tingir"
+],
+"Acao_1529": [
+356,
+"tingir"
+],
+"Acao_1530": [
+356,
+"tingir"
+],
+"Acao_1531": [
+356,
+"tingir"
+],
+"Acao_1533": [
+356,
+"tingir"
+],
+"Acao_1542": [
+356,
+"tingir"
+],
+"Acao_1900": [
+356,
+"tingir"
+],
+"Acao_194": [
+228,
+"brilho"
+],
+"Acao_1955": [
+356,
+"tingir"
+],
+"Acao_1956": [
+356,
+"tingir"
+],
+"Acao_1957": [
+356,
+"tingir"
+],
+"Acao_2010": [
+267,
+"tingir"
+],
+"Acao_2011": [
+267,
+"tingir"
+],
+"Acao_2012": [
+267,
+"tingir"
+],
+"Acao_2014": [
+267,
+"tingir"
+],
+"Acao_2016": [
+267,
+"tingir"
+],
+"Acao_2017": [
+267,
+"tingir"
+],
+"Acao_2018": [
+267,
+"tingir"
+],
+"Acao_2019": [
+267,
+"tingir"
+],
+"Acao_2020": [
+267,
+"tingir"
+],
+"Acao_2021": [
+267,
+"tingir"
+],
+"Acao_2030": [
+267,
+"tingir"
+],
+"Acao_2031": [
+267,
+"tingir"
+],
+"Acao_2062": [
+267,
+"tingir"
+],
+"Acao_2063": [
+267,
+"tingir"
+],
+"Acao_2064": [
+267,
+"tingir"
+],
+"Acao_2070": [
+267,
+"tingir"
+],
+"Acao_2072": [
+267,
+"tingir"
+],
+"Acao_2073": [
+356,
+"tingir"
+],
+"Acao_2075": [
+267,
+"tingir"
+],
+"Acao_2078": [
+267,
+"tingir"
+],
+"Acao_211": [
+356,
+"tingir"
+],
+"Acao_221": [
+356,
+"tingir"
+],
+"Acao_222": [
+356,
+"tingir"
+],
+"Acao_251": [
+356,
+"tingir"
+],
+"Acao_2511": [
+199,
+"tingir"
+],
+"Acao_2512": [
+199,
+"tingir"
+],
+"Acao_2520": [
+199,
+"tingir"
+],
+"Acao_2521": [
+356,
+"tingir"
+],
+"Acao_2522": [
+199,
+"tingir"
+],
+"Acao_2523": [
+199,
+"tingir"
+],
+"Acao_2524": [
+199,
+"tingir"
+],
+"Acao_2525": [
+199,
+"tingir"
+],
+"Acao_2541": [
+199,
+"tingir"
+],
+"Acao_2543": [
+199,
+"tingir"
+],
+"Acao_2545": [
+356,
+"tingir"
+],
+"Acao_2550": [
+199,
+"tingir"
+],
+"Acao_2552": [
+199,
+"tingir"
+],
+"Acao_2555": [
+199,
+"tingir"
+],
+"Acao_25558": [
+199,
+"tingir"
+],
+"Acao_2556": [
+33,
+"brilho"
+],
+"Acao_2558": [
+199,
+"tingir"
+],
+"Acao_2559": [
+199,
+"tingir"
+],
+"Acao_2560": [
+199,
+"tingir"
+],
+"Acao_2905": [
+356,
+"tingir"
+],
+"Acao_2908": [
+356,
+"tingir"
+],
+"Acao_2911": [
+356,
+"tingir"
+],
+"Acao_2912": [
+356,
+"tingir"
+],
+"Acao_2913": [
+356,
+"tingir"
+],
+"Acao_2914": [
+356,
+"tingir"
+],
+"Acao_2916": [
+356,
+"tingir"
+],
+"Acao_2917": [
+356,
+"tingir"
+],
+"Acao_2920": [
+33,
+"brilho"
+],
+"Acao_2921": [
+33,
+"brilho"
+],
+"Acao_2922": [
+33,
+"brilho"
+],
+"Acao_2923": [
+33,
+"brilho"
+],
+"Acao_2924": [
+267,
+"tingir"
+],
+"Acao_2926": [
+267,
+"tingir"
+],
+"Acao_2928": [
+33,
+"brilho"
+],
+"Acao_2929": [
+33,
+"brilho"
+],
+"Acao_2930": [
+27,
+"tingir"
+],
+"Acao_2931": [
+27,
+"tingir"
+],
+"Acao_2932": [
+33,
+"brilho"
+],
+"Acao_2933": [
+33,
+"brilho"
+],
+"Acao_2936": [
+33,
+"brilho"
+],
+"Acao_2940": [
+33,
+"brilho"
+],
+"Acao_2941": [
+33,
+"brilho"
+],
+"Acao_2942": [
+33,
+"brilho"
+],
+"Acao_2943": [
+356,
+"tingir"
+],
+"Acao_2944": [
+267,
+"tingir"
+],
+"Acao_2945": [
+356,
+"tingir"
+],
+"Acao_2946": [
+356,
+"tingir"
+],
+"Acao_2947": [
+267,
+"tingir"
+],
+"Acao_2948": [
+356,
+"tingir"
+],
+"Acao_2949": [
+267,
+"tingir"
+],
+"Acao_2952": [
+356,
+"tingir"
+],
+"Acao_2954": [
+281,
+"tingir"
+],
+"Acao_2955": [
+281,
+"tingir"
+],
+"Acao_2980": [
+281,
+"tingir"
+],
+"Acao_2981": [
+281,
+"tingir"
+],
+"Acao_2982": [
+281,
+"tingir"
+],
+"Acao_2983": [
+281,
+"tingir"
+],
+"Acao_2984": [
+281,
+"tingir"
+],
+"Acao_2985": [
+356,
+"tingir"
+],
+"Acao_2986": [
+356,
+"tingir"
+],
+"Acao_2987": [
+267,
+"tingir"
+],
+"Acao_2988": [
+281,
+"tingir"
+],
+"Acao_2989": [
+356,
+"tingir"
+],
+"Acao_2990": [
+281,
+"tingir"
+],
+"Acao_2991": [
+281,
+"tingir"
+],
+"Acao_2992": [
+281,
+"tingir"
+],
+"Acao_2993": [
+281,
+"tingir"
+],
+"Acao_2994": [
+281,
+"tingir"
+],
+"Acao_2995": [
+281,
+"tingir"
+],
+"Acao_2996": [
+281,
+"tingir"
+],
+"Acao_2997": [
+281,
+"tingir"
+],
+"Acao_2998": [
+281,
+"tingir"
+],
+"Acao_2999": [
+281,
+"tingir"
+],
+"Acao_30100": [
+33,
+"brilho"
+],
+"Acao_30101": [
+33,
+"brilho"
+],
+"Acao_30117": [
+33,
+"brilho"
+],
+"Acao_30118": [
+33,
+"brilho"
+],
+"Acao_30321": [
+356,
+"tingir"
+],
+"Acao_30324": [
+356,
+"tingir"
+],
+"Acao_30520": [
+356,
+"tingir"
+],
+"Acao_30821": [
+356,
+"tingir"
+],
+"Acao_30902": [
+356,
+"tingir"
+],
+"Acao_321": [
+356,
+"tingir"
+],
+"Acao_332": [
+356,
+"tingir"
+],
+"Acao_334": [
+356,
+"tingir"
+],
+"Acao_336": [
+356,
+"tingir"
+],
+"Acao_337": [
+356,
+"tingir"
+],
+"Acao_338": [
+356,
+"tingir"
+],
+"Acao_340": [
+356,
+"tingir"
+],
+"Acao_355": [
+356,
+"tingir"
+],
+"Acao_375": [
+33,
+"brilho"
+],
+"Acao_376": [
+33,
+"brilho"
+],
+"Acao_377": [
+33,
+"brilho"
+],
+"Acao_401": [
+356,
+"tingir"
+],
+"Acao_411": [
+356,
+"tingir"
+],
+"Acao_425": [
+356,
+"tingir"
+],
+"Acao_426": [
+356,
+"tingir"
+],
+"Acao_512": [
+267,
+"tingir"
+],
+"Acao_54": [
+33,
+"brilho"
+],
+"Acao_6": [
+356,
+"tingir"
+],
+"Acao_605": [
+356,
+"tingir"
+],
+"Acao_631": [
+356,
+"tingir"
+],
+"Acao_636": [
+356,
+"tingir"
+],
+"Acao_6402": [
+356,
+"tingir"
+],
+"Acao_645": [
+356,
+"tingir"
+],
+"Acao_656": [
+356,
+"tingir"
+],
+"Acao_665": [
+356,
+"tingir"
+],
+"Acao_666": [
+356,
+"tingir"
+],
+"Acao_7616": [
+356,
+"tingir"
+],
+"Acao_793": [
+267,
+"tingir"
+]
+},
+"bjus_ace_efeitos": {
+"Acao_1010": [
+11,
+"tingir"
+],
+"Acao_1011": [
+11,
+"tingir"
+],
+"Acao_1017": [
+11,
+"tingir"
+],
+"Acao_102": [
+356,
+"tingir"
+],
+"Acao_1020": [
+11,
+"tingir"
+],
+"Acao_1021": [
+11,
+"tingir"
+],
+"Acao_1051": [
+11,
+"tingir"
+],
+"Acao_1061": [
+11,
+"tingir"
+],
+"Acao_108": [
+11,
+"tingir"
+],
+"Acao_109": [
+11,
+"tingir"
+],
+"Acao_1305": [
+24,
+"tingir"
+],
+"Acao_1414": [
+33,
+"brilho"
+],
+"Acao_1415": [
+33,
+"brilho"
+],
+"Acao_19050": [
+24,
+"tingir"
+],
+"Acao_2013": [
+33,
+"brilho"
+],
+"Acao_2014": [
+33,
+"brilho"
+],
+"Acao_2062": [
+33,
+"brilho"
+],
+"Acao_226": [
+11,
+"tingir"
+],
+"Acao_241": [
+11,
+"tingir"
+],
+"Acao_246": [
+11,
+"tingir"
+],
+"Acao_251": [
+11,
+"tingir"
+],
+"Acao_2522": [
+33,
+"brilho"
+],
+"Acao_2560": [
+33,
+"brilho"
+],
+"Acao_2562": [
+33,
+"brilho"
+],
+"Acao_2564": [
+33,
+"brilho"
+],
+"Acao_2565": [
+33,
+"brilho"
+],
+"Acao_273": [
+33,
+"brilho"
+],
+"Acao_283": [
+11,
+"tingir"
+],
+"Acao_285": [
+11,
+"tingir"
+],
+"Acao_302": [
+11,
+"tingir"
+],
+"Acao_30802": [
+27,
+"tingir"
+],
+"Acao_3295": [
+24,
+"tingir"
+],
+"Acao_406": [
+11,
+"tingir"
+],
+"Acao_407": [
+11,
+"tingir"
+],
+"Acao_411": [
+11,
+"tingir"
+],
+"Acao_513": [
+24,
+"tingir"
+],
+"Acao_514": [
+24,
+"tingir"
+],
+"Acao_56": [
+33,
+"brilho"
+],
+"Acao_611": [
+11,
+"tingir"
+],
+"Acao_616": [
+11,
+"tingir"
+],
+"Acao_617": [
+11,
+"tingir"
+],
+"Acao_626": [
+11,
+"tingir"
+],
+"Acao_627": [
+11,
+"tingir"
+],
+"Acao_632": [
+11,
+"tingir"
+],
+"Acao_633": [
+33,
+"brilho"
+],
+"Acao_634": [
+33,
+"brilho"
+],
+"Acao_635": [
+11,
+"tingir"
+],
+"Acao_638": [
+33,
+"brilho"
+],
+"Acao_666": [
+11,
+"tingir"
+],
+"Acao_7001": [
+330,
+"tingir"
+],
+"Acao_7007": [
+281,
+"tingir"
+],
+"Acao_8002": [
+338,
+"tingir"
+],
+"Acao_9009": [
+11,
+"tingir"
+]
+},
+"bjus_adam_efeitos": {
+"Acao_30101": [
+33,
+"brilho"
+],
+"Acao_30201": [
+33,
+"brilho"
+],
+"Acao_30202": [
+33,
+"brilho"
+],
+"Acao_7247": [
+356,
+"tingir"
+]
+},
+"bjus_aeon_efeitos": {
+"Acao_30100": [
+33,
+"brilho"
+],
+"Acao_30101": [
+33,
+"brilho"
+],
+"Acao_30102": [
+33,
+"brilho"
+],
+"Acao_30118": [
+33,
+"brilho"
+],
+"Acao_30202": [
+33,
+"brilho"
+],
+"Acao_30203": [
+33,
+"brilho"
+],
+"Acao_30216": [
+33,
+"brilho"
+]
+},
+"bjus_ainz_efeitos": {
+"Acao_10001": [
+0,
+"tingir"
+],
+"Acao_10002": [
+252,
+"brilho"
+],
+"Acao_1002": [
+356,
+"tingir"
+],
+"Acao_10020": [
+252,
+"brilho"
+],
+"Acao_1003": [
+356,
+"tingir"
+],
+"Acao_10030": [
+274,
+"tingir"
+],
+"Acao_10031": [
+252,
+"brilho"
+],
+"Acao_10045": [
+33,
+"brilho"
+],
+"Acao_10047": [
+33,
+"brilho"
+],
+"Acao_10050": [
+0,
+"tingir"
+],
+"Acao_10051": [
+27,
+"tingir"
+],
+"Acao_10071": [
+33,
+"brilho"
+],
+"Acao_10072": [
+33,
+"brilho"
+],
+"Acao_10090": [
+356,
+"tingir"
+],
+"Acao_10100": [
+199,
+"tingir"
+],
+"Acao_10110": [
+145,
+"brilho"
+],
+"Acao_10160": [
+228,
+"brilho"
+],
+"Acao_10180": [
+41,
+"tingir"
+],
+"Acao_10181": [
+41,
+"tingir"
+],
+"Acao_10190": [
+252,
+"brilho"
+],
+"Acao_10200": [
+281,
+"tingir"
+],
+"Acao_10205": [
+281,
+"tingir"
+],
+"Acao_10220": [
+252,
+"brilho"
+],
+"Acao_10260": [
+252,
+"brilho"
+],
+"Acao_10270": [
+338,
+"tingir"
+],
+"Acao_10271": [
+252,
+"brilho"
+],
+"Acao_10272": [
+338,
+"tingir"
+],
+"Acao_10300": [
+252,
+"brilho"
+],
+"Acao_10380": [
+199,
+"tingir"
+],
+"Acao_10381": [
+199,
+"tingir"
+],
+"Acao_10382": [
+281,
+"tingir"
+],
+"Acao_10395": [
+33,
+"brilho"
+],
+"Acao_10396": [
+33,
+"brilho"
+],
+"Acao_10400": [
+199,
+"tingir"
+],
+"Acao_10450": [
+252,
+"brilho"
+],
+"Acao_10950": [
+274,
+"tingir"
+],
+"Acao_1101": [
+210,
+"tingir"
+],
+"Acao_1104": [
+252,
+"brilho"
+],
+"Acao_1106": [
+210,
+"tingir"
+],
+"Acao_1107": [
+210,
+"tingir"
+],
+"Acao_12000": [
+47,
+"tingir"
+],
+"Acao_1201": [
+0,
+"tingir"
+],
+"Acao_1202": [
+0,
+"tingir"
+],
+"Acao_1203": [
+0,
+"tingir"
+],
+"Acao_1204": [
+0,
+"tingir"
+],
+"Acao_1205": [
+0,
+"tingir"
+],
+"Acao_12100": [
+47,
+"tingir"
+],
+"Acao_12200": [
+252,
+"brilho"
+],
+"Acao_12250": [
+252,
+"brilho"
+],
+"Acao_1302": [
+252,
+"brilho"
+],
+"Acao_1303": [
+252,
+"brilho"
+],
+"Acao_1304": [
+356,
+"tingir"
+],
+"Acao_1305": [
+356,
+"tingir"
+],
+"Acao_1306": [
+252,
+"brilho"
+],
+"Acao_1402": [
+252,
+"brilho"
+],
+"Acao_1403": [
+252,
+"brilho"
+],
+"Acao_1404": [
+252,
+"brilho"
+],
+"Acao_1405": [
+252,
+"brilho"
+],
+"Acao_1550": [
+252,
+"brilho"
+],
+"Acao_1570": [
+252,
+"brilho"
+],
+"Acao_160": [
+281,
+"tingir"
+],
+"Acao_1615": [
+274,
+"tingir"
+],
+"Acao_1620": [
+274,
+"tingir"
+],
+"Acao_1630": [
+252,
+"brilho"
+],
+"Acao_1655": [
+228,
+"brilho"
+],
+"Acao_1690": [
+252,
+"brilho"
+],
+"Acao_1704": [
+252,
+"brilho"
+],
+"Acao_1706": [
+252,
+"brilho"
+],
+"Acao_1754": [
+199,
+"tingir"
+],
+"Acao_1755": [
+199,
+"tingir"
+],
+"Acao_1810": [
+198,
+"tingir"
+],
+"Acao_1815": [
+198,
+"tingir"
+],
+"Acao_183": [
+145,
+"brilho"
+],
+"Acao_195": [
+41,
+"tingir"
+],
+"Acao_196": [
+41,
+"tingir"
+],
+"Acao_199": [
+252,
+"brilho"
+],
+"Acao_201": [
+281,
+"tingir"
+],
+"Acao_301": [
+252,
+"brilho"
+],
+"Acao_30100": [
+33,
+"brilho"
+],
+"Acao_30101": [
+33,
+"brilho"
+],
+"Acao_30102": [
+27,
+"tingir"
+],
+"Acao_30122": [
+252,
+"brilho"
+],
+"Acao_302": [
+252,
+"brilho"
+],
+"Acao_30201": [
+33,
+"brilho"
+],
+"Acao_30202": [
+33,
+"brilho"
+],
+"Acao_30203": [
+33,
+"brilho"
+],
+"Acao_30210": [
+252,
+"brilho"
+],
+"Acao_30212": [
+78,
+"brilho"
+],
+"Acao_303": [
+252,
+"brilho"
+],
+"Acao_30324": [
+252,
+"brilho"
+],
+"Acao_3050": [
+199,
+"tingir"
+],
+"Acao_30520": [
+252,
+"brilho"
+],
+"Acao_308": [
+252,
+"brilho"
+],
+"Acao_30800": [
+252,
+"brilho"
+],
+"Acao_30801": [
+252,
+"brilho"
+],
+"Acao_30804": [
+252,
+"brilho"
+],
+"Acao_30805": [
+252,
+"brilho"
+],
+"Acao_30810": [
+252,
+"brilho"
+],
+"Acao_30821": [
+252,
+"brilho"
+],
+"Acao_30854": [
+252,
+"brilho"
+],
+"Acao_30855": [
+252,
+"brilho"
+],
+"Acao_30856": [
+252,
+"brilho"
+],
+"Acao_30902": [
+252,
+"brilho"
+],
+"Acao_30921": [
+356,
+"tingir"
+],
+"Acao_311": [
+199,
+"tingir"
+],
+"Acao_312": [
+199,
+"tingir"
+],
+"Acao_3206": [
+356,
+"tingir"
+],
+"Acao_321": [
+0,
+"tingir"
+],
+"Acao_3210": [
+285,
+"tingir"
+],
+"Acao_322": [
+0,
+"tingir"
+],
+"Acao_324": [
+252,
+"brilho"
+],
+"Acao_327": [
+252,
+"brilho"
+],
+"Acao_3310": [
+285,
+"tingir"
+],
+"Acao_3350": [
+281,
+"tingir"
+],
+"Acao_400": [
+79,
+"tingir"
+],
+"Acao_405": [
+78,
+"brilho"
+],
+"Acao_581": [
+79,
+"tingir"
+],
+"Acao_582": [
+41,
+"tingir"
+],
+"Acao_583": [
+356,
+"tingir"
+],
+"Acao_584": [
+210,
+"tingir"
+],
+"Acao_585": [
+78,
+"brilho"
+],
+"Acao_586": [
+47,
+"tingir"
+],
+"Acao_587": [
+199,
+"tingir"
+],
+"Acao_590": [
+41,
+"tingir"
+],
+"Acao_593": [
+252,
+"brilho"
+],
+"Acao_594": [
+252,
+"brilho"
+],
+"Acao_595": [
+252,
+"brilho"
+],
+"Acao_599": [
+252,
+"brilho"
+],
+"Acao_6": [
+252,
+"brilho"
+],
+"Acao_613": [
+27,
+"tingir"
+],
+"Acao_614": [
+145,
+"brilho"
+],
+"Acao_617": [
+27,
+"tingir"
+],
+"Acao_7010": [
+200,
+"brilho"
+],
+"Acao_7011": [
+338,
+"tingir"
+],
+"Acao_7012": [
+27,
+"tingir"
+],
+"Acao_7013": [
+281,
+"tingir"
+],
+"Acao_7014": [
+79,
+"tingir"
+],
+"Acao_7020": [
+252,
+"brilho"
+],
+"Acao_7350": [
+285,
+"tingir"
+],
+"Acao_90": [
+198,
+"tingir"
+],
+"Acao_91": [
+198,
+"tingir"
+],
+"Acao_9999": [
+281,
+"tingir"
+]
+},
+"bjus_aiolia_efeitos": {
+"Acao_1310": [
+41,
+"tingir"
+],
+"Acao_30100": [
+33,
+"brilho"
+],
+"Acao_30101": [
+33,
+"brilho"
+],
+"Acao_30102": [
+27,
+"tingir"
+],
+"Acao_30117": [
+33,
+"brilho"
+],
+"Acao_30118": [
+33,
+"brilho"
+],
+"Acao_30200": [
+33,
+"brilho"
+],
+"Acao_30201": [
+33,
+"brilho"
+],
+"Acao_30202": [
+33,
+"brilho"
+],
+"Acao_30203": [
+41,
+"tingir"
+],
+"Acao_30206": [
+41,
+"tingir"
+],
+"Acao_30207": [
+41,
+"tingir"
+],
+"Acao_30210": [
+41,
+"tingir"
+],
+"Acao_30214": [
+41,
+"tingir"
+],
+"Acao_30216": [
+33,
+"brilho"
+],
+"Acao_30324": [
+41,
+"tingir"
+],
+"Acao_30520": [
+41,
+"tingir"
+],
+"Acao_30802": [
+167,
+"tingir"
+],
+"Acao_30820": [
+41,
+"tingir"
+],
+"Acao_30821": [
+41,
+"tingir"
+],
+"Acao_30902": [
+41,
+"tingir"
+],
+"Acao_6": [
+41,
+"tingir"
+],
+"Acao_7085": [
+41,
+"tingir"
+],
+"Acao_7087": [
+41,
+"tingir"
+],
+"Acao_7095": [
+41,
+"tingir"
+],
+"Acao_7127": [
+27,
+"tingir"
+],
+"Acao_7700": [
+199,
+"tingir"
+],
+"Acao_7701": [
+228,
+"brilho"
+],
+"Acao_900": [
+167,
+"tingir"
+]
+},
+"bjus_aizen_efeitos": {
+"Acao_1235": [
+199,
+"tingir"
+],
+"Acao_1236": [
+199,
+"tingir"
+],
+"Acao_1240": [
+41,
+"tingir"
+],
+"Acao_1501": [
+262,
+"tingir"
+],
+"Acao_1502": [
+262,
+"tingir"
+],
+"Acao_1503": [
+262,
+"tingir"
+],
+"Acao_1504": [
+262,
+"tingir"
+],
+"Acao_1509": [
+262,
+"tingir"
+],
+"Acao_1511": [
+262,
+"tingir"
+],
+"Acao_160": [
+200,
+"brilho"
+],
+"Acao_199": [
+262,
+"tingir"
+],
+"Acao_226": [
+262,
+"tingir"
+],
+"Acao_30133": [
+252,
+"brilho"
+],
+"Acao_30206": [
+262,
+"tingir"
+],
+"Acao_30324": [
+262,
+"tingir"
+],
+"Acao_30402": [
+252,
+"brilho"
+],
+"Acao_30502": [
+262,
+"tingir"
+],
+"Acao_30520": [
+262,
+"tingir"
+],
+"Acao_30812": [
+262,
+"tingir"
+],
+"Acao_30820": [
+262,
+"tingir"
+],
+"Acao_30821": [
+262,
+"tingir"
+],
+"Acao_30902": [
+262,
+"tingir"
+],
+"Acao_6": [
+262,
+"tingir"
+],
+"Acao_6001": [
+262,
+"tingir"
+],
+"Acao_7088": [
+262,
+"tingir"
+],
+"Acao_98100": [
+262,
+"tingir"
+]
+},
+"bjus_aizen_tybw_efeitos": {
+"Acao_30028": [
+262,
+"tingir"
+],
+"Acao_30206": [
+262,
+"tingir"
+],
+"Acao_30209": [
+262,
+"tingir"
+],
+"Acao_30324": [
+262,
+"tingir"
+],
+"Acao_30520": [
+262,
+"tingir"
+],
+"Acao_30806": [
+262,
+"tingir"
+],
+"Acao_30820": [
+262,
+"tingir"
+],
+"Acao_30821": [
+262,
+"tingir"
+],
+"Acao_30902": [
+262,
+"tingir"
+],
+"Acao_6": [
+262,
+"tingir"
+],
+"Acao_7012": [
+262,
+"tingir"
+],
+"Acao_7045": [
+262,
+"tingir"
+]
+},
+"bjus_akainu_efeitos": {
+"Acao_252": [
+22,
+"tingir"
+],
+"Acao_30001": [
+22,
+"tingir"
+],
+"Acao_30007": [
+22,
+"tingir"
+],
+"Acao_30100": [
+33,
+"brilho"
+],
+"Acao_30101": [
+33,
+"brilho"
+],
+"Acao_30102": [
+27,
+"tingir"
+],
+"Acao_30201": [
+33,
+"brilho"
+],
+"Acao_30203": [
+22,
+"tingir"
+],
+"Acao_30206": [
+22,
+"tingir"
+],
+"Acao_30210": [
+22,
+"tingir"
+],
+"Acao_30324": [
+22,
+"tingir"
+],
+"Acao_30520": [
+22,
+"tingir"
+],
+"Acao_30902": [
+22,
+"tingir"
+],
+"Acao_6": [
+22,
+"tingir"
+],
+"Acao_632": [
+22,
+"tingir"
+],
+"Acao_633": [
+33,
+"brilho"
+],
+"Acao_634": [
+33,
+"brilho"
+],
+"Acao_635": [
+22,
+"tingir"
+],
+"Acao_638": [
+33,
+"brilho"
+],
+"Acao_666": [
+22,
+"tingir"
+],
+"Acao_990": [
+22,
+"tingir"
+]
+},
+"bjus_akame_efeitos": {
+"Acao_1355": [
+167,
+"tingir"
+],
+"Acao_9890": [
+356,
+"tingir"
+]
+},
+"bjus_akaza_efeitos": {
+"Acao_1102": [
+198,
+"tingir"
+],
+"Acao_1210": [
+198,
+"tingir"
+],
+"Acao_1720": [
+198,
+"tingir"
+],
+"Acao_3000": [
+198,
+"tingir"
+],
+"Acao_30324": [
+198,
+"tingir"
+],
+"Acao_30520": [
+198,
+"tingir"
+],
+"Acao_30902": [
+198,
+"tingir"
+],
+"Acao_3306": [
+22,
+"tingir"
+],
+"Acao_400": [
+198,
+"tingir"
+],
+"Acao_401": [
+198,
+"tingir"
+],
+"Acao_6": [
+198,
+"tingir"
+],
+"Acao_7125": [
+198,
+"tingir"
+],
+"Acao_7126": [
+198,
+"tingir"
+],
+"Acao_7229": [
+198,
+"tingir"
+],
+"Acao_7243": [
+198,
+"tingir"
+],
+"Acao_7244": [
+198,
+"tingir"
+],
+"Acao_8236": [
+198,
+"tingir"
+],
+"Acao_8240": [
+33,
+"brilho"
+],
+"Acao_8242": [
+33,
+"brilho"
+],
+"Acao_8243": [
+198,
+"tingir"
+],
+"Acao_8244": [
+198,
+"tingir"
+],
+"Acao_8246": [
+198,
+"tingir"
+],
+"Acao_8248": [
+198,
+"tingir"
+],
+"Acao_8249": [
+198,
+"tingir"
+],
+"Acao_890": [
+198,
+"tingir"
+],
+"Acao_891": [
+198,
+"tingir"
+],
+"Acao_98050": [
+198,
+"tingir"
+],
+"Acao_98100": [
+198,
+"tingir"
+],
+"Acao_99050": [
+33,
+"brilho"
+],
+"Acao_99060": [
+198,
+"tingir"
+]
+},
+"bjus_akira_efeitos": {
+"Acao_30202": [
+33,
+"brilho"
+]
+},
+"bjus_aladdin_efeitos": {
+"Acao_1250": [
+228,
+"brilho"
+],
+"Acao_1260": [
+27,
+"tingir"
+],
+"Acao_30206": [
+22,
+"tingir"
+],
+"Acao_30324": [
+210,
+"tingir"
+],
+"Acao_30520": [
+210,
+"tingir"
+],
+"Acao_30902": [
+210,
+"tingir"
+],
+"Acao_6": [
+210,
+"tingir"
+]
+},
+"bjus_alibaba_efeitos": {
+"Acao_1010": [
+41,
+"tingir"
+],
+"Acao_1250": [
+27,
+"tingir"
+],
+"Acao_1450": [
+199,
+"tingir"
+],
+"Acao_1550": [
+27,
+"tingir"
+],
+"Acao_185": [
+41,
+"tingir"
+],
+"Acao_2430": [
+199,
+"tingir"
+],
+"Acao_2460": [
+199,
+"tingir"
+],
+"Acao_30100": [
+33,
+"brilho"
+],
+"Acao_30202": [
+33,
+"brilho"
+],
+"Acao_30203": [
+199,
+"tingir"
+],
+"Acao_30206": [
+199,
+"tingir"
+],
+"Acao_30210": [
+199,
+"tingir"
+],
+"Acao_30324": [
+199,
+"tingir"
+],
+"Acao_30520": [
+199,
+"tingir"
+],
+"Acao_30902": [
+199,
+"tingir"
+],
+"Acao_3110": [
+41,
+"tingir"
+],
+"Acao_3131": [
+199,
+"tingir"
+],
+"Acao_3150": [
+199,
+"tingir"
+],
+"Acao_4250": [
+27,
+"tingir"
+],
+"Acao_4550": [
+27,
+"tingir"
+],
+"Acao_560": [
+27,
+"tingir"
+],
+"Acao_580": [
+199,
+"tingir"
+],
+"Acao_6": [
+199,
+"tingir"
+],
+"Acao_750": [
+27,
+"tingir"
+],
+"Acao_751": [
+27,
+"tingir"
+]
+},
+"bjus_all_might_efeitos": {
+"Acao_1050": [
+41,
+"tingir"
+],
+"Acao_1205": [
+41,
+"tingir"
+],
+"Acao_1260": [
+33,
+"brilho"
+],
+"Acao_1262": [
+33,
+"brilho"
+],
+"Acao_1521": [
+41,
+"tingir"
+],
+"Acao_1522": [
+41,
+"tingir"
+],
+"Acao_1526": [
+210,
+"tingir"
+],
+"Acao_1750": [
+41,
+"tingir"
+],
+"Acao_1755": [
+41,
+"tingir"
+],
+"Acao_30100": [
+33,
+"brilho"
+],
+"Acao_30101": [
+33,
+"brilho"
+],
+"Acao_30102": [
+27,
+"tingir"
+],
+"Acao_30117": [
+33,
+"brilho"
+],
+"Acao_30118": [
+33,
+"brilho"
+],
+"Acao_30203": [
+41,
+"tingir"
+],
+"Acao_30206": [
+41,
+"tingir"
+],
+"Acao_30324": [
+41,
+"tingir"
+],
+"Acao_3050": [
+41,
+"tingir"
+],
+"Acao_30520": [
+41,
+"tingir"
+],
+"Acao_30902": [
+41,
+"tingir"
+],
+"Acao_580": [
+41,
+"tingir"
+],
+"Acao_6": [
+41,
+"tingir"
+],
+"Acao_7060": [
+33,
+"brilho"
+],
+"Acao_7061": [
+33,
+"brilho"
+],
+"Acao_7151": [
+41,
+"tingir"
+]
+},
+"bjus_allen_efeitos": {
+"Acao_30100": [
+33,
+"brilho"
+],
+"Acao_30101": [
+145,
+"brilho"
+],
+"Acao_30203": [
+145,
+"brilho"
+],
+"Acao_30206": [
+145,
+"brilho"
+],
+"Acao_30324": [
+145,
+"brilho"
+],
+"Acao_30520": [
+145,
+"brilho"
+],
+"Acao_30902": [
+145,
+"brilho"
+],
+"Acao_6": [
+145,
+"brilho"
+]
+},
+"bjus_amy_rose_efeitos": {
+"Acao_1160": [
+342,
+"tingir"
+],
+"Acao_1206": [
+342,
+"tingir"
+],
+"Acao_1261": [
+339,
+"tingir"
+],
+"Acao_1350": [
+339,
+"tingir"
+],
+"Acao_1352": [
+339,
+"tingir"
+],
+"Acao_1353": [
+339,
+"tingir"
+],
+"Acao_1354": [
+339,
+"tingir"
+],
+"Acao_1355": [
+339,
+"tingir"
+],
+"Acao_1356": [
+339,
+"tingir"
+],
+"Acao_1450": [
+342,
+"tingir"
+],
+"Acao_1451": [
+342,
+"tingir"
+],
+"Acao_30027": [
+342,
+"tingir"
+],
+"Acao_30100": [
+27,
+"tingir"
+],
+"Acao_30101": [
+27,
+"tingir"
+],
+"Acao_30118": [
+27,
+"tingir"
+],
+"Acao_3017": [
+342,
+"tingir"
+],
+"Acao_30201": [
+33,
+"brilho"
+],
+"Acao_30202": [
+27,
+"tingir"
+],
+"Acao_30203": [
+339,
+"tingir"
+],
+"Acao_30210": [
+342,
+"tingir"
+],
+"Acao_30217": [
+339,
+"tingir"
+],
+"Acao_30220": [
+339,
+"tingir"
+],
+"Acao_30323": [
+339,
+"tingir"
+],
+"Acao_30324": [
+339,
+"tingir"
+],
+"Acao_30503": [
+41,
+"tingir"
+],
+"Acao_30520": [
+339,
+"tingir"
+],
+"Acao_30524": [
+41,
+"tingir"
+],
+"Acao_30525": [
+41,
+"tingir"
+],
+"Acao_307010": [
+210,
+"tingir"
+],
+"Acao_30801": [
+339,
+"tingir"
+],
+"Acao_30852": [
+342,
+"tingir"
+],
+"Acao_30902": [
+339,
+"tingir"
+],
+"Acao_31859": [
+342,
+"tingir"
+],
+"Acao_418": [
+210,
+"tingir"
+],
+"Acao_419": [
+210,
+"tingir"
+],
+"Acao_554": [
+27,
+"tingir"
+],
+"Acao_6": [
+339,
+"tingir"
+],
+"Acao_6107": [
+339,
+"tingir"
+],
+"Acao_7125": [
+342,
+"tingir"
+],
+"Acao_7187": [
+339,
+"tingir"
+],
+"Acao_8281": [
+199,
+"tingir"
+],
+"Acao_9999": [
+339,
+"tingir"
+]
+},
+"bjus_anakin_efeitos": {
+"Acao_1004": [
+210,
+"tingir"
+],
+"Acao_1160": [
+210,
+"tingir"
+],
+"Acao_1165": [
+210,
+"tingir"
+],
+"Acao_1352": [
+210,
+"tingir"
+],
+"Acao_1353": [
+210,
+"tingir"
+],
+"Acao_1354": [
+210,
+"tingir"
+],
+"Acao_1670": [
+210,
+"tingir"
+],
+"Acao_201": [
+210,
+"tingir"
+],
+"Acao_211": [
+210,
+"tingir"
+],
+"Acao_231": [
+210,
+"tingir"
+],
+"Acao_232": [
+210,
+"tingir"
+],
+"Acao_30100": [
+33,
+"brilho"
+],
+"Acao_30101": [
+210,
+"tingir"
+],
+"Acao_30102": [
+27,
+"tingir"
+],
+"Acao_30117": [
+33,
+"brilho"
+],
+"Acao_30118": [
+210,
+"tingir"
+],
+"Acao_30133": [
+210,
+"tingir"
+],
+"Acao_30200": [
+33,
+"brilho"
+],
+"Acao_30201": [
+33,
+"brilho"
+],
+"Acao_30202": [
+33,
+"brilho"
+],
+"Acao_30205": [
+210,
+"tingir"
+],
+"Acao_30210": [
+210,
+"tingir"
+],
+"Acao_30324": [
+210,
+"tingir"
+],
+"Acao_30520": [
+210,
+"tingir"
+],
+"Acao_30902": [
+210,
+"tingir"
+],
+"Acao_321": [
+210,
+"tingir"
+],
+"Acao_6": [
+210,
+"tingir"
+],
+"Acao_7200": [
+210,
+"tingir"
+],
+"Acao_9999": [
+210,
+"tingir"
+]
+},
 "bjus_androide_17_efeitos": {
 "Acao_1102": [
 33,
@@ -284,6 +3074,1606 @@
 ],
 "Acao_9025": [
 79,
+"tingir"
+]
+},
+"bjus_andy_efeitos": {
+"Acao_1460": [
+356,
+"tingir"
+],
+"Acao_30003": [
+356,
+"tingir"
+],
+"Acao_30024": [
+356,
+"tingir"
+],
+"Acao_30203": [
+356,
+"tingir"
+],
+"Acao_30206": [
+356,
+"tingir"
+],
+"Acao_30210": [
+356,
+"tingir"
+],
+"Acao_30324": [
+356,
+"tingir"
+],
+"Acao_30520": [
+356,
+"tingir"
+],
+"Acao_30902": [
+356,
+"tingir"
+],
+"Acao_6": [
+356,
+"tingir"
+]
+},
+"bjus_annie_efeitos": {
+"Acao_30100": [
+33,
+"brilho"
+],
+"Acao_30101": [
+33,
+"brilho"
+],
+"Acao_30102": [
+27,
+"tingir"
+],
+"Acao_30201": [
+33,
+"brilho"
+],
+"Acao_30210": [
+41,
+"tingir"
+],
+"Acao_30324": [
+41,
+"tingir"
+],
+"Acao_30520": [
+41,
+"tingir"
+],
+"Acao_30902": [
+41,
+"tingir"
+],
+"Acao_6": [
+41,
+"tingir"
+],
+"Acao_6780": [
+41,
+"tingir"
+],
+"Acao_6781": [
+41,
+"tingir"
+],
+"Acao_6800": [
+199,
+"tingir"
+],
+"Acao_8100": [
+41,
+"tingir"
+],
+"Acao_8200": [
+41,
+"tingir"
+]
+},
+"bjus_aoi_todo_efeitos": {
+"Acao_1010": [
+347,
+"tingir"
+],
+"Acao_1020": [
+347,
+"tingir"
+],
+"Acao_1025": [
+347,
+"tingir"
+],
+"Acao_1026": [
+347,
+"tingir"
+],
+"Acao_1180": [
+210,
+"tingir"
+],
+"Acao_1310": [
+33,
+"brilho"
+],
+"Acao_2010": [
+198,
+"tingir"
+],
+"Acao_2012": [
+198,
+"tingir"
+],
+"Acao_2015": [
+198,
+"tingir"
+],
+"Acao_2016": [
+356,
+"tingir"
+],
+"Acao_2020": [
+199,
+"tingir"
+],
+"Acao_2021": [
+198,
+"tingir"
+],
+"Acao_30100": [
+33,
+"brilho"
+],
+"Acao_30101": [
+33,
+"brilho"
+],
+"Acao_30115": [
+0,
+"tingir"
+],
+"Acao_30212": [
+338,
+"tingir"
+],
+"Acao_30300": [
+198,
+"tingir"
+],
+"Acao_30315": [
+198,
+"tingir"
+],
+"Acao_30324": [
+198,
+"tingir"
+],
+"Acao_30333": [
+0,
+"tingir"
+],
+"Acao_30334": [
+0,
+"tingir"
+],
+"Acao_30520": [
+198,
+"tingir"
+],
+"Acao_30801": [
+199,
+"tingir"
+],
+"Acao_30821": [
+198,
+"tingir"
+],
+"Acao_30902": [
+198,
+"tingir"
+],
+"Acao_406": [
+228,
+"brilho"
+],
+"Acao_407": [
+198,
+"tingir"
+],
+"Acao_6": [
+198,
+"tingir"
+],
+"Acao_9103": [
+33,
+"brilho"
+],
+"Acao_9135": [
+199,
+"tingir"
+],
+"Acao_9136": [
+33,
+"brilho"
+],
+"Acao_98115": [
+33,
+"brilho"
+],
+"Acao_98240": [
+33,
+"brilho"
+],
+"Acao_99050": [
+33,
+"brilho"
+]
+},
+"bjus_aokiji_efeitos": {
+"Acao_1210": [
+196,
+"brilho"
+],
+"Acao_1220": [
+196,
+"brilho"
+],
+"Acao_1360": [
+196,
+"brilho"
+],
+"Acao_30100": [
+196,
+"brilho"
+],
+"Acao_30102": [
+196,
+"brilho"
+],
+"Acao_30206": [
+196,
+"brilho"
+],
+"Acao_30324": [
+196,
+"brilho"
+],
+"Acao_30520": [
+196,
+"brilho"
+],
+"Acao_30902": [
+196,
+"brilho"
+],
+"Acao_425": [
+196,
+"brilho"
+],
+"Acao_560": [
+196,
+"brilho"
+],
+"Acao_6": [
+196,
+"brilho"
+],
+"Acao_7050": [
+347,
+"tingir"
+]
+},
+"bjus_aquaman_efeitos": {
+"Acao_30202": [
+199,
+"tingir"
+],
+"Acao_30206": [
+199,
+"tingir"
+],
+"Acao_30324": [
+199,
+"tingir"
+],
+"Acao_30520": [
+199,
+"tingir"
+],
+"Acao_30902": [
+199,
+"tingir"
+],
+"Acao_6": [
+199,
+"tingir"
+],
+"Acao_7201": [
+199,
+"tingir"
+]
+},
+"bjus_arale_efeitos": {
+"Acao_30206": [
+41,
+"tingir"
+],
+"Acao_30324": [
+41,
+"tingir"
+],
+"Acao_30520": [
+41,
+"tingir"
+],
+"Acao_30902": [
+41,
+"tingir"
+],
+"Acao_6": [
+41,
+"tingir"
+]
+},
+"bjus_arcueid_efeitos": {
+"Acao_30203": [
+338,
+"tingir"
+],
+"Acao_30206": [
+338,
+"tingir"
+],
+"Acao_30324": [
+338,
+"tingir"
+],
+"Acao_30520": [
+338,
+"tingir"
+],
+"Acao_30902": [
+338,
+"tingir"
+],
+"Acao_6": [
+338,
+"tingir"
+]
+},
+"bjus_aria_efeitos": {
+"Acao_30324": [
+167,
+"tingir"
+],
+"Acao_30520": [
+167,
+"tingir"
+],
+"Acao_30821": [
+167,
+"tingir"
+],
+"Acao_30902": [
+167,
+"tingir"
+],
+"Acao_6": [
+167,
+"tingir"
+]
+},
+"bjus_arlong_efeitos": {
+"Acao_194": [
+199,
+"tingir"
+],
+"Acao_30100": [
+33,
+"brilho"
+],
+"Acao_30101": [
+33,
+"brilho"
+],
+"Acao_30102": [
+27,
+"tingir"
+],
+"Acao_30201": [
+199,
+"tingir"
+],
+"Acao_30206": [
+199,
+"tingir"
+],
+"Acao_30324": [
+199,
+"tingir"
+],
+"Acao_30520": [
+199,
+"tingir"
+],
+"Acao_30902": [
+199,
+"tingir"
+],
+"Acao_6": [
+199,
+"tingir"
+]
+},
+"bjus_armstrong_efeitos": {
+"Acao_30100": [
+33,
+"brilho"
+],
+"Acao_30101": [
+33,
+"brilho"
+],
+"Acao_30117": [
+33,
+"brilho"
+],
+"Acao_30118": [
+33,
+"brilho"
+],
+"Acao_30324": [
+199,
+"tingir"
+],
+"Acao_412": [
+199,
+"tingir"
+],
+"Acao_415": [
+210,
+"tingir"
+],
+"Acao_504": [
+199,
+"tingir"
+],
+"Acao_505": [
+199,
+"tingir"
+],
+"Acao_521": [
+199,
+"tingir"
+],
+"Acao_522": [
+199,
+"tingir"
+],
+"Acao_523": [
+199,
+"tingir"
+],
+"Acao_7401": [
+199,
+"tingir"
+]
+},
+"bjus_artoria_alter_efeitos": {
+"Acao_1050": [
+330,
+"tingir"
+],
+"Acao_1150": [
+330,
+"tingir"
+],
+"Acao_1250": [
+330,
+"tingir"
+],
+"Acao_1260": [
+330,
+"tingir"
+],
+"Acao_1310": [
+330,
+"tingir"
+],
+"Acao_1320": [
+330,
+"tingir"
+],
+"Acao_1450": [
+330,
+"tingir"
+],
+"Acao_1550": [
+330,
+"tingir"
+],
+"Acao_30324": [
+330,
+"tingir"
+],
+"Acao_30520": [
+330,
+"tingir"
+],
+"Acao_30902": [
+330,
+"tingir"
+],
+"Acao_3098": [
+330,
+"tingir"
+],
+"Acao_310": [
+330,
+"tingir"
+],
+"Acao_425": [
+330,
+"tingir"
+],
+"Acao_485": [
+330,
+"tingir"
+],
+"Acao_6": [
+330,
+"tingir"
+],
+"Acao_7250": [
+330,
+"tingir"
+],
+"Acao_7251": [
+330,
+"tingir"
+]
+},
+"bjus_artoria_efeitos": {
+"Acao_1002": [
+210,
+"tingir"
+],
+"Acao_1010": [
+41,
+"tingir"
+],
+"Acao_1011": [
+228,
+"brilho"
+],
+"Acao_1055": [
+41,
+"tingir"
+],
+"Acao_11001": [
+41,
+"tingir"
+],
+"Acao_11008": [
+41,
+"tingir"
+],
+"Acao_11011": [
+41,
+"tingir"
+],
+"Acao_1112": [
+41,
+"tingir"
+],
+"Acao_1114": [
+41,
+"tingir"
+],
+"Acao_1205": [
+41,
+"tingir"
+],
+"Acao_1210": [
+41,
+"tingir"
+],
+"Acao_1211": [
+41,
+"tingir"
+],
+"Acao_1212": [
+41,
+"tingir"
+],
+"Acao_1255": [
+41,
+"tingir"
+],
+"Acao_1256": [
+41,
+"tingir"
+],
+"Acao_1257": [
+41,
+"tingir"
+],
+"Acao_1258": [
+41,
+"tingir"
+],
+"Acao_1259": [
+41,
+"tingir"
+],
+"Acao_1260": [
+41,
+"tingir"
+],
+"Acao_1261": [
+41,
+"tingir"
+],
+"Acao_1262": [
+41,
+"tingir"
+],
+"Acao_1265": [
+41,
+"tingir"
+],
+"Acao_1266": [
+41,
+"tingir"
+],
+"Acao_1405": [
+41,
+"tingir"
+],
+"Acao_1530": [
+41,
+"tingir"
+],
+"Acao_1540": [
+41,
+"tingir"
+],
+"Acao_181": [
+41,
+"tingir"
+],
+"Acao_195": [
+41,
+"tingir"
+],
+"Acao_196": [
+41,
+"tingir"
+],
+"Acao_2003": [
+41,
+"tingir"
+],
+"Acao_201": [
+210,
+"tingir"
+],
+"Acao_206": [
+210,
+"tingir"
+],
+"Acao_2061": [
+41,
+"tingir"
+],
+"Acao_207": [
+210,
+"tingir"
+],
+"Acao_211": [
+210,
+"tingir"
+],
+"Acao_251": [
+210,
+"tingir"
+],
+"Acao_256": [
+41,
+"tingir"
+],
+"Acao_261": [
+210,
+"tingir"
+],
+"Acao_266": [
+41,
+"tingir"
+],
+"Acao_267": [
+41,
+"tingir"
+],
+"Acao_270": [
+41,
+"tingir"
+],
+"Acao_271": [
+41,
+"tingir"
+],
+"Acao_272": [
+41,
+"tingir"
+],
+"Acao_3010": [
+41,
+"tingir"
+],
+"Acao_3011": [
+41,
+"tingir"
+],
+"Acao_3012": [
+41,
+"tingir"
+],
+"Acao_3014": [
+41,
+"tingir"
+],
+"Acao_3015": [
+41,
+"tingir"
+],
+"Acao_3020": [
+41,
+"tingir"
+],
+"Acao_30206": [
+41,
+"tingir"
+],
+"Acao_3021": [
+41,
+"tingir"
+],
+"Acao_30324": [
+41,
+"tingir"
+],
+"Acao_30520": [
+41,
+"tingir"
+],
+"Acao_30902": [
+41,
+"tingir"
+],
+"Acao_455": [
+41,
+"tingir"
+],
+"Acao_508": [
+41,
+"tingir"
+],
+"Acao_6": [
+41,
+"tingir"
+],
+"Acao_625": [
+210,
+"tingir"
+],
+"Acao_626": [
+210,
+"tingir"
+]
+},
+"bjus_ash_efeitos": {
+"Acao_30201": [
+33,
+"brilho"
+],
+"Acao_30206": [
+0,
+"tingir"
+],
+"Acao_30324": [
+0,
+"tingir"
+],
+"Acao_30402": [
+27,
+"tingir"
+],
+"Acao_30520": [
+0,
+"tingir"
+],
+"Acao_30902": [
+0,
+"tingir"
+],
+"Acao_479": [
+0,
+"tingir"
+],
+"Acao_6": [
+0,
+"tingir"
+],
+"Acao_9024": [
+0,
+"tingir"
+]
+},
+"bjus_asta_efeitos": {
+"Acao_1135": [
+199,
+"tingir"
+],
+"Acao_1160": [
+199,
+"tingir"
+],
+"Acao_11650": [
+27,
+"tingir"
+],
+"Acao_1510": [
+199,
+"tingir"
+],
+"Acao_1550": [
+199,
+"tingir"
+],
+"Acao_1551": [
+199,
+"tingir"
+],
+"Acao_1560": [
+0,
+"tingir"
+],
+"Acao_199": [
+0,
+"tingir"
+],
+"Acao_30100": [
+33,
+"brilho"
+],
+"Acao_30201": [
+33,
+"brilho"
+],
+"Acao_30202": [
+33,
+"brilho"
+],
+"Acao_30203": [
+0,
+"tingir"
+],
+"Acao_30206": [
+0,
+"tingir"
+],
+"Acao_30210": [
+0,
+"tingir"
+],
+"Acao_3030": [
+228,
+"brilho"
+],
+"Acao_3032": [
+228,
+"brilho"
+],
+"Acao_30321": [
+0,
+"tingir"
+],
+"Acao_30324": [
+0,
+"tingir"
+],
+"Acao_3040": [
+228,
+"brilho"
+],
+"Acao_3041": [
+228,
+"brilho"
+],
+"Acao_3050": [
+0,
+"tingir"
+],
+"Acao_30520": [
+0,
+"tingir"
+],
+"Acao_30820": [
+0,
+"tingir"
+],
+"Acao_30902": [
+0,
+"tingir"
+],
+"Acao_4005": [
+199,
+"tingir"
+],
+"Acao_4006": [
+199,
+"tingir"
+],
+"Acao_4007": [
+199,
+"tingir"
+],
+"Acao_4008": [
+199,
+"tingir"
+],
+"Acao_415": [
+199,
+"tingir"
+],
+"Acao_551": [
+0,
+"tingir"
+],
+"Acao_563": [
+0,
+"tingir"
+],
+"Acao_6": [
+0,
+"tingir"
+],
+"Acao_7001": [
+0,
+"tingir"
+],
+"Acao_7014": [
+0,
+"tingir"
+],
+"Acao_702": [
+199,
+"tingir"
+],
+"Acao_7025": [
+27,
+"tingir"
+],
+"Acao_7040": [
+0,
+"tingir"
+],
+"Acao_7041": [
+199,
+"tingir"
+],
+"Acao_7050": [
+27,
+"tingir"
+],
+"Acao_7052": [
+27,
+"tingir"
+],
+"Acao_7053": [
+27,
+"tingir"
+],
+"Acao_7060": [
+199,
+"tingir"
+],
+"Acao_7061": [
+199,
+"tingir"
+],
+"Acao_7062": [
+199,
+"tingir"
+],
+"Acao_7100": [
+0,
+"tingir"
+],
+"Acao_7150": [
+33,
+"brilho"
+],
+"Acao_7203": [
+0,
+"tingir"
+],
+"Acao_7207": [
+0,
+"tingir"
+],
+"Acao_7211": [
+0,
+"tingir"
+],
+"Acao_7212": [
+0,
+"tingir"
+],
+"Acao_7217": [
+0,
+"tingir"
+],
+"Acao_7218": [
+0,
+"tingir"
+],
+"Acao_7250": [
+41,
+"tingir"
+],
+"Acao_7310": [
+356,
+"tingir"
+],
+"Acao_7311": [
+0,
+"tingir"
+],
+"Acao_7312": [
+0,
+"tingir"
+],
+"Acao_7313": [
+0,
+"tingir"
+],
+"Acao_7314": [
+0,
+"tingir"
+],
+"Acao_7350": [
+33,
+"brilho"
+],
+"Acao_7500": [
+199,
+"tingir"
+],
+"Acao_765": [
+199,
+"tingir"
+],
+"Acao_766": [
+27,
+"tingir"
+],
+"Acao_767": [
+27,
+"tingir"
+],
+"Acao_8206": [
+0,
+"tingir"
+],
+"Acao_8240": [
+0,
+"tingir"
+],
+"Acao_8261": [
+33,
+"brilho"
+],
+"Acao_8262": [
+33,
+"brilho"
+],
+"Acao_8267": [
+33,
+"brilho"
+],
+"Acao_920": [
+356,
+"tingir"
+]
+},
+"bjus_astolfo_efeitos": {
+"Acao_1020": [
+337,
+"tingir"
+],
+"Acao_1030": [
+337,
+"tingir"
+],
+"Acao_1130": [
+337,
+"tingir"
+],
+"Acao_1140": [
+145,
+"brilho"
+],
+"Acao_1240": [
+337,
+"tingir"
+],
+"Acao_1250": [
+337,
+"tingir"
+],
+"Acao_1270": [
+337,
+"tingir"
+],
+"Acao_1440": [
+337,
+"tingir"
+],
+"Acao_1450": [
+337,
+"tingir"
+],
+"Acao_1451": [
+337,
+"tingir"
+],
+"Acao_1495": [
+337,
+"tingir"
+],
+"Acao_1540": [
+41,
+"tingir"
+],
+"Acao_1556": [
+145,
+"brilho"
+],
+"Acao_3015": [
+337,
+"tingir"
+],
+"Acao_30202": [
+33,
+"brilho"
+],
+"Acao_30203": [
+33,
+"brilho"
+],
+"Acao_30210": [
+337,
+"tingir"
+],
+"Acao_30220": [
+337,
+"tingir"
+],
+"Acao_30324": [
+337,
+"tingir"
+],
+"Acao_3040": [
+145,
+"brilho"
+],
+"Acao_3045": [
+167,
+"tingir"
+],
+"Acao_3046": [
+167,
+"tingir"
+],
+"Acao_3050": [
+145,
+"brilho"
+],
+"Acao_30520": [
+337,
+"tingir"
+],
+"Acao_3080": [
+337,
+"tingir"
+],
+"Acao_3081": [
+337,
+"tingir"
+],
+"Acao_30902": [
+337,
+"tingir"
+],
+"Acao_4000": [
+337,
+"tingir"
+],
+"Acao_6": [
+337,
+"tingir"
+],
+"Acao_7023": [
+337,
+"tingir"
+],
+"Acao_7034": [
+41,
+"tingir"
+],
+"Acao_7210": [
+337,
+"tingir"
+]
+},
+"bjus_asuka_efeitos": {
+"Acao_1003": [
+167,
+"tingir"
+],
+"Acao_1150": [
+228,
+"brilho"
+],
+"Acao_1205": [
+167,
+"tingir"
+],
+"Acao_1206": [
+167,
+"tingir"
+],
+"Acao_1304": [
+167,
+"tingir"
+],
+"Acao_1561": [
+79,
+"tingir"
+],
+"Acao_1575": [
+167,
+"tingir"
+],
+"Acao_1576": [
+167,
+"tingir"
+],
+"Acao_201": [
+167,
+"tingir"
+],
+"Acao_211": [
+167,
+"tingir"
+],
+"Acao_221": [
+167,
+"tingir"
+],
+"Acao_251": [
+33,
+"brilho"
+],
+"Acao_252": [
+167,
+"tingir"
+],
+"Acao_253": [
+167,
+"tingir"
+],
+"Acao_254": [
+167,
+"tingir"
+],
+"Acao_255": [
+33,
+"brilho"
+],
+"Acao_256": [
+33,
+"brilho"
+],
+"Acao_3002": [
+167,
+"tingir"
+],
+"Acao_3005": [
+167,
+"tingir"
+],
+"Acao_3006": [
+167,
+"tingir"
+],
+"Acao_3008": [
+167,
+"tingir"
+],
+"Acao_301": [
+167,
+"tingir"
+],
+"Acao_30100": [
+33,
+"brilho"
+],
+"Acao_30101": [
+33,
+"brilho"
+],
+"Acao_30102": [
+27,
+"tingir"
+],
+"Acao_30103": [
+167,
+"tingir"
+],
+"Acao_3012": [
+167,
+"tingir"
+],
+"Acao_30201": [
+167,
+"tingir"
+],
+"Acao_30203": [
+33,
+"brilho"
+],
+"Acao_30206": [
+167,
+"tingir"
+],
+"Acao_30209": [
+228,
+"brilho"
+],
+"Acao_30324": [
+167,
+"tingir"
+],
+"Acao_30402": [
+38,
+"tingir"
+],
+"Acao_30520": [
+167,
+"tingir"
+],
+"Acao_30902": [
+167,
+"tingir"
+],
+"Acao_311": [
+167,
+"tingir"
+],
+"Acao_3111": [
+167,
+"tingir"
+],
+"Acao_321": [
+167,
+"tingir"
+],
+"Acao_351": [
+167,
+"tingir"
+],
+"Acao_404": [
+33,
+"brilho"
+],
+"Acao_4107": [
+167,
+"tingir"
+],
+"Acao_6": [
+167,
+"tingir"
+],
+"Acao_605": [
+167,
+"tingir"
+],
+"Acao_606": [
+167,
+"tingir"
+],
+"Acao_611": [
+167,
+"tingir"
+],
+"Acao_612": [
+167,
+"tingir"
+],
+"Acao_621": [
+228,
+"brilho"
+],
+"Acao_626": [
+167,
+"tingir"
+]
+},
+"bjus_asuna_efeitos": {
+"Acao_1120": [
+167,
+"tingir"
+],
+"Acao_1125": [
+167,
+"tingir"
+],
+"Acao_1130": [
+167,
+"tingir"
+],
+"Acao_1135": [
+167,
+"tingir"
+],
+"Acao_30201": [
+167,
+"tingir"
+],
+"Acao_30203": [
+167,
+"tingir"
+],
+"Acao_30206": [
+167,
+"tingir"
+],
+"Acao_30324": [
+167,
+"tingir"
+],
+"Acao_30520": [
+167,
+"tingir"
+],
+"Acao_30902": [
+167,
+"tingir"
+],
+"Acao_6": [
+167,
+"tingir"
+],
+"Acao_8204": [
+210,
+"tingir"
+],
+"Acao_8205": [
+356,
+"tingir"
+]
+},
+"bjus_aubrey_efeitos": {
+"Acao_30101": [
+33,
+"brilho"
+],
+"Acao_30102": [
+41,
+"tingir"
+],
+"Acao_30206": [
+199,
+"tingir"
+],
+"Acao_30217": [
+199,
+"tingir"
+],
+"Acao_30220": [
+199,
+"tingir"
+],
+"Acao_30324": [
+199,
+"tingir"
+],
+"Acao_30520": [
+199,
+"tingir"
+],
+"Acao_30902": [
+199,
+"tingir"
+],
+"Acao_6": [
+199,
+"tingir"
+]
+},
+"bjus_avdol_efeitos": {
+"Acao_1312": [
+228,
+"brilho"
+],
+"Acao_30100": [
+33,
+"brilho"
+],
+"Acao_30101": [
+33,
+"brilho"
+],
+"Acao_30102": [
+27,
+"tingir"
+],
+"Acao_30324": [
+22,
+"tingir"
+],
+"Acao_30520": [
+22,
+"tingir"
+],
+"Acao_30902": [
+22,
+"tingir"
+],
+"Acao_6": [
+22,
+"tingir"
+],
+"Acao_7580": [
+22,
+"tingir"
+],
+"Acao_7581": [
+22,
+"tingir"
+]
+},
+"bjus_ayato_efeitos": {
+"Acao_217": [
+281,
+"tingir"
+],
+"Acao_218": [
+281,
+"tingir"
+],
+"Acao_30324": [
+281,
+"tingir"
+],
+"Acao_30520": [
+281,
+"tingir"
+],
+"Acao_30902": [
+281,
+"tingir"
+],
+"Acao_6": [
+281,
 "tingir"
 ]
 },

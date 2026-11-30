@@ -136,6 +136,7 @@ def recompor(out):
             v = fo['sprites'][i]
             sprites[i] = dict(nome=v['nome'], cat=v['cat'], tipo=v['tipo'], fonte=fo['chave'], anims=len(v['anims']),
                               quadros=v['quadros'], atlas=v['atlas'], objs=v['objs'])
+            if v.get('serie'): sprites[i]['serie'] = v['serie']   # série (Beyond Jump: Naruto, One Piece…) = subgrupo no Estúdio
             anims[i] = v['anims']
     with open(os.path.join(out, 'data/acervo/indice.json'), 'w', encoding='utf-8') as fh:
         json.dump(dict(categorias=cats, fontes={f['chave']: f['nome'] for f in fontes}, sprites=sprites), fh, ensure_ascii=False, indent=0)

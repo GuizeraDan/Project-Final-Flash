@@ -78,6 +78,8 @@ FF.Assets = {
     const a = this.acervo()[id]; return a ? (a[3] || a[0]) : 'jogo';
   },
   fonteSprite(id) { const a = this.acervo()[id]; return a ? (a[4] || '') : ''; },
+  // série do personagem (Beyond Jump: Naruto, One Piece…): subgrupo da categoria na coluna do Estúdio
+  serieSprite(id) { const a = this.acervo()[id]; return a ? (a[5] || '') : ''; },
   // nomes das animações de todo o acervo (para buscar sem baixar as imagens) — só o Estúdio usa
   animsAcervo() {
     if (window.FF_ACERVO_ANIMS) return Promise.resolve(window.FF_ACERVO_ANIMS);
