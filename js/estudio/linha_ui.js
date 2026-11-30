@@ -11,7 +11,7 @@ FF.EstudioLinha = class {
     this.host = host;
     this.pxs = 220;            // pixels por segundo (zoom)
     this.ima = true;           // snap
-    this.RG = 26; this.LH = FF.Estudio.rascunho.ler('tl_compacto') ? 20 : 30;
+    this.RG = 38; this.LH = FF.Estudio.rascunho.ler('tl_compacto') ? 20 : 30;
     box.classList.add('es-tl');
     box.innerHTML = '';
     const redim = FF.Estudio.el('div', 'es-tl-redim');
@@ -56,6 +56,10 @@ FF.EstudioLinha = class {
     b.appendChild(E.botao('＋', () => this.zoom(1.4), 'Aumentar zoom (Ctrl + roda)'));
     b.appendChild(E.botao('⤢', () => this.enquadrar(), 'Mostrar tudo'));
     b.appendChild(E.botao('⤢▣', () => this.enquadrarSelecao(), 'Zoom na seleção (os clipes marcados enchem a linha do tempo)'));
+    b.appendChild(E.botao('◂◆', () => this.saltar(-1), 'Contato anterior (Shift: começo de clipe anterior)'));
+    b.appendChild(E.botao('◆▸', () => this.saltar(1), 'Próximo contato (Shift: próximo começo de clipe)'));
+    b.appendChild(E.botao('⚖ Regras', () => this.host.simularRegras && this.host.simularRegras(), 'Simula o golpe inteiro e mostra embaixo o que o motor fez: anel de guarda/crítico, contatos, escudo e quebra — e a diferença entre a chegada prevista e a real dos projéteis'));
+    b.appendChild(E.botao('🏷 Fase', () => this.novaFase(), 'Nomeia um trecho (Preparação, Guarda abre, Contato, Hitstop, Recuperação…). Clique na faixa da fase para repetir só ela; duplo clique renomeia/apaga'));
     this.btIma = E.botao('🧲 Ímã', () => { this.ima = !this.ima; this.btIma.classList.toggle('on', this.ima); }, 'Encaixar nos quadros das animações, no cursor e nos outros clipes (segure Alt para soltar)');
     this.btIma.classList.add('on');
     b.appendChild(this.btIma);
@@ -81,6 +85,75 @@ FF.EstudioLinha = class {
     const d = (this.host.linha().duracao || 1) + 0.3;
     this.pxs = Math.max(30, Math.min(3000, (this.area.clientWidth - 20) / d));
     this.area.scrollLeft = 0;
+    this.render();
+  }
+
+  // 033/105: eventos de regra da última simulação completa (host.regras), só se o golpe não mudou desde então
+  regrasAtuais() { const r = this.host.regras; return r && r.chave === JSON.stringify(this.host.linha()) ? r : null; }
+  desenharRegras(ctx, pxs) {
+    const r = this.regrasAtuais(); if (!r || this.lay.yRegras == null) return;
+    const y = this.lay.yRegras;
+    ctx.fillStyle = 'rgba(20,14,40,0.95)'; ctx.fillRect(0, y, this.cv.width, 24);
+    ctx.fillStyle = 'rgba(255,255,255,0.15)'; ctx.fillRect(0, y, this.cv.width, 1);
+    this._evRegras = [];
+    r.evs.forEach(ev => {
+      const x = ev.lt * pxs;
+      if (ev.tipo === 'anel') { const x1 = ev.lfim * pxs; ctx.fillStyle = ev.modo === 'guarda' ? 'rgba(80,160,255,0.55)' : 'rgba(255,200,60,0.55)'; ctx.fillRect(x, y + 3, Math.max(2, x1 - x), 6); this._evRegras.push({ ev, x0: x, x1: Math.max(x + 4, x1), y0: y + 2, y1: y + 10 }); return; }
+      const ic = { contato: '◆', escudo: '🛡', quebra: '💥' }[ev.tipo]; if (!ic) return;
+      ctx.font = ev.tipo === 'contato' ? 'bold 12px sans-serif' : '11px sans-serif'; ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
+      ctx.fillStyle = ev.tipo === 'contato' ? (ev.semDano ? '#aaa' : '#ff5a6a') : '#fff';
+      ctx.fillText(ic, x, y + 16); ctx.textAlign = 'left';
+      this._evRegras.push({ ev, x0: x - 6, x1: x + 6, y0: y + 10, y1: y + 24 });
+    });
+    // previsto × executado: projétil com a chegada estimada (c.t + d) e a real (contato dele na simulação)
+    (r.diferencas || []).forEach(d => {
+      const xa = d.previsto * pxs, xb = d.real * pxs;
+      ctx.strokeStyle = '#ffd84a'; ctx.setLineDash([3, 2]); ctx.beginPath(); ctx.moveTo(xa, y + 12); ctx.lineTo(xb, y + 12); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = '#ffd84a'; ctx.font = '9px sans-serif'; ctx.fillText((d.real > d.previsto ? '+' : '') + Math.round((d.real - d.previsto) * 1000) + ' ms', Math.min(xa, xb) + 2, y + 21);
+    });
+  }
+  eventoRegraEm(p) { return (this._evRegras || []).find(e => p.x >= e.x0 && p.x <= e.x1 && p.y >= e.y0 && p.y <= e.y1) || null; }
+
+  // 031: salto para o contato (acerto/chegada de projétil) ou começo de clipe seguinte/anterior
+  saltar(dir, ev) {
+    const shift = ev ? ev.shiftKey : (window.event && window.event.shiftKey);
+    const t0 = this.host.t, pts = [];
+    for (const { c, tr } of this.todos()) {
+      if (c.tipo === 'acerto') pts.push(c.t);
+      else if (c.tipo === 'projetil') pts.push((c.t || 0) + (c.d || this.host.dur(c, tr) || 0));
+      else if (shift) pts.push(c.t || 0);
+    }
+    const ord = [...new Set(pts.map(x => Math.round(x * 1000) / 1000))].sort((a, b) => a - b);
+    const alvo = dir > 0 ? ord.find(x => x > t0 + 0.0005) : ord.reverse().find(x => x < t0 - 0.0005);
+    if (alvo == null) return;
+    this.host.irPara(alvo);
+    const x = alvo * this.pxs;
+    if (x < this.area.scrollLeft || x > this.area.scrollLeft + this.area.clientWidth - 30) this.area.scrollLeft = Math.max(0, x - this.area.clientWidth / 3);
+    this.render();
+  }
+  // 032: fases nomeadas (linha.fases = [{nome, a, b}]): faixa colorida na régua; clicar repete só a fase
+  async novaFase() {
+    const E = FF.Estudio, L = this.host.linha();
+    const NOMES = ['Preparação', 'Guarda abre', 'Contato', 'Hitstop', 'Recuperação'];
+    const fs = L.fases || [];
+    const lp = this.host.loop;
+    const a = lp ? lp.a : this.host.t, b = lp ? lp.b : Math.min((L.duracao || 1), this.host.t + 0.3);
+    const nome = await E.perguntar('🏷 Fase', 'Nome do trecho ' + this.fmt(a) + ' → ' + this.fmt(b) + ' (marque o trecho com Shift+arrastar na régua antes, se quiser):', NOMES[fs.length % NOMES.length]);
+    if (!nome) return;
+    L.fases = fs.concat([{ nome: String(nome).trim(), a: Math.round(a * 1000) / 1000, b: Math.round(Math.max(a + 0.02, b) * 1000) / 1000 }]).sort((x, y) => x.a - y.a);
+    this.host.mudou('Fase "' + nome + '"');
+    this.render();
+  }
+  faseEm(p) { const L = this.host.linha(); if (p.y < this.RG - 12 || p.y >= this.RG) return null; const t = p.x / this.pxs; return (L.fases || []).find(f => t >= f.a && t <= f.b) || null; }
+  async editarFase(f) {
+    const E = FF.Estudio, L = this.host.linha();
+    const esc = await E.escolha('🏷 ' + f.nome, f.nome + ': ' + this.fmt(f.a) + ' → ' + this.fmt(f.b), [{ txt: '✏ Renomear', valor: 'nome' }, { txt: '⇔ Usar o trecho marcado', valor: 'trecho' }, { txt: '🗑 Apagar', valor: 'apagar', cls: 'es-bt-perigo' }]);
+    if (esc === 'nome') { const n = await E.perguntar('Renomear fase', 'Nome:', f.nome); if (n) f.nome = String(n).trim(); }
+    else if (esc === 'trecho' && this.host.loop) { f.a = Math.round(this.host.loop.a * 1000) / 1000; f.b = Math.round(this.host.loop.b * 1000) / 1000; }
+    else if (esc === 'apagar') L.fases = (L.fases || []).filter(x => x !== f);
+    else return;
+    if (L.fases && !L.fases.length) delete L.fases;
+    this.host.mudou('Fase');
     this.render();
   }
 
@@ -133,7 +206,8 @@ FF.EstudioLinha = class {
       rows.push({ tr, i, y, h: n * LH, n });
       y += n * LH;
     });
-    this.lay = { rows, lane, fantasmas, altura: y };
+    const reg = this.regrasAtuais();
+    this.lay = { rows, lane, fantasmas, altura: y + (reg ? 24 : 0), yRegras: reg ? y : null };
     return this.lay;
   }
   // y do topo da linha (camada) de um clipe
@@ -150,12 +224,12 @@ FF.EstudioLinha = class {
     const lay = this.calcularLayout(L);
     // a coluna dos nomes só é refeita quando muda algo nela (arrastar um clipe chamava render() a cada movimento
     // e recriava todos os botões); mesmas trilhas (os mesmos objetos), alturas, nomes e seleção = mantém o DOM
-    const chave = JSON.stringify([this.LH, this.host.trSel, L.trilhas.map((tr, i) => [tr.id, this.nomeTrilha(tr), !!tr.oculta, tr.tipo, lay.rows[i].h, lay.rows[i].n])]);
+    const chave = JSON.stringify([!!lay.yRegras, this.LH, this.host.trSel, L.trilhas.map((tr, i) => [tr.id, this.nomeTrilha(tr), !!tr.oculta, tr.tipo, lay.rows[i].h, lay.rows[i].n])]);
     const mesmos = this._trNomes && this._trNomes.length === L.trilhas.length && L.trilhas.every((tr, i) => tr === this._trNomes[i]);
     if (chave === this._chaveNomes && mesmos && this.nomes.childElementCount) return this.renderCanvas(L, lay);
     this._chaveNomes = chave; this._trNomes = L.trilhas.slice();
     this.nomes.innerHTML = '';
-    const rg = E.el('div', 'es-tl-regua-n', '<small>tempo (s) · quadros</small>');
+    const rg = E.el('div', 'es-tl-regua-n', '<small>tempo (s) · quadros<br>🏷 fases</small>');
     this.nomes.appendChild(rg);
     L.trilhas.forEach((tr, i) => {
       const n = E.el('div', 'es-tl-nome' + (tr.id === this.host.trSel ? ' sel' : '') + (this.LH < 30 ? ' compacto' : ''));
@@ -169,6 +243,7 @@ FF.EstudioLinha = class {
       n.onclick = (e) => { if (e.target.tagName !== 'BUTTON') this.host.selecionar(null, tr.id); };
       this.nomes.appendChild(n);
     });
+    if (lay.yRegras != null) { const n = E.el('div', 'es-tl-nome es-tl-regras-n', '<b>⚖ Regras</b>'); n.style.height = '24px'; n.title = 'O que o motor fez na simulação: anel de guarda/crítico (faixa), contato (◆), escudo (🛡), quebra (💥). Clique num evento para ir ao clipe que o causou.'; this.nomes.appendChild(n); }
     this.renderCanvas(L, lay);
   }
   renderCanvas(L, lay) {
@@ -268,6 +343,15 @@ FF.EstudioLinha = class {
       ctx.fillStyle = '#8a7cb0';
       ctx.fillText('q' + Math.round(t * 60), x + 3, 13);
     }
+    // 🏷 fases nomeadas (032)
+    (L.fases || []).forEach((f, k) => {
+      const xa = f.a * pxs, xb = f.b * pxs, cor = ['#ffb24a', '#6fe0ff', '#ff6a8a', '#c8a0ff', '#7dffb0'][k % 5];
+      const ativa = this.host.loop && Math.abs(this.host.loop.a - f.a) < 0.001 && Math.abs(this.host.loop.b - f.b) < 0.001;
+      ctx.fillStyle = cor; ctx.globalAlpha = ativa ? 0.9 : 0.45; ctx.fillRect(xa, RG - 11, Math.max(2, xb - xa), 10); ctx.globalAlpha = 1;
+      ctx.save(); ctx.beginPath(); ctx.rect(xa, RG - 11, Math.max(2, xb - xa), 10); ctx.clip();
+      ctx.fillStyle = '#10081c'; ctx.font = 'bold 9px sans-serif'; ctx.textBaseline = 'middle'; ctx.fillText((ativa ? '🔁 ' : '') + f.nome, xa + 3, RG - 6);
+      ctx.restore();
+    });
     // fim da linha
     ctx.fillStyle = '#ffd84a'; ctx.fillRect(Math.round(xf), 0, 2, H);
     // clipes
@@ -370,13 +454,14 @@ FF.EstudioLinha = class {
         else { ctx.beginPath(); ctx.moveTo(x, ym - 4); ctx.lineTo(x + 4, ym); ctx.lineTo(x, ym + 4); ctx.lineTo(x - 4, ym); ctx.closePath(); ctx.fill(); }
       });
       // etiqueta com o tempo na régua
-      const txt = this.fmt(g.t).replace(/ s \(/, 's (');
+      const txt = this.fmt(g.t).replace(/ s \(/, 's (') + (this._encaixeRotulo ? ' · 🧲 ' + this._encaixeRotulo : '');
       ctx.font = 'bold 10px monospace'; ctx.textBaseline = 'top';
       const tw = ctx.measureText(txt).width + 8;
       ctx.fillStyle = '#0e3d47'; ctx.fillRect(x - tw / 2, RG - 13, tw, 13);
       ctx.fillStyle = '#3cf0ff'; ctx.fillText(txt, x - tw / 2 + 4, RG - 12);
       ctx.restore();
     }
+    this.desenharRegras(ctx, pxs);
     // cursor
     const xc = Math.round(this.host.t * pxs) + 0.5;
     ctx.fillStyle = '#ff4a6a'; ctx.fillRect(xc - 0.5, 0, 2, H);
@@ -405,19 +490,23 @@ FF.EstudioLinha = class {
 
   // pontos de encaixe
   encaixar(t, ignorar, alt) {
+    this._encaixeRotulo = null;
     if (!this.ima || alt) return Math.max(0, Math.round(t * 1000) / 1000);
     const lim = 7 / this.pxs;
-    const cand = [0, this.host.t, this.host.linha().duracao || 0];
+    // 034: cada ponto de encaixe sabe o que é (aparece na etiqueta da guia enquanto arrasta)
+    const cand = [{ t: 0, r: 'começo do golpe' }, { t: this.host.t, r: 'cursor' }, { t: this.host.linha().duracao || 0, r: 'fim do golpe' }];
     for (const { c, tr } of this.todos()) {
       if (c === ignorar || (this._ignorar && this._ignorar.has(c))) continue;
-      const d = this.host.dur(c, tr);
-      cand.push(c.t, c.t + d);
-      (this.host.quadros(c, tr) || []).forEach(q => cand.push(c.t + q));
+      const d = this.host.dur(c, tr), nome = this.rotulo(c);
+      cand.push({ t: c.t, r: c.tipo === 'acerto' ? 'contato (' + nome + ')' : 'início de ' + nome, prio: c.tipo === 'acerto' ? 1 : 0 });
+      if (d > 0) cand.push({ t: c.t + d, r: 'fim de ' + nome });
+      (this.host.quadros(c, tr) || []).forEach((q, k) => cand.push({ t: c.t + q, r: 'quadro ' + (k + 1) + ' de ' + nome }));
     }
     let best = null, bd = lim;
-    cand.forEach(x => { const dd = Math.abs(x - t); if (dd < bd) { bd = dd; best = x; } });
+    // empate (marcas quase no mesmo lugar): contato > borda > quadro; a escolhida é destacada
+    cand.forEach(x => { const dd = Math.abs(x.t - t) - (x.prio ? 0.0005 : 0); if (dd < bd) { bd = dd; best = x; } });
     this._encaixou = best != null;   // true = bateu num clipe/quadro/cursor (não só na grade de 1/60 s)
-    if (best != null) return Math.max(0, Math.round(best * 1000) / 1000);
+    if (best != null) { this._encaixeRotulo = best.r; return Math.max(0, Math.round(best.t * 1000) / 1000); }
     return Math.max(0, Math.round(Math.round(t * 60) / 60 * 1000) / 1000);
   }
 
@@ -448,10 +537,20 @@ FF.EstudioLinha = class {
       this.cv.setPointerCapture(e.pointerId);
       const t = Math.max(0, p.x / this.pxs);
       if (p.y < this.RG) {
+        const fase = !e.shiftKey && this.faseEm(p);
+        if (fase) {   // clique na faixa da fase: repete só ela (de novo = solta); duplo clique edita
+          if (e.detail >= 2) { this.editarFase(fase); arr = null; return; }
+          const lp = this.host.loop;
+          this.host.loop = lp && Math.abs(lp.a - fase.a) < 0.001 && Math.abs(lp.b - fase.b) < 0.001 ? null : { a: fase.a, b: fase.b };
+          if (this.host.loop) this.host.irPara(fase.a);
+          this.render(); this.host.aoMudarLoop && this.host.aoMudarLoop(); arr = null; return;
+        }
         arr = { modo: e.shiftKey ? 'loop' : 'cursor', t0: t };
         if (arr.modo === 'cursor') this.host.irPara(this.encaixar(t, null, e.altKey), true);
         return;
       }
+      const evr = this.eventoRegraEm(p);
+      if (evr) { this.host.irPara(evr.ev.lt); if (this.host.irCausa) this.host.irCausa(evr.ev); arr = null; this.render(); return; }
       const fan = (this._fantasmas || []).find(f => p.x >= f.x && p.x <= f.x + f.w && p.y >= f.y && p.y <= f.y + f.h);
       if (fan && !this.achar(p).c) { this.host.selecionar(fan.id); arr = null; return; }
       const h = this.achar(p);
@@ -500,10 +599,11 @@ FF.EstudioLinha = class {
       arr.mexeu = true;
       const dt = (p.x - arr.x0) / this.pxs;
       if (arr.modo === 'mover') {
-        const novo = this.encaixar(arr.t0 + dt, arr.c, e.altKey), realIni = !!this._encaixou;
+        const novo = this.encaixar(arr.t0 + dt, arr.c, e.altKey), realIni = !!this._encaixou, rIni = this._encaixeRotulo;
         // encaixa também pelo fim do clipe (um encaixe de verdade ganha da grade de quadros)
-        const fim = this.encaixar(arr.t0 + dt + arr.d0, arr.c, e.altKey) - arr.d0, realFim = !!this._encaixou;
+        const fim = this.encaixar(arr.t0 + dt + arr.d0, arr.c, e.altKey) - arr.d0, realFim = !!this._encaixou, rFim = this._encaixeRotulo;
         const usarFim = realFim !== realIni ? realFim : Math.abs(fim - (arr.t0 + dt)) < Math.abs(novo - (arr.t0 + dt));
+        this._encaixeRotulo = usarFim ? (rFim && 'fim do clipe → ' + rFim) : rIni;
         arr.c.t = Math.max(0, usarFim ? Math.round(fim * 1000) / 1000 : novo);
         if (arr.grupo) {   // os outros selecionados andam o mesmo tanto (nenhum passa do zero)
           let desl = arr.c.t - arr.t0;

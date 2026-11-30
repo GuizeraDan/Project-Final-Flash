@@ -892,6 +892,7 @@ FF.Battle = class {
   addQte(mode, alvo, inSec) {
     const q = { mode, alvo, start: FF.Clock.t, at: FF.Clock.t + inSec, press: null, result: undefined };
     this.qtes.push(q);
+    this.registrar('anel', { alvo, modo: mode, ate: +(q.at).toFixed(3) });
     return q;
   }
 
@@ -1003,6 +1004,7 @@ FF.Battle = class {
             const tira = 1 + (att.boost || 0) + (move.supremo ? 1 : 0);
             def.escudos = Math.max(0, def.escudos - tira);
             this.popup(def, '🛡 -' + tira, '#9fd8ff', -62);
+            this.registrar('escudo', { alvo: def, tira, resta: def.escudos });
             if (def.escudos <= 0) this.quebrar(def);
           }
         }
@@ -1885,8 +1887,9 @@ FF.Battle = class {
 
   draw(ctx) {
     ctx.save();
-    if (this.shakeAmt > 0.3) ctx.translate((Math.random() - 0.5) * this.shakeAmt * 2, (Math.random() - 0.5) * this.shakeAmt * 2);
-    const cam = this.cam;
+    const vista = this.vista || {};   // Estúdio (038): partes da cena isoladas
+    if (this.shakeAmt > 0.3 && !vista.semCamera) ctx.translate((Math.random() - 0.5) * this.shakeAmt * 2, (Math.random() - 0.5) * this.shakeAmt * 2);
+    const cam = vista.semCamera ? null : this.cam;
     if (cam && (cam.zoom !== 1 || cam.x || cam.y)) {   // zoom/foco da câmera (padrão: sem efeito)
       // a câmera não sai do cenário (com zoom perto da borda sobrava um pedaço da tela sem desenho = "fantasma")
       const z = cam.zoom, mx = Math.max(0, FF.W / 2 - FF.W / (2 * z)), my = Math.max(0, FF.H / 2 - FF.H / (2 * z));
@@ -1896,7 +1899,7 @@ FF.Battle = class {
       ctx.scale(z, z);
       ctx.translate(-FF.W / 2 - cx, -FF.H / 2 - cy);
     }
-    this.drawStage(ctx);
+    if (vista.semCenario) { ctx.fillStyle = '#5a5866'; ctx.fillRect(-FF.W, -FF.H, FF.W * 3, FF.H * 3); } else this.drawStage(ctx);
     // camada de cada coisa (Estúdio: "Atrás dos lutadores"): primeiro o que fica atrás, depois os lutadores, depois a frente
     const desenharFx = (e) => {
       if (e.desenhar) return e.desenhar(ctx);   // ⚡ raio de energia (FF.Raio)
@@ -1916,6 +1919,7 @@ FF.Battle = class {
     const persp = true;   // sempre diagonal
     const naProf = (x) => x.prof && !x.atras;
     const camada = (atras) => {
+      if (vista.semEfeitos) return;
       ['baixo', '', 'cima'].forEach(ord => {
         (this.cenasVivas || []).forEach(v => FF.Cena.desenhar(ctx, this, v.actor, v.target, v.cena, v.t, atras, ord, persp));
         this.projectiles.forEach(p => { if (!!p.atras === atras && (p.ordem || '') === ord && !naProf(p)) this.desenharProjetil(ctx, p); });
@@ -1935,6 +1939,7 @@ FF.Battle = class {
       this.projectiles.forEach(p => { if (naProf(p)) add(p.prof, p.ordem, () => this.desenharProjetil(ctx, p)); });
       this.fxList.forEach(e => { if (naProf(e)) add(e.prof, e.ordem, () => desenharFx(e)); });
       profs.sort((a, b) => a.k - b.k || a.o - b.o || a.i - b.i);
+      if (vista.semEfeitos) profs.length = 0;
     }
     let ip = 0;
     const profAte = (k) => { while (ip < profs.length && profs[ip].k < k) profs[ip++].fn(); };

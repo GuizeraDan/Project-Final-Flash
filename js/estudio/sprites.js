@@ -150,7 +150,8 @@
     ui.btApagar = E.botao('🗑 Apagar', () => apagarAnim(st.nome), 'Apaga esta animação do jogo (dá para trazer de volta em "Apagadas", no fim da lista)', 'es-bt-perigo');
     ui.btBaixar = E.botao('⬇ Baixar', () => FF.EstudioIO.baixar(ctxIO()), 'Baixa esta animação (folha PNG, ZIP de quadros, GIF ou PNG animado) para editar em outro programa', 'ess-baixar');
     ui.btTrazer = E.botao('⬆ Trazer de volta', () => FF.EstudioIO.trazer(ctxIO()), 'Traz a animação editada fora: substitui os quadros desta ou vira uma animação nova', 'ess-trazer');
-    barra.append(ui.titulo, el('span', 'ess-esp'), ui.btBaixar, ui.btTrazer, ui.btSalvar, ui.btComo, ui.btOrig, ui.btApagar);
+    ui.btPixel = E.botao('🖌 Pixels', () => FF.EstudioPixel.abrir(ctxIO(), st.i), 'Editor de pixels: retocar, desenhar e animar quadro a quadro aqui mesmo (lápis, balde, seleção, paleta do sprite, papel vegetal, prévia 1×)', 'ess-pixel');
+    barra.append(ui.titulo, el('span', 'ess-esp'), ui.btPixel, ui.btBaixar, ui.btTrazer, ui.btSalvar, ui.btComo, ui.btOrig, ui.btApagar);
 
     const opcoes = el('div', 'es-barra ess-opcoes');
     const selFundo = E.campo('select', 'Fundo', st.fundo, (v) => { st.fundo = v; }, { lista: FUNDOS });

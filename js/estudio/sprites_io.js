@@ -309,5 +309,5 @@
     m = E.modal('⬆ Trazer de volta', c);
   }
 
-  FF.EstudioIO = { baixar, trazer, exportar, lerArquivo, montar, geometria, lerTexto, apngCodificar };
+  FF.EstudioIO = { baixar, trazer, exportar, lerArquivo, montar, geometria, celulas, lerTexto, apngCodificar, vazia };
 })();

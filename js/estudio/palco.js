@@ -182,7 +182,7 @@ FF.EstudioPalco = class {
     this.semSom(() => {
       this.comecar(golpe, linha);
       let guarda = 0;
-      while (this.tempo < T - 1e-6 && guarda++ < 60 * 30) this.passo(this.DT);
+      while (this.tempo < T - 1e-6 && guarda++ < 60 * 150) this.passo(this.DT);   // até 150 s de cena (antes 30 s)
     });
     this.tempoReal = 0;
   }
@@ -191,7 +191,8 @@ FF.EstudioPalco = class {
   tocar(dtReal) {
     this._acum = (this._acum || 0) + dtReal;
     let n = 0;
-    while (this._acum >= this.DT && n++ < 10) { this._acum -= this.DT; this.passo(this.DT); }
+    const rodar = () => { while (this._acum >= this.DT && n++ < 10) { this._acum -= this.DT; this.passo(this.DT); } };
+    if (this.opts.semAudio) this.semSom(rodar); else rodar();   // 038: 🔊 desligado = toca mudo
   }
 
   // ---------- batalha real ----------
@@ -232,6 +233,7 @@ FF.EstudioPalco = class {
       ctx.fillStyle = '#0b0814'; ctx.fillRect(0, 0, this.cv.width, this.cv.height);
       this.aplicarVista(ctx);
     }
+    b.vista = { semCenario: !!this.opts.semCenario, semCamera: !!this.opts.semCamera, semEfeitos: !!this.opts.semEfeitos };
     try { b.draw(ctx); } finally { FF.HUD.draw = hud; }
     if (!(this.modo === 'batalha' || this.opts.hud) && b.cartaoAtk) FF.HUD.cartao(ctx, b);   // 🪪 o cartão aparece mesmo sem o HUD
     if (fora) {   // a borda da tela do jogo e um véu no que está fora dela

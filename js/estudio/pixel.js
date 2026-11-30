@@ -1,0 +1,517 @@
+// Estúdio Final Flash — 🖌 Editor de pixels (melhorias 052–058, 060, 061, 108).
+// Abre a animação atual da aba Sprites em células do mesmo tamanho (a origem/pés no mesmo ponto, como o ⬇ Baixar),
+// edita pixel a pixel e grava pelo mesmo caminho do ⬆ Trazer de volta (FF.EstudioIO.montar): desenhos iguais viram
+// uma imagem só no atlas, duração, loop, origem e pontos de disparo continuam.
+//
+// Quadros: { img (FF.Imagem, tratada como imutável: editar cria cópia), dur, pontos, desenho (id do desenho) }.
+// Dois quadros com o mesmo "desenho" são exposições do mesmo desenho (057): pintar num pinta nos dois, a menos que
+// o alcance seja "Só este quadro" (o quadro ganha desenho próprio). Histórico: cada gesto = 1 passo; o passo guarda
+// o estado inteiro (lista de quadros + origem), barato porque as imagens não são copiadas sem mudança (055).
+//
+// FF.EstudioPixel.abrir(ctx, i)   ctx = FF.Estudio.Sprites.ctxIO(), i = quadro inicial
+(function () {
+  'use strict';
+  const E = FF.Estudio, I = FF.Imagem;
+  const el = (t, c, h) => E.el(t, c, h);
+  const hex = (r, g, b) => '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('');
+  const deHex = (h) => { const v = parseInt(h.slice(1), 16); return [(v >> 16) & 255, (v >> 8) & 255, v & 255, 255]; };
+  const copiaImg = (im) => ({ largura: im.largura, altura: im.altura, rgba: new Uint8ClampedArray(im.rgba) });
+  let seqDesenho = 1;
+
+  function abrir(ctx, i0) {
+    if (!ctx || !ctx.anim || !ctx.anim.frames.length) { E.aviso('Abra uma animação com quadros primeiro.', 'erro'); return; }
+    const IO = FF.EstudioIO, g = IO.geometria(ctx.anim);
+    let cel;
+    try { cel = IO.celulas(ctx, g); } catch (e) {
+      E.aviso(/Security|tainted|insecure/i.test(String(e)) ? '❌ Abrindo por file:// o navegador não deixa ler os pixels. Use o Estúdio pelo site (GitHub Pages) ou um servidor local.' : '❌ ' + e.message, 'erro');
+      return;
+    }
+    // desenhos compartilhados: quadros que apontam para o mesmo retângulo do mesmo atlas
+    const porRet = new Map();
+    const quadros = ctx.anim.frames.map((f, k) => {
+      const ch = [f[0], f[1], f[2], f[3], f[4], f[5], f[6]].join(',');
+      if (!porRet.has(ch)) porRet.set(ch, seqDesenho++);
+      return { img: I.deCanvas(cel[k]), dur: f[7] || 1, pontos: f[8] ? JSON.parse(JSON.stringify(f[8])) : null, desenho: porRet.get(ch), ret: ch };
+    });
+    // outras animações do sprite que usam os mesmos desenhos (aviso do alcance)
+    const usosFora = new Map();
+    Object.entries(ctx.set.def.anims || {}).forEach(([n, a]) => { if (n === ctx.nome || !a || !a.frames) return; a.frames.forEach(f => { const ch = [f[0], f[1], f[2], f[3], f[4], f[5], f[6]].join(','); if (porRet.has(ch)) { const s = usosFora.get(ch) || new Set(); s.add(n); usosFora.set(ch, s); } }); });
+
+    const S = {
+      W: g.W, H: g.H, ax: g.ax, ay: g.ay, fps: ctx.anim.fps || 10, loop: !!ctx.anim.loop, repeatTo: ctx.anim.repeatTo || 0,
+      q: quadros, i: Math.max(0, Math.min(i0 || 0, quadros.length - 1)), selQ: new Set(),
+      zoom: Math.max(2, Math.min(16, Math.floor(Math.min(560 / g.W, 460 / g.H)) || 4)), panX: 0, panY: 0,
+      grade: true, cebola: false, cebolaA: 0.3, ferr: 'lapis', cor: [255, 255, 255, 255], recentes: [], espelho: false,
+      alcance: 'desenho', sel: null, flutuante: null, fundo: 'xadrez', tocando: true, faixa: null, escalaPrev: 1,
+      sujo: false,
+    };
+    const hist = [], refazer = [];
+    const foto = () => ({ q: S.q.map(x => Object.assign({}, x)), ax: S.ax, ay: S.ay, i: S.i });
+    const voltarFoto = (f) => { S.q = f.q.map(x => Object.assign({}, x)); S.ax = f.ax; S.ay = f.ay; S.i = Math.min(f.i, S.q.length - 1); };
+    const passo = (rot) => { hist.push(Object.assign(foto(), { rot })); if (hist.length > 80) hist.shift(); refazer.length = 0; S.sujo = true; };
+    const desfazer = () => { const h = hist.pop(); if (!h) return; refazer.push(Object.assign(foto(), { rot: h.rot })); voltarFoto(h); S.sel = null; S.flutuante = null; tudo(); info('↶ ' + h.rot); };
+    const refaz = () => { const h = refazer.pop(); if (!h) return; hist.push(Object.assign(foto(), { rot: h.rot })); voltarFoto(h); tudo(); info('↷ ' + h.rot); };
+
+    // ---------------------------------------------------------------- tela
+    const raiz = el('div', 'px-raiz');
+    const topo = el('div', 'px-topo');
+    const tit = el('b', null, '🖌 Pixels — ' + ctx.id + ' / ' + ctx.nome);
+    const ferrs = el('div', 'px-ferrs');
+    const FERR = [['lapis', '✏', 'Lápis 1 px (B)'], ['borracha', '⌫', 'Borracha (E)'], ['conta', '💧', 'Conta-gotas (I · ou Alt+clique)'], ['balde', '🪣', 'Preencher área contígua (G)'],
+      ['linha', '╱', 'Linha (L)'], ['selecao', '⬚', 'Seleção retangular (M): arraste para marcar, arraste dentro para mover, Del apaga'], ['origem', '✥', 'Mover a origem (pés) de todos os quadros (O)'], ['ponto', '🎯', 'Ponto de disparo deste quadro (P): clique para pôr, Shift+clique tira']];
+    const btF = {};
+    FERR.forEach(([id, ic, dica]) => { const b = E.botao(ic, () => { S.ferr = id; marcarFerr(); }, dica, 'px-ferr'); b.setAttribute('aria-label', dica); btF[id] = b; ferrs.appendChild(b); });
+    const btEsp = E.botao('⇋', () => { S.espelho = !S.espelho; btEsp.classList.toggle('on', S.espelho); }, 'Pintar espelhado na origem (X)', 'px-ferr');
+    ferrs.appendChild(btEsp);
+    const btFechar = E.botao('✕ Fechar', () => fechar(), 'Fechar (Esc)');
+    const btAplicar = E.botao('✔ Aplicar na animação', () => aplicar(false), 'Troca os quadros desta animação pelos editados (salve na aba Sprites; Ctrl+Z lá desfaz)', 'es-bt-ouro');
+    const btSalvar = E.botao('💾 Aplicar e salvar no jogo', () => aplicar(false, true), 'Aplica e já grava no jogo (o golpe que usa a animação já mostra a mudança)');
+    const btVar = E.botao('＋ Variante…', () => aplicar(true), 'Grava como animação nova (a original fica igual)');
+    topo.append(tit, ferrs, el('span', 'px-esp'), btVar, btAplicar, btSalvar, btFechar);
+
+    const meio = el('div', 'px-meio');
+    const area = el('div', 'px-area');
+    const cv = document.createElement('canvas'); cv.className = 'px-cv'; cv.tabIndex = 0;
+    area.appendChild(cv);
+    const lado = el('div', 'px-lado');
+    meio.append(area, lado);
+    const status = el('div', 'px-status');
+    const tira = el('div', 'px-tira');
+    raiz.append(topo, meio, tira, status);
+
+    // lado: cor, paleta, alcance, quadro, prévia 1×, transformações
+    const gCor = el('div', 'px-grupo');
+    const inCor = document.createElement('input'); inCor.type = 'color'; inCor.value = hex(...S.cor);
+    inCor.oninput = () => { S.cor = deHex(inCor.value); };
+    const recEl = el('div', 'px-pal'), palEl = el('div', 'px-pal');
+    gCor.append(el('b', null, 'Cor'), inCor, el('small', null, 'Recentes'), recEl, el('small', null, 'Cores do sprite'), palEl);
+    const btTroca = E.botao('🔁 Trocar uma cor…', () => trocarCor(), 'Clique depois numa cor do desenho: ela vira a cor atual (na seleção, no quadro ou em toda a animação)');
+    gCor.appendChild(btTroca);
+    const gAlc = el('div', 'px-grupo');
+    const selAlc = E.campo('select', 'Alcance', S.alcance, (v) => { S.alcance = v; info(); }, { lista: [['desenho', 'O desenho (todas as exposições)'], ['quadro', 'Só este quadro']] , dica: 'Um desenho pode aparecer em vários quadros: escolha se a pintura vale para todos ou só para este' });
+    const avisoAlc = el('div', 'es-dica');
+    gAlc.append(selAlc, avisoAlc);
+    const gVer = el('div', 'px-grupo');
+    const ck = (txt, k, dica, depois) => { const l = el('label', 'px-ck'); l.title = dica || ''; const i = document.createElement('input'); i.type = 'checkbox'; i.checked = S[k]; i.onchange = () => { S[k] = i.checked; depois && depois(); desenhar(); }; l.append(i, document.createTextNode(' ' + txt)); return l; };
+    const rgCebola = document.createElement('input'); rgCebola.type = 'range'; rgCebola.min = 0.05; rgCebola.max = 0.8; rgCebola.step = 0.05; rgCebola.value = S.cebolaA; rgCebola.oninput = () => { S.cebolaA = +rgCebola.value; desenhar(); };
+    const selFundo = E.campo('select', 'Fundo', S.fundo, (v) => { S.fundo = v; desenhar(); prevDesenhar(true); }, { lista: [['xadrez', 'Xadrez'], ['escuro', 'Escuro'], ['claro', 'Claro'], ['cenario', 'Cenário (verde)']] });
+    const zoomTxt = el('span', 'px-zoom');
+    const zm = (d) => { S.zoom = Math.max(1, Math.min(48, S.zoom + d)); desenhar(); };
+    const linhaZoom = el('div', 'px-linha'); linhaZoom.append(E.botao('−', () => zm(-1), 'Menos zoom (−)'), zoomTxt, E.botao('＋', () => zm(1), 'Mais zoom (+)'), E.botao('⤢', () => caber(), 'Caber na tela (0)'));
+    gVer.append(el('b', null, 'Ver'), ck('Grade', 'grade', 'Grade de pixels (G com Shift)'), ck('Papel vegetal', 'cebola', 'Mostra o quadro anterior (vermelho) e o seguinte (azul)'), rgCebola, selFundo,
+      linhaZoom);
+    function caber() { S.zoom = Math.max(1, Math.min(48, Math.floor(Math.min((area.clientWidth - 30) / S.W, (area.clientHeight - 30) / S.H)))); S.panX = S.panY = 0; desenhar(); }
+    const gPrev = el('div', 'px-grupo');
+    const pcv = document.createElement('canvas'); pcv.className = 'px-prev';
+    const selEsc = E.campo('select', 'Escala', '1', (v) => { S.escalaPrev = +v; prevDesenhar(true); }, { lista: [['1', '1× (pixels reais)'], ['2', '2×'], ['2.5', 'Escala do jogo (2,5×)']] });
+    const btPlay = E.botao('⏸', () => { S.tocando = !S.tocando; btPlay.textContent = S.tocando ? '⏸' : '▶'; }, 'Tocar/pausar a prévia (com a duração real de cada quadro)');
+    const btFaixa = E.botao('🔁 Só os marcados', () => { S.faixa = S.faixa ? null : (S.selQ.size > 1 ? [...S.selQ].sort((a, b) => a - b) : null); btFaixa.classList.toggle('on', !!S.faixa); if (!S.faixa && S.selQ.size < 2) info('Marque 2 ou mais quadros na tira (Shift+clique) para repetir só esse trecho.'); }, 'Repetir só os quadros marcados na tira');
+    gPrev.append(el('b', null, 'Prévia'), pcv, selEsc, btPlay, btFaixa);
+    const gTr = el('div', 'px-grupo');
+    gTr.append(el('b', null, 'Transformar (quadro)'),
+      E.botao('⇆ Espelhar', () => transformar('h'), 'Espelha o desenho na origem; o ponto de disparo vai junto'),
+      E.botao('⇅ Virar', () => transformar('v'), 'Vira de cabeça para baixo na altura da origem'),
+      E.botao('⟳ 90°', () => transformar('r'), 'Gira 90° em volta da origem (o que sair da célula some)'),
+      E.botao('×2', () => transformar('x2'), 'Dobra o tamanho (vizinho mais próximo) a partir da origem'),
+      E.botao('½', () => transformar('meio'), 'Metade do tamanho (vizinho mais próximo) a partir da origem'),
+      el('p', 'es-dica', 'Com Shift: vale para todos os quadros. Setas movem a seleção (ou o quadro inteiro) 1 px; Shift+setas 8 px.'));
+    lado.append(gCor, gAlc, gVer, gPrev, gTr);
+
+    document.body.appendChild(raiz);
+    const ctx2 = cv.getContext('2d');
+
+    // ---------------------------------------------------------------- utilidades de pixel
+    const Q = () => S.q[S.i];
+    const ler = (im, x, y) => { if (x < 0 || y < 0 || x >= im.largura || y >= im.altura) return null; const o = (y * im.largura + x) * 4, d = im.rgba; return [d[o], d[o + 1], d[o + 2], d[o + 3]]; };
+    const igual = (a, b) => a && b && a[0] === b[0] && a[1] === b[1] && a[2] === b[2] && a[3] === b[3] || (a && b && a[3] === 0 && b[3] === 0);
+    // copy-on-write: a 1ª mudança de um gesto copia a imagem do quadro (e das exposições, se o alcance for o desenho)
+    let gesto = null;
+    function comecarGesto(rot) { gesto = { rot, feitos: new Map() }; passo(rot); }
+    function imgEditavel() {
+      const q = Q();
+      if (gesto && gesto.feitos.has(S.i)) return q.img;
+      const nova = copiaImg(q.img);
+      if (S.alcance === 'quadro') { q.img = nova; q.desenho = seqDesenho++; }
+      else S.q.forEach((x, k) => { if (x.desenho === q.desenho) { S.q[k] = Object.assign({}, x, { img: nova }); if (gesto) gesto.feitos.set(k, true); } });
+      if (S.alcance === 'quadro') S.q[S.i] = Object.assign({}, q, { img: nova });
+      if (gesto) gesto.feitos.set(S.i, true);
+      return nova;
+    }
+    function pintar(x, y, cor) {
+      const im = imgEditavel();
+      const pt = (px) => { if (px < 0 || y < 0 || px >= im.largura || y >= im.altura) return; const o = (y * im.largura + px) * 4; im.rgba[o] = cor[0]; im.rgba[o + 1] = cor[1]; im.rgba[o + 2] = cor[2]; im.rgba[o + 3] = cor[3]; };
+      if (S.sel && !(x >= S.sel.x && y >= S.sel.y && x < S.sel.x + S.sel.w && y < S.sel.y + S.sel.h)) return;   // com seleção, só pinta dentro
+      pt(x);
+      if (S.espelho) pt(2 * S.ax - x - 1);
+    }
+    // traço contínuo: preenche o caminho entre dois eventos do ponteiro (sem buracos em traços rápidos)
+    function linha(x0, y0, x1, y1, fn) {
+      const dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1;
+      let err = dx + dy, x = x0, y = y0;
+      for (let n = 0; n < 4096; n++) { fn(x, y); if (x === x1 && y === y1) break; const e2 = 2 * err; if (e2 >= dy) { err += dy; x += sx; } if (e2 <= dx) { err += dx; y += sy; } }
+    }
+    function balde(x, y, cor) {
+      const im0 = Q().img, alvo = ler(im0, x, y);
+      if (!alvo || igual(alvo, cor)) return;
+      const im = imgEditavel(), W = im.largura, H = im.altura, vis = new Uint8Array(W * H), pilha = [x, y];
+      const dentro = (px, py) => !S.sel || (px >= S.sel.x && py >= S.sel.y && px < S.sel.x + S.sel.w && py < S.sel.y + S.sel.h);
+      while (pilha.length) {
+        const py = pilha.pop(), px = pilha.pop();
+        if (px < 0 || py < 0 || px >= W || py >= H || vis[py * W + px] || !dentro(px, py)) continue;
+        vis[py * W + px] = 1;
+        if (!igual(ler(im, px, py), alvo)) continue;
+        const o = (py * W + px) * 4; im.rgba[o] = cor[0]; im.rgba[o + 1] = cor[1]; im.rgba[o + 2] = cor[2]; im.rgba[o + 3] = cor[3];
+        pilha.push(px + 1, py, px - 1, py, px, py + 1, px, py - 1);
+      }
+    }
+    function usarCor(c) {
+      if (!c || c[3] === 0) return;
+      S.cor = [c[0], c[1], c[2], 255]; inCor.value = hex(c[0], c[1], c[2]);
+      const h = inCor.value; S.recentes = [h].concat(S.recentes.filter(x => x !== h)).slice(0, 12); renderPaleta();
+    }
+
+    // ---------------------------------------------------------------- desenho
+    const offs = () => ({ ox: Math.round((cv.width - S.W * S.zoom) / 2 + S.panX), oy: Math.round((cv.height - S.H * S.zoom) / 2 + S.panY) });
+    const xadrez = (() => { const c = document.createElement('canvas'); c.width = c.height = 16; const x = c.getContext('2d'); x.fillStyle = '#2a2638'; x.fillRect(0, 0, 16, 16); x.fillStyle = '#3a3550'; x.fillRect(0, 0, 8, 8); x.fillRect(8, 8, 8, 8); return c; })();
+    const corFundo = () => ({ escuro: '#0d0a16', claro: '#e8e6f0', cenario: '#5d9a4a' })[S.fundo];
+    const cache = new WeakMap();
+    const canv = (im) => { let c = cache.get(im); if (!c || c._v !== im.rgba) { c = I.paraCanvas(im); c._v = im.rgba; cache.set(im, c); } return c; };
+    let mouse = null;
+    function desenhar() {
+      const r = area.getBoundingClientRect();
+      if (cv.width !== Math.floor(r.width) || cv.height !== Math.floor(r.height)) { cv.width = Math.max(50, Math.floor(r.width)); cv.height = Math.max(50, Math.floor(r.height)); }
+      const c = ctx2, z = S.zoom, { ox, oy } = offs();
+      c.imageSmoothingEnabled = false;
+      c.fillStyle = '#100c1c'; c.fillRect(0, 0, cv.width, cv.height);
+      if (S.fundo === 'xadrez') { c.save(); c.fillStyle = c.createPattern(xadrez, 'repeat'); c.fillRect(ox, oy, S.W * z, S.H * z); c.restore(); }
+      else { c.fillStyle = corFundo(); c.fillRect(ox, oy, S.W * z, S.H * z); }
+      if (S.cebola) {
+        const ant = S.q[S.i - 1] || (S.loop ? S.q[S.q.length - 1] : null), seg = S.q[S.i + 1] || (S.loop ? S.q[0] : null);
+        [[ant, 'rgba(255,60,60,'], [seg, 'rgba(60,140,255,']].forEach(([q, tom]) => {
+          if (!q || q === Q()) return;
+          const t = document.createElement('canvas'); t.width = S.W; t.height = S.H; const tx = t.getContext('2d');
+          tx.drawImage(canv(q.img), 0, 0); tx.globalCompositeOperation = 'source-atop'; tx.fillStyle = tom + '0.55)'; tx.fillRect(0, 0, S.W, S.H);
+          c.globalAlpha = S.cebolaA; c.drawImage(t, ox, oy, S.W * z, S.H * z); c.globalAlpha = 1;
+        });
+      }
+      c.drawImage(canv(Q().img), ox, oy, S.W * z, S.H * z);
+      if (S.flutuante) c.drawImage(canv(S.flutuante.img), ox + S.flutuante.x * z, oy + S.flutuante.y * z, S.flutuante.img.largura * z, S.flutuante.img.altura * z);
+      if (S.grade && z >= 6) {
+        c.strokeStyle = 'rgba(255,255,255,0.08)'; c.lineWidth = 1; c.beginPath();
+        for (let x = 0; x <= S.W; x++) { c.moveTo(ox + x * z + 0.5, oy); c.lineTo(ox + x * z + 0.5, oy + S.H * z); }
+        for (let y = 0; y <= S.H; y++) { c.moveTo(ox, oy + y * z + 0.5); c.lineTo(ox + S.W * z, oy + y * z + 0.5); }
+        c.stroke();
+      }
+      c.strokeStyle = 'rgba(255,255,255,0.35)'; c.strokeRect(ox - 0.5, oy - 0.5, S.W * z + 1, S.H * z + 1);
+      // origem (pés) e pontos de disparo (061: sempre à vista, mudam junto com as transformações)
+      const oxp = ox + S.ax * z, oyp = oy + S.ay * z;
+      c.strokeStyle = '#ffd84a'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(oxp - 8, oyp); c.lineTo(oxp + 8, oyp); c.moveTo(oxp, oyp - 8); c.lineTo(oxp, oyp + 8); c.stroke();
+      (Q().pontos || []).forEach((p, k) => { const px = oxp + p[0] * z, py = oyp + p[1] * z; c.strokeStyle = '#ff5ad0'; c.beginPath(); c.arc(px, py, 5, 0, Math.PI * 2); c.stroke(); c.fillStyle = '#ff5ad0'; c.font = '10px sans-serif'; c.fillText('🎯' + (k ? k + 1 : ''), px + 6, py - 6); });
+      if (S.sel) { c.setLineDash([4, 3]); c.strokeStyle = '#7dffb0'; c.strokeRect(ox + S.sel.x * z + 0.5, oy + S.sel.y * z + 0.5, S.sel.w * z, S.sel.h * z); c.setLineDash([]); }
+      if (lin) { c.strokeStyle = 'rgba(255,255,255,.7)'; c.beginPath(); c.moveTo(ox + (lin.x0 + 0.5) * z, oy + (lin.y0 + 0.5) * z); c.lineTo(ox + (lin.x1 + 0.5) * z, oy + (lin.y1 + 0.5) * z); c.stroke(); }
+      // cursor: o pixel exato que vai mudar (052)
+      if (mouse && mouse.x >= 0 && mouse.y >= 0 && mouse.x < S.W && mouse.y < S.H) { c.strokeStyle = '#fff'; c.lineWidth = 1; c.strokeRect(ox + mouse.x * z + 0.5, oy + mouse.y * z + 0.5, z - 1, z - 1); }
+      zoomTxt.textContent = z + '×';
+      statusTxt();
+    }
+    function statusTxt(extra) {
+      const q = Q(), c = mouse && ler(q.img, mouse.x, mouse.y);
+      status.textContent = 'Quadro ' + (S.i + 1) + '/' + S.q.length + ' · célula ' + S.W + '×' + S.H + ' px · origem ' + S.ax + ',' + S.ay +
+        (mouse ? ' · x ' + (mouse.x - S.ax) + ', y ' + (mouse.y - S.ay) + ' (pixel ' + mouse.x + ',' + mouse.y + ')' + (c ? ' ' + (c[3] ? hex(c[0], c[1], c[2]) : 'transparente') : '') : '') +
+        ' · ' + (q.dur) + ' tempo(s) a ' + S.fps + ' fps = ' + Math.round(q.dur / S.fps * 1000) + ' ms' + (extra ? ' · ' + extra : '');
+    }
+    let infoT = null;
+    function info(t) {
+      const q = Q(), exp = S.q.filter(x => x.desenho === q.desenho).length, fora = usosFora.get(q.ret);
+      avisoAlc.textContent = (exp > 1 ? 'Este desenho aparece em ' + exp + ' quadros desta animação. ' : 'Desenho só deste quadro. ') + (fora && q.img === quadrosOrig.get(q.ret) ? 'Também é usado em: ' + [...fora].join(', ') + ' (essas não mudam: a edição grava uma imagem nova).' : '');
+      if (t) { statusTxt(t); clearTimeout(infoT); infoT = setTimeout(() => statusTxt(), 2500); }
+    }
+    const quadrosOrig = new Map(quadros.map(q => [q.ret, q.img]));
+
+    // tira de quadros (040): índice, duração, desenhos compartilhados, marcar vários
+    function renderTira() {
+      tira.innerHTML = '';
+      const cores = new Map(); let k = 0;
+      S.q.forEach(q => { if (S.q.filter(x => x.desenho === q.desenho).length > 1 && !cores.has(q.desenho)) cores.set(q.desenho, 'hsl(' + ((k++ * 67) % 360) + ',80%,60%)'); });
+      S.q.forEach((q, n) => {
+        const b = el('div', 'px-q' + (n === S.i ? ' atual' : '') + (S.selQ.has(n) ? ' marcado' : ''));
+        const c = document.createElement('canvas'); const lado = 48, s = Math.min(lado / S.W, lado / S.H);
+        c.width = Math.max(1, Math.round(S.W * s)); c.height = Math.max(1, Math.round(S.H * s));
+        const x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(canv(q.img), 0, 0, c.width, c.height);
+        const n1 = el('span', 'px-qn', String(n + 1)), d = el('span', 'px-qd', q.dur + 't');
+        b.append(c, n1, d);
+        if (cores.has(q.desenho)) { const m = el('i', 'px-qlig'); m.style.background = cores.get(q.desenho); m.title = 'Mesmo desenho de outros quadros com esta cor'; b.appendChild(m); }
+        b.title = 'Quadro ' + (n + 1) + ' · ' + q.dur + ' tempo(s) · clique: editar · Shift+clique: marcar vários · duplo clique: duração';
+        b.onclick = (e) => {
+          if (e.shiftKey) { if (S.selQ.has(n)) S.selQ.delete(n); else S.selQ.add(n); }
+          else { S.selQ.clear(); S.i = n; S.sel = null; soltarFlutuante(); }
+          tudo();
+        };
+        b.ondblclick = () => duracao();
+        tira.appendChild(b);
+      });
+      const bar = el('div', 'px-tira-bts');
+      bar.append(
+        E.botao('＋ Vazio', () => { passo('Quadro vazio'); S.q.splice(S.i + 1, 0, { img: I.criar(S.W, S.H), dur: 1, pontos: null, desenho: seqDesenho++ }); S.i++; tudo(); }, 'Quadro transparente depois do atual (pausa/sumir)'),
+        E.botao('⧉ Duplicar', () => { passo('Duplicar desenho'); const q = Q(); S.q.splice(S.i + 1, 0, Object.assign({}, q, { img: copiaImg(q.img), desenho: seqDesenho++, pontos: q.pontos && JSON.parse(JSON.stringify(q.pontos)) })); S.i++; tudo(); }, 'Copia os pixels: um desenho novo, independente'),
+        E.botao('↻ Repetir', () => { passo('Repetir exposição'); const q = Q(); S.q.splice(S.i + 1, 0, Object.assign({}, q)); S.i++; tudo(); }, 'Mostra o mesmo desenho mais uma vez (não ocupa espaço novo no atlas)'),
+        E.botao('◀', () => mover(-1), 'Mover o quadro para a esquerda'),
+        E.botao('▶', () => mover(1), 'Mover o quadro para a direita'),
+        E.botao('⏱ Duração…', () => duracao(), 'Duração do quadro atual ou dos marcados (em tempos: 1 tempo = 1/fps s)'),
+        E.botao('🗑', () => { if (S.q.length < 2) return; passo('Apagar quadro'); const alvo = S.selQ.size ? [...S.selQ] : [S.i]; S.q = S.q.filter((_, k) => !alvo.includes(k)); if (!S.q.length) S.q = [{ img: I.criar(S.W, S.H), dur: 1, desenho: seqDesenho++ }]; S.selQ.clear(); S.i = Math.min(S.i, S.q.length - 1); tudo(); }, 'Apagar o quadro (ou os marcados)'),
+      );
+      const fpsEl = E.campo('numero', 'fps', S.fps, (v) => { if (+v > 0) { passo('fps'); S.fps = +v; tudo(); } }, { min: 1, max: 60, passo: 1 });
+      const loopEl = E.campo('check', 'Repetir (loop)', S.loop, (v) => { passo('Loop'); S.loop = v; });
+      bar.append(fpsEl, loopEl);
+      tira.appendChild(bar);
+    }
+    function mover(d) { const j = S.i + d; if (j < 0 || j >= S.q.length) return; passo('Mover quadro'); const t = S.q[S.i]; S.q[S.i] = S.q[j]; S.q[j] = t; S.i = j; tudo(); }
+    async function duracao() {
+      const alvo = S.selQ.size ? [...S.selQ] : [S.i];
+      const v = await E.perguntar('⏱ Duração', 'Duração em tempos (1 tempo = 1/' + S.fps + ' s) para ' + alvo.length + ' quadro(s):', String(Q().dur));
+      const n = parseFloat(String(v || '').replace(',', '.'));
+      if (!(n > 0)) return;
+      passo('Duração'); alvo.forEach(k => { S.q[k] = Object.assign({}, S.q[k], { dur: Math.round(n * 1000) / 1000 }); }); tudo();
+    }
+
+    function renderPaleta() {
+      recEl.innerHTML = ''; S.recentes.forEach(h => { const b = el('button', 'px-cor'); b.style.background = h; b.title = h; b.onclick = () => usarCor(deHex(h)); recEl.appendChild(b); });
+      palEl.innerHTML = '';
+      const cont = new Map();
+      S.q.forEach(q => { const d = q.img.rgba; for (let o = 0; o < d.length; o += 4) if (d[o + 3] > 0) { const h = hex(d[o], d[o + 1], d[o + 2]); cont.set(h, (cont.get(h) || 0) + 1); } });
+      [...cont.entries()].sort((a, b) => b[1] - a[1]).slice(0, 48).forEach(([h]) => { const b = el('button', 'px-cor'); b.style.background = h; b.title = h; b.onclick = () => usarCor(deHex(h)); palEl.appendChild(b); });
+    }
+
+    // ---------------------------------------------------------------- seleção flutuante
+    function soltarFlutuante() {
+      if (!S.flutuante) return;
+      const f = S.flutuante; S.flutuante = null;
+      const im = imgEditavel();
+      for (let y = 0; y < f.img.altura; y++) for (let x = 0; x < f.img.largura; x++) {
+        const tx = f.x + x, ty = f.y + y; if (tx < 0 || ty < 0 || tx >= im.largura || ty >= im.altura) continue;
+        const so = (y * f.img.largura + x) * 4; if (!f.img.rgba[so + 3]) continue;
+        im.rgba.set(f.img.rgba.subarray(so, so + 4), (ty * im.largura + tx) * 4);
+      }
+      gesto = null;
+    }
+    function levantarSelecao() {
+      if (S.flutuante || !S.sel) return;
+      comecarGesto('Mover seleção');
+      const im = imgEditavel(), r = S.sel;
+      S.flutuante = { img: I.recortar(im, r), x: r.x, y: r.y };
+      for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) if (x >= 0 && y >= 0 && x < im.largura && y < im.altura) im.rgba.fill(0, (y * im.largura + x) * 4, (y * im.largura + x) * 4 + 4);
+    }
+    function moverTudo(dx, dy) {
+      if (S.sel) { levantarSelecao(); S.flutuante.x += dx; S.flutuante.y += dy; S.sel.x += dx; S.sel.y += dy; desenhar(); return; }
+      comecarGesto('Mover quadro');
+      const im = imgEditavel(), src = copiaImg(im);
+      im.rgba.fill(0);
+      for (let y = 0; y < im.altura; y++) for (let x = 0; x < im.largura; x++) { const sx = x - dx, sy = y - dy; if (sx < 0 || sy < 0 || sx >= im.largura || sy >= im.altura) continue; im.rgba.set(src.rgba.subarray((sy * im.largura + sx) * 4, (sy * im.largura + sx) * 4 + 4), (y * im.largura + x) * 4); }
+      gesto = null; tudo();
+    }
+
+    // ---------------------------------------------------------------- transformações (061)
+    function transformarQuadro(k, tipo) {
+      const q = S.q[k], src = q.img, W = S.W, H = S.H, out = I.criar(W, H), ax = S.ax, ay = S.ay;
+      const mapa = { h: (x, y) => [2 * ax - x - 1, y], v: (x, y) => [x, 2 * ay - y - 1], r: (x, y) => [ax - (y - ay) - 1, ay + (x - ax)] };
+      if (tipo === 'x2' || tipo === 'meio') {
+        const f = tipo === 'x2' ? 2 : 0.5;
+        for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const sx = Math.floor(ax + (x - ax) / f), sy = Math.floor(ay + (y - ay) / f); const c = ler(src, sx, sy); if (c && c[3]) out.rgba.set(c, (y * W + x) * 4); }
+      } else {
+        const m = mapa[tipo];
+        for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const c = ler(src, x, y); if (!c || !c[3]) continue; const [tx, ty] = m(x, y); if (tx >= 0 && ty >= 0 && tx < W && ty < H) out.rgba.set(c, (ty * W + tx) * 4); }
+      }
+      const pt = (p) => tipo === 'h' ? [-p[0], p[1]] : tipo === 'v' ? [p[0], -p[1]] : tipo === 'r' ? [-p[1], p[0]] : tipo === 'x2' ? [p[0] * 2, p[1] * 2] : [Math.round(p[0] / 2), Math.round(p[1] / 2)];
+      S.q[k] = Object.assign({}, q, { img: out, pontos: q.pontos ? q.pontos.map(pt) : null });
+      return q.desenho;
+    }
+    function transformar(tipo, todos) {
+      todos = todos || (window.event && window.event.shiftKey);
+      soltarFlutuante(); S.sel = null;
+      passo('Transformar ' + tipo + (todos ? ' (todos)' : ''));
+      if (todos) { const feitos = new Map(); S.q.forEach((q, k) => { if (feitos.has(q.desenho)) { S.q[k] = Object.assign({}, q, { img: feitos.get(q.desenho).img, pontos: feitos.get(q.desenho).pontos }); return; } transformarQuadro(k, tipo); feitos.set(q.desenho, S.q[k]); }); }
+      else {
+        const d = Q().desenho; transformarQuadro(S.i, tipo);
+        if (S.alcance === 'desenho') S.q.forEach((q, k) => { if (k !== S.i && q.desenho === d) S.q[k] = Object.assign({}, q, { img: Q().img }); });
+        else Q().desenho = seqDesenho++;
+      }
+      tudo();
+    }
+
+    function trocarCor() {
+      info('Clique na cor do desenho que vai virar ' + hex(S.cor[0], S.cor[1], S.cor[2]) + '…');
+      S.ferr = 'troca'; marcarFerr();
+    }
+    async function fazerTroca(de) {
+      const esc = await E.escolha('🔁 Trocar cor', 'Trocar ' + hex(de[0], de[1], de[2]) + ' por ' + hex(S.cor[0], S.cor[1], S.cor[2]) + ' em:', [{ txt: S.sel ? 'Só na seleção' : 'Só neste quadro', valor: 'q' }, { txt: 'Toda a animação', valor: 'a', cls: 'es-bt-ouro' }]);
+      S.ferr = 'lapis'; marcarFerr();
+      if (!esc) return;
+      passo('Trocar cor');
+      const troca = (im, r) => { const n = copiaImg(im); for (let y = 0; y < n.altura; y++) for (let x = 0; x < n.largura; x++) { if (r && !(x >= r.x && y >= r.y && x < r.x + r.w && y < r.y + r.h)) continue; const o = (y * n.largura + x) * 4; if (n.rgba[o + 3] && n.rgba[o] === de[0] && n.rgba[o + 1] === de[1] && n.rgba[o + 2] === de[2]) { n.rgba[o] = S.cor[0]; n.rgba[o + 1] = S.cor[1]; n.rgba[o + 2] = S.cor[2]; } } return n; };
+      if (esc === 'a') { const feitos = new Map(); S.q = S.q.map(q => { if (!feitos.has(q.img)) feitos.set(q.img, troca(q.img)); return Object.assign({}, q, { img: feitos.get(q.img) }); }); }
+      else { const d = Q().desenho, n = troca(Q().img, S.sel); S.q = S.q.map((q, k) => (k === S.i || (S.alcance === 'desenho' && q.desenho === d)) ? Object.assign({}, q, { img: n }) : q); }
+      tudo();
+    }
+
+    // ---------------------------------------------------------------- ponteiro
+    const pixelDe = (e) => { const r = cv.getBoundingClientRect(), { ox, oy } = offs(); return { x: Math.floor((e.clientX - r.left - ox) / S.zoom), y: Math.floor((e.clientY - r.top - oy) / S.zoom) }; };
+    let arr = null, lin = null;
+    cv.addEventListener('pointerdown', (e) => {
+      cv.focus(); cv.setPointerCapture(e.pointerId);
+      const p = pixelDe(e);
+      if (e.button === 1 || e.button === 2 || espaco) { arr = { pan: true, x: e.clientX, y: e.clientY, px: S.panX, py: S.panY }; return; }
+      const f = e.altKey ? 'conta' : S.ferr;
+      if (f === 'conta') { usarCor(ler(Q().img, p.x, p.y)); return; }
+      if (f === 'troca') { const c = ler(Q().img, p.x, p.y); if (c && c[3]) fazerTroca(c); return; }
+      if (f === 'origem') { comecarGesto('Mover origem'); arr = { origem: true, x0: p.x, y0: p.y, ax: S.ax, ay: S.ay }; return; }
+      if (f === 'ponto') { passo(e.shiftKey ? 'Tirar ponto' : 'Ponto de disparo'); const q = Q(); const pts = (q.pontos || []).slice(); if (e.shiftKey) pts.pop(); else pts[0] = [p.x - S.ax, p.y - S.ay]; S.q[S.i] = Object.assign({}, q, { pontos: pts.length ? pts : null }); tudo(); return; }
+      if (f === 'selecao') {
+        if (S.sel && p.x >= S.sel.x && p.y >= S.sel.y && p.x < S.sel.x + S.sel.w && p.y < S.sel.y + S.sel.h) { levantarSelecao(); arr = { moverSel: true, x0: p.x, y0: p.y, fx: S.flutuante.x, fy: S.flutuante.y, sx: S.sel.x, sy: S.sel.y }; return; }
+        soltarFlutuante(); S.sel = null; arr = { sel: true, x0: p.x, y0: p.y }; return;
+      }
+      soltarFlutuante();
+      if (f === 'balde') { comecarGesto('Preencher'); balde(p.x, p.y, S.cor); gesto = null; tudo(); return; }
+      if (f === 'linha') { lin = { x0: p.x, y0: p.y, x1: p.x, y1: p.y }; arr = { linha: true }; desenhar(); return; }
+      const cor = f === 'borracha' ? [0, 0, 0, 0] : S.cor;
+      comecarGesto(f === 'borracha' ? 'Borracha' : 'Lápis');
+      pintar(p.x, p.y, cor);
+      arr = { pinta: true, cor, ult: p };
+      desenhar();
+    });
+    cv.addEventListener('pointermove', (e) => {
+      const p = pixelDe(e); mouse = p;
+      if (!arr) { desenhar(); return; }
+      if (arr.pan) { S.panX = arr.px + e.clientX - arr.x; S.panY = arr.py + e.clientY - arr.y; }
+      else if (arr.pinta) { linha(arr.ult.x, arr.ult.y, p.x, p.y, (x, y) => pintar(x, y, arr.cor)); arr.ult = p; }
+      else if (arr.linha) { lin.x1 = p.x; lin.y1 = p.y; }
+      else if (arr.sel) { const x = Math.min(arr.x0, p.x), y = Math.min(arr.y0, p.y); S.sel = { x: Math.max(0, x), y: Math.max(0, y), w: Math.min(S.W, Math.abs(p.x - arr.x0) + 1), h: Math.min(S.H, Math.abs(p.y - arr.y0) + 1) }; }
+      else if (arr.moverSel) { const dx = p.x - arr.x0, dy = p.y - arr.y0; S.flutuante.x = arr.fx + dx; S.flutuante.y = arr.fy + dy; S.sel.x = arr.sx + dx; S.sel.y = arr.sy + dy; }
+      else if (arr.origem) { S.ax = arr.ax + p.x - arr.x0; S.ay = arr.ay + p.y - arr.y0; }
+      desenhar();
+    });
+    const fim = () => {
+      if (arr && arr.linha && lin) { comecarGesto('Linha'); linha(lin.x0, lin.y0, lin.x1, lin.y1, (x, y) => pintar(x, y, S.cor)); lin = null; }
+      if (arr && arr.origem) {
+        // a origem é a mesma para todas as células: os pontos de disparo (relativos à origem) se ajustam para não sair do lugar
+        const dx = S.ax - arr.ax, dy = S.ay - arr.ay;
+        if (dx || dy) S.q = S.q.map(q => q.pontos ? Object.assign({}, q, { pontos: q.pontos.map(pp => [pp[0] - dx, pp[1] - dy]) }) : q);
+      }
+      if (arr && (arr.pinta || arr.linha || arr.origem)) { gesto = null; renderTira(); renderPaleta(); info(); }
+      arr = null; desenhar();
+    };
+    cv.addEventListener('pointerup', fim);
+    cv.addEventListener('pointercancel', fim);
+    cv.addEventListener('pointerleave', () => { mouse = null; desenhar(); });
+    cv.addEventListener('contextmenu', (e) => e.preventDefault());
+    cv.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      if (e.ctrlKey || e.metaKey || !e.shiftKey) {
+        // zoom inteiro no cursor: o pixel debaixo do ponteiro continua no lugar
+        const r = cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top, { ox, oy } = offs();
+        const px = (mx - ox) / S.zoom, py = (my - oy) / S.zoom, z0 = S.zoom;
+        S.zoom = Math.max(1, Math.min(48, S.zoom + (e.deltaY < 0 ? 1 : -1) * Math.max(1, Math.round(S.zoom / 6))));
+        if (S.zoom !== z0) { S.panX += (px * z0 - px * S.zoom); S.panY += (py * z0 - py * S.zoom); }
+      } else S.panX -= e.deltaY;
+      desenhar();
+    }, { passive: false });
+
+    let espaco = false;
+    const tecla = (e) => {
+      if (!document.body.contains(raiz) || document.querySelector('.es-modal')) return;
+      if (/input|select|textarea/i.test((e.target && e.target.tagName) || '') && e.target.type !== 'range' && e.target.type !== 'checkbox') return;
+      e.stopPropagation();
+      const k = e.key.toLowerCase(), ctrl = e.ctrlKey || e.metaKey;
+      if (e.type === 'keyup') { if (e.code === 'Space') espaco = false; return; }
+      if (e.code === 'Space') { espaco = true; e.preventDefault(); return; }
+      if (ctrl && k === 'z' && !e.shiftKey) { e.preventDefault(); desfazer(); return; }
+      if (ctrl && (k === 'y' || (k === 'z' && e.shiftKey))) { e.preventDefault(); refaz(); return; }
+      if (ctrl && k === 's') { e.preventDefault(); aplicar(false, true); return; }
+      if (e.key === 'Escape') { if (S.sel || S.flutuante) { soltarFlutuante(); S.sel = null; tudo(); } else fechar(); return; }
+      if (e.key === 'Delete' || e.key === 'Backspace') { if (S.flutuante) { S.flutuante = null; gesto = null; tudo(); } else if (S.sel) { comecarGesto('Apagar seleção'); const im = imgEditavel(), r = S.sel; for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) im.rgba.fill(0, (y * im.largura + x) * 4, (y * im.largura + x) * 4 + 4); gesto = null; tudo(); } e.preventDefault(); return; }
+      const setas = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+      if (setas) { e.preventDefault(); const n = e.shiftKey ? 8 : 1; moverTudo(setas[0] * n, setas[1] * n); return; }
+      if (k === ',' || k === '<') { S.i = (S.i - 1 + S.q.length) % S.q.length; soltarFlutuante(); S.sel = null; tudo(); return; }
+      if (k === '.' || k === '>') { S.i = (S.i + 1) % S.q.length; soltarFlutuante(); S.sel = null; tudo(); return; }
+      if (k === '+' || k === '=') { zm(1); return; } if (k === '-') { zm(-1); return; }
+      if (k === '0') { caber(); return; }
+      const atal = { b: 'lapis', e: 'borracha', i: 'conta', g: 'balde', l: 'linha', m: 'selecao', o: 'origem', p: 'ponto' }[k];
+      if (atal && !ctrl) { if (k === 'g' && e.shiftKey) { S.grade = !S.grade; desenhar(); return; } S.ferr = atal; marcarFerr(); return; }
+      if (k === 'x' && !ctrl) { btEsp.click(); return; }
+      if (k === 'n' && !ctrl) { S.cebola = !S.cebola; desenhar(); }
+    };
+    window.addEventListener('keydown', tecla, true);
+    window.addEventListener('keyup', tecla, true);
+
+    function marcarFerr() { Object.entries(btF).forEach(([id, b]) => b.classList.toggle('on', id === S.ferr)); cv.style.cursor = S.ferr === 'conta' ? 'copy' : S.ferr === 'origem' ? 'move' : 'crosshair'; }
+
+    // ---------------------------------------------------------------- prévia 1× com a duração real de cada quadro (041/056)
+    let pq = 0, pt = 0, ultimo = performance.now(), raf = 0;
+    function prevDesenhar(forcar) {
+      const s = S.escalaPrev, W = Math.ceil(S.W * s), H = Math.ceil(S.H * s);
+      if (pcv.width !== W || pcv.height !== H) { pcv.width = W; pcv.height = H; }
+      const x = pcv.getContext('2d'); x.imageSmoothingEnabled = false;
+      if (S.fundo === 'xadrez') { x.fillStyle = x.createPattern(xadrez, 'repeat'); x.fillRect(0, 0, W, H); } else { x.fillStyle = corFundo(); x.fillRect(0, 0, W, H); }
+      const lista = S.faixa && S.faixa.length > 1 ? S.faixa : S.q.map((_, k) => k);
+      const q = S.q[lista[pq % lista.length]] || Q();
+      x.drawImage(canv(q.img), 0, 0, W, H);
+    }
+    function laco(t) {
+      if (!document.body.contains(raiz)) return;
+      const dt = Math.min(0.1, (t - ultimo) / 1000); ultimo = t;
+      if (S.tocando) {
+        const lista = S.faixa && S.faixa.length > 1 ? S.faixa : S.q.map((_, k) => k);
+        pt += dt;
+        const q = S.q[lista[pq % lista.length]];
+        if (q && pt >= q.dur / S.fps) { pt = 0; pq = (pq + 1) % lista.length; }
+      }
+      prevDesenhar();
+      raf = requestAnimationFrame(laco);
+    }
+
+    // ---------------------------------------------------------------- aplicar (grava pelo caminho do ⬆ Trazer de volta)
+    async function aplicar(nova, salvar) {
+      soltarFlutuante();
+      let nome = null;
+      if (nova) {
+        nome = await E.perguntar('＋ Variante', 'Nome da animação nova (a original fica igual):', ctx.nome + '_v2');
+        if (!nome) return; nome = String(nome).trim().replace(/\s+/g, '_');
+        if (ctx.set.def.anims[nome] && !(await E.confirmar('Já existe', '"' + nome + '" já existe. Substituir?', 'Substituir', true))) return;
+      }
+      const r = {
+        meta: { final_flash_anim: 1, fps: S.fps, loop: S.loop, repeatTo: Math.min(S.repeatTo, S.q.length - 1), n: S.q.length, quadros: S.q.map(q => ({ dur: q.dur, pontos: q.pontos || undefined })) },
+        g: { W: S.W, H: S.H, ax: S.ax, ay: S.ay },
+        lidos: S.q.map(q => ({ img: q.img })),
+      };
+      [btAplicar, btSalvar, btVar].forEach(b => { b.disabled = true; });
+      info('⏳ Montando o atlas…');
+      try {
+        const res = await FF.EstudioIO.montar(ctx, r);
+        // quadros totalmente transparentes viram 1×1 transparente no atlas (a pausa continua)
+        if (nova) ctx.criar(nome, res.anim, res.set);
+        else { ctx.substituir(res.anim, res.set); if (salvar && E.Sprites && E.Sprites.salvar) E.Sprites.salvar(); }
+        S.sujo = false;
+        FF.EstudioPixel.ultimo = { quadros: res.anim.frames.length, fps: res.anim.fps };
+        fechar(true);
+      } catch (e) { info('❌ ' + (e.message || e)); [btAplicar, btSalvar, btVar].forEach(b => { b.disabled = false; }); }
+    }
+
+    async function fechar(ja) {
+      if (!ja && S.sujo && !(await E.confirmar('Fechar o editor', 'As mudanças nos pixels ainda não foram aplicadas. Fechar e perder?', 'Fechar', true))) return;
+      cancelAnimationFrame(raf);
+      window.removeEventListener('keydown', tecla, true);
+      window.removeEventListener('keyup', tecla, true);
+      window.removeEventListener('resize', desenhar);
+      raiz.remove();
+      FF.EstudioPixel.aberto = null;
+    }
+    function tudo() { renderTira(); renderPaleta(); desenhar(); info(); }
+
+    window.addEventListener('resize', desenhar);
+    marcarFerr();
+    requestAnimationFrame(() => { caber(); tudo(); raf = requestAnimationFrame(laco); });
+    FF.EstudioPixel.aberto = { S, desfazer, refaz, aplicar, fechar, pintar: (x, y, c) => { comecarGesto('teste'); pintar(x, y, c || S.cor); gesto = null; tudo(); }, transformar, hist, raiz };
+    return FF.EstudioPixel.aberto;
+  }
+
+  FF.EstudioPixel = { abrir, aberto: null };
+})();

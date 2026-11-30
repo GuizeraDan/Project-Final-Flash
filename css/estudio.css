@@ -88,7 +88,7 @@ a { color: var(--ouro); }
 .es-tl-nome b { flex: 1; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
 .es-tl-nome button { padding: 0 3px; font-size: 11px; }
 .es-tl-nome.sel { background: #2e1e52; }
-.es-tl-regua-n { height: 26px; border-bottom: 1px solid var(--linha); display: flex; align-items: center; padding: 0 4px; gap: 3px; }
+.es-tl-regua-n { height: 38px; box-sizing: border-box; border-bottom: 1px solid var(--linha); display: flex; align-items: center; padding: 0 4px; gap: 3px; }
 .es-tl-area { flex: 1; overflow: auto; position: relative; }
 .es-tl-area canvas { display: block; }
 
@@ -409,3 +409,13 @@ a { color: var(--ouro); }
 .es-diag { font-size: 12px; padding: 3px 6px; margin: 2px 0; border-radius: 4px; }
 .es-diag-erro { background: rgba(255,70,70,.15); }
 .es-diag-aviso { background: rgba(255,190,60,.12); }
+.es-grupo-lista { margin: 4px 0 0 16px; padding: 0; font-size: 12px; max-height: 160px; overflow: auto; }
+.es-quem-manda { background: rgba(110,90,255,.12); padding: 4px 6px; border-radius: 4px; }
+
+/* ⛶ modo Animar (029): laterais recolhidas; passar o mouse na borda mostra de novo */
+.es-animar > .es-lado { position: absolute; z-index: 40; top: 0; bottom: 0; width: 300px !important; transform: translateX(-292px); transition: transform .15s; box-shadow: 0 0 12px #000; background: var(--fundo2, #140f26); }
+.es-animar > .es-lado.dir { right: 0; transform: translateX(292px); }
+.es-animar > .es-lado:not(.dir) { left: 0; }
+.es-animar > .es-lado:hover, .es-animar > .es-lado:focus-within { transform: none; }
+.es-animar { position: relative; }
+.es-animar .es-palco-wrap { max-height: 52vh; }

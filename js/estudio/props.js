@@ -70,6 +70,16 @@ FF.EstudioProps = {
     const E = FF.Estudio;
     box.innerHTML = '';
     const c = host.clipe(), tr = host.trilha();
+    // 035: seleção múltipla = um trecho: mostra quais clipes andam juntos
+    const grp = host.grupoSel && host.grupoSel();
+    if (grp) {
+      const g0 = E.grupo('▣ ' + grp.l.length + ' clipes selecionados (andam juntos)');
+      g0.appendChild(E.el('p', 'es-dica', 'Trecho de ' + (Math.round(grp.t0 * 1000) / 1000).toString().replace('.', ',') + ' s a ' + (Math.round(grp.t1 * 1000) / 1000).toString().replace('.', ',') + ' s. Arrastar um leva todos, mantendo os intervalos; Ctrl+D duplica o trecho logo depois; Ctrl+C / Ctrl+V cola no cursor; Del apaga. Um Ctrl+Z desfaz a operação inteira.'));
+      const ul = E.el('ul', 'es-grupo-lista');
+      grp.l.slice().sort((a, b) => a.c.t - b.c.t).forEach(a => { const li = E.el('li'); li.textContent = (Math.round(a.c.t * 1000) / 1000).toString().replace('.', ',') + ' s · ' + ((host.tl && host.tl.nomeTrilha(a.tr)) || a.tr.tipo) + ' · ' + ((host.tl && host.tl.rotulo(a.c)) || a.c.tipo); ul.appendChild(li); });
+      g0.appendChild(ul);
+      box.appendChild(g0);
+    }
     const set = (obj, k, rot) => (v, juntar) => {
       if (v === undefined || v === '' || (typeof v === 'number' && isNaN(v))) delete obj[k]; else obj[k] = v;
       host.mudou(rot || ('Mudar ' + k), juntar);
@@ -123,7 +133,7 @@ FF.EstudioProps = {
         }
         g.appendChild(num(c, 'de', 'Do quadro', 'Trecho: primeiro quadro (0 = início; vazio = todos)', { min: 0, passo: 1 }));
         g.appendChild(num(c, 'ate', 'Até o quadro', 'Trecho: último quadro (inclusive; vazio = até o fim)', { min: 0, passo: 1 }));
-        g.appendChild(num(c, 'fps', 'fps', 'Velocidade da animação (vazio = a da própria animação)', { min: 0 }));
+        g.appendChild(num(c, 'fps', 'fps (quadros de arte/s)', 'Velocidade da animação em quadros de arte por segundo (vazio = a da própria animação)', { min: 0 }));
         g.appendChild(num(c, 'd', 'Duração fixa (s)', 'Vazio = o tamanho natural da animação. Com duração, a animação repete até o fim.', { min: 0, passo: 0.01 }));
         g.appendChild(chk(c, 'loop', 'Repetir', 'Fica repetindo (até o próximo clipe ou o fim)'));
         g.appendChild(num(c, 'segurar', 'Segurar 1º quadro (s)', 'Fica parado no 1º quadro antes de animar (tempo para o anel de guarda/crítico)', { min: 0, passo: 0.01 }));
@@ -305,7 +315,9 @@ FF.EstudioProps = {
         g.appendChild(this.campoEfeito(c, 'fx', 'Projétil', host));
         g.appendChild(num(c, 'espera', 'Espera no ar (s)', 'Fica parado no ponto de saída (carregando) antes de ir para o alvo', { min: 0, passo: 0.05 }));
         g.appendChild(num(c, 'd', 'Duração total (s)', 'Da hora que aparece até acertar (espera + voo). Vazio = a velocidade decide. Dá para esticar a borda do clipe.', { min: 0.05, passo: 0.05 }));
-        g.appendChild(num(c, 'velocidade', 'Velocidade', 'px/s (padrão 650; não vale se a duração total estiver preenchida)'));
+        g.appendChild(num(c, 'velocidade', 'Velocidade (px/s)', 'px/s (padrão 650; não vale se a duração total estiver preenchida)'));
+        // 036: diz qual campo manda na chegada (mexer no outro não muda nada)
+        g.appendChild(E.el('p', 'es-dica es-quem-manda', c.d ? '⏱ Quem manda na chegada: a <b>Duração total</b> (' + String(c.d).replace('.', ',') + ' s). A velocidade está sendo ignorada.' : '➶ Quem manda na chegada: a <b>velocidade</b> (' + (c.velocidade || 650) + ' px/s) — a hora do impacto muda com a distância até o alvo.'));
         g.appendChild(num(c, 'escala', 'Tamanho (×)', null, { passo: 0.05 }));
         g.appendChild(num(c, 'rot', 'Giro do desenho (°)', 'Gira só a imagem (no palco: alça azul)'));
         g.appendChild(E.el('p', 'es-dica', 'No palco, com o projétil voando: alça branca = mover o desenho, amarela = tamanho, azul = giro (igual aos efeitos). Roda do mouse = tamanho.'));

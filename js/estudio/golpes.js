@@ -40,6 +40,9 @@ window.FF = window.FF || {};
       dir.append(this.titProps, this.props, this.rodape);
       el.appendChild(dir);
       E.ladoRedimensionavel(dir, 'golpes_dir', 'dir', 460, { esconder: '⚙ Propriedades' });
+      // 029: ⛶ modo Animar — recolhe biblioteca e propriedades (voltam sob demanda) e dá a altura à linha do tempo
+      this.raizAba = el;
+      this.animar = (lig) => { el.classList.toggle('es-animar', lig); E.rascunho.gravar('golpes_animar', lig); if (this.btAnimar) this.btAnimar.classList.toggle('on', lig); requestAnimationFrame(() => { this.tl.render(); this.redesenhar(); }); };
 
       FF.W = FF.BW;
       this.palco = new FF.EstudioPalco(this.cv);
@@ -53,6 +56,7 @@ window.FF = window.FF || {};
       if (!FF.Assets.listaPersonagens().includes(this.cfg.atacante)) this.cfg.atacante = 'goku';
       await this.carregarDefs();
       this.montarLado();
+      if (E.rascunho.ler('golpes_animar')) this.animar(true);
       this.renderFilas();
       // abrir pela URL (?aba=golpes&personagem=goku&golpe=kamehameha | &hab=<id>) ou recuperar o rascunho
       const q = new URLSearchParams(location.search);
@@ -614,15 +618,45 @@ window.FF = window.FF || {};
       this.mudou('Apagar clipe');
       this.renderProps();
     },
+    // 035: vários selecionados = um trecho; duplicar/copiar/colar mantém os intervalos entre ator, efeito, som e acerto (1 Desfazer)
+    grupoSel() {
+      if (!(this.multi && this.multi.size > 1)) return null;
+      const l = [...this.multi].map(id => this.achar(id)).filter(Boolean);
+      if (l.length < 2) return null;
+      const t0 = Math.min(...l.map(a => a.c.t || 0)), t1 = Math.max(...l.map(a => (a.c.t || 0) + Math.max(this.dur(a.c, a.tr), 0.05)));
+      return { l, t0, t1 };
+    },
+    colarGrupo(itens, inicio) {
+      const novos = [];
+      itens.forEach(({ c, trId, tipo, dt }) => {
+        const tr = this.doc.linha.trilhas.find(t => t.id === trId) || this.doc.linha.trilhas.find(t => t.tipo === tipo);
+        if (!tr) return;
+        const n = E.copia(c); n.id = novoId(); n.t = Math.round((inicio + dt) * 1000) / 1000;
+        tr.clipes.push(n); novos.push(n.id);
+      });
+      this.multi = new Set(novos); this.sel = novos[0] || null;
+      return novos.length;
+    },
     duplicar() {
+      const g = this.grupoSel();
+      if (g) {
+        const n = this.colarGrupo(g.l.map(a => ({ c: a.c, trId: a.tr.id, tipo: a.tr.tipo, dt: (a.c.t || 0) - g.t0 })), g.t1);
+        this.mudou('Duplicar ' + n + ' clipes'); this.renderProps(); E.aviso('⧉ ' + n + ' clipes duplicados juntos, com os mesmos intervalos (Ctrl+Z desfaz tudo).');
+        return;
+      }
       const a = this.achar(this.sel); if (!a) return;
       const c = E.copia(a.c); c.id = novoId(); c.t = Math.round((a.c.t + Math.max(this.dur(a.c, a.tr), 0.1)) * 1000) / 1000;
       a.tr.clipes.push(c); this.sel = c.id;
       this.mudou('Duplicar clipe'); this.renderProps();
     },
-    copiar() { const a = this.achar(this.sel); if (a) { this.copiado = { c: E.copia(a.c), tipo: a.tr.tipo }; E.aviso('📋 Clipe copiado'); } },
+    copiar() {
+      const g = this.grupoSel();
+      if (g) { this.copiado = { grupo: g.l.map(a => ({ c: E.copia(a.c), trId: a.tr.id, tipo: a.tr.tipo, dt: (a.c.t || 0) - g.t0 })) }; E.aviso('📋 ' + g.l.length + ' clipes copiados (colam juntos no cursor)'); return; }
+      const a = this.achar(this.sel); if (a) { this.copiado = { c: E.copia(a.c), tipo: a.tr.tipo }; E.aviso('📋 Clipe copiado'); }
+    },
     colar() {
       if (!this.copiado) return;
+      if (this.copiado.grupo) { const n = this.colarGrupo(this.copiado.grupo, this.t); this.mudou('Colar ' + n + ' clipes'); this.renderProps(); return; }
       const tr = this.trilha() && this.trilha().tipo === this.copiado.tipo ? this.trilha() : this.doc.linha.trilhas.find(t => t.tipo === this.copiado.tipo);
       if (!tr) return;
       const c = E.copia(this.copiado.c); c.id = novoId(); c.t = Math.round(this.t * 1000) / 1000;
@@ -664,6 +698,12 @@ window.FF = window.FF || {};
       if (!this.doc) return;
       this.t = Math.max(0, t);
       if (this.palco.modo === 'batalha') return;
+      // 071: arrastando o cursor, cada movimento re-simulava do zero; agora só a posição mais recente, uma vez por quadro
+      if (arrastando) {
+        if (!this._saltoPend) { this._saltoPend = true; requestAnimationFrame(() => { this._saltoPend = false; if (this.doc && this.palco.modo !== 'batalha') { this.palco.irPara(this.golpeAtual(), this.doc.linha, this.t); this.tl.desenhar(); } }); }
+        this.tl.desenhar();
+        return;
+      }
       this.palco.irPara(this.golpeAtual(), this.doc.linha, this.t);
       // no meio de um arraste o laço de quadros (quadro()) já redesenha o palco a cada quadro: não desenha duas vezes
       if (!arrastando) this.redesenhar();
@@ -671,6 +711,40 @@ window.FF = window.FF || {};
       this.tl.desenhar();
     },
     golpeAtual() { return Object.assign({}, this.doc.golpe); },
+    // 033/105: simula o golpe inteiro e guarda os eventos de regra (anel, contato, escudo, quebra) em tempo da linha
+    simularRegras() {
+      if (!this.doc || this.palco.modo === 'batalha') return;
+      const L = this.doc.linha, p = this.palco;
+      p.irPara(this.golpeAtual(), L, (L.duracao || 1) + 2);
+      const b = p._b, atr = p.atraso || 0;
+      const evs = (b.eventos || []).filter(e => ['anel', 'contato', 'escudo', 'quebra'].includes(e.tipo)).map(e => Object.assign({}, e, { lt: Math.round((e.t - atr) * 1000) / 1000, lfim: e.ate != null ? Math.round((e.ate - atr) * 1000) / 1000 : null }));
+      const dist = b.atk && b.alvo ? Math.abs(b.alvo.x - b.atk.x) : 0;
+      const contatos = evs.filter(e => e.tipo === 'contato');
+      const diferencas = [];
+      L.trilhas.forEach(tr => (tr.clipes || []).forEach(c => {
+        if (c.tipo !== 'projetil') return;
+        const previsto = c.d ? (c.t || 0) + c.d : (c.t || 0) + (c.espera || 0) + dist / (c.velocidade || 650);
+        const real = contatos.find(e => e.lt >= (c.t || 0) - 0.001);
+        if (real) diferencas.push({ id: c.id, previsto: Math.round(previsto * 1000) / 1000, real: real.lt });
+      }));
+      this.regras = { chave: JSON.stringify(L), evs, diferencas };
+      this.irPara(this.t);
+      this.tl.render();
+      E.aviso('⚖ ' + contatos.length + ' contato(s), ' + evs.filter(e => e.tipo === 'anel').length + ' anel(éis)' + (diferencas.length ? ', ' + diferencas.length + ' projétil(eis) comparado(s)' : '') + '. A faixa some quando o golpe muda (clique de novo para atualizar).');
+    },
+    // clique num evento de regra: seleciona o clipe que causou
+    irCausa(ev) {
+      const todos = [];
+      this.doc.linha.trilhas.forEach(tr => (tr.clipes || []).forEach(c => todos.push({ c, tr })));
+      let alvo = null;
+      if (ev.tipo === 'anel') alvo = todos.filter(x => x.c.tipo === 'acerto' && x.c.t >= ev.lt - 0.001).sort((a, b) => a.c.t - b.c.t)[0] || todos.find(x => x.c.tipo === 'projetil');
+      else {
+        const dif = (this.regras && this.regras.diferencas || []).find(d => Math.abs(d.real - ev.lt) < 0.002);
+        if (dif) alvo = todos.find(x => x.c.id === dif.id);
+        if (!alvo) alvo = todos.filter(x => x.c.tipo === 'acerto').sort((a, b) => Math.abs(a.c.t - ev.lt) - Math.abs(b.c.t - ev.lt))[0];
+      }
+      if (alvo) { this.selecionar(alvo.c.id, alvo.tr.id); E.aviso('➜ ' + ({ anel: 'O anel abre ' + String(FF.Linha.LEAD).replace('.', ',') + ' s antes deste acerto', contato: 'Contato causado por este clipe', escudo: 'Escudo tirado por este contato', quebra: 'Quebra causada por este contato' }[ev.tipo] || '')); }
+    },
     tocar() {
       if (this.palco.modo === 'batalha') return;
       const L = this.doc.linha;
@@ -735,11 +809,21 @@ window.FF = window.FF || {};
       b.appendChild(E.el('span', 'sep'));
       const op = (k, txt, dica) => { const l = E.el('label', '', '<input type="checkbox"> ' + txt); l.title = dica; const i = l.querySelector('input'); i.checked = !!this.palco.opts[k]; i.onchange = () => { this.palco.opts[k] = i.checked; E.rascunho.gravar('palco_opts', this.palco.opts); this.redesenhar(); }; return l; };
       Object.assign(this.palco.opts, E.rascunho.ler('palco_opts') || {});
+      this.btAnimar = E.botao('⛶ Animar', () => this.animar(!this.raizAba.classList.contains('es-animar')), 'Modo Animar: esconde a biblioteca e as propriedades (aparecem de novo pelo mesmo botão ou passando o mouse na borda) e dá mais espaço ao palco e à linha do tempo');
+      b.appendChild(this.btAnimar);
       b.appendChild(op('cebola', '🧅', 'Casca de cebola: quadro anterior (vermelho) e próximo (azul) translúcidos'));
       b.appendChild(op('grade', '▦', 'Grade de 50 px e linha do chão'));
       b.appendChild(op('refs', '✚', 'Pontos de referência: pés (verde), peito (rosa), disparo (amarelo)'));
       b.appendChild(op('hud', 'HUD', 'Mostrar as barras de vida/ki'));
       b.appendChild(op('fora', '🔍 Fora', 'Ver fora da tela: o palco encolhe e mostra uma faixa em volta da tela do jogo, para pegar e posicionar o que está fora dela'));
+      // 038: inspecionar partes da cena isoladas (preferência de visualização do autor; não muda o golpe salvo)
+      {
+        const vb = E.el('span', 'es-vista');
+        vb.title = 'Ver só partes da cena (preferência de visualização; o golpe salvo não muda)';
+        const vi = (k, txt, dica) => { const l = E.el('label', '', '<input type="checkbox"> ' + txt); l.title = dica; const i = l.querySelector('input'); i.checked = !this.palco.opts[k]; i.onchange = () => { this.palco.opts[k] = !i.checked; E.rascunho.gravar('palco_opts', this.palco.opts); this.redesenhar(); }; return l; };
+        vb.append(vi('semCenario', '🏞', 'Cenário (desligado: fundo cinza, para ver a pose limpa)'), vi('semCamera', '🎥', 'Câmera e tremor (desligado: enquadramento fixo)'), vi('semEfeitos', '✺', 'Efeitos, projéteis e camadas'), vi('semAudio', '🔊', 'Sons e vozes ao tocar'));
+        b.appendChild(vb);
+      }
       // 🛡 ver o golpe como se o último acerto fosse defendido (regra da defesa)
       const dfd = E.el('label', '', '<input type="checkbox"> 🛡 Defendido');
       dfd.title = 'Ver o golpe como se o alvo defendesse o último acerto: o que vem depois na trilha do Alvo (queda, lançado, bater na parede) e os efeitos presos no alvo não tocam (cada clipe pode mudar em "🛡 Se o último golpe for defendido")';
