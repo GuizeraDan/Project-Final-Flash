@@ -773,3 +773,6 @@ Cache do app: `finalflash-v47`.
 - Combinado fazer os outros personagens do BJUS por letra. Letra A: 39 personagens, 9.165 efeitos, +47 MB no Final-Flash-Acervo-2 (agora ~141 MB lá), já com as cores padrão (`bjus_cores.py`).
 - Série de cada personagem (`tools/bjus_lista.json`, por conhecimento; os que eu não soube — Adam, Aeon, Akira, Aria, Ash — ficaram em "Outros"): no Estúdio a categoria Beyond Jump abre em subgrupos 📚 por série. Os de Dragon Ball ganharam a série "Dragon Ball".
 - Próximo: letra B.
+
+### 2026-11-29 (noite) — Beyond Jump: letra B
+- 14 personagens (os de Dragon Ball da B já estavam), 3.308 efeitos, +13 MB (Acervo-2 com ~154 MB). Séries novas: Baki, Nanatsu no Taizai, Marvel, Hunter x Hunter, Bobobo-bo Bo-bobo, One Punch Man, Naruto. Próximo: C.

@@ -2,7 +2,7 @@
 
 Sprites extraídos dos jogos da pasta `Project Final Flash Sprites` (`tools/extrair_acervo.py` para o Z Legends 3, `tools/extrair_jogos.py` para os outros). Cada sprite fica em `data/acervo/<id>.js` + `assets/img/acervo/<id>_<n>.png` e aparece no Estúdio (aba Sprites e seletor de sprites). Nomes de animação são os do jogo de origem.
 
-**15716 sprites · 112533 animações · 560048 quadros.**
+**15730 sprites · 115841 animações · 587610 quadros.**
 
 ## Z Legends 3 (326 sprites)
 
@@ -577,9 +577,9 @@ Deixados de fora (invisíveis/vazios): t383, t384, t385, t386, t392
 | `ast_assets_separados_retratos_personagens` | Assets_Separados / Retratos_personagens | Interface | 36 | 65 | Assets_Separados/Retratos_personagens |
 | `ast_assets_separados_texturas_sem_sprite` | Assets_Separados / Texturas_sem_sprite | Interface | 1 | 4 | Assets_Separados/Texturas_sem_sprite |
 
-## Beyond Jump Ultimate Stars (88 sprites)
+## Beyond Jump Ultimate Stars (102 sprites)
 
-### Beyond Jump Ultimate Stars (88)
+### Beyond Jump Ultimate Stars (102)
 
 | Sprite | Nome | Tipo | Animações | Quadros | Origem |
 |---|---|---|---|---|---|
@@ -624,11 +624,25 @@ Deixados de fora (invisíveis/vazios): t383, t384, t385, t386, t392
 | `bjus_aubrey_efeitos` | Aubrey · efeitos | Efeitos | 198 | 1665 | Aubrey |
 | `bjus_avdol_efeitos` | Avdol · efeitos | Efeitos | 225 | 2184 | Avdol |
 | `bjus_ayato_efeitos` | Ayato · efeitos | Efeitos | 286 | 1840 | Ayato |
+| `bjus_baki_efeitos` | Baki · efeitos | Efeitos | 181 | 1549 | Baki |
+| `bjus_bakugo_efeitos` | Bakugo · efeitos | Efeitos | 347 | 2363 | Bakugo |
+| `bjus_ban_efeitos` | Ban · efeitos | Efeitos | 217 | 1815 | Ban |
 | `bjus_bardock_efeitos` | Bardock · efeitos | Efeitos | 287 | 1946 | Bardock |
+| `bjus_basil_efeitos` | Basil · efeitos | Efeitos | 298 | 2720 | Basil |
+| `bjus_batman_efeitos` | Batman · efeitos | Efeitos | 243 | 2093 | Batman |
+| `bjus_beast_efeitos` | Beast · efeitos | Efeitos | 191 | 1701 | Beast |
 | `bjus_beerus_efeitos` | Beerus · efeitos | Efeitos | 258 | 2161 | Beerus |
+| `bjus_biscuit_efeitos` | Biscuit · efeitos | Efeitos | 196 | 1724 | Biscuit |
 | `bjus_black_freeza_efeitos` | Black Freeza · efeitos | Efeitos | 320 | 2447 | Black Freeza |
+| `bjus_blaze_efeitos` | Blaze · efeitos | Efeitos | 351 | 2575 | Blaze |
+| `bjus_bo_bobo_efeitos` | Bo-bobo · efeitos | Efeitos | 222 | 1894 | Bo-bobo |
+| `bjus_boros_efeitos` | Boros · efeitos | Efeitos | 205 | 1809 | Boros |
+| `bjus_boruto_efeitos` | Boruto · efeitos | Efeitos | 240 | 2045 | Boruto |
 | `bjus_broly_super_efeitos` | Broly (Super) · efeitos | Efeitos | 244 | 2032 | Broly (Super) |
 | `bjus_broly_efeitos` | Broly · efeitos | Efeitos | 214 | 1757 | Broly |
+| `bjus_brook_pts_efeitos` | Brook (PTS) · efeitos | Efeitos | 183 | 1540 | Brook (PTS) |
+| `bjus_brook_efeitos` | Brook · efeitos | Efeitos | 219 | 1947 | Brook |
+| `bjus_byakuya_efeitos` | Byakuya · efeitos | Efeitos | 215 | 1787 | Byakuya |
 | `bjus_caulifla_efeitos` | Caulifla · efeitos | Efeitos | 193 | 1736 | Caulifla |
 | `bjus_cell_perfeito_efeitos` | Cell Perfeito · efeitos | Efeitos | 239 | 2108 | Cell Perfeito |
 | `bjus_champa_efeitos` | Champa · efeitos | Efeitos | 308 | 2510 | Champa |

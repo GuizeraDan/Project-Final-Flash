@@ -7174,6 +7174,45 @@
 ],
 "serie": "Tokyo Ghoul"
 },
+"bjus_baki_efeitos": {
+"nome": "Baki · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 181,
+"quadros": 1549,
+"atlas": 26,
+"objs": [
+"Baki"
+],
+"serie": "Baki"
+},
+"bjus_bakugo_efeitos": {
+"nome": "Bakugo · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 347,
+"quadros": 2363,
+"atlas": 62,
+"objs": [
+"Bakugo"
+],
+"serie": "My Hero Academia"
+},
+"bjus_ban_efeitos": {
+"nome": "Ban · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 217,
+"quadros": 1815,
+"atlas": 26,
+"objs": [
+"Ban"
+],
+"serie": "Nanatsu no Taizai"
+},
 "bjus_bardock_efeitos": {
 "nome": "Bardock · efeitos",
 "cat": "bjus",
@@ -7186,6 +7225,45 @@
 "Bardock"
 ],
 "serie": "Dragon Ball"
+},
+"bjus_basil_efeitos": {
+"nome": "Basil · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 298,
+"quadros": 2720,
+"atlas": 61,
+"objs": [
+"Basil"
+],
+"serie": "Omori"
+},
+"bjus_batman_efeitos": {
+"nome": "Batman · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 243,
+"quadros": 2093,
+"atlas": 61,
+"objs": [
+"Batman"
+],
+"serie": "DC"
+},
+"bjus_beast_efeitos": {
+"nome": "Beast · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 191,
+"quadros": 1701,
+"atlas": 32,
+"objs": [
+"Beast"
+],
+"serie": "Marvel"
 },
 "bjus_beerus_efeitos": {
 "nome": "Beerus · efeitos",
@@ -7200,6 +7278,19 @@
 ],
 "serie": "Dragon Ball"
 },
+"bjus_biscuit_efeitos": {
+"nome": "Biscuit · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 196,
+"quadros": 1724,
+"atlas": 31,
+"objs": [
+"Biscuit"
+],
+"serie": "Hunter x Hunter"
+},
 "bjus_black_freeza_efeitos": {
 "nome": "Black Freeza · efeitos",
 "cat": "bjus",
@@ -7212,6 +7303,58 @@
 "Black Freeza"
 ],
 "serie": "Dragon Ball"
+},
+"bjus_blaze_efeitos": {
+"nome": "Blaze · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 351,
+"quadros": 2575,
+"atlas": 99,
+"objs": [
+"Blaze"
+],
+"serie": "Sonic"
+},
+"bjus_bo_bobo_efeitos": {
+"nome": "Bo-bobo · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 222,
+"quadros": 1894,
+"atlas": 64,
+"objs": [
+"Bo-bobo"
+],
+"serie": "Bobobo-bo Bo-bobo"
+},
+"bjus_boros_efeitos": {
+"nome": "Boros · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 205,
+"quadros": 1809,
+"atlas": 34,
+"objs": [
+"Boros"
+],
+"serie": "One Punch Man"
+},
+"bjus_boruto_efeitos": {
+"nome": "Boruto · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 240,
+"quadros": 2045,
+"atlas": 44,
+"objs": [
+"Boruto"
+],
+"serie": "Naruto"
 },
 "bjus_broly_super_efeitos": {
 "nome": "Broly (Super) · efeitos",
@@ -7238,6 +7381,45 @@
 "Broly"
 ],
 "serie": "Dragon Ball"
+},
+"bjus_brook_pts_efeitos": {
+"nome": "Brook (PTS) · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 183,
+"quadros": 1540,
+"atlas": 30,
+"objs": [
+"Brook (PTS)"
+],
+"serie": "One Piece"
+},
+"bjus_brook_efeitos": {
+"nome": "Brook · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 219,
+"quadros": 1947,
+"atlas": 32,
+"objs": [
+"Brook"
+],
+"serie": "One Piece"
+},
+"bjus_byakuya_efeitos": {
+"nome": "Byakuya · efeitos",
+"cat": "bjus",
+"tipo": "efeitos",
+"fonte": "bjus",
+"anims": 215,
+"quadros": 1787,
+"atlas": 28,
+"objs": [
+"Byakuya"
+],
+"serie": "Bleach"
 },
 "bjus_caulifla_efeitos": {
 "nome": "Caulifla · efeitos",
