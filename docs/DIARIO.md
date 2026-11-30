@@ -781,3 +781,7 @@ Cache do app: `finalflash-v47`.
 - 18 personagens (Caesar … Dante). O computador desconectou no meio da D: falta de Deadpool até Hyoga (lista com nomes/séries já pronta em `tools/bjus_lista.json`; lotes em ordem alfabética).
 - `acervo_comum.slug` agora tira acentos (Cú Chulainn → `bjus_cu_chulainn_efeitos`).
 - Arrastar para pastas: testado na coluna da aba Sprites, no seletor e no Organizar — funcionando; esperando o usuário dizer de onde para onde aparece o 🚫.
+
+### 2026-11-30 — Lado no palco + cor mais forte/marrom
+- Palco: botão "➡ Solta da esquerda / ⬅ Solta da direita" ao lado do ⚔ Na batalha (atalho L) — o mesmo "Quem solta é" do painel, à mão.
+- Cor: novos `corLuz` (claro/escuro), `corSat` (saturação) e `corSolido` (mais opaco) no `FF.Pintura`; no Estúdio a "Intensidade" virou controle deslizante (até 3 = cor cobre o miolo branco) + Claro/escuro, Saturação, Mais sólido, e botões Marrom, Marrom-escuro e Bege.

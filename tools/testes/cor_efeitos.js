@@ -13,7 +13,7 @@ const RAIZ = require('path').resolve(__dirname, '../..');
     const set = await FF.Assets.loadSprite('bjus_goku_efeitos');
     const cv = document.createElement('canvas'); cv.width = 1280; cv.height = 720; document.body.innerHTML = ''; document.body.appendChild(cv);
     const x = cv.getContext('2d'); x.fillStyle = '#203040'; x.fillRect(0, 0, 1280, 720);
-    const anims = ['Acao_7615', 'Acao_1360', 'Acao_3040'], linhas = [null, { cor: 210, corModo: 'brilho' }, { cor: 280, corModo: 'brilho', corForca: 2 }, { cor: 30, corModo: 'tingir' }, { cor: 120 }];
+    const anims = ['Acao_7615', 'Acao_1360', 'Acao_3040'], linhas = [null, { cor: 210, corModo: 'brilho' }, { cor: 280, corModo: 'brilho', corForca: 2 }, { cor: 30, corModo: 'tingir' }, { cor: 26, corModo: 'tingir', corLuz: 32, corSat: 70, corSolido: 3 }];
     const amostra = [];
     linhas.forEach((c, j) => anims.forEach((n, i) => {
       const a = set.def.anims[n], f = a.frames[Math.floor(a.frames.length / 2)];
@@ -40,6 +40,8 @@ const RAIZ = require('path').resolve(__dirname, '../..');
   t(laranja && laranja[0] > laranja[2] + 30, 'tingir laranja ' + laranja);
   t(r.padrao && r.padrao.pintar && r.padrao.pintar.modo === 'brilho', 'cor padrão da animação vale sem cor no clipe');
   t(r.antigo && r.antigo.filtro, 'clipe antigo (cor sem modo) continua com o matiz');
+  const marrom = r.amostra[4];
+  t(marrom && marrom[0] > marrom[2] + 20 && marrom[0] < 200, 'marrom (claro/escuro 32, saturação 70, mais sólido 3×) ' + marrom);
   t(!erros.length, 'sem erros ' + erros.join(' | '));
   await b.close();
   process.exit(ok ? 0 : 1);

@@ -582,8 +582,8 @@ FF.EstudioProps = {
         const r = (c.cor - 90) * Math.PI / 180, mx = C + Math.cos(r) * (R0 + R1) / 2, my = C + Math.sin(r) * (R0 + R1) / 2;
         x.lineWidth = 3; x.strokeStyle = '#000'; x.beginPath(); x.arc(mx, my, 11, 0, Math.PI * 2); x.stroke();
         x.lineWidth = 2; x.strokeStyle = '#fff'; x.beginPath(); x.arc(mx, my, 8, 0, Math.PI * 2); x.stroke();
-        x.fillStyle = 'hsl(' + c.cor + ',90%,55%)'; x.beginPath(); x.arc(C, C, R0 - 14, 0, Math.PI * 2); x.fill();
-        x.fillStyle = '#000'; x.font = 'bold 12px sans-serif'; x.fillText(this.nomeCor(c.cor), C, C - 6); x.font = '11px monospace'; x.fillText(Math.round(c.cor) + '°', C, C + 10);
+        x.fillStyle = 'hsl(' + c.cor + ',' + (c.corSat != null ? c.corSat : 90) + '%,' + (c.corLuz != null ? c.corLuz : 55) + '%)'; x.beginPath(); x.arc(C, C, R0 - 14, 0, Math.PI * 2); x.fill();
+        x.fillStyle = (c.corLuz != null && c.corLuz < 40) ? '#fff' : '#000'; x.font = 'bold 12px sans-serif'; x.fillText(this.nomeCor(c.cor), C, C - 6); x.font = '11px monospace'; x.fillText(Math.round(c.cor) + '°', C, C + 10);
       } else { x.fillStyle = '#e8e0ff'; x.font = '12px sans-serif'; x.fillText('cor original', C, C); }
       info.textContent = c.cor != null ? 'Cor escolhida: ' + this.nomeCor(c.cor) + ' (' + Math.round(c.cor) + '°)' : 'Sem cor: ' + oQue + ' fica com as cores do sprite (ou a cor padrão da animação, se ela tiver).';
     };
@@ -612,10 +612,31 @@ FF.EstudioProps = {
       const am = document.createElement('span'); am.className = 'es-cor-amostra'; am.style.background = 'hsl(' + h + ',90%,55%)';
       b.prepend(am); bts.appendChild(b);
     });
+    const fx = [];
+    // marrons (laranja escuro e menos saturado)
+    [['Marrom', 26, 32, 70], ['Marrom-escuro', 20, 20, 60], ['Bege', 34, 62, 55]].forEach(([nome, h, luz, sat]) => {
+      const b = E.botao(nome, () => { c.corLuz = luz; c.corSat = sat; aplicar(h); fx.forEach(f => f()); }, 'Pintar de ' + nome.toLowerCase() + ' (cor + claro/escuro + saturação)');
+      const am = document.createElement('span'); am.className = 'es-cor-amostra'; am.style.background = 'hsl(' + h + ',' + sat + '%,' + luz + '%)';
+      b.prepend(am); bts.appendChild(b);
+    });
     g.appendChild(bts);
+    // controles deslizantes: intensidade, claro/escuro, saturação, mais sólido (FF.Pintura)
+    const faixa = (campo, rotulo, min, max, passo, padrao, dica, fmt) => {
+      const row = E.el('label', 'es-campo es-cor-faixa'); row.title = dica;
+      const nome = E.el('span', null, rotulo), inp = document.createElement('input'), val = E.el('small', 'es-cor-val');
+      inp.type = 'range'; inp.min = min; inp.max = max; inp.step = passo;
+      const ler = () => { const v = c[campo] != null ? c[campo] : padrao; inp.value = v; val.textContent = fmt ? fmt(v) : v; };
+      inp.addEventListener('input', () => { const v = +inp.value; if (v === padrao) delete c[campo]; else c[campo] = v; if (c.cor == null) { c.cor = 0; c.corModo = c.corModo || 'brilho'; } val.textContent = fmt ? fmt(v) : v; desenhar(); host.mudou(rotulo, true); });
+      const zera = E.botao('↺', (ev) => { ev.preventDefault(); delete c[campo]; ler(); desenhar(); host.mudou(rotulo); }, 'Voltar ao padrão');
+      row.append(nome, inp, val, zera); ler(); fx.push(ler);
+      return row;
+    };
+    g.appendChild(faixa('corForca', 'Intensidade da cor', 0, 3, 0.05, 1, 'Brilho: quanto da cor cobre o miolo branco (3 = tudo na cor). Tingir: força da cor.', v => (+v).toFixed(2).replace('.', ',')));
+    g.appendChild(faixa('corLuz', 'Claro / escuro', 5, 95, 1, 50, 'Abaixo de 50 escurece (laranja escuro = marrom), acima clareia (pastel)', v => v < 50 ? 'escuro ' + v : v > 50 ? 'claro ' + v : 'normal'));
+    g.appendChild(faixa('corSat', 'Saturação', 0, 100, 1, 100, '100 = cor viva; menos = mais acinzentada (bom para fumaça e terra)', v => v + '%'));
+    g.appendChild(faixa('corSolido', 'Mais sólido', 1, 6, 0.25, 1, 'Deixa a parte meio transparente do efeito mais opaca (fumaça e explosões mais cheias). Para deixar mais transparente use "Opacidade".', v => (+v).toFixed(2).replace('.', ',') + '×'));
     g.appendChild(E.campo('numero', 'Ajuste fino (°)', c.cor, (v, j) => { if (v === undefined || isNaN(v)) delete c.cor; else { if (c.cor == null && !c.corModo) c.corModo = 'brilho'; c.cor = ((Math.round(v) % 360) + 360) % 360; } desenhar(); host.mudou('Cor', j); }, { passo: 1, min: 0, max: 359, dica: '0 vermelho · 54 amarelo · 110 verde · 180 ciano · 218 azul · 265 roxo · 320 rosa' }));
-    g.appendChild(E.campo('numero', 'Intensidade', c.corForca, (v, j) => { if (v === undefined || isNaN(v)) delete c.corForca; else c.corForca = Math.max(0, v); host.mudou('Intensidade da cor', j); }, { passo: 0.1, min: 0, max: 3, dica: 'Vazio = 1 (normal). Brilho: 0 = quase branco, 2 = bem colorido. Tingir/matiz: 0 = clarinho, 2 = forte' }));
-    g.appendChild(E.botao('↺ Cor original', () => { delete c.cor; delete c.corForca; delete c.corModo; desenhar(); host.mudou('Cor'); }, 'Tira a cor e volta às cores do sprite'));
+    g.appendChild(E.botao('↺ Cor original', () => { ['cor', 'corForca', 'corModo', 'corLuz', 'corSat', 'corSolido'].forEach(k => delete c[k]); desenhar(); fx.forEach(f => f()); host.mudou('Cor'); }, 'Tira a cor e volta às cores do sprite'));
     desenhar();
     return g;
   },

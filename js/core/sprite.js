@@ -170,10 +170,10 @@ FF.CacheQuadros = {
   // (sem getImageData). modo "brilho": silhueta na cor + o próprio desenho clareando o miolo (energia: centro
   // branco, borda colorida); "tingir": multiplica pela cor (cinza → tons da cor).
   pintado(set, f, p) {
-    return this.obter('P|' + (set.def && set.def.id) + '|' + f.slice(0, 5).join(',') + '|' + p.h + '|' + p.modo + '|' + p.forca, () => {
+    return this.obter('P|' + (set.def && set.def.id) + '|' + f.slice(0, 5).join(',') + '|' + p.h + '|' + p.modo + '|' + p.forca + '|' + p.luz + '|' + p.sat + '|' + p.solido, () => {
       const [ai, sx, sy, w, h] = f, img = set.images[ai];
       const c = document.createElement('canvas'); c.width = w; c.height = h;
-      const x = c.getContext('2d'), cor = 'hsl(' + p.h + ',100%,' + (p.modo === 'tingir' ? 55 : 50) + '%)';
+      const x = c.getContext('2d'), cor = 'hsl(' + p.h + ',' + (p.sat != null ? p.sat : 100) + '%,' + (p.luz != null ? p.luz : (p.modo === 'tingir' ? 55 : 50)) + '%)';
       x.drawImage(img, sx, sy, w, h, 0, 0, w, h);
       if (p.modo === 'tingir') {
         x.globalCompositeOperation = 'multiply'; x.globalAlpha = Math.min(1, p.forca);
@@ -193,12 +193,21 @@ FF.CacheQuadros = {
           x.globalCompositeOperation = 'source-atop'; x.globalAlpha = branco; x.drawImage(m, 0, 0);
         }
       }
+      // ◼ mais sólido: o efeito desenhado sobre ele mesmo (a parte meio transparente fica mais opaca, o vazio continua vazio)
+      if (p.solido > 1) {
+        const k = document.createElement('canvas'); k.width = w; k.height = h;
+        const kx = k.getContext('2d'); kx.drawImage(c, 0, 0);
+        x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1;
+        const n = Math.min(6, p.solido);
+        for (let i = 1; i < Math.floor(n); i++) x.drawImage(k, 0, 0);
+        if (n % 1) { x.globalAlpha = n % 1; x.drawImage(k, 0, 0); x.globalAlpha = 1; }
+      }
       return c;
     });
   },
 };
 
-// 🎨 Cor de efeitos/projéteis/camadas/raios: cor = matiz 0–359, corModo = "brilho" | "tingir" | "matiz" (o antigo
+// 🎨 Cor de efeitos/projéteis/camadas/raios (+ corLuz, corSat, corSolido): cor = matiz 0–359, corModo = "brilho" | "tingir" | "matiz" (o antigo
 // filtro CSS, que só gira as cores — não funciona em cinza), corForca = intensidade (padrão 1). Clipe sem corModo e
 // com cor = "matiz" (golpes salvos antes de 29/11). Sem cor no clipe, vale a cor padrão da animação (def.anims[n].cor).
 FF.Pintura = {
@@ -210,7 +219,9 @@ FF.Pintura = {
     const h = ((Math.round(+o.cor) % 360) + 360) % 360, forca = o.corForca != null ? +o.corForca : 1;
     const modo = o.corModo || 'matiz';
     if (modo === 'matiz') return { filtro: 'grayscale(1) sepia(1) saturate(' + (1 + 4 * forca).toFixed(2) + ') hue-rotate(' + Math.round(h - 38) + 'deg)' };
-    return { pintar: { h, modo: modo === 'tingir' ? 'tingir' : 'brilho', forca } };
+    const num = (v, a, b) => v == null || v === '' || isNaN(+v) ? null : Math.max(a, Math.min(b, +v));
+    // corLuz = claro/escuro da cor (0–100; 30 = marrom com laranja), corSat = saturação (0–100), corSolido = cobertura (1–6)
+    return { pintar: { h, modo: modo === 'tingir' ? 'tingir' : 'brilho', forca, luz: num(o.corLuz, 0, 100), sat: num(o.corSat, 0, 100), solido: num(o.corSolido, 1, 6) || 1 } };
   },
 };
 

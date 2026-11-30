@@ -391,7 +391,7 @@ FF.Linha = {
         const kp = dono && dono.scale && b.scale ? dono.scale / b.scale : 1;
         const e = b.spawnFx(c.fx, ex, ey, (dir < 0) !== !!c.flip, (c.escala || 1) * kp,
           { duracao: c.d, fps: c.fps, alpha: c.alpha, sprite: c.sprite, atras: c.atras, ordem: c.ordem, prof: !c.atras && c.prof ? (c.prof === 'alvo' ? target : actor) : null,
-            cor: c.cor, corModo: c.corModo, corForca: c.corForca });
+            cor: c.cor, corModo: c.corModo, corForca: c.corForca, corLuz: c.corLuz, corSat: c.corSat, corSolido: c.corSolido });
         if (e && (c.rot || inclina)) e.rot = ((c.rot || 0) + inclina) * dir;
         // até o alvo (raios, rajadas): o desenho termina no peito do alvo — "cortar" esconde o que passa dele,
         // "esticar" estica/encolhe o comprimento para chegar nele (a distância muda com a fileira e a tela)

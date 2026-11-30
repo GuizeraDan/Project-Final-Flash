@@ -225,7 +225,7 @@ window.FF = window.FF || {};
       }
       const dA = this.defs[cfg.alvo];
       if (dA && Object.keys(dA.formas).length > 1) pb.appendChild(E.campo('select', 'Forma do alvo', cfg.alvoForma || dA.formaInicial, (v) => this.aplicarCfg(Object.assign({}, cfg, { alvoForma: v }), true), { lista: Object.entries(dA.formas).map(([k, f]) => [k, f.nome || k]) }));
-      pb.appendChild(E.campo('select', 'Quem solta é', cfg.lado, (v) => this.aplicarCfg(Object.assign({}, cfg, { lado: v }), true), { lista: [['heroi', 'herói (esquerda)'], ['inimigo', 'inimigo (direita)']] }));
+      pb.appendChild(E.campo('select', 'Quem solta é', cfg.lado, async (v) => { await this.aplicarCfg(Object.assign({}, cfg, { lado: v }), true); if (this.pintarLado) this.pintarLado(); }, { lista: [['heroi', 'herói (esquerda)'], ['inimigo', 'inimigo (direita)']] }));
       const lista1 = (excluir) => [['', 'nenhum']].concat(nomes.filter(n => n[0] !== excluir));
       const mudarLista = (campo, i, v) => {
         const arr = (cfg[campo] || []).slice(); arr[i] = v;
@@ -757,8 +757,19 @@ window.FF = window.FF || {};
       // fileiras e ajustes por combinação saíram: todo golpe que acerta alguém vira cena (palco fixo)
       this.renderFilas = () => {};
       b.appendChild(E.el('span', 'sep'));
+      // ⬅➡ lado de quem solta (o mesmo do "Quem solta é" do painel): ver o golpe dos dois lados da luta; atalho L
+      this.btLado = E.botao('', () => this.trocarLado(), 'Ver o golpe saindo do outro lado da luta (atalho: L). O tempo e o clipe selecionado continuam; as alças gravam como se fosse da esquerda.', 'es-bt-lado');
+      this.pintarLado = () => { if (this.btLado) this.btLado.textContent = (this.cfg && this.cfg.lado === 'inimigo') ? '⬅ Solta da direita' : '➡ Solta da esquerda'; };
+      this.pintarLado();
+      b.appendChild(this.btLado);
       b.appendChild(E.botao('⚔ Na batalha', () => this.naBatalha(), 'Roda o golpe completo na batalha real (dano, anéis de guarda/crítico). Espaço/clique = apertar no anel.'));
       b.appendChild(E.botao('＋ Trilha', () => this.novaTrilha(), 'Nova trilha (efeitos, sons, parceiro…)'));
+    },
+
+    async trocarLado() {
+      await this.aplicarCfg(Object.assign({}, this.cfg, { lado: this.cfg.lado === 'inimigo' ? 'heroi' : 'inimigo' }), true);
+      if (this.pintarLado) this.pintarLado();
+      E.aviso(this.cfg.lado === 'inimigo' ? '⬅ Agora quem solta está na direita (como o inimigo)' : '➡ Agora quem solta está na esquerda (como o herói)');
     },
 
     async naBatalha() {
@@ -1414,6 +1425,7 @@ window.FF = window.FF || {};
       const ctrl = e.ctrlKey || e.metaKey;
       if (this.palco.modo === 'batalha') { if (e.code === 'Space' || e.code === 'KeyZ' && !ctrl) { this.palco.apertar(); return true; } return false; }
       if (e.code === 'Space') { this.alternar(); return true; }
+      if (!ctrl && (e.key === 'l' || e.key === 'L')) { this.trocarLado(); return true; }
       if (e.key === 'ArrowRight') { this.passoQuadro(1, e.shiftKey); return true; }
       if (e.key === 'ArrowLeft') { this.passoQuadro(-1, e.shiftKey); return true; }
       if (e.key === 'Home') { this.irPara(0); return true; }

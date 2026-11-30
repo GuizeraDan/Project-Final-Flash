@@ -176,7 +176,7 @@ const ok = (c, m) => { console.log((c ? 'OK   ' : 'FALHA ') + m); if (!c) proces
   });
   await p.screenshot({ path: OUT + '/0f_cor.png' });
   ok(s.ks.includes('sprite') && s.ks.includes('escala') && s.ks.includes('giro'), 'projétil voando tem alças de mover, tamanho e giro (' + s.ks + ')');
-  ok(s.cor === 110 && s.modo === 'brilho' && /"h":110/.test(s.pint || '') && /Verde/.test(s.info) && s.nomes === 8, 'cor pelo nome (novo = brilho): ' + s.info + ' · ' + s.pint);
+  ok(s.cor === 110 && s.modo === 'brilho' && /"h":110/.test(s.pint || '') && /Verde/.test(s.info) && s.nomes >= 8, 'cor pelo nome (novo = brilho): ' + s.info + ' · ' + s.pint);
 
   // ---- lutador: alças de tamanho e giro como os efeitos
   s = await p.evaluate(() => {
