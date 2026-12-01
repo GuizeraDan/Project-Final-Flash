@@ -66,6 +66,77 @@ FF.Linha = {
     return l;
   },
 
+  // ✸ RAJADA DE HITS: um acerto com hits > 1 vira vários hits dentro da barra dele (c.t até c.t + c.d), dividindo o
+  // dano (fracao = total da rajada). ritmo "igual" = espaçados por igual; "animacao" = um hit cada vez que a animação de
+  // quem solta (o clipe de animação debaixo da barra, ou c.sincAnim = {sprite?, anim}) chega no quadro do golpe
+  // (c.quadroHit, ou automático = o quadro que vai mais para a frente). Devolve os instantes (s, tempo da linha).
+  temposRajada(c, linha, actor) {
+    const n = Math.max(1, Math.round(+c.hits || 1)), t0 = c.t || 0;
+    if (c.ritmo === 'animacao') { const ts = this.temposPelaAnim(c, linha, actor); if (ts && ts.length) return ts; }
+    if (n === 1) return [t0];
+    const d = c.d > 0 ? c.d : 0.06 * (n - 1);
+    return Array.from({ length: n }, (_, k) => Math.round((t0 + d * k / (n - 1)) * 1000) / 1000);
+  },
+  // animação usada para sincronizar a rajada: { a (anim já com o trecho), fps, loop, inicio (s), fim (s) }
+  animDaRajada(c, linha, actor) {
+    const t0 = c.t || 0;
+    let set = actor && actor.sprite, nome = null, fps, loop = true, inicio = t0, fim = Infinity, de, ate;
+    if (c.sincAnim && c.sincAnim.anim) {
+      set = (c.sincAnim.sprite && FF.Assets.sprites[c.sincAnim.sprite]) || set; nome = c.sincAnim.anim; fps = c.sincAnim.fps;
+    } else {
+      const tr = (linha.trilhas || []).find(x => x.tipo === 'lutador' && (x.quem || 'atacante') === 'atacante');
+      const anims = ((tr && tr.clipes) || []).filter(k => k.tipo === 'anim');
+      let cand = anims.filter(k => (k.t || 0) <= t0 + 0.001).sort((a, b) => (b.t || 0) - (a.t || 0))[0];
+      // a que está tocando no começo da barra; se não tem (ou já acabou), a primeira que começa dentro dela
+      if (!cand || (cand.d != null && (cand.t || 0) + cand.d + (cand.segurar || 0) < t0)) cand = anims.filter(k => (k.t || 0) > t0 && (k.t || 0) <= t0 + (c.d > 0 ? c.d : 1)).sort((a, b) => (a.t || 0) - (b.t || 0))[0] || null;
+      if (!cand) return null;
+      const emp = cand.sprite && FF.Assets.sprites[cand.sprite];
+      set = emp || set; nome = emp ? cand.anim : (actor && actor.animName ? actor.animName(cand.anim) : cand.anim);
+      fps = cand.fps; loop = cand.loop != null ? !!cand.loop : !!cand.d; inicio = cand.t || 0; de = cand.de; ate = cand.ate;
+      if (cand.d != null) fim = inicio + cand.d + (cand.segurar || 0);
+    }
+    const a0 = set && set.has && set.has(nome) ? set.anim(nome) : null;
+    if (!a0 || !a0.frames.length) return null;
+    const n = a0.frames.length, d0 = Math.max(0, Math.min(n - 1, de || 0)), t1 = Math.max(d0, Math.min(n - 1, ate != null ? ate : n - 1));
+    const a = de != null || ate != null ? Object.assign({}, a0, { frames: a0.frames.slice(d0, t1 + 1), repeatTo: 0 }) : a0;
+    let f = fps || a.fps; if (!f) f = 10;
+    return { a, fps: f, loop, inicio, fim, nome };
+  },
+  // quadro do golpe na animação: o que mais avança para a frente (largura depois da origem)
+  quadroDoGolpe(a) {
+    let best = 0, bv = -Infinity;
+    a.frames.forEach((q, i) => { const v = q[3] - q[5]; if (v > bv + 0.5) { bv = v; best = i; } });
+    return best;
+  },
+  temposPelaAnim(c, linha, actor) {
+    const R = this.animDaRajada(c, linha, actor);
+    if (!R) return null;
+    const { a, fps, loop, inicio } = R, L = a.frames.length;
+    const q = c.quadroHit != null && c.quadroHit !== '' ? Math.max(0, Math.min(L - 1, Math.round(+c.quadroHit))) : this.quadroDoGolpe(a);
+    const t0 = c.t || 0, ate = Math.min(R.fim, t0 + (c.d > 0 ? c.d : 1)) + 1e-6, out = [];
+    let t = inicio, i = 0, guarda = 0;
+    while (t <= ate && guarda++ < 5000) {
+      if (i === q && t >= t0 - 1e-6) out.push(Math.round(t * 1000) / 1000);
+      t += (a.frames[i][7] || 1) / fps; i++;
+      if (i >= L) { if (!loop) break; i = Math.min(L - 1, a.repeatTo || 0); }
+    }
+    return out.slice(0, 99);
+  },
+  // troca cada acerto com hits > 1 pelos hits dele (dano dividido; anel só no 1º; lançar só no último)
+  expandirRajadas(lista, linha, actor) {
+    const out = [];
+    lista.forEach(c => {
+      if (c.tipo !== 'acerto' || !(+c.hits > 1 || c.ritmo === 'animacao')) { out.push(c); return; }
+      const ts = this.temposRajada(c, linha, actor), n = ts.length, todos = c.fxTodos !== false;
+      ts.forEach((t, k) => {
+        const ult = k === n - 1;
+        out.push(Object.assign({}, c, { t, fracao: (c.fracao != null ? +c.fracao : 1) / n, anel: k === 0 ? c.anel : false, lanca: ult ? c.lanca : false, empurrao: ult ? c.empurrao : undefined,
+          semFx: !todos && !ult, rajada: n > 1 && !ult, hits: undefined, d: undefined, _rajada: c, _k: k }));
+      });
+    });
+    return out.sort((a, b) => (a.t || 0) - (b.t || 0));
+  },
+
   // tempo total de uma animação (s) com um fps
   duracaoAnim(a, fps) {
     if (!a) return 0;
@@ -127,7 +198,7 @@ FF.Linha = {
   iniciar(b, actor, target, move, linha, opts) {
     const ehKO = !!(opts && opts.ko);
     const dur = linha.duracao || 1;
-    const lista = this.clipes(linha, target).map(x => Object.assign({ t: 0 }, x.c, { _tr: x.tr })).filter(c => !(ehKO && c.tipo === 'acerto')).sort((a, c) => (a.t || 0) - (c.t || 0));
+    const lista = this.expandirRajadas(this.clipes(linha, target).map(x => Object.assign({ t: 0 }, x.c, { _tr: x.tr })).filter(c => !(ehKO && c.tipo === 'acerto')), linha, actor);
     // anéis de guarda/crítico: agrupa os acertos e abre cada anel LEAD s antes do 1º acerto do grupo
     const mode = target ? b.qteMode(actor, target) : null;
     const acertos = lista.filter(c => c.tipo === 'acerto');
@@ -140,6 +211,8 @@ FF.Linha = {
       h._g = grupos[grupos.length - 1];
       ult = h.t;
     }
+    // palco "🛡 Defendido": os acertos do último anel (o grupo do último acerto, ex.: uma rajada inteira) contam como defendidos
+    if (grupos.length) grupos[grupos.length - 1].hits.forEach(h => { h._defFinal = true; });
     // se o primeiro acerto vier cedo demais, a linha toda espera (o lutador fica no 1º quadro)
     const atraso = mode && grupos.length && target && !target.ko ? Math.max(0, this.LEAD - grupos[0].t) : 0;
     const eventos = [];

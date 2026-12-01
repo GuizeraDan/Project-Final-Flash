@@ -842,3 +842,4 @@ Cache do app: `finalflash-v47`.
 - 01/12: 🛡 regra da defesa não valia quando o último dano era de projétil (Rajada de Ki do Raditz: o alvo defendia e caía no lançado). Agora projéteis contam; teste em `defesa_final.js`.
 - 01/12: ⬆ Topo saiu de cima dos botões (flutuava sobre "Excluir"/"Usar"): agora fica na barra de cima do Organizar e do seletor.
 - 01/12: ↻ Girar camadas no ✂ Editor livre de quadro (livre arrastando, ⟲/⟳ 90°, 180°, campo em graus, R e [ ]); 90° exato (teste em estudio_sprites.js).
+- 01/12: ✸ Rajada de hits num acerto só (hits, duração, ritmo igual ou no ritmo da animação, dano total dividido); defendido não conta no contador de hits. Teste `rajada.js`.

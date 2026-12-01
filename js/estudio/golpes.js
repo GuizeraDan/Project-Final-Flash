@@ -396,12 +396,13 @@ window.FF = window.FF || {};
       return { tipo: 'raio', d: 1.2, crescer: 0.25, sumir: 0.2, alcance: 'atravessar', corpoModo: 'repetir', escala: 1,
         base: { fx: 'kame_start', sprite: spr }, corpo: { fx: 'kame_scale', sprite: spr }, ponta: { fx: 'kame_head', sprite: spr } };
     },
-    redimensionavel(c) { return ['anim', 'mover', 'caminho', 'efeito', 'raio', 'projetil', 'camada', 'mensagem', 'camera', 'vaporizar', 'escurecer', 'linhas', 'faixa', 'tremer', 'flash', 'retrato', 'cartao'].includes(c.tipo); },
+    redimensionavel(c) { if (this.rajada(c)) return true; return ['anim', 'mover', 'caminho', 'efeito', 'raio', 'projetil', 'camada', 'mensagem', 'camera', 'vaporizar', 'escurecer', 'linhas', 'faixa', 'tremer', 'flash', 'retrato', 'cartao'].includes(c.tipo); },
     dur(c, tr) {
       switch (c.tipo) {
         case 'anim': { if (c.d != null) return c.d + (c.segurar || 0); const a = this.animDoClipe(c, tr); return (c.segurar || 0) + (a ? FF.Linha.duracaoAnim(a, c.fps || undefined) : 0.3); }
         case 'teleporte': { const a = this.animDoClipe(c, tr); return a ? FF.Linha.duracaoAnim(a) : 0.25; }
         case 'mover': return c.d || 0.22;
+        case 'acerto': if (this.rajada(c)) { const ts = this.temposHits(c); return Math.max(c.d || 0, ts.length ? ts[ts.length - 1] - (c.t || 0) : 0, 0.05); } return 0;
         case 'raio': return c.d || 1.2;
         case 'caminho': return c.d || 0.6;
         case 'vaporizar': return c.d || 1.2;
@@ -424,7 +425,11 @@ window.FF = window.FF || {};
       }
       return 0;
     },
+    // ✸ rajada: os hits que caem dentro da barra (risquinhos, como os quadros das animações)
+    rajada(c) { return c.tipo === 'acerto' && (+c.hits > 1 || c.ritmo === 'animacao'); },
+    temposHits(c) { return FF.Linha.temposRajada(c, this.doc.linha, this.palco._b ? this.palco._b.atk : null); },
     quadros(c, tr) {
+      if (this.rajada(c)) { const ts = this.temposHits(c); return ts.length > 1 ? ts.map(t => t - (c.t || 0)) : null; }
       if (c.tipo !== 'anim' && c.tipo !== 'teleporte') return null;
       const a = this.animDoClipe(c, tr);
       if (!a) return null;

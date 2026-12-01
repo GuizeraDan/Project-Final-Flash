@@ -444,9 +444,40 @@ FF.EstudioProps = {
     box.appendChild(j);
   },
 
+  // ✸ rajada de hits: vários hits num clipe só (FF.Linha.temposRajada); defendida = nenhum hit no contador
+  camposRajada(g, c, num, chk, sel, host) {
+    const E = FF.Estudio, raj = +c.hits > 1 || c.ritmo === 'animacao';
+    const caixa = E.el('div', 'es-rajada');
+    caixa.appendChild(E.campo('numero', 'Hits', c.hits || 1, (v, vivo) => {
+      const n = Math.max(1, Math.round(+v || 1));
+      if (n > 1) { c.hits = n; if (!(c.d > 0)) c.d = Math.round(0.08 * (n - 1) * 1000) / 1000; } else { delete c.hits; if (c.ritmo !== 'animacao') delete c.d; }
+      host.mudou('Hits', vivo); if (!vivo) host.renderProps();
+    }, { min: 1, max: 99, passo: 1, dica: 'Quantos hits este acerto dá (1 = normal). Os hits caem dentro da barra na trilha — estique a borda direita para mudar o tempo.' }));
+    if (raj) {
+      caixa.appendChild(num(c, 'd', 'Duração dos hits (s)', 'Do 1º ao último hit (a barra na trilha)', { passo: 0.05, min: 0 }));
+      caixa.appendChild(E.campo('select', 'Ritmo', c.ritmo || 'igual', (v) => { if (v === 'animacao') { c.ritmo = 'animacao'; if (!(c.d > 0)) c.d = 0.6; } else delete c.ritmo; host.mudou('Ritmo dos hits'); host.renderProps(); },
+        { lista: [['igual', '⏱ Espaçados por igual'], ['animacao', '🎬 No ritmo da animação']], dica: 'No ritmo da animação: um hit cada vez que a animação de quem solta (debaixo da barra) chega no quadro do golpe — os socos e os hits batem juntos' }));
+      if (c.ritmo === 'animacao') {
+        const R = FF.Linha.animDaRajada(c, host.doc.linha, host.palco._b ? host.palco._b.atk : null);
+        if (R) {
+          const auto = FF.Linha.quadroDoGolpe(R.a);
+          caixa.appendChild(E.campo('numero', 'Quadro do golpe', c.quadroHit != null ? c.quadroHit + 1 : '', (v, vivo) => { if (v == null || v === '') delete c.quadroHit; else c.quadroHit = Math.max(0, Math.min(R.a.frames.length - 1, Math.round(+v) - 1)); host.mudou('Quadro do golpe', vivo); },
+            { min: 1, max: R.a.frames.length, passo: 1, dica: 'Em qual quadro da animação "' + R.nome + '" o golpe encosta (1 a ' + R.a.frames.length + '). Vazio = automático (quadro ' + (auto + 1) + ', o que vai mais para a frente).' }));
+        } else caixa.appendChild(E.el('p', 'es-dica', '⚠ Nenhuma animação de quem solta debaixo desta barra — ponha um clipe de animação (ex.: socos rápidos) na trilha "Quem solta" no mesmo tempo, ou use "Espaçados por igual".'));
+      }
+      caixa.appendChild(E.campo('check', 'Explosão e som em todo hit', c.fxTodos !== false, (v) => { if (v) delete c.fxTodos; else c.fxTodos = false; host.mudou('Explosão em todo hit'); }, { dica: 'Desmarcado: só o último hit solta a explosão e o som' }));
+      const n = host.temposHits ? host.temposHits(c).length : (+c.hits || 1);
+      const b = host.palco && host.palco._b, prev = b && b.atk && b.alvo && FF.Battle.previaTatica ? FF.Battle.previaTatica(b.atk, b.alvo, Object.assign({}, host.golpeAtual ? host.golpeAtual() : {}, { roteiro: [{ linha: { trilhas: [{ clipes: [Object.assign({}, c, { hits: 1 })] }] } }] })) : null;
+      const faixa = prev && Array.isArray(prev.dano) ? prev.dano[0] + '–' + prev.dano[1] : null;
+      caixa.appendChild(E.el('p', 'es-dica', '✸ <b>' + n + ' hit(s)</b>' + (faixa != null ? ' · ~' + faixa + ' de dano no ' + ((b.alvo.def && b.alvo.def.nome) || 'alvo') + ' (todos juntos)' : '') + ' · defendido: nenhum hit no contador e só um pouco de dano (como a guarda)'));
+    }
+    g.appendChild(caixa);
+  },
+
   camposAcerto(g, c, num, chk, sel, host, completo) {
     const E = FF.Estudio;
-    g.appendChild(num(c, 'fracao', 'Dano (fração)', 'Parte do poder do golpe (ex.: 0.3)', { passo: 0.05, min: 0 }));
+    if (completo) this.camposRajada(g, c, num, chk, sel, host);
+    g.appendChild(num(c, 'fracao', +c.hits > 1 || c.ritmo === 'animacao' ? 'Dano total (fração)' : 'Dano (fração)', +c.hits > 1 || c.ritmo === 'animacao' ? 'Dano de TODOS os hits juntos (o motor divide entre eles)' : 'Parte do poder do golpe (ex.: 0.3)', { passo: 0.05, min: 0 }));
     g.appendChild(sel(c, 'forca', 'Força', this.FORCAS, 'Muda o impacto, o som e o tremor', 'leve'));
     g.appendChild(chk(c, 'lanca', 'Lança o alvo'));
     g.appendChild(num(c, 'empurrao', 'Empurrão', 'Força do empurrão (ex.: 300)'));

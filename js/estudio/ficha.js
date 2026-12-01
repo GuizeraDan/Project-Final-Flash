@@ -12,7 +12,9 @@
     const cl = [];
     (linha.trilhas || []).forEach(tr => (tr.clipes || []).forEach(c => cl.push(Object.assign({ _tr: tr }, c))));
     cl.sort((a, b) => (a.t || 0) - (b.t || 0));
-    const acertos = cl.filter(c => c.tipo === 'acerto');
+    // ✸ rajadas viram os hits delas (mesma conta do motor)
+    const atk = FF.Estudio && FF.Estudio.Golpes && FF.Estudio.Golpes.palco && FF.Estudio.Golpes.palco._b ? FF.Estudio.Golpes.palco._b.atk : null;
+    const acertos = FF.Linha.expandirRajadas(cl.filter(c => c.tipo === 'acerto'), linha, atk);
     const grupos = []; let ult = -9;
     acertos.forEach(h => {
       const novo = !grupos.length || h.anel === true || (h.anel !== false && h.t - ult > 0.6);

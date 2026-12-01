@@ -208,7 +208,7 @@ FF.Battle = class {
     const num1 = (v) => v == null || v === '' || isNaN(+v) ? 1 : +v;
     let fr = 0, contatos = 0;
     const L = ((move.roteiro || []).find(p => p && p.linha) || {}).linha;
-    if (L) (L.trilhas || []).forEach(tr => (tr.clipes || []).forEach(c => { if (c.tipo === 'acerto') { fr += num1(c.fracao); contatos++; } else if (c.tipo === 'projetil') { fr += num1(c.acerto && c.acerto.fracao != null ? c.acerto.fracao : 0.3); contatos++; } }));
+    if (L) (L.trilhas || []).forEach(tr => (tr.clipes || []).forEach(c => { if (c.tipo === 'acerto') { fr += num1(c.fracao); contatos += Math.max(1, Math.round(+c.hits || 1)); } else if (c.tipo === 'projetil') { fr += num1(c.acerto && c.acerto.fracao != null ? c.acerto.fracao : 0.3); contatos++; } }));
     else JSON.stringify(move.roteiro || []).replace(/"fracao":\s*([\d.]+)/g, (m, v) => { fr += +v; contatos++; return m; });
     if (!contatos && FF.Battle.ofensivo(move)) { fr = 1; contatos = 1; }
     const tipo = FF.Battle.tipoGolpe(move);
@@ -1057,6 +1057,7 @@ FF.Battle = class {
     if (FF.Exp && FF.Exp.ligado('passivas') && def.quebrado && /raditz|nappa/.test(att.id || '')) dmg *= 1.10;   // 🧪 013: saiyajins brutos
 
     let guardaRes = null;   // resultado da defesa de quem leva o golpe (herói pelo botão, inimigo pela IA)
+    if (this.forcarDefesa && spec && spec._defFinal) { guard = true; guardaRes = 'bom'; dmg *= 0.4; }   // palco 🛡 Defendido
     if (mode === 'guarda' && res) {
       guard = true; guardaRes = res;
       dmg *= res === 'perfeito' ? 0 : 0.4;
@@ -1128,7 +1129,7 @@ FF.Battle = class {
       def.addKi(kg);
       def._kiAcum = (def._kiAcum || 0) + kg;
     }
-    if (dmg > 0 && att.lado !== def.lado) this.contarHit(att, dmg);
+    if (dmg > 0 && att.lado !== def.lado && !guard) this.contarHit(att, dmg);   // defendido não conta no contador de hits
     const st = this.stats;
     if (st) {
       if (def.isHero) st.danoRecebido += dmg;
@@ -1146,8 +1147,8 @@ FF.Battle = class {
 
     const p = def.peito();
     if (guard) {
-      this.spawnFx('guarda', p.x + def.dir * 10, p.y, def.dir < 0, 0.3);
-      this.audio.play(forca === 'forte' || forca === 'energia' ? 'guard_large' : ['guard_small-a', 'guard_small-b']);
+      if (!spec.semFx) this.spawnFx('guarda', p.x + def.dir * 10, p.y, def.dir < 0, 0.3);
+      if (!spec.semFx) this.audio.play(forca === 'forte' || forca === 'energia' ? 'guard_large' : ['guard_small-a', 'guard_small-b']);
       def.reagir('guarda', 0.25);
       // a defesa não salva quem já está sem vida: cai mesmo defendendo
       if (def.hp <= 0) { def.ko = true; FF.Clock.hitstop(0.35); (this.cenasKO = this.cenasKO || []).push(FF.KO.tocar(this, att, def, move)); }
@@ -1155,9 +1156,9 @@ FF.Battle = class {
       const fxName = spec.fx || { leve: 'hit1', media: 'hit3', forte: 'hit_grande', energia: 'kiblast_hit' }[forca] || 'hit1';
       // posição da explosão do acerto: dx/dy a partir do peito do alvo (dx positivo = para longe de quem bateu)
       const ex = p.x + (spec.dx || 0) * att.dir, ey = p.y + (spec.dy || 0);
-      this.spawnFx(fxName, ex, ey, att.dir < 0, spec.fxEscala || (forca === 'forte' ? 0.5 : 1), spec.sprite ? { sprite: spec.sprite } : undefined);
+      if (!spec.semFx) this.spawnFx(fxName, ex, ey, att.dir < 0, spec.fxEscala || (forca === 'forte' ? 0.5 : 1), spec.sprite ? { sprite: spec.sprite } : undefined);
       // som do acerto: o escolhido no Estúdio ("som" do acerto) ou o automático pela força
-      this.audio.play(spec.som ? FF.Script.pick(spec.som) : { leve: ['hit_small-a', 'hit_small-b'], media: 'hit_midle-a', forte: 'hit_large-a', energia: 'hit_kidan' }[forca], null, FF.Audio.pct(spec.volSom));
+      if (!spec.semFx) this.audio.play(spec.som ? FF.Script.pick(spec.som) : { leve: ['hit_small-a', 'hit_small-b'], media: 'hit_midle-a', forte: 'hit_large-a', energia: 'hit_kidan' }[forca], null, FF.Audio.pct(spec.volSom));
       if (spec.lanca || def.hp <= 0) {
         // golpe final: impacto extra (corpo a corpo) ou explosão no alvo (energia)
         if (forca === 'forte') this.spawnFx('Extreme', ex, ey, att.dir < 0, 0.7);
@@ -1177,8 +1178,9 @@ FF.Battle = class {
         if (spec.empurrao) def.vx = -def.dir * spec.empurrao;
       }
     }
-    FF.Clock.hitstop(forca === 'forte' || forca === 'energia' ? 0.08 : 0.045);
-    this.shake({ leve: 3, media: 5, forte: 9, energia: 7 }[forca] || 3);
+    // ✸ hits do meio de uma rajada: parada e tremor curtinhos (10 paradas inteiras travavam o golpe)
+    if (spec.rajada) { FF.Clock.hitstop(0.012); this.shake(2); }
+    else { FF.Clock.hitstop(forca === 'forte' || forca === 'energia' ? 0.08 : 0.045); this.shake({ leve: 3, media: 5, forte: 9, energia: 7 }[forca] || 3); }
     return dmg;
   }
 
