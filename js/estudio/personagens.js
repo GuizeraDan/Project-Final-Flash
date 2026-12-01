@@ -406,6 +406,13 @@
         cv.title = 'Ver na prévia';
         cv.onclick = (e) => { e.preventDefault(); this.animSel = k; this._prev = null; this.renderBarra(); };
         c.appendChild(cv);
+        // 047: ✂ abre o quadro na aba Sprites; 🔎 mostra onde a pose é usada (golpes e cenas)
+        if (f.anims[k]) {
+          const ed = E().botao('✂', (e) => { e.preventDefault(); E().editarSprite(f.sprite, f.anims[k]); }, 'Editar "' + f.anims[k] + '" (' + f.sprite + ') na aba Sprites');
+          const us = E().botao('🔎', (e) => { e.preventDefault(); FF.EstudioUsos && FF.EstudioUsos.abrir(f.sprite, f.anims[k]); }, 'Onde "' + f.anims[k] + '" é usada');
+          ed.classList.add('ep-mini-bt'); us.classList.add('ep-mini-bt');
+          c.append(ed, us);
+        }
         ga.appendChild(c);
       });
       ga.appendChild(E().botao('✨ Mapear automaticamente', () => { f.anims = this.mapearAnims(f.sprite, f); this.mudar('Mapear animações'); this.renderPainel(); }, 'Escolhe pelas animações de nome parecido (parado/idle, dano/hit, defesa/block…)'));

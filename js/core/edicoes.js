@@ -222,10 +222,23 @@ FF.Edicoes = {
     } finally {
       this._enviando = false;
       this.avisar();
+      // 080: algo mudou enquanto enviava (documento ou imagem V2): manda na sequência, sem esperar outro "salvar"
+      if (this.estado === 'ok' && (this.pendentes().length || (FF.ImagensUsr && FF.ImagensUsr.reenviar))) {
+        if (FF.ImagensUsr) FF.ImagensUsr.reenviar = false;
+        setTimeout(() => this.enviar(), 300);
+      }
     }
   },
 
   // texto curto para a interface
+  // 048: estado de cada camada: memória (aba com mudanças não salvas) → aparelho (pendente) → enviando → publicado (confirmado)
+  estadoDetalhado() {
+    const n = this.pendentes().length;
+    return {
+      pendentes: n, conectado: this.conectado(), enviando: this.estado === 'enviando', erro: this.estado === 'erro' ? this.erro : null,
+      publicadoEm: this.ultimoEnvio || null, revisaoPublicada: (window.FF_EDICOES && window.FF_EDICOES.rev) || null, cheio: !!this.cheio,
+    };
+  },
   resumo() {
     const n = this.pendentes().length;
     if (this.cheio) return '⚠ O armazenamento deste aparelho encheu: as últimas mudanças podem não ter sido guardadas. Envie as pendentes (☁) antes de continuar.';
@@ -233,7 +246,7 @@ FF.Edicoes = {
     if (this.estado === 'enviando') return '☁ Enviando para o GitHub…';
     if (this.estado === 'erro') return '⚠ Não enviou (' + this.erro + ')' + (n ? ' · ' + n + ' pendente(s), tento de novo ao salvar' : '');
     if (n) return '☁ ' + n + ' alteração(ões) esperando envio';
-    return this.ultimoEnvio ? '☁ Enviado! Em ~1 min vale em todos os aparelhos (recarregar)' : '☁ Conectado ao GitHub · salva para todos os aparelhos';
+    return this.ultimoEnvio ? '☁ Publicado (revisão confirmada às ' + new Date(this.ultimoEnvio).toLocaleTimeString().slice(0, 5) + ') · em ~1 min vale em todos os aparelhos' : '☁ Conectado ao GitHub · salva para todos os aparelhos';
   },
   ouvintes: [],
   avisar() { this.ouvintes.forEach(f => { try { f(); } catch (e) { /* nada */ } }); },

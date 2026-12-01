@@ -26,6 +26,17 @@ window.FF = window.FF || {};
     return m;
   }
 
+  // 045: 🕘 recentes (no aparelho): o que foi usado por último no seletor de sprites e no de sons
+  E.Recentes = E.Recentes || {
+    MAX: 24,
+    lista(tipo) { try { return JSON.parse(localStorage.getItem('ff_recentes_' + tipo) || '[]'); } catch (e) { return []; } },
+    add(tipo, item) {
+      try {
+        const k = JSON.stringify(item), l = this.lista(tipo).filter(x => JSON.stringify(x) !== k);
+        l.unshift(item); localStorage.setItem('ff_recentes_' + tipo, JSON.stringify(l.slice(0, this.MAX)));
+      } catch (e) { /* sem localStorage */ }
+    },
+  };
   E.escolherSprite = function (o) {
     const todos = FF.Assets.listaSprites();
     const jogoTodos = todos.filter(id => !FF.Assets.doAcervo(id)).sort((a, b) => {
@@ -108,6 +119,7 @@ window.FF = window.FF || {};
     const usar = async (l) => {
       if (!l.length) return;
       for (const v of l) await FF.Assets.loadSprite(v.id).catch(() => null);   // quem escolhe já recebe o sprite pronto
+      l.forEach(v => E.Recentes.add('sprites', { sprite: v.id, anim: v.a }));
       if (o.aoEscolherVarios && l.length > 1) o.aoEscolherVarios(l.map(v => [v.a, v.id]));
       else o.aoEscolher(l[0].a, l[0].id);
       m.fechar();

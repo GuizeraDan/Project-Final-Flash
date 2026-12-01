@@ -37,7 +37,15 @@ window.FF = window.FF || {};
       const pend = FF.Edicoes.pendentes().length;
       const imgs = FF.ImagensUsr ? await FF.ImagensUsr.pendentes() : [];
       rol.appendChild(E.el('p', 'es-dica', '<b>' + FF.Edicoes.resumo() + '</b>' + (pend ? ' · ' + pend + ' mudança(s) só neste aparelho' : '') + (imgs.length ? ' · ' + imgs.length + ' imagem(ns) esperando envio' : '')));
-      const itens = this.itens();
+      // 049: busca e filtro por tipo
+      const fl = E.el('div', 'es-barra');
+      const bq = document.createElement('input'); bq.placeholder = '🔍 Buscar nas mudanças…'; bq.value = this.busca || '';
+      bq.oninput = () => { this.busca = bq.value; clearTimeout(this._bt); this._bt = setTimeout(() => this.render().then(() => { const x = this.el.querySelector('input'); if (x) { x.focus(); x.setSelectionRange(x.value.length, x.value.length); } }), 250); };
+      const sf = E.campo('select', 'Tipo', this.tipo || '', (v) => { this.tipo = v; this.render(); }, { lista: [['', 'Todos']].concat(Object.entries(NOMES)) });
+      fl.append(bq, sf);
+      rol.appendChild(fl);
+      const q = (this.busca || '').toLowerCase();
+      const itens = this.itens().filter(([cam, v]) => (!this.tipo || cam[0] === this.tipo) && (!q || (cam.join(' ') + ' ' + ((v && v.nome) || '')).toLowerCase().includes(q)));
       if (!itens.length) rol.appendChild(E.el('p', 'es-vazio', 'Nenhuma mudança ainda. Tudo o que você salvar no Estúdio aparece aqui.'));
       let grupo = null, box = null;
       itens.forEach(([cam, v]) => {
@@ -83,30 +91,95 @@ window.FF = window.FF || {};
       inp.type = 'file'; inp.accept = '.json,application/json';
       inp.onchange = async () => {
         const f = inp.files[0]; if (!f) return;
-        try { await this.aplicar(JSON.parse(await f.text())); } catch (e) { E.aviso('Não deu para importar: ' + e.message, 'erro'); }
+        let proj;
+        try { proj = JSON.parse(await f.text()); } catch (e) { E.aviso('Não deu para ler o arquivo: ' + e.message, 'erro'); return; }
+        try { await this.revisar(proj); } catch (e) { E.aviso('Não deu para importar: ' + e.message, 'erro'); }
       };
       inp.click();
     },
-    async aplicar(proj) {
-      if (!proj || !proj.edicoes) throw new Error('arquivo não é um projeto do Estúdio');
+    // 078/079: valida o pacote INTEIRO antes de gravar qualquer coisa (todas as mídias decodificam, nada faltando)
+    async validar(proj) {
+      if (!proj || !proj.edicoes) throw new Error('o arquivo não é um projeto do Estúdio');
+      const blobs = {}, erros = [];
       for (const [cam, data] of Object.entries(proj.imagens || {})) {
-        const blob = await (await fetch(data)).blob();
-        await FF.ImagensUsr.gravar(cam, blob, false);
+        try {
+          if (typeof data !== 'string' || !/^data:/.test(data)) throw new Error('sem dados');
+          const blob = await (await fetch(data)).blob();
+          if (/\.(png|webp|jpe?g|gif)$/i.test(cam)) { const bm = await createImageBitmap(blob); bm.close && bm.close(); }
+          blobs[cam] = blob;
+        } catch (e) { erros.push(cam.split('/').pop() + ' (' + (e.message || 'inválida') + ')'); }
       }
-      const l = FF.Edicoes.pendentes();
-      let n = 0;
+      // referências a imagens usr que não vêm no pacote nem existem neste aparelho/no site
+      const txt = JSON.stringify(proj.edicoes), refs = new Set((txt.match(/assets\/img\/usr\/[^"]+?\.png/g) || []));
+      const faltam = [];
+      for (const r of refs) if (!blobs[r] && !(await FF.ImagensUsr.ler(r))) faltam.push(r);
+      return { blobs, erros, faltam };
+    },
+    // o que vai acontecer: criado / substituído / igual
+    diferencas(proj) {
+      const atual = FF.Edicoes.dados(), l = [];
       FF.Edicoes.SECOES.forEach(s => {
         const sec = proj.edicoes[s] || {};
-        const add = (c, v) => { l.push({ c, v, t: Date.now() }); n++; };
-        if (s === 'golpes' || s === 'sprites') Object.entries(sec).forEach(([a, m]) => Object.entries(m || {}).forEach(([b, v]) => add([s, a, b], v)));
-        else Object.entries(sec).forEach(([a, v]) => add([s, a], v));
+        const ver = (c, v, a) => l.push({ c, v, acao: a === undefined || a === null ? 'criar' : JSON.stringify(a) === JSON.stringify(v) ? 'igual' : 'substituir' });
+        if (s === 'golpes' || s === 'sprites') Object.entries(sec).forEach(([a, m]) => Object.entries(m || {}).forEach(([b, v]) => ver([s, a, b], v, ((atual[s] || {})[a] || {})[b])));
+        else Object.entries(sec).forEach(([a, v]) => ver([s, a], v, (atual[s] || {})[a]));
       });
-      FF.Edicoes.gravarPendentes(l);
-      FF.Edicoes._cache = null;
-      FF.Edicoes.avisar();
-      FF.Edicoes.enviar();
-      E.aviso('📥 ' + n + ' item(ns) importado(s). Recarregue a página para ver tudo.', 'ok');
-      this.render();
+      return l;
+    },
+    async revisar(proj) {
+      const val = await this.validar(proj);
+      const dif = this.diferencas(proj);
+      const n = (a) => dif.filter(d => d.acao === a).length;
+      const c = E.el('div', 'es-proj-rev');
+      c.appendChild(E.el('p', null, '📦 Projeto de ' + (proj.data ? new Date(proj.data).toLocaleString() : 'data desconhecida') + ': <b>' + n('criar') + '</b> novo(s), <b>' + n('substituir') + '</b> substituído(s), ' + n('igual') + ' igual(is), ' + Object.keys(val.blobs).length + ' mídia(s).'));
+      if (val.erros.length) c.appendChild(E.el('p', 'es-aviso-erro', '⛔ Mídias com defeito (nada será gravado): ' + val.erros.slice(0, 6).join(', ') + (val.erros.length > 6 ? '…' : '')));
+      if (val.faltam.length) c.appendChild(E.el('p', 'es-obs', '⚠ ' + val.faltam.length + ' imagem(ns) usadas pelo projeto não vêm no arquivo nem estão neste aparelho (podem estar no site).'));
+      const ul = E.el('ul', 'es-proj-dif');
+      dif.filter(d => d.acao !== 'igual').slice(0, 200).forEach(d => { const li = E.el('li'); li.textContent = (d.acao === 'criar' ? '＋ ' : '↻ ') + d.c.join(' › ') + (d.v && d.v.nome ? ' — ' + d.v.nome : ''); ul.appendChild(li); });
+      c.appendChild(ul);
+      const bts = E.el('div', 'ess-conf-bts');
+      const m = E.modal('📥 Importar projeto — revisar antes', c, { larga: true });
+      if (!val.erros.length) {
+        bts.append(
+          E.botao('📱 Aplicar só neste aparelho', async () => { m.fechar(); await this.aplicar(proj, val, false); }, 'Grava aqui; nada é publicado até você usar o ☁'),
+          E.botao('☁ Aplicar e publicar', async () => { m.fechar(); await this.aplicar(proj, val, true); }, 'Grava aqui e envia ao GitHub (vale em todos os aparelhos)', 'es-bt-ouro'));
+      }
+      bts.appendChild(E.botao('Cancelar', () => m.fechar()));
+      c.appendChild(bts);
+    },
+    // aplica com volta: se uma gravação falhar no meio, o aparelho volta ao estado de antes (imagens e pendentes)
+    async aplicar(proj, val, publicar) {
+      val = val || await this.validar(proj);
+      if (val.erros.length) throw new Error('mídias com defeito: ' + val.erros.join(', '));
+      const pendAntes = JSON.stringify(FF.Edicoes.pendentes()), imgsAntes = {};
+      const gravadas = [];
+      try {
+        for (const [cam, blob] of Object.entries(val.blobs)) {
+          imgsAntes[cam] = await FF.ImagensUsr.ler(cam);
+          await FF.ImagensUsr.gravar(cam, blob, false);
+          gravadas.push(cam);
+          if (this._falharDepois != null && gravadas.length > this._falharDepois) throw new Error('falha simulada (teste)');
+        }
+        const l = FF.Edicoes.pendentes();
+        let n = 0;
+        this.diferencas(proj).forEach(d => { if (d.acao === 'igual') return; const ch = JSON.stringify(d.c); const k = l.findIndex(x => JSON.stringify(x.c) === ch); if (k >= 0) l.splice(k, 1); l.push({ c: d.c, v: d.v, t: Date.now() }); n++; });
+        FF.Edicoes.gravarPendentes(l);
+        FF.Edicoes._cache = null;
+        FF.Edicoes.avisar();
+        if (publicar) FF.Edicoes.enviar();
+        E.aviso('📥 ' + n + ' item(ns) aplicado(s) ' + (publicar ? 'e enviados ao GitHub' : 'só neste aparelho (publique pelo ☁ quando quiser)') + '. Recarregue a página para ver tudo.', 'ok');
+        this.render();
+        return n;
+      } catch (e) {
+        // volta: imagens como estavam e a fila de pendentes de antes
+        for (const cam of gravadas) {
+          const a = imgsAntes[cam];
+          if (a) await FF.ImagensUsr._op('readwrite', st => st.put(a, cam)); else await FF.ImagensUsr._op('readwrite', st => st.delete(cam));
+        }
+        FF.Edicoes.gravarPendentes(JSON.parse(pendAntes)); FF.Edicoes._cache = null; FF.Edicoes.avisar();
+        E.aviso('❌ A importação falhou (' + e.message + ') e foi desfeita: o aparelho ficou como antes.', 'erro');
+        throw e;
+      }
     },
   };
   E.registrarAba(P);

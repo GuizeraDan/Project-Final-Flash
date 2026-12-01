@@ -419,3 +419,7 @@ a { color: var(--ouro); }
 .es-animar > .es-lado:hover, .es-animar > .es-lado:focus-within { transform: none; }
 .es-animar { position: relative; }
 .es-animar .es-palco-wrap { max-height: 52vh; }
+.es-usos-tab { width: 100%; border-collapse: collapse; font-size: 13px; margin: 8px 0; } .es-usos-tab td, .es-usos-tab th { border-bottom: 1px solid rgba(255,255,255,.08); padding: 3px 6px; text-align: left; }
+.es-sync-camadas { margin: 4px 0 8px 16px; padding: 0; font-size: 12px; }
+/* 050: foco visível no teclado */
+.es-raiz button:focus-visible, .es-modal button:focus-visible, .es-raiz select:focus-visible, .es-raiz input:focus-visible, button:focus-visible { outline: 2px solid #ffd84a; outline-offset: 1px; }

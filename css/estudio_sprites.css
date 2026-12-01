@@ -350,3 +350,6 @@
 .px-status { padding: 3px 10px; font: 12px monospace; background: #0a0812; color: #bfb4e8; }
 @media (max-width: 760px) { .px-lado { width: 180px; } .px-meio { flex-direction: column; } .px-lado { width: auto; max-height: 34vh; border-left: 0; border-top: 1px solid #2e2650; } }
 .px-linha { display: flex; gap: 4px; align-items: center; }
+.ess-prev1 { image-rendering: pixelated; border: 1px solid #2e2650; border-radius: 4px; margin-left: auto; cursor: pointer; height: 46px; width: auto; }
+.ess-q { position: relative; }
+.ess-q-lig { position: absolute; right: 3px; bottom: 16px; width: 8px; height: 8px; border-radius: 50%; box-shadow: 0 0 0 1px #000; }

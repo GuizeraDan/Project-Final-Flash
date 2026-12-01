@@ -305,6 +305,14 @@ FF.Estudio = {
       q('off').hidden = FF.Edicoes.conectado(); q('on').hidden = !FF.Edicoes.conectado();
       const imgs = FF.ImagensUsr ? (await FF.ImagensUsr.pendentes()).length : 0;
       c.querySelector('.es-sync-estado').textContent = FF.Edicoes.resumo() + (imgs ? ' · ' + imgs + ' imagem(ns) esperando envio' : '');
+      // 048: as quatro camadas, para não confundir "salvo aqui" com "publicado"
+      const d = FF.Edicoes.estadoDetalhado(), sujas = (this.abas || []).filter(a => a && (typeof a.sujo === 'function' ? a.sujo() : a.sujo)).length;
+      let cam = c.querySelector('.es-sync-camadas'); if (!cam) { cam = this.el('ul', 'es-sync-camadas'); c.querySelector('.es-sync-estado').after(cam); }
+      cam.innerHTML = '';
+      [['✏ Na tela (não salvo)', sujas ? sujas + ' aba(s) com mudanças sem "Salvar no jogo"' : 'nada'],
+        ['📱 Neste aparelho', d.pendentes + imgs ? d.pendentes + ' mudança(s) + ' + imgs + ' imagem(ns) ainda não publicadas' : 'tudo publicado'],
+        ['☁ Enviando', d.enviando ? 'sim' : d.erro ? '⚠ falhou: ' + d.erro : 'não'],
+        ['✅ Publicado', d.publicadoEm ? 'revisão ' + d.revisaoPublicada + ' confirmada às ' + new Date(d.publicadoEm).toLocaleTimeString() : (d.conectado ? 'nada enviado nesta sessão' : 'desconectado')]].forEach(([k, v]) => { const li = this.el('li'); li.innerHTML = '<b></b> '; li.querySelector('b').textContent = k + ':'; li.appendChild(document.createTextNode(v)); cam.appendChild(li); });
     };
     q('conectar').onclick = async () => {
       q('msg').textContent = 'Verificando…';
@@ -329,6 +337,8 @@ FF.Estudio = {
     b.type = 'button';
     b.innerHTML = txt;
     if (title) b.title = title;
+    // 050: botão só de ícone (✕, ＋, 🗑…) ganha nome acessível (leitor de tela) pela dica
+    if (title && b.textContent.replace(/[\s\p{Extended_Pictographic}\uFE0F\u2190-\u2BFF\uFF0B\u2212+\-×½]/gu, '').length < 2) b.setAttribute('aria-label', title.split(/[(:.]/)[0].trim());
     if (cls) b.className = cls;
     b.onclick = (e) => fn(e, b);
     return b;
@@ -337,19 +347,23 @@ FF.Estudio = {
   modal(titulo, conteudo, opts = {}) {
     const m = document.createElement('div');
     m.className = 'es-modal';
+    m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-label', titulo);
     const cx = document.createElement('div');
     cx.className = 'es-modal-caixa' + (opts.larga ? ' larga' : '');
     const topo = document.createElement('div');
     topo.className = 'es-modal-topo';
     topo.innerHTML = '<b></b>';
     topo.querySelector('b').textContent = titulo;
-    const fechar = () => { m.remove(); opts.aoFechar && opts.aoFechar(); };
+    const antes = document.activeElement;   // 050: o foco volta para onde estava ao fechar
+    const fechar = () => { m.remove(); opts.aoFechar && opts.aoFechar(); if (antes && antes.isConnected && antes.focus) try { antes.focus({ preventScroll: true }); } catch (e) { /* nada */ } };
     m._fechar = fechar;
     topo.appendChild(this.botao('✕', fechar, 'Fechar (Esc)'));
     cx.append(topo, conteudo);
     m.appendChild(cx);
     m.addEventListener('pointerdown', (e) => { if (e.target === m) fechar(); });
     document.body.appendChild(m);
+    // foco dentro da janela (teclado): o primeiro campo, senão o ✕
+    setTimeout(() => { if (m.contains(document.activeElement)) return; const f = cx.querySelector('input:not([type=hidden]), select, textarea') || cx.querySelector('button'); if (f) try { f.focus({ preventScroll: true }); } catch (e) { /* nada */ } }, 0);
     return { el: m, fechar };
   },
   // pergunta com botões próprios (no lugar do confirm do navegador, que só tem OK/Cancelar).
@@ -476,7 +490,9 @@ FF.Estudio = {
   sonsAcervo() { return (window.FF_ACERVO_SONS && FF_ACERVO_SONS.sons) || []; },
   CAT_SOM: { explosao: '💥', golpe: '👊', ki: '⚡', aura: '✨', voz: '🗣', movimento: '💨', musica: '🎵', interface: '🖥', outros: '🔊' },
   // seletor de sons: Z Legends 3 (o jogo), ⭐ favoritos por categoria, acervo por jogo; filtro por categoria e busca
-  escolherSom(atual, aoEscolher, vozes) {
+  escolherSom(atual, aoEscolher0, vozes) {
+    // 045: guarda os sons usados por último (🕘 Recentes no seletor de sons e na aba Favoritos)
+    const aoEscolher = (v) => { (Array.isArray(v) ? v : [v]).forEach(id => this.Recentes && this.Recentes.add('sons', id)); aoEscolher0(v); };
     const FS = FF.FavSons;
     const SU = FF.SonsUsr;
     const NOMES = Object.assign({ zl3: 'Z Legends 3 (do jogo)', usr: '📥 Meus sons (importados)' }, (window.FF_ACERVO_SONS && FF_ACERVO_SONS.fontes) || {});
@@ -566,6 +582,7 @@ FF.Estudio = {
       lado.innerHTML = ''; fontesBt.length = 0;
       lado.appendChild(this.el('div', 'es-sub', 'Mostrar'));
       bt('tudo', '★ Todos os sons', todos.length);
+      { const nr = this.Recentes ? this.Recentes.lista('sons').length : 0; if (nr) bt('recentes', '🕘 Usados por último', nr); }
       bt('usr', NOMES.usr, todos.filter(x => x.fonte === 'usr').length);
       lado.appendChild(favBox); montarFav();
       lado.appendChild(this.el('div', 'es-sub', 'Jogos'));
@@ -590,6 +607,7 @@ FF.Estudio = {
       const lix = fonte === 'lixeira';
       if (lix) l = todosTudo.filter(x => SU && SU.apagado(x.id));
       else if (f || fonte === 'tudo') l = todos;
+      else if (fonte === 'recentes') l = (this.Recentes ? this.Recentes.lista('sons') : []).map(id => porId[id]).filter(Boolean);
       else if (/^pasta:/.test(fonte)) l = FS.itensPasta(fonte.slice(6), true).map(v => porId[v.sprite] || { id: v.sprite, nome: v.sprite, fonte: '?' }).filter(x => !(SU && SU.apagado(x.id)));
       else if (/^fav(:|$)/.test(fonte)) l = FS.lista(fonte.slice(4) || null).map(v => porId[v.sprite] || { id: v.sprite, nome: v.sprite, fonte: '?' }).filter(x => !(SU && SU.apagado(x.id)));
       else l = todos.filter(x => x.fonte === fonte);

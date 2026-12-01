@@ -65,7 +65,11 @@ FF.ImagensUsr = {
         fr.readAsDataURL(p.blob);
       });
       await FF.Edicoes.gravarArquivo(p.caminho, b64, 'Estúdio: imagem ' + p.caminho.split('/').pop());
-      await this._op('readwrite', st => st.put(Object.assign({}, p, { enviada: true, caminho: undefined }), p.caminho));
+      // 080: relê a revisão atual antes de confirmar. Se uma V2 foi gravada enquanto a V1 subia, a V2 fica pendente
+      // (antes a confirmação regravava a V1 como enviada por cima da V2)
+      const atual = await this.ler(p.caminho);
+      if (atual && atual.t === p.t) await this._op('readwrite', st => st.put({ blob: atual.blob, enviada: true, t: atual.t }, p.caminho));
+      else this.reenviar = true;
     }
   },
 };

@@ -150,8 +150,9 @@
     ui.btApagar = E.botao('🗑 Apagar', () => apagarAnim(st.nome), 'Apaga esta animação do jogo (dá para trazer de volta em "Apagadas", no fim da lista)', 'es-bt-perigo');
     ui.btBaixar = E.botao('⬇ Baixar', () => FF.EstudioIO.baixar(ctxIO()), 'Baixa esta animação (folha PNG, ZIP de quadros, GIF ou PNG animado) para editar em outro programa', 'ess-baixar');
     ui.btTrazer = E.botao('⬆ Trazer de volta', () => FF.EstudioIO.trazer(ctxIO()), 'Traz a animação editada fora: substitui os quadros desta ou vira uma animação nova', 'ess-trazer');
+    ui.btUsos = E.botao('🔎 Onde é usado', () => st.nome && FF.EstudioUsos.abrir(st.id, st.nome), 'Personagens, golpes, habilidades e cenas que usam esta animação (com trilha e clipe); dá para ir até lá ou trocar por outra');
     ui.btPixel = E.botao('🖌 Pixels', () => FF.EstudioPixel.abrir(ctxIO(), st.i), 'Editor de pixels: retocar, desenhar e animar quadro a quadro aqui mesmo (lápis, balde, seleção, paleta do sprite, papel vegetal, prévia 1×)', 'ess-pixel');
-    barra.append(ui.titulo, el('span', 'ess-esp'), ui.btPixel, ui.btBaixar, ui.btTrazer, ui.btSalvar, ui.btComo, ui.btOrig, ui.btApagar);
+    barra.append(ui.titulo, el('span', 'ess-esp'), ui.btUsos, ui.btPixel, ui.btBaixar, ui.btTrazer, ui.btSalvar, ui.btComo, ui.btOrig, ui.btApagar);
 
     const opcoes = el('div', 'es-barra ess-opcoes');
     const selFundo = E.campo('select', 'Fundo', st.fundo, (v) => { st.fundo = v; }, { lista: FUNDOS });
@@ -196,12 +197,17 @@
     ui.btRep = E.botao('🔁', () => { st.repetir = !st.repetir; renderCtr(); }, 'Repetir ao chegar no fim (na prévia)');
     ui.btEsp = E.botao('⇋', () => { st.espelho = !st.espelho; renderCtr(); }, 'Espelhar (virado para a esquerda)');
     ui.tempo = el('span', 'ess-tempo');
-    ctr.append(ui.btIni, ui.btAnt, ui.btPlay, ui.btProx, ui.btFim, el('span', 'sep'), vel, ui.btRep, ui.btEsp, ui.tempo);
+    // 041: prévia pequena em 1× (ou na escala do jogo), sempre à vista enquanto o palco está ampliado; segue a reprodução
+    ui.prev1 = document.createElement('canvas'); ui.prev1.className = 'ess-prev1'; ui.prev1.width = 120; ui.prev1.height = 90;
+    ui.prev1.title = 'Prévia em 1× (clique: alterna 1× / escala do jogo 2,5× / fundo do cenário)';
+    st.prev1 = E.rascunho.ler('sprites_prev1') || 0;
+    ui.prev1.onclick = () => { st.prev1 = (st.prev1 + 1) % 3; E.rascunho.gravar('sprites_prev1', st.prev1); desenharPrev1(); };
+    ctr.append(ui.btIni, ui.btAnt, ui.btPlay, ui.btProx, ui.btFim, el('span', 'sep'), vel, ui.btRep, ui.btEsp, ui.tempo, ui.prev1);
 
     const tiraBarra = el('div', 'es-barra ess-tira-barra');
     tiraBarra.append(
       E.botao('🗑 Apagar', () => apagar(), 'Apagar os quadros escolhidos (Delete)', 'es-bt-perigo'),
-      E.botao('⧉ Duplicar', () => duplicar(), 'Duplicar os quadros escolhidos (Ctrl+D)'),
+      E.botao('⧉ Repetir', () => duplicar(), 'Repete os quadros escolhidos (mesmo desenho, não copia pixels — para alongar uma pose; Ctrl+D). Para um desenho novo e independente use 🖌 Pixels → Duplicar'),
       E.botao('◀ Mover', () => mover(-1), 'Mover os escolhidos para a esquerda'),
       E.botao('Mover ▶', () => mover(1), 'Mover os escolhidos para a direita'),
       E.botao('⇄ Inverter', () => inverter(), 'Inverte a ordem dos escolhidos (ou de todos, se só um estiver escolhido)'),
@@ -615,6 +621,8 @@
     ui.tira.innerHTML = '';
     if (!fr.length) { ui.tira.appendChild(el('div', 'es-vazio', 'Animação sem quadros — use “＋ Inserir quadros…”.')); return; }
     const [mw, mh] = maiores(fr);
+    const repet = new Map(), corDe = new Map();
+    fr.forEach(f => { const ch = f.slice(0, 5).join(','); repet.set(ch, (repet.get(ch) || 0) + 1); });
     fr.forEach((f, k) => {
       const c = el('div', 'ess-q' + (st.sel.has(k) ? ' sel' : '') + (k === st.i ? ' atual' : ''));
       c.dataset.k = k;
@@ -624,6 +632,10 @@
       r.textContent = (k + 1) + ((f[7] || 1) !== 1 ? ' ×' + f[7] : '');
       c.append(cv, r);
       if (f[8] && f[8][0]) c.appendChild(el('span', 'ess-q-alvo', '🎯'));
+      // 040: quadros que mostram o mesmo desenho (mesmo pedaço do atlas) ganham a mesma bolinha; tempo real no título
+      const ch = f.slice(0, 5).join(',');
+      if (repet.get(ch) > 1) { if (!corDe.has(ch)) corDe.set(ch, 'hsl(' + ((corDe.size * 67) % 360) + ',80%,60%)'); const m = el('i', 'ess-q-lig'); m.style.background = corDe.get(ch); c.appendChild(m); }
+      c.title = 'Quadro ' + (k + 1) + ' · ' + (f[7] || 1) + ' tempo(s) = ' + Math.round((f[7] || 1) / (st.anim.fps || 10) * 1000) + ' ms' + (repet.get(ch) > 1 ? ' · mesmo desenho de outros ' + (repet.get(ch) - 1) + ' quadro(s) (bolinha da mesma cor): repetir não ocupa espaço novo' : '');
       if (st.anim.loop && (st.anim.repeatTo || 0) === k && k > 0) { const t = el('span', 'ess-q-rep', '↩'); t.title = 'Repete a partir daqui'; c.appendChild(t); }
       ui.tira.appendChild(c);
     });
@@ -1406,8 +1418,22 @@
     } else { ctx.fillStyle = '#07040e'; ctx.fillRect(0, 0, W, H); }
   }
 
+  function desenharPrev1() {
+    const cv = ui.prev1; if (!cv || !st.set) return;
+    const fr = frames(), f = fr[st.i], x = cv.getContext('2d');
+    x.setTransform(1, 0, 0, 1, 0, 0); x.imageSmoothingEnabled = false;
+    x.fillStyle = st.prev1 === 2 ? '#6aa356' : '#1a1430'; x.fillRect(0, 0, cv.width, cv.height);
+    if (st.prev1 === 2) { x.fillStyle = '#9fd0f0'; x.fillRect(0, 0, cv.width, cv.height * 0.55); }
+    if (!f) return;
+    const esc = st.prev1 === 0 ? 1 : 2.5, flip = sinal() < 0;
+    const [mw, mh] = maiores(fr);
+    const k = Math.min(esc, (cv.height - 8) / Math.max(1, mh), (cv.width - 8) / Math.max(1, mw));
+    FF.drawFrame(x, st.set, f, cv.width / 2, cv.height - 6, k, flip);
+    x.fillStyle = '#fff'; x.font = '9px sans-serif'; x.fillText(k < esc - 0.01 ? (Math.round(k * 10) / 10) + '× (cabe)' : (st.prev1 === 0 ? '1×' : '2,5× jogo'), 3, 10);
+  }
   function desenharPalco() {
     if (!ui.cv || !ui.W) return;
+    desenharPrev1();
     const ctx = ui.cv.getContext('2d');
     ctx.setTransform(ui.dpr, 0, 0, ui.dpr, 0, 0);
     ctx.imageSmoothingEnabled = false;

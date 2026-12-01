@@ -71,7 +71,8 @@ automaticamente para a linha do tempo. Salvar substitui o golpe no jogo todo; **
 
 **Sprites novos:** mande as imagens (PNG soltos, sprite sheet, ZIP…) na conversa com o Claude. Ele separa as
 animações, tira o fundo, alinha, cria o sprite, o personagem e os golpes (receita em `tools/receitas/<id>.json`,
-montada por `tools/importar_sprites.py`). Esta aba é para **ajustar** o que já está no jogo — não tem importar nem exportar.
+montada por `tools/importar_sprites.py`). Esta aba é para **ajustar** o que já está no jogo: não importa sprites novos,
+mas baixa e traz de volta animações (veja "Ida e volta" abaixo) e tem um editor de pixels (🖌 Pixels).
 
 Escolha o sprite e a animação. 📥 = sprite importado pelo Estúdio antigo.
 
@@ -86,6 +87,68 @@ origem e disparo acompanham — as imagens novas vão para um atlas extra, `spri
 Observação: abrindo pelo arquivo (`file://`) o navegador não deixa ler os pixels dos sprites do jogo para
 redimensionar — use o site do GitHub Pages.
 
+### 🖌 Editor de pixels
+
+Botão **🖌 Pixels** na barra da aba Sprites. Abre a animação em células do mesmo tamanho, com a origem (pés)
+sempre no mesmo ponto.
+
+- **Ferramentas:** ✏ lápis 1 px (B), ⌫ borracha (E), 💧 conta-gotas (I, ou Alt+clique), 🪣 balde (G),
+  ╱ linha (L), ⬚ seleção (M: arraste para marcar, arraste dentro para mover, Del apaga), ✥ origem (O),
+  🎯 ponto de disparo (P), ⇋ pintar espelhado (X). Traços rápidos não deixam buracos.
+- **Navegação:** roda do mouse = zoom inteiro no cursor; espaço ou botão do meio/direito + arrastar = mover; 0 = caber;
+  `,` e `.` trocam de quadro; setas movem a seleção (ou o quadro) 1 px, com Shift 8 px.
+- **Cor:** cor atual, recentes e as cores do sprite (por frequência). **🔁 Trocar uma cor** troca na seleção, no quadro
+  ou na animação inteira.
+- **Alcance:** um desenho pode aparecer em vários quadros (bolinha da mesma cor na tira). "O desenho" pinta todas as
+  exposições; "Só este quadro" separa. Outras animações que usam o mesmo desenho não mudam (a edição grava uma
+  imagem nova).
+- **Quadros:** ＋ Vazio (quadro transparente — pausa/sumir), ⧉ Duplicar (desenho novo), ↻ Repetir (o mesmo desenho
+  de novo, sem ocupar espaço), ◀ ▶ mover, ⏱ duração (de um ou dos marcados com Shift+clique), fps e loop.
+- **Ver:** grade, papel vegetal (anterior em vermelho, seguinte em azul, com opacidade), fundo, **prévia em 1× /
+  2× / escala do jogo** tocando com a duração real de cada quadro (🔁 Só os marcados repete um trecho).
+- **Transformar:** espelhar, virar, girar 90°, ×2 e ½ (vizinho mais próximo) em volta da origem; o ponto de
+  disparo vai junto. Com Shift: todos os quadros.
+- **Desfazer:** Ctrl+Z / Ctrl+Y; cada traço é um passo; mudar origem ou ponto desfaz junto com os pixels.
+- **Gravar:** ✔ Aplicar (troca os quadros; salve na aba), 💾 Aplicar e salvar no jogo (Ctrl+S) ou ＋ Variante
+  (animação nova, a original fica igual). Desenhos iguais viram uma imagem só no atlas.
+- Como no Redimensionar, por `file://` o navegador não deixa ler os pixels: use o site.
+
+### ⬇ Baixar / ⬆ Trazer de volta (ida e volta com outro programa)
+
+| Formato | Para quê | Guarda duração | Guarda origem e disparo |
+|---|---|---|---|
+| Folha PNG | editar no Aseprite/Photoshop/Piskel | ✅ (bloco tEXt "FinalFlash") | ✅ |
+| ZIP de quadros | um PNG por quadro + `anim.json` | ✅ | ✅ |
+| PNG animado (APNG) | ver e também trazer de volta | ✅ | ✅ (tEXt) |
+| GIF | só para ver (perde cores) | aproximada | ❌ |
+
+As células têm todas o mesmo tamanho, com os pés no mesmo ponto: edite sem mudar o tamanho da folha. Se o programa
+apagar o bloco de dados, o Estúdio usa o tamanho e a origem da animação aberta. Um quadro totalmente transparente
+no fim é mantido quando os dados dizem quantos quadros a animação tem. Testado de verdade em
+`tools/testes/estudio_baixar.js` (folha, ZIP e APNG: mesmos quadros, mesma origem, mesmos pixels) e
+`tools/testes/estudio_pixel.js` (pintar, quadro transparente com outra duração, aplicar, salvar e reabrir).
+
+### 🔎 Onde é usado
+
+Lista personagens (poses das formas), golpes, habilidades e cenas que usam a animação, com trilha e clipe. Procura
+pelo campo (sprite + animação), então dois sprites com uma animação de mesmo nome não se confundem. **➜ Ir** abre a
+referência; **🔁 Trocar as marcadas** troca por outra animação (grava como edição).
+
+## Linha do tempo (aba Golpes)
+
+- **◂◆ / ◆▸** pulam para o contato anterior/seguinte (Shift: qualquer começo de clipe); **⤢▣** dá zoom na seleção.
+- **🏷 Fase:** dá nome a um trecho (Preparação, Guarda abre, Contato, Hitstop, Recuperação). Clique na faixa da
+  fase para repetir só ela; duplo clique renomeia, ajusta ao trecho marcado ou apaga.
+- **⚖ Regras:** simula o golpe inteiro e mostra embaixo o que o motor fez: anel de guarda/crítico, contato (◆),
+  escudo (🛡) e quebra (💥), e a diferença entre a chegada prevista e a real dos projéteis. Clicar num evento
+  seleciona o clipe que o causou.
+- **🧲 Ímã:** ao arrastar, a etiqueta diz no que encaixou (contato, início/fim de um clipe, quadro, cursor).
+- **Vários clipes** (Shift+clique ou caixa): andam juntos; Ctrl+D duplica o trecho com os mesmos intervalos; Ctrl+C/V
+  cola no cursor; um Ctrl+Z desfaz tudo.
+- **⛶ Animar** esconde as laterais (aparecem passando o mouse na borda). **🏞 🎥 ✺ 🔊** desligam cenário, câmera,
+  efeitos e som só na visualização.
+- Propriedades: **📋 Ficha do golpe** (custo, contatos, janelas, iniciativa, escudos, Impulso 0–3) e **🩺 Diagnóstico**.
+
 ## Personagens
 
 Atributos, formas (sprite, multiplicadores, animações básicas, **pose de vitória** (passos com animação, duração e
@@ -98,7 +161,10 @@ cria um personagem a partir de qualquer sprite (inclusive importado): ele aparec
 Botão **☁** no topo (verde = sincronizado, laranja = só neste aparelho, vermelho = erro). Cole a chave
 do GitHub uma vez por aparelho (a mesma de antes). Tudo vai para `data/edicoes.js` e as imagens
 importadas (sprites novos e atlas extras) para `assets/img/usr/`. Sem chave/internet, fica guardado no aparelho e é enviado depois.
-A aba **Projeto** exporta/importa tudo (inclusive imagens) num único JSON.
+A aba **Projeto** exporta/importa tudo (inclusive imagens e sons) num único JSON. Ao importar, o Estúdio confere
+o pacote inteiro antes de gravar (mídia com defeito = nada é gravado), mostra o que será criado ou substituído e deixa
+aplicar só no aparelho ou aplicar e publicar. Se algo falhar no meio, o aparelho volta ao estado de antes.
+O painel ☁ mostra as quatro camadas: na tela (não salvo), neste aparelho, enviando e publicado (revisão confirmada).
 
 ## Pendente / limitações conhecidas
 
@@ -106,6 +172,6 @@ A aba **Projeto** exporta/importa tudo (inclusive imagens) num único JSON.
   golpe em outro lado da tela de forma especial (usa o mesmo motor).
 - No celular: arrastar quadros na tira do Sprites não reordena (use ◀ Mover ▶); o palco fica pequeno.
 - Personagens: IA por forma e `reverter` só em JSON; prévia sem sons.
-- Renomear uma animação não atualiza golpes que usam o nome antigo.
+- Renomear uma animação não atualiza golpes sozinho: use 🔎 Onde é usado → Trocar.
 - Sprites: cada redimensionar cria um atlas extra (nos importados, 🧹 Juntar imagens junta tudo).
 - Batalhas/estágios (posições, escala, ajustes de vida) ainda não têm aba.

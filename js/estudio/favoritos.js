@@ -73,6 +73,9 @@ window.FF = window.FF || {};
     sprites(corpo) {
       const F = FF.Favoritos;
       const cartoes = (g, l) => l.forEach(v => this.cartaoSprite(g, F, v));
+      // 045: 🕘 recentes primeiro (o que o autor quer reencontrar), depois pastas e categorias
+      const rec = E.Recentes ? E.Recentes.lista('sprites') : [];
+      if (rec.length) cartoes(this.secao(corpo, '🕘', 'Usados por último', rec.length), rec);
       this.pastas(corpo, F, (l) => { const g = E.el('div', 'es-grade es-favs-grade'); corpo.appendChild(g); cartoes(g, l); });
       if (!F.lista().length) { corpo.appendChild(E.el('p', 'es-vazio', 'Nenhum sprite favoritado ainda.')); return; }
       F.TIPOS.forEach(([t, ic]) => {
@@ -91,12 +94,15 @@ window.FF = window.FF || {};
           const sb = E.el('small', 'es-cartao-fonte'); sb.textContent = FF.Assets.nomeSprite ? FF.Assets.nomeSprite(v.sprite) : v.sprite;
           k.title = v.sprite + (v.anim ? ' · ' + v.anim : '') + ' — clique para abrir na aba Sprites';
           k.append(cv, sp, sb, F.botao(v.sprite, v.anim, () => this.render()));
-          FF.Assets.loadSprite(v.sprite).then(s => {
+          // 045: a capa só carrega quando o cartão entra na área visível (antes cada pasta fechada baixava todos os atlas)
+          const carregar = () => FF.Assets.loadSprite(v.sprite).then(s => {
             if (!s) return;
             const a = v.anim && s.has(v.anim) ? v.anim : Object.keys(s.def.anims)[0];
             E.miniatura(cv, s, a, Math.floor(s.anim(a).frames.length / 2));
             if (FF.EstudioProps && FF.EstudioProps.animarNoMouse) FF.EstudioProps.animarNoMouse(k, cv, s, a);
           }).catch(() => {});
+          if (!this._obs) this._obs = new IntersectionObserver((ents) => ents.forEach(en => { if (en.isIntersecting) { this._obs.unobserve(en.target); en.target._carregar && en.target._carregar(); } }), { rootMargin: '200px' });
+          k._carregar = carregar; this._obs.observe(k);
           k.onclick = async () => { await E.abrir('sprites'); if (E.Sprites) E.Sprites.abrirSprite(v.sprite, v.anim, true); };
           g.appendChild(k);
         }

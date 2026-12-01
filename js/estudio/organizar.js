@@ -152,7 +152,9 @@
     busca.oninput = () => { st.busca = busca.value; st.limite = LIMITE; renderGrade(); };
     const btTodos = E.botao('Marcar todos', () => { lista.slice(0, st.limite).forEach(id => marcados.add(id)); pintar(); }, 'Marca todos os cartões que estão aparecendo');
     const btLimpar = E.botao('Limpar', () => { marcados.clear(); pintar(); }, 'Desmarcar todos');
-    filtros.append(selCat, selTipo, chkSem, busca, btTodos, btLimpar);
+    let ultimoMov = null;
+    const btDesfMov = E.botao('↶ Desfazer movimentação', () => desfazerMov(), 'Devolve os sprites da última movimentação, cada um para a pasta de onde veio'); btDesfMov.hidden = true;
+    filtros.append(selCat, selTipo, chkSem, busca, btTodos, btLimpar, btDesfMov);
     const barraDentro = E.el('div', 'es-org-filtros es-org-dentro');
     const info = E.el('div', 'es-org-info');
     const grade = E.el('div', 'es-org-grade');
@@ -266,6 +268,15 @@
     }
 
     // ---- mover
+    function desfazerMov() {
+      if (!ultimoMov) return;
+      const porPasta = new Map();
+      ultimoMov.origem.forEach(([id, p]) => { const k = p || ''; if (!porPasta.has(k)) porPasta.set(k, []); porPasta.get(k).push(id); });
+      porPasta.forEach((ids, p) => F.moverSprites(ids, p || null));
+      E.aviso('↶ ' + ultimoMov.origem.length + ' sprite(s) de volta ao lugar de antes.', 'ok');
+      ultimoMov = null; btDesfMov.hidden = true;
+      setTimeout(tudo, 0);
+    }
     function garantirPasta(nome) {
       const partes = nome.split('/');
       for (let i = 1; i <= partes.length; i++) { const n = partes.slice(0, i).join('/'); if (!F.pastas()[n]) F.criarPasta(n); }
@@ -274,9 +285,14 @@
       ids = ids.filter(Boolean);
       if (!ids.length || !nome) return;
       garantirPasta(nome);
+      // 044: guarda de onde cada um veio (pastas diferentes) para o ↶ Desfazer devolver cada um ao seu lugar
+      const origem = ids.map(id => [id, (FF.Assets.infoSprite(id) || {}).pasta || null]);
+      const deOnde = new Set(origem.map(o => o[1] || '(sem pasta)'));
       F.moverSprites(ids, nome);
       ids.forEach(id => marcados.delete(id));
-      E.aviso('📁 ' + ids.length + (ids.length === 1 ? ' sprite movido' : ' sprites movidos') + ' para "' + nome.replace(/\//g, ' › ') + '".', 'ok');
+      ultimoMov = { origem, nome };
+      E.aviso('📁 ' + ids.length + (ids.length === 1 ? ' sprite movido' : ' sprites movidos') + ' de ' + deOnde.size + ' lugar(es) para "' + nome.replace(/\//g, ' › ') + '". ↶ Desfazer no botão "Desfazer movimentação".', 'ok');
+      if (btDesfMov) { btDesfMov.hidden = false; btDesfMov.textContent = '↶ Desfazer movimentação (' + ids.length + ')'; }
       setTimeout(() => { if (st.sugestoes) st.sugestoes = calcularSugestoes(); tudo(); }, 0);
     }
 
