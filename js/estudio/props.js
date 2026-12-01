@@ -147,6 +147,7 @@ FF.EstudioProps = {
         p.appendChild(chk(c, 'flip', 'Espelhar'));
         p.appendChild(sel(c, 'camada', 'Camada', [['', 'normal'], ['frente', 'na frente dos outros lutadores'], ['atras', 'atrás dos outros lutadores']], 'Quem fica por cima quando os lutadores se cruzam', ''));
         box.appendChild(p);
+        box.appendChild(this.grupoContorno(c, host));
         if (quem !== 'alvo') {
           const fim = E.grupo('No fim do clipe', true);
           fim.appendChild(chk(c, 'voltarNormal', 'Voltar ao normal no fim', 'Quando o clipe acaba, o lutador volta para a pose parada'));
@@ -286,7 +287,7 @@ FF.EstudioProps = {
         g.appendChild(sel(c, 'ordem', 'Ordem', [['', 'Normal'], ['cima', '⬆ Por cima dos outros efeitos'], ['baixo', '⬇ Por baixo dos outros efeitos']], 'Quem fica por cima entre efeitos, camadas e projéteis da mesma camada', ''));
         g.appendChild(num(c, 'fps', 'fps', 'Vazio = o do efeito'));
         g.appendChild(num(c, 'd', 'Repetir por (s)', 'Vazio = toca uma vez', { min: 0, passo: 0.05 }));
-        box.appendChild(this.rodaCores(c, host));
+        box.appendChild(this.rodaCores(c, host)); box.appendChild(this.grupoContorno(c, host));
         break;
       }
       case 'raio': {
@@ -310,7 +311,7 @@ FF.EstudioProps = {
         g.appendChild(num(c, 'dy', 'Saída Y (px)'));
         g.appendChild(camadaLut(c));
         g.appendChild(sel(c, 'ordem', 'Ordem', [['', 'Normal'], ['cima', '⬆ Por cima dos outros efeitos'], ['baixo', '⬇ Por baixo dos outros efeitos']], 'Quem fica por cima entre efeitos, camadas e projéteis da mesma camada', ''));
-        box.appendChild(this.rodaCores(c, host));
+        box.appendChild(this.rodaCores(c, host)); box.appendChild(this.grupoContorno(c, host));
         break;
       }
       case 'projetil': {
@@ -323,7 +324,7 @@ FF.EstudioProps = {
         g.appendChild(num(c, 'escala', 'Tamanho (×)', null, { passo: 0.05 }));
         g.appendChild(num(c, 'rot', 'Giro do desenho (°)', 'Gira só a imagem (no palco: alça azul)'));
         g.appendChild(E.el('p', 'es-dica', 'No palco, com o projétil voando: alça branca = mover o desenho, amarela = tamanho, azul = giro (igual aos efeitos). Roda do mouse = tamanho.'));
-        box.appendChild(this.rodaCores(c, host));
+        box.appendChild(this.rodaCores(c, host)); box.appendChild(this.grupoContorno(c, host));
         g.appendChild(E.campo('check', 'Rastro', c.rastro !== false, (v) => { if (v) delete c.rastro; else c.rastro = false; host.mudou('Rastro'); }));
         g.appendChild(E.campo('check', 'Cresce ao sair', c.crescer !== false, (v) => { if (v) delete c.crescer; else c.crescer = false; host.mudou('Crescer'); }));
         g.appendChild(chk(c, 'atravessar', 'Atravessa o alvo'));
@@ -384,7 +385,7 @@ FF.EstudioProps = {
         k.appendChild(E.campo('check', 'Arrastar grava chave', host.autoChave, (v) => { host.autoChave = v; }));
         k.appendChild(E.campo('json', 'Chaves', c.chaves, set(c, 'chaves', 'Chaves'), { linhas: 4 }));
         box.appendChild(k);
-        box.appendChild(this.rodaCores(c, host));
+        box.appendChild(this.rodaCores(c, host)); box.appendChild(this.grupoContorno(c, host));
         break;
       }
       case 'som': g.appendChild(E.campo('som', 'Som', c.som, set(c, 'som', 'Som'), { dica: 'Vários separados por vírgula = sorteia um' }));
@@ -717,10 +718,61 @@ FF.EstudioProps = {
     g.appendChild(faixa('corForca', 'Intensidade da cor', 0, 3, 0.05, 1, 'Brilho: quanto da cor cobre o miolo branco (3 = tudo na cor). Tingir: força da cor.', v => (+v).toFixed(2).replace('.', ',')));
     g.appendChild(faixa('corLuz', 'Claro / escuro', 5, 95, 1, 50, 'Abaixo de 50 escurece (laranja escuro = marrom), acima clareia (pastel)', v => v < 50 ? 'escuro ' + v : v > 50 ? 'claro ' + v : 'normal'));
     g.appendChild(faixa('corSat', 'Saturação', 0, 100, 1, 100, '100 = cor viva; menos = mais acinzentada (bom para fumaça e terra)', v => v + '%'));
+    g.appendChild(faixa('corDetalhe', 'Detalhes internos', 0, 1, 0.05, 0, 'Devolve o claro/escuro do desenho original por cima da cor nova (os traços e manchas de dentro do efeito voltam). 0 = cor lisa, 1 = todos os detalhes.', v => Math.round(v * 100) + '%'));
     g.appendChild(faixa('corSolido', 'Mais sólido', 1, 6, 0.25, 1, 'Deixa a parte meio transparente do efeito mais opaca (fumaça e explosões mais cheias). Para deixar mais transparente use "Opacidade".', v => (+v).toFixed(2).replace('.', ',') + '×'));
     g.appendChild(E.campo('numero', 'Ajuste fino (°)', c.cor, (v, j) => { if (v === undefined || isNaN(v)) delete c.cor; else { if (c.cor == null && !c.corModo) c.corModo = 'brilho'; c.cor = ((Math.round(v) % 360) + 360) % 360; } desenhar(); host.mudou('Cor', j); }, { passo: 1, min: 0, max: 359, dica: '0 vermelho · 54 amarelo · 110 verde · 180 ciano · 218 azul · 265 roxo · 320 rosa' }));
-    g.appendChild(E.botao('↺ Cor original', () => { ['cor', 'corForca', 'corModo', 'corLuz', 'corSat', 'corSolido'].forEach(k => delete c[k]); desenhar(); fx.forEach(f => f()); host.mudou('Cor'); }, 'Tira a cor e volta às cores do sprite'));
+    g.appendChild(E.botao('↺ Cor original', () => { ['cor', 'corForca', 'corModo', 'corLuz', 'corSat', 'corSolido', 'corDetalhe'].forEach(k => delete c[k]); desenhar(); fx.forEach(f => f()); host.mudou('Cor'); }, 'Tira a cor e volta às cores do sprite'));
     desenhar();
+    return g;
+  },
+
+  // ---------- 🖊 contorno (FF.Pintura.contorno): efeito, projétil, camada, raio e animação de lutador ----------
+  grupoContorno(c, host) {
+    const E = FF.Estudio;
+    const g = E.grupo('🖊 Contorno', !!c.contorno);
+    const CAMPOS = ['contorno', 'contornoCor', 'contornoLuz', 'contornoSat', 'contornoEsp', 'contornoAlpha', 'contornoPulsar'];
+    const corpo = E.el('div', 'es-contorno-corpo');
+    const fx = [];
+    const mostrar = () => { corpo.style.display = c.contorno ? '' : 'none'; };
+    g.appendChild(E.campo('select', 'Estilo', c.contorno || '', (v) => {
+      if (v) { c.contorno = v; if (v === 'duplo' && c.contornoCor == null) { c.contornoCor = 54; c.contornoLuz = 55; } } else CAMPOS.forEach(k => delete c[k]);
+      mostrar(); fx.forEach(f => f()); host.mudou('Contorno');
+    }, { lista: [['', 'Sem contorno'], ['solido', '▭ Sólido — borda dura (pixel art)'], ['brilho', '✨ Brilho — borda borrada (energia, aura)'], ['duplo', '◎ Duplo — traço fino escuro + brilho colorido']],
+      dica: 'Contorno em volta do desenho, por baixo dele. ' + (c.tipo === 'anim' ? 'No lutador, vale até a próxima animação dele.' : 'Funciona junto com a 🎨 Cor.') }));
+    // cores com o nome escrito
+    const nomeAtual = E.el('div', 'es-roda-info');
+    const lerNome = () => {
+      const luz = c.contornoLuz != null ? c.contornoLuz : (c.contornoCor == null ? 0 : 50);
+      nomeAtual.textContent = 'Cor do contorno: ' + (luz <= 8 ? 'Preto' : luz >= 95 ? 'Branco' : this.nomeCor(c.contornoCor || 0) + ' (' + Math.round(c.contornoCor || 0) + '°)');
+    };
+    fx.push(lerNome);
+    const bts = E.el('div', 'es-cores-nomes');
+    const botaoCor = (nome, h, luz, sat, fundo) => {
+      const b = E.botao(nome, () => { c.contornoCor = h; c.contornoLuz = luz; if (sat === 100) delete c.contornoSat; else c.contornoSat = sat; if (!c.contorno) c.contorno = 'solido'; mostrar(); fx.forEach(f => f()); host.mudou('Cor do contorno'); }, 'Contorno ' + nome.toLowerCase());
+      const am = document.createElement('span'); am.className = 'es-cor-amostra'; am.style.background = fundo || 'hsl(' + h + ',' + sat + '%,' + luz + '%)';
+      b.prepend(am); bts.appendChild(b);
+    };
+    botaoCor('Preto', 0, 0, 0, '#000'); botaoCor('Branco', 0, 100, 0, '#fff');
+    this.PRINCIPAIS.forEach(([h, nome]) => botaoCor(nome, h, 55, 100));
+    corpo.append(nomeAtual, bts);
+    const faixa = (campo, rotulo, min, max, passo, padrao, dica, fmt) => {
+      const row = E.el('label', 'es-campo es-cor-faixa'); row.title = dica;
+      const nome = E.el('span', null, rotulo), inp = document.createElement('input'), val = E.el('small', 'es-cor-val');
+      inp.type = 'range'; inp.min = min; inp.max = max; inp.step = passo;
+      const pad = () => typeof padrao === 'function' ? padrao() : padrao;
+      const ler = () => { const v = c[campo] != null ? c[campo] : pad(); inp.value = v; val.textContent = fmt ? fmt(v) : v; };
+      inp.addEventListener('input', () => { const v = +inp.value; c[campo] = v; val.textContent = fmt ? fmt(v) : v; lerNome(); host.mudou(rotulo, true); });
+      const zera = E.botao('↺', (ev) => { ev.preventDefault(); delete c[campo]; ler(); lerNome(); host.mudou(rotulo); }, 'Voltar ao padrão');
+      row.append(nome, inp, val, zera); ler(); fx.push(ler);
+      return row;
+    };
+    corpo.appendChild(faixa('contornoEsp', 'Espessura', 1, 8, 1, 2, 'Em pixels do desenho (cresce junto com o tamanho do efeito/lutador)', v => v + ' px'));
+    corpo.appendChild(faixa('contornoLuz', 'Claro / escuro', 0, 100, 1, () => c.contornoCor == null ? 0 : 50, '0 = preto, 50 = cor pura, 100 = branco', v => v <= 8 ? 'preto' : v >= 95 ? 'branco' : v < 50 ? 'escuro ' + v : v > 50 ? 'claro ' + v : 'normal'));
+    corpo.appendChild(faixa('contornoSat', 'Saturação', 0, 100, 1, 100, '100 = cor viva; menos = acinzentada', v => v + '%'));
+    corpo.appendChild(faixa('contornoAlpha', 'Opacidade', 0, 1, 0.05, 1, '0 = invisível, 1 = cheio', v => Math.round(v * 100) + '%'));
+    corpo.appendChild(faixa('contornoPulsar', 'Pulsar', 0, 6, 0.5, 0, 'O contorno fica mais forte e mais fraco, tantas vezes por segundo (0 = parado)', v => +v ? (+v).toString().replace('.', ',') + '×/s' : 'parado'));
+    g.appendChild(corpo);
+    lerNome(); mostrar();
     return g;
   },
 

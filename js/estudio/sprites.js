@@ -48,7 +48,7 @@
     if (!st.sel.size && n) st.sel.add(st.i);
     if (st.anim && st.anim.repeatTo >= n) st.anim.repeatTo = Math.max(0, n - 1);
   }
-  function limpa(a) { const o = { fps: a.fps || 0, loop: !!a.loop, repeatTo: a.repeatTo || 0, pingpong: false, frames: copia(a.frames || []) }; ['tags', 'cor', 'corModo', 'corForca', 'corLuz', 'corSat', 'corSolido'].forEach(k => { if (a[k] != null && !(Array.isArray(a[k]) && !a[k].length)) o[k] = copia(a[k]); }); return o; }
+  function limpa(a) { const o = { fps: a.fps || 0, loop: !!a.loop, repeatTo: a.repeatTo || 0, pingpong: false, frames: copia(a.frames || []) }; ['tags', 'cor', 'corModo', 'corForca', 'corLuz', 'corSat', 'corSolido', 'corDetalhe'].forEach(k => { if (a[k] != null && !(Array.isArray(a[k]) && !a[k].length)) o[k] = copia(a[k]); }); return o; }
   // versão salva (a que o jogo usa agora) da animação aberta
   function salva() {
     if (st.novo || !st.set) return null;

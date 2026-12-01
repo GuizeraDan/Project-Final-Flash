@@ -171,7 +171,7 @@ FF.CacheQuadros = {
   // (sem getImageData). modo "brilho": silhueta na cor + o próprio desenho clareando o miolo (energia: centro
   // branco, borda colorida); "tingir": multiplica pela cor (cinza → tons da cor).
   pintado(set, f, p) {
-    return this.obter('P|' + (set.def && set.def.id) + '|' + f.slice(0, 5).join(',') + '|' + p.h + '|' + p.modo + '|' + p.forca + '|' + p.luz + '|' + p.sat + '|' + p.solido, () => {
+    return this.obter('P|' + (set.def && set.def.id) + '|' + f.slice(0, 5).join(',') + '|' + p.h + '|' + p.modo + '|' + p.forca + '|' + p.luz + '|' + p.sat + '|' + p.solido + '|' + (p.det || 0), () => {
       const [ai, sx, sy, w, h] = f, img = set.images[ai];
       const c = document.createElement('canvas'); c.width = w; c.height = h;
       const x = c.getContext('2d'), cor = 'hsl(' + p.h + ',' + (p.sat != null ? p.sat : 100) + '%,' + (p.luz != null ? p.luz : (p.modo === 'tingir' ? 55 : 50)) + '%)';
@@ -194,6 +194,13 @@ FF.CacheQuadros = {
           x.globalCompositeOperation = 'source-atop'; x.globalAlpha = branco; x.drawImage(m, 0, 0);
         }
       }
+      // ◐ detalhes internos: o claro/escuro do desenho original por cima da cor nova (mistura "luminosity": fica o
+      // matiz/saturação da cor e a luz de cada pixel do original — os traços de dentro do efeito voltam)
+      if (p.det > 0) {
+        x.globalCompositeOperation = 'luminosity'; x.globalAlpha = Math.min(1, p.det);
+        x.drawImage(img, sx, sy, w, h, 0, 0, w, h);
+        x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
+      }
       // ◼ mais sólido: o efeito desenhado sobre ele mesmo (a parte meio transparente fica mais opaca, o vazio continua vazio)
       if (p.solido > 1) {
         const k = document.createElement('canvas'); k.width = w; k.height = h;
@@ -206,6 +213,48 @@ FF.CacheQuadros = {
       return c;
     });
   },
+  // 🖊 contorno (FF.Pintura → opts.contorno): silhueta na cor carimbada em volta do desenho; devolve {c, pad}.
+  // estilo "solido" = borda dura (pixel art), "brilho" = borda borrada, "duplo" = traço fino escuro + brilho por fora.
+  // Espessura em pixels de arte. Só composição de canvas (sem getImageData).
+  contorno(set, f, o) {
+    return this.obter('C|' + (set.def && set.def.id) + '|' + f.slice(0, 5).join(',') + '|' + o.estilo + '|' + o.cor + '|' + o.cor2 + '|' + o.esp, () => {
+      const [ai, sx, sy, w, h] = f, img = set.images[ai], esp = Math.max(1, o.esp);
+      const pad = o.estilo === 'solido' ? Math.ceil(esp) + 1 : Math.ceil(esp * 2.5) + 2;
+      const W = w + pad * 2, H = h + pad * 2;
+      const tela = () => { const k = document.createElement('canvas'); k.width = W; k.height = H; return k; };
+      // silhueta reforçada (a parte meio transparente conta como cheia) na cor pedida
+      const sil = (cor) => {
+        const k = document.createElement('canvas'); k.width = w; k.height = h;
+        const kx = k.getContext('2d');
+        for (let i = 0; i < 3; i++) kx.drawImage(img, sx, sy, w, h, 0, 0, w, h);
+        kx.globalCompositeOperation = 'source-in'; kx.fillStyle = cor; kx.fillRect(0, 0, w, h);
+        return k;
+      };
+      const anel = (ctx, s, r) => {   // carimba a silhueta em todos os pontos do disco de raio r
+        const ri = Math.max(1, Math.round(r));
+        for (let dy = -ri; dy <= ri; dy++) for (let dx = -ri; dx <= ri; dx++) if (dx * dx + dy * dy <= ri * ri + ri * 0.8) ctx.drawImage(s, pad + dx, pad + dy);
+      };
+      const c = tela(), x = c.getContext('2d');
+      const brilho = (cor, r) => {
+        const t = tela(), tx = t.getContext('2d'), s = sil(cor);
+        anel(tx, s, Math.max(1, r * 0.4));
+        if ('filter' in x) {
+          x.filter = 'blur(' + Math.max(1, r * 0.7).toFixed(1) + 'px)';
+          x.drawImage(t, 0, 0); x.drawImage(t, 0, 0);
+          x.filter = 'none';
+        } else {   // sem filtro: anéis cada vez mais fracos
+          for (let k = Math.round(r); k >= 1; k--) { x.globalAlpha = 0.18; anel(x, s, k); }
+          x.globalAlpha = 1;
+        }
+      };
+      if (o.estilo === 'brilho') brilho(o.cor, esp);
+      else if (o.estilo === 'duplo') { brilho(o.cor, esp); anel(x, sil(o.cor2), Math.max(1, Math.round(esp / 3))); }
+      else anel(x, sil(o.cor), esp);
+      // tira o que fica debaixo do desenho (o contorno é só por fora; no brilho a aura também passa por baixo)
+      if (o.estilo !== 'brilho') { x.globalCompositeOperation = 'destination-out'; x.drawImage(sil('#000'), pad, pad); x.globalCompositeOperation = 'source-over'; }
+      return { c, pad };
+    });
+  },
 };
 
 // 🎨 Cor de efeitos/projéteis/camadas/raios (+ corLuz, corSat, corSolido): cor = matiz 0–359, corModo = "brilho" | "tingir" | "matiz" (o antigo
@@ -213,7 +262,23 @@ FF.CacheQuadros = {
 // com cor = "matiz" (golpes salvos antes de 29/11). Sem cor no clipe, vale a cor padrão da animação (def.anims[n].cor).
 FF.Pintura = {
   MODOS: ['brilho', 'tingir', 'matiz'],
+  ESTILOS: ['solido', 'brilho', 'duplo'],
+  // 🖊 contorno do clipe (efeito, projétil, camada, raio e animação de lutador): contorno = estilo, contornoCor (matiz),
+  // contornoLuz/contornoSat (0–100; luz 0 = preto, 100 = branco), contornoEsp (px de arte, 1–8), contornoAlpha, contornoPulsar (vezes/s)
+  contorno(c) {
+    if (!c || !this.ESTILOS.includes(c.contorno)) return null;
+    const num = (v, a, b, p) => v == null || v === '' || isNaN(+v) ? p : Math.max(a, Math.min(b, +v));
+    const h = ((Math.round(num(c.contornoCor, -9999, 9999, 0)) % 360) + 360) % 360;
+    const luz = num(c.contornoLuz, 0, 100, c.contornoCor == null ? 0 : 50), sat = num(c.contornoSat, 0, 100, 100);
+    return { estilo: c.contorno, cor: 'hsl(' + h + ',' + sat + '%,' + luz + '%)', cor2: 'hsl(' + h + ',' + Math.round(sat * 0.6) + '%,7%)',
+      esp: num(c.contornoEsp, 1, 8, 2), alpha: num(c.contornoAlpha, 0, 1, 1), pulsar: num(c.contornoPulsar, 0, 10, 0) };
+  },
   de(c, animDef) {
+    const k = this.contorno(c), r = this.cor(c, animDef);
+    if (!k) return r;
+    return Object.assign(r || {}, { contorno: k });
+  },
+  cor(c, animDef) {
     let o = c && c.cor != null && c.cor !== '' ? c : null;
     if (!o && animDef && animDef.cor != null) o = Object.assign({ corModo: 'brilho' }, animDef);
     if (!o) return null;
@@ -222,7 +287,7 @@ FF.Pintura = {
     if (modo === 'matiz') return { filtro: 'grayscale(1) sepia(1) saturate(' + (1 + 4 * forca).toFixed(2) + ') hue-rotate(' + Math.round(h - 38) + 'deg)' };
     const num = (v, a, b) => v == null || v === '' || isNaN(+v) ? null : Math.max(a, Math.min(b, +v));
     // corLuz = claro/escuro da cor (0–100; 30 = marrom com laranja), corSat = saturação (0–100), corSolido = cobertura (1–6)
-    return { pintar: { h, modo: modo === 'tingir' ? 'tingir' : 'brilho', forca, luz: num(o.corLuz, 0, 100), sat: num(o.corSat, 0, 100), solido: num(o.corSolido, 1, 6) || 1 } };
+    return { pintar: { h, modo: modo === 'tingir' ? 'tingir' : 'brilho', forca, luz: num(o.corLuz, 0, 100), sat: num(o.corSat, 0, 100), solido: num(o.corSolido, 1, 6) || 1, det: num(o.corDetalhe, 0, 1) || 0 } };
   },
 };
 
@@ -255,13 +320,18 @@ FF.drawFrame = (function () {
     if (FF.Exp && FF.Exp.ligado('pixelFirme') && scale >= 1) { dx = Math.round(dx / scale) * scale; dy = Math.round(dy / scale) * scale; }
     ctx.save();
     if (opts.alpha != null) ctx.globalAlpha = opts.alpha;
-    if (flip) {
-      ctx.translate(dx + dw, dy);
-      ctx.scale(-1, 1);
-      ctx.drawImage(src, srcX, srcY, w, h, 0, 0, dw, dh);
-    } else {
-      ctx.drawImage(src, srcX, srcY, w, h, dx, dy, dw, dh);
+    if (flip) { ctx.translate(dx + dw, dy); ctx.scale(-1, 1); dx = 0; dy = 0; }
+    // 🖊 contorno por baixo do desenho (soContorno = só ele: o raio desenha todos os contornos antes das peças)
+    const k = opts.contorno;
+    if (k && k.alpha > 0) {
+      const o = FF.CacheQuadros.contorno(set, f, k), a0 = ctx.globalAlpha;
+      let a = k.alpha;
+      if (k.pulsar) { const t = (FF.Clock && FF.Clock.t) || performance.now() / 1000; a *= 0.6 + 0.4 * Math.sin(t * k.pulsar * Math.PI * 2); }
+      ctx.globalAlpha = a0 * a;
+      ctx.drawImage(o.c, dx - o.pad * scale, dy - o.pad * scale, o.c.width * scale, o.c.height * scale);
+      ctx.globalAlpha = a0;
     }
+    if (!opts.soContorno) ctx.drawImage(src, srcX, srcY, w, h, dx, dy, dw, dh);
     ctx.restore();
   };
 })();

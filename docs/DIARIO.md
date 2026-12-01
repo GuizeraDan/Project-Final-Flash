@@ -851,3 +851,9 @@ Cache do app: `finalflash-v47`.
 - 01/12: botões ⇤/⇥ de retrair também nas colunas da esquerda (Golpes, Sprites, Elenco) e na Ficha de Personagens.
 - 01/12: aba Sprites — ferramentas do palco e os grupos Origem/disparo, Recorte e atlas, Tamanho e sprite, Atalhos foram para a barra de cima (menus); o painel ficou com fps e duração.
 - 01/12: grupos das propriedades do golpe (Golpe, Ficha, Diagnóstico, Cartão, Duração, Regras, Dicas) sempre começam fechados.
+
+## 01/12 — Contorno nos sprites e detalhes internos da cor
+- 🖊 Contorno (Sólido / Brilho / Duplo) em efeitos, projéteis, camadas, raios e nos clipes de animação dos lutadores (opção B do usuário): espessura, cor com nome (Preto, Branco e as principais), claro/escuro, saturação, opacidade, pulsar. Cache por quadro, sem getImageData.
+- ◐ "Detalhes internos" no 🎨 Cor: o modo Brilho deixava o efeito liso (só usava a transparência); agora dá para devolver o claro/escuro original por cima da cor.
+- Teste novo `tools/testes/contorno.js`.
+

@@ -301,12 +301,14 @@ FF.Linha = {
     viva.cena.camadas = viva.cena.camadas.filter(k => !((k.inicio || 0) >= t0 && this.pulaSeDefender(k)));
     // o que já tinha começado depois dele (ex.: o lançado agendado antes de o projétil chegar) para aqui
     viva.ativos = viva.ativos.filter(a => !(a._clipe && a._clipe !== viva.ultAcerto && (a._clipe.t || 0) >= t0 && this.pulaSeDefender(a._clipe)));
-    this.devolverSprite(alvo); alvo.offY = 0; alvo.escExtra = 1; alvo.flipExtra = false; alvo.rotExtra = 0; alvo.y = alvo.groundY;
+    this.devolverSprite(alvo); alvo.offY = 0; alvo.escExtra = 1; alvo.contornoExtra = null; alvo.flipExtra = false; alvo.rotExtra = 0; alvo.y = alvo.groundY;
     // o alvo segura a guarda, recua um pouco (sem voar) e volta para o lugar no fim do golpe
     alvo.react = null; alvo.semReagirAte = 0;
     alvo.vx = -alvo.dir * 220; alvo.voando = false;
     alvo.reagir && alvo.reagir('guarda', 0.45);
   },
+  // 🎨🖊 campos de cor e contorno do clipe (FF.Pintura)
+  camposCor(c) { const o = {}; for (const k in c) if (/^(cor|contorno)/.test(k)) o[k] = c[k]; return o; },
   // animação de outro sprite durante um Mover/Teleporte/Caminho (spriteMov): troca o desenho até o próximo clipe
   emprestar(f, sid) {
     const s = sid && FF.Assets.sprites[sid];
@@ -323,14 +325,14 @@ FF.Linha = {
   encerrar(b, viva, estado) {
     if (viva.ko) {   // cena de KO: tocou junto com o golpe; devolve só o derrotado
       const f = viva.target;
-      if (f) { this.devolverSprite(f); f.offX = 0; f.offY = 0; f.escExtra = 1; f.flipExtra = false; f.rotExtra = 0; f.camadaExtra = 0; f.y = f.groundY; }
+      if (f) { this.devolverSprite(f); f.offX = 0; f.offY = 0; f.escExtra = 1; f.contornoExtra = null; f.flipExtra = false; f.rotExtra = 0; f.camadaExtra = 0; f.y = f.groundY; }
       for (const [g, e] of estado) g.alpha = e.alpha;
       if (b.cam && this.clipes(viva.linha).some(({ c }) => c.tipo === 'camera')) b.camAlvo = { zoom: 1, x: 0, y: 0, d: 0.3, t: 0, de: Object.assign({}, b.cam) };
       return;
     }
     for (const f of b.all) this.devolverSprite(f);
     for (const [f, e] of estado) f.alpha = e.alpha;
-    for (const f of b.all) { f.offX = 0; f.offY = 0; f.escExtra = 1; f.flipExtra = false; f.rotExtra = 0; f.camadaExtra = 0; f.y = f.groundY; }
+    for (const f of b.all) { f.offX = 0; f.offY = 0; f.escExtra = 1; f.contornoExtra = null; f.flipExtra = false; f.rotExtra = 0; f.camadaExtra = 0; f.y = f.groundY; }
     viva.lutadores.forEach(f => { if (f !== viva.actor) { f.busy = false; if (!f.ko) f.idle(); } });
     if (b.cam && (b.cam.zoom !== 1 || b.cam.x || b.cam.y)) b.camAlvo = { zoom: 1, x: 0, y: 0, d: 0.3, t: 0, de: Object.assign({}, b.cam) };
   },
@@ -378,6 +380,7 @@ FF.Linha = {
           else if (!emprestado) this.devolverSprite(f);
           const kf = b.fov || 1; f.offX = (c.dx || 0) * f.dir * kf; f.offY = (c.dy || 0) * kf; f.escExtra = c.escala || 1; f.flipExtra = !!c.flip; f.rotExtra = (c.rot || 0) * f.dir;
           f.camadaExtra = c.camada === 'frente' ? 1 : c.camada === 'atras' ? -1 : 0;   // na frente / atrás dos outros lutadores
+          f.contornoExtra = FF.Pintura.contorno(c);   // 🖊 contorno no lutador até a próxima animação dele
           if (c.alpha != null) { guardar(f); f.alpha = c.alpha; }
           const loop = c.loop != null ? !!c.loop : !!c.d;
           f.anim.play(this.trecho(f.sprite, emprestado ? c.anim : f.animName(c.anim), c.de, c.ate), { fps: c.fps || undefined, loop, hold: (c.segurar || 0) + (segurar || 0) });
@@ -388,7 +391,7 @@ FF.Linha = {
           if (c.voltarNormal || (ultimo && !c.segurarFim)) {
             const nm = f.anim.name, an = f.anim;
             const fimT = c.t + (c.d != null ? c.d : this.duracaoAnim(f.sprite.anim(nm), c.fps || undefined) + (c.segurar || 0));
-            viva.ativos.push((dt, t) => { if (t >= fimT) { if (!f.ko && f.anim === an && an.name === nm) { this.devolverSprite(f); f.offX = 0; f.offY = 0; f.escExtra = 1; f.rotExtra = 0; f.flipExtra = false; f.idle(); } return false; } });
+            viva.ativos.push((dt, t) => { if (t >= fimT) { if (!f.ko && f.anim === an && an.name === nm) { this.devolverSprite(f); f.offX = 0; f.offY = 0; f.escExtra = 1; f.rotExtra = 0; f.flipExtra = false; f.contornoExtra = null; f.idle(); } return false; } });
           }
           return;
         }
@@ -478,7 +481,7 @@ FF.Linha = {
         const kp = dono && dono.scale && b.scale ? dono.scale / b.scale : 1;
         const e = b.spawnFx(c.fx, ex, ey, (dir < 0) !== !!c.flip, (c.escala || 1) * kp,
           { duracao: c.d, fps: c.fps, alpha: c.alpha, sprite: c.sprite, atras: c.atras, ordem: c.ordem, prof: !c.atras && c.prof ? (c.prof === 'alvo' ? target : actor) : null,
-            cor: c.cor, corModo: c.corModo, corForca: c.corForca, corLuz: c.corLuz, corSat: c.corSat, corSolido: c.corSolido });
+            ...FF.Linha.camposCor(c) });
         if (e && (c.rot || inclina)) e.rot = ((c.rot || 0) + inclina) * dir;
         // até o alvo (raios, rajadas): o desenho termina no peito do alvo — "cortar" esconde o que passa dele,
         // "esticar" estica/encolhe o comprimento para chegar nele (a distância muda com a fileira e a tela)
@@ -921,7 +924,11 @@ FF.Raio = {
     if (ky <= 0.01) return;
     const esq = P.ux < 0;
     // 🎨 cor do raio inteiro (ou a padrão de cada peça)
-    const op = (pc0) => FF.Pintura.de(c, pc0.def) || {};
+    const op0 = (pc0) => FF.Pintura.de(c, pc0.def) || {};
+    // 🖊 com contorno: primeiro todos os contornos, depois as peças (senão o contorno de um pedaço risca o outro)
+    const temK = !!FF.Pintura.contorno(c);
+    for (const passo of temK ? [1, 2] : [0]) {
+    const op = passo === 1 ? (pc0) => Object.assign({}, op0(pc0), { soContorno: true }) : passo === 2 ? (pc0) => Object.assign({}, op0(pc0), { contorno: null }) : op0;
     ctx.save();
     if (c.alpha != null) ctx.globalAlpha *= c.alpha;
     ctx.translate(P.de.x, P.de.y);
@@ -950,5 +957,6 @@ FF.Raio = {
     if (pc.ponta) FF.drawFrame(ctx, pc.ponta.set, this.quadro(pc.ponta, t), L, 0, k(pc.ponta), false, op(pc.ponta));
     if (pc.base) FF.drawFrame(ctx, pc.base.set, this.quadro(pc.base, t), 0, 0, k(pc.base), false, op(pc.base));
     ctx.restore();
+    }
   },
 };
