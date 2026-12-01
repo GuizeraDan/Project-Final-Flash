@@ -187,7 +187,7 @@ window.FF = window.FF || {};
       ev.preventDefault();
     });
     dir.append(topo, grade, barraSel);
-    E.botaoTopo(grade);
+    E.botaoTopo(grade, topo);
     c.append(lado, dir);
     E.ladoRedimensionavel(lado, 'seletor_esq', 'esq', 440, { irmao: true, titulo: ':scope > .es-sub' });
     FF.autoRolarArraste(lado);   // arrastar até uma pasta lá em cima/embaixo: a coluna rola sozinha   // » expande a coluna da esquerda

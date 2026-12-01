@@ -503,12 +503,11 @@ FF.Estudio = {
     bt.onclick = (e) => { e.stopPropagation(); mais(); };
     mais();
   },
-  // ⬆ botão flutuante que volta ao topo de uma lista com rolagem (aparece depois de rolar um pouco)
-  botaoTopo(rolar) {
-    const pai = rolar.parentElement; if (!pai) return null;
-    if (getComputedStyle(pai).position === 'static') pai.style.position = 'relative';
+  // ⬆ botão que volta ao topo de uma lista com rolagem: fica numa barra (onde), junto dos outros botões —
+  // nada por cima da lista nem de outros botões. Aparece depois de rolar um pouco.
+  botaoTopo(rolar, onde) {
     const b = this.botao('⬆ Topo', () => { rolar.scrollTop = 0; }, 'Voltar ao começo da lista', 'es-voltar-topo');
-    b.hidden = true; pai.appendChild(b);
+    b.hidden = true; (onde || rolar.parentElement).appendChild(b);
     const ver = () => { b.hidden = rolar.scrollTop < 300; };
     rolar.addEventListener('scroll', ver, { passive: true }); ver();
     return b;

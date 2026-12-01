@@ -163,7 +163,7 @@
     grade.addEventListener('wheel', (ev) => { if (!ev.ctrlKey) return; ev.preventDefault(); mudarTam(tam * (ev.deltaY < 0 ? 1.12 : 1 / 1.12), true); }, { passive: false });
     const sug = E.el('div', 'es-org-sug');
     esq.append(filtros, barraDentro, info, grade, sug);
-    E.botaoTopo(grade);
+    E.botaoTopo(grade, topo);
 
     // ---- direita: pastas
     const dir = E.el('div', 'es-org-dir');
