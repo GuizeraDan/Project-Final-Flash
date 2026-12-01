@@ -20,7 +20,7 @@ window.FF = window.FF || {};
       // esquerda
       this.lado = E.el('div', 'es-lado');
       el.appendChild(this.lado);
-      E.ladoRedimensionavel(this.lado, 'golpes_esq', 'esq', 400);
+      E.ladoRedimensionavel(this.lado, 'golpes_esq', 'esq', 400, { esconder: '🎬 Golpes' });
       // centro
       const centro = E.el('div', 'es-centro');
       this.barra = E.el('div', 'es-barra');
