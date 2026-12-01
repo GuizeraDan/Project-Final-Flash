@@ -433,5 +433,5 @@ a { color: var(--ouro); }
 .es-cartao { content-visibility: auto; contain-intrinsic-size: auto 130px; }
 .es-som, .es-nav .es-item, .ess-sprites .es-item { content-visibility: auto; contain-intrinsic-size: auto 26px; }
 /* ⬆ voltar ao topo da lista */
-.es-topo { position: absolute; right: 22px; bottom: 14px; z-index: 30; background: var(--ouro, #ffd84a); color: #1a1030; font-weight: bold; border-radius: 18px; padding: 6px 12px; box-shadow: 0 3px 10px rgba(0,0,0,.6); }
-.es-topo[hidden] { display: none; }
+.es-voltar-topo { position: absolute; right: 22px; bottom: 14px; z-index: 30; background: var(--ouro, #ffd84a); color: #1a1030; font-weight: bold; border-radius: 18px; padding: 6px 12px; box-shadow: 0 3px 10px rgba(0,0,0,.6); }
+.es-voltar-topo[hidden] { display: none; }

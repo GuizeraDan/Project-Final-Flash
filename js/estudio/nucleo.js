@@ -507,7 +507,7 @@ FF.Estudio = {
   botaoTopo(rolar) {
     const pai = rolar.parentElement; if (!pai) return null;
     if (getComputedStyle(pai).position === 'static') pai.style.position = 'relative';
-    const b = this.botao('⬆ Topo', () => { rolar.scrollTop = 0; }, 'Voltar ao começo da lista', 'es-topo');
+    const b = this.botao('⬆ Topo', () => { rolar.scrollTop = 0; }, 'Voltar ao começo da lista', 'es-voltar-topo');
     b.hidden = true; pai.appendChild(b);
     const ver = () => { b.hidden = rolar.scrollTop < 300; };
     rolar.addEventListener('scroll', ver, { passive: true }); ver();

@@ -168,8 +168,10 @@ FF.Edicoes = {
   // cada edição nova leva a versão. Ids de clipes (c.id) ficam fixos ao renomear; animações renomeadas: 🔎 Onde é usado → Trocar.
   FORMATO: 2,
   MIGRACOES: { 1: (o) => o },   // 1 → 2: sem mudança de dados (só passa a registrar o formato)
-  migrar(o) { let v = o.formato || 1; while (v < this.FORMATO) { o = (this.MIGRACOES[v] || ((x) => x))(o); v++; } o.formato = this.FORMATO; return o; },
-  ler(txt) { const i = txt.indexOf('{'), f = txt.lastIndexOf('}'); return this.migrar(JSON.parse(txt.slice(i, f + 1))); },
+  // ⚠ nome próprio: havia outro migrar() (o do localStorage antigo) mais abaixo, que tomava o lugar deste — ler() devolvia
+  // undefined e nenhum envio ao GitHub funcionava desde 30/11
+  migrarFormato(o) { o = o || {}; let v = o.formato || 1; while (v < this.FORMATO) { o = (this.MIGRACOES[v] || ((x) => x))(o); v++; } o.formato = this.FORMATO; return o; },
+  ler(txt) { const i = txt.indexOf('{'), f = txt.lastIndexOf('}'); return this.migrarFormato(JSON.parse(txt.slice(i, f + 1))); },
   escrever(obj) {
     return '// Edições feitas no Estúdio (golpes, habilidades, sprites, personagens).\n' +
       '// Arquivo gravado pelo próprio Estúdio via GitHub (botão ☁). Não edite à mão sem necessidade.\n' +

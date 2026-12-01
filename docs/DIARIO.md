@@ -838,3 +838,4 @@ Cache do app: `finalflash-v47`.
 - Falhas antigas que continuam (não são desta sessão): estudio_organizar (`zl3_cooler`), organizar_separar_arrastar, algumas de estudio_melhorias.
 
 - 01/12: ⬆ Topo no Organizar e no seletor de sprites (`E.botaoTopo`); voltar de dentro de um sprite / trocar categoria ou filtro leva a lista ao topo.
+- 01/12: ☁ envio ao GitHub falhava desde 30/11 ("Cannot read properties of undefined (reading 'golpes')"): o `migrar(o)` novo do formato foi sobrescrito pelo `migrar()` antigo no mesmo objeto → renomeado para `migrarFormato`. O botão ⬆ Topo usava `.es-topo` (classe do cabeçalho) e jogou o menu do Estúdio para baixo → `.es-voltar-topo`. Teste `edicoes_enviar.js`.
