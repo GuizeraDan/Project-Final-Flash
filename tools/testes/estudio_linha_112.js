@@ -66,12 +66,14 @@ const ok = (c, m) => { if (!c) { console.log('FALHOU:', m); process.exitCode = 1
     const ok1 = G.palco._b.vista && G.palco._b.vista.semCenario;
     Object.assign(G.palco.opts, { semCenario: false, semEfeitos: false, semCamera: false }); G.redesenhar();
     G.animar(true);
-    const lado = getComputedStyle(document.querySelector('.es-animar > .es-lado')).transform;
+    const lado = getComputedStyle(document.querySelector('.es-animar > .es-lado')).display;   // Foco: laterais escondidas
     G.animar(false);
-    return { ok1, lado, temBotoes: !!document.querySelector('.es-vista') };
+    const menu = [...document.querySelectorAll('.es-menu')].find(m => /Visualização/.test(m.querySelector('summary').textContent));
+    const txt = menu ? menu.querySelector('.es-menu-painel').textContent : '';
+    return { ok1, lado, temBotoes: /Cenário/.test(txt) && /Câmera e tremor/.test(txt) && /Efeitos e projéteis/.test(txt) && /Sons e vozes/.test(txt) };
   });
-  ok(r5.ok1 && r5.temBotoes, '038: 🏞 🎥 ✺ 🔊 isolam partes da cena');
-  ok(r5.lado && r5.lado !== 'none', '029: ⛶ Animar recolhe as laterais');
+  ok(r5.ok1 && r5.temBotoes, '038: Cenário / Câmera / Efeitos / Sons (menu Visualização) isolam partes da cena');
+  ok(r5.lado === 'none', '029: Foco recolhe as laterais (' + r5.lado + ')');
 
   // 034: etiqueta do ímã
   const r6 = await p.evaluate(() => { const T = FF.Estudio.Golpes.tl; const ac = []; FF.Estudio.Golpes.doc.linha.trilhas.forEach(tr => tr.clipes.forEach(c => { if (c.tipo === 'acerto') ac.push(c); })); T.encaixar(ac[0].t + 0.004); return T._encaixeRotulo; });

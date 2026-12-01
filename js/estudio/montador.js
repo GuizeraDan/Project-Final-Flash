@@ -293,9 +293,9 @@ FF.EstudioMontador = (function () {
 
     // ---------- teclado
     function tecla(e) {
-      if (!document.body.contains(m.el)) return;
+      if (m.el !== [...document.querySelectorAll('.es-modal')].pop()) return;
       const alvo = e.target, digitando = alvo && (alvo.tagName === 'INPUT' || alvo.tagName === 'TEXTAREA' || alvo.tagName === 'SELECT');
-      if (e.key === 'Escape') { e.stopPropagation(); return; }
+      if (e.key === 'Escape' || e.key === 'Tab') return;
       if (digitando) { e.stopPropagation(); return; }
       const passo = e.shiftKey ? 10 : 1;
       let feito = true;

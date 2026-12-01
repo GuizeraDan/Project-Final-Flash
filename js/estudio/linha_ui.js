@@ -20,7 +20,10 @@ FF.EstudioLinha = class {
     this.nomes = FF.Estudio.el('div', 'es-tl-nomes');
     this.area = FF.Estudio.el('div', 'es-tl-area');
     this.cv = document.createElement('canvas');
-    this.area.appendChild(this.cv);
+    // A folha define a extensão rolável. O bitmap cobre somente a parte visível.
+    this.folha = FF.Estudio.el('div', 'es-tl-folha');
+    this.folha.appendChild(this.cv);
+    this.area.appendChild(this.folha);
     corpo.append(this.nomes, this.area);
     box.append(redim, this.barra, corpo);
     this.box = box;
@@ -32,7 +35,7 @@ FF.EstudioLinha = class {
         const r = this.area.getBoundingClientRect();
         const tx = (e.clientX - r.left + this.area.scrollLeft) / this.pxs;
         this.zoom(e.deltaY < 0 ? 1.2 : 1 / 1.2, tx, e.clientX - r.left);
-      } else if (!e.shiftKey && Math.abs(e.deltaY) > Math.abs(e.deltaX) && this.cv.height <= this.area.clientHeight + 2) {
+      } else if (!e.shiftKey && Math.abs(e.deltaY) > Math.abs(e.deltaX) && this.folha.offsetHeight <= this.area.clientHeight + 2) {
         e.preventDefault(); this.area.scrollLeft += e.deltaY;
       }
     }, { passive: false });
@@ -40,9 +43,9 @@ FF.EstudioLinha = class {
     // redimensionar a altura da linha do tempo
     redim.addEventListener('pointerdown', (e) => {
       const y0 = e.clientY, h0 = box.offsetHeight;
-      const mv = (ev) => { box.style.height = Math.max(110, Math.min(window.innerHeight * 0.75, h0 - (ev.clientY - y0))) + 'px'; this.render(); };
-      const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); FF.Estudio.rascunho.gravar('tl_altura', box.offsetHeight); };
-      window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
+      const mv = (ev) => { box.style.height = Math.max(110, Math.min(window.innerHeight * 0.75, h0 - (ev.clientY - y0))) + 'px'; };
+      const up = () => { window.removeEventListener('pointercancel', up); window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); FF.Estudio.rascunho.gravar('tl_altura', box.offsetHeight); };
+      window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
     });
     const alt = FF.Estudio.rascunho.ler('tl_altura');
     if (alt) box.style.height = alt + 'px';
@@ -55,11 +58,13 @@ FF.EstudioLinha = class {
     b.appendChild(E.botao('−', () => this.zoom(1 / 1.4), 'Diminuir zoom (Ctrl + roda)'));
     b.appendChild(E.botao('＋', () => this.zoom(1.4), 'Aumentar zoom (Ctrl + roda)'));
     b.appendChild(E.botao('⤢', () => this.enquadrar(), 'Mostrar tudo'));
-    b.appendChild(E.botao('⤢▣', () => this.enquadrarSelecao(), 'Zoom na seleção (os clipes marcados enchem a linha do tempo)'));
-    b.appendChild(E.botao('◂◆', () => this.saltar(-1), 'Contato anterior (Shift: começo de clipe anterior)'));
-    b.appendChild(E.botao('◆▸', () => this.saltar(1), 'Próximo contato (Shift: próximo começo de clipe)'));
-    b.appendChild(E.botao('⚖ Regras', () => this.host.simularRegras && this.host.simularRegras(), 'Simula o golpe inteiro e mostra embaixo o que o motor fez: anel de guarda/crítico, contatos, escudo e quebra — e a diferença entre a chegada prevista e a real dos projéteis'));
-    b.appendChild(E.botao('🏷 Fase', () => this.novaFase(), 'Nomeia um trecho (Preparação, Guarda abre, Contato, Hitstop, Recuperação…). Clique na faixa da fase para repetir só ela; duplo clique renomeia/apaga'));
+    const ferramentas = E.menu('Ferramentas');
+    b.appendChild(ferramentas.raiz);
+    ferramentas.painel.appendChild(E.botao('Enquadrar seleção', () => this.enquadrarSelecao(), 'Zoom na seleção (os clipes marcados enchem a linha do tempo)'));
+    ferramentas.painel.appendChild(E.botao('Contato anterior', e => this.saltar(-1, e), 'Contato anterior (Shift: começo de clipe anterior)'));
+    ferramentas.painel.appendChild(E.botao('Próximo contato', e => this.saltar(1, e), 'Próximo contato (Shift: próximo começo de clipe)'));
+    ferramentas.painel.appendChild(E.botao('Simular regras do golpe', () => this.host.simularRegras && this.host.simularRegras(), 'Simula o golpe inteiro e mostra embaixo o que o motor fez: anel de guarda/crítico, contatos, escudo e quebra — e a diferença entre a chegada prevista e a real dos projéteis'));
+    ferramentas.painel.appendChild(E.botao('Nomear fase', () => this.novaFase(), 'Nomeia um trecho (Preparação, Guarda abre, Contato, Hitstop, Recuperação…). Clique na faixa da fase para repetir só ela; duplo clique renomeia/apaga'));
     this.btIma = E.botao('🧲 Ímã', () => { this.ima = !this.ima; this.btIma.classList.toggle('on', this.ima); }, 'Encaixar nos quadros das animações, no cursor e nos outros clipes (segure Alt para soltar)');
     this.btIma.classList.add('on');
     b.appendChild(this.btIma);
@@ -71,7 +76,10 @@ FF.EstudioLinha = class {
     b.appendChild(E.el('span', 'sep'));
     this.info = E.el('span', 'es-tl-info');
     b.appendChild(this.info);
-    b.appendChild(E.el('span', 'es-dica', 'Duplo clique numa trilha: novo clipe · arraste para mover · duplo clique no clipe: trocar efeito/som/animação · arraste no vazio: caixa de seleção · Shift+clique: seleciona vários (arrastam juntos) · borda direita: esticar · animação: bordas esquerda/direita cortam o começo/fim (✂) · Del apaga · Ctrl+D duplica'));
+    const ajuda = E.menu('Atalhos');
+    const dicas = ['Duplo clique em uma trilha vazia cria um clipe.', 'Duplo clique no clipe troca o recurso. Arraste para mover e use as bordas para ajustar.', 'Shift + clique adiciona à seleção. Arrastar no vazio seleciona uma área.', 'Alt suspende o ímã. Shift + arrastar na régua marca um trecho.', 'Delete apaga a seleção. Ctrl+D duplica.'];
+    for (const dica of dicas) { const p = E.el('p'); p.textContent = dica; ajuda.painel.appendChild(p); }
+    b.appendChild(ajuda.raiz);
   }
 
   zoom(f, tAncora, xTela) {
@@ -93,8 +101,8 @@ FF.EstudioLinha = class {
   desenharRegras(ctx, pxs) {
     const r = this.regrasAtuais(); if (!r || this.lay.yRegras == null) return;
     const y = this.lay.yRegras;
-    ctx.fillStyle = 'rgba(20,14,40,0.95)'; ctx.fillRect(0, y, this.cv.width, 24);
-    ctx.fillStyle = 'rgba(255,255,255,0.15)'; ctx.fillRect(0, y, this.cv.width, 1);
+    ctx.fillStyle = 'rgba(20,14,40,0.95)'; ctx.fillRect(this.area.scrollLeft, y, this.cv.width, 24);
+    ctx.fillStyle = 'rgba(255,255,255,0.15)'; ctx.fillRect(this.area.scrollLeft, y, this.cv.width, 1);
     this._evRegras = [];
     r.evs.forEach(ev => {
       const x = ev.lt * pxs;
@@ -116,12 +124,12 @@ FF.EstudioLinha = class {
 
   // 031: salto para o contato (acerto/chegada de projétil) ou começo de clipe seguinte/anterior
   saltar(dir, ev) {
-    const shift = ev ? ev.shiftKey : (window.event && window.event.shiftKey);
+    const shift = !!ev?.shiftKey;
     const t0 = this.host.t, pts = [];
     for (const { c, tr } of this.todos()) {
-      if (c.tipo === 'acerto') pts.push(c.t);
+      if (shift) pts.push(c.t || 0);
+      else if (c.tipo === 'acerto') pts.push(c.t);
       else if (c.tipo === 'projetil') pts.push((c.t || 0) + (c.d || this.host.dur(c, tr) || 0));
-      else if (shift) pts.push(c.t || 0);
     }
     const ord = [...new Set(pts.map(x => Math.round(x * 1000) / 1000))].sort((a, b) => a - b);
     const alvo = dir > 0 ? ord.find(x => x > t0 + 0.0005) : ord.reverse().find(x => x < t0 - 0.0005);
@@ -186,6 +194,7 @@ FF.EstudioLinha = class {
   calcularLayout(L) {
     const pxs = this.pxs, LH = this.LH, lane = new Map(), rows = [];
     const fantasmas = this.fantasmasDe(L);
+    const proximoInicio = new Map();
     let y = this.RG;
     L.trilhas.forEach((tr, i) => {
       const itens = (tr.clipes || []).map((c, k) => {
@@ -195,19 +204,23 @@ FF.EstudioLinha = class {
       });
       if (tr.tipo === 'efeitos') fantasmas.forEach((f, k) => itens.push({ f, k: 1e6 + k, x: f.t * pxs, fim: f.t * pxs + 65 }));
       itens.sort((a, b) => a.x - b.x || a.k - b.k);
-      const fins = [];
+      const fins = [], ultimos = [];
       itens.forEach(it => {
         let n = fins.findIndex(fx => fx <= it.x + 0.5);   // encostado (um termina, outro começa) fica na mesma linha
         if (n < 0) { n = fins.length; fins.push(0); }
         fins[n] = it.fim;
-        if (it.c) lane.set(it.c, n); else it.f.lane = n;
+        if (it.c) {
+          lane.set(it.c, n);
+          if (ultimos[n]) proximoInicio.set(ultimos[n], it.c.t || 0);
+          ultimos[n] = it.c;
+        } else it.f.lane = n;
       });
       const n = Math.max(1, fins.length);
       rows.push({ tr, i, y, h: n * LH, n });
       y += n * LH;
     });
     const reg = this.regrasAtuais();
-    this.lay = { rows, lane, fantasmas, altura: y + (reg ? 24 : 0), yRegras: reg ? y : null };
+    this.lay = { rows, lane, proximoInicio, fantasmas, altura: y + (reg ? 24 : 0), yRegras: reg ? y : null };
     return this.lay;
   }
   // y do topo da linha (camada) de um clipe
@@ -250,8 +263,12 @@ FF.EstudioLinha = class {
     const dur = Math.max(L.duracao || 1, ...this.todos().map(x => x.c.t + this.host.dur(x.c, x.tr)));
     const w = Math.max(this.area.clientWidth, Math.ceil((dur + 1.5) * this.pxs));
     const h = lay.altura;
-    const dpr = 1;
-    if (this.cv.width !== w * dpr || this.cv.height !== h * dpr) { this.cv.width = w * dpr; this.cv.height = h * dpr; this.cv.style.width = w + 'px'; this.cv.style.height = h + 'px'; }
+    this.folha.style.width = w + 'px';
+    this.folha.style.height = h + 'px';
+    const largura = Math.max(1, Math.min(w, this.area.clientWidth));
+    const altura = Math.max(1, Math.min(h, this.area.clientHeight));
+    if (this.cv.width !== largura) this.cv.width = largura;
+    if (this.cv.height !== altura) this.cv.height = altura;
     this.btLoop.classList.toggle('on', !!this.host.loop);
     this.desenhar();
   }
@@ -308,9 +325,10 @@ FF.EstudioLinha = class {
     const L = this.host.linha();
     if (!L) return;
     const ctx = this.cv.getContext('2d');
-    const W = this.cv.width, H = this.cv.height, pxs = this.pxs, RG = this.RG, LH = this.LH;
+    const W = this.folha.offsetWidth, H = this.folha.offsetHeight, pxs = this.pxs, RG = this.RG, LH = this.LH;
     const x0 = this.area.scrollLeft, x1 = x0 + this.area.clientWidth;
-    ctx.clearRect(0, 0, W, H);
+    ctx.setTransform(1, 0, 0, 1, -x0, -this.area.scrollTop);
+    ctx.clearRect(x0, this.area.scrollTop, this.cv.width, this.cv.height);
     // trilhas
     if (!this.lay || this.lay.rows.length !== L.trilhas.length) this.calcularLayout(L);
     this.lay.rows.forEach(({ tr, i, y, h, n }) => {
@@ -390,7 +408,8 @@ FF.EstudioLinha = class {
       ctx.save();
       // o rótulo não invade o próximo clipe da mesma fileira (antes cobria até 160 px por cima dos vizinhos)
       let lim = Math.max(w, 160);
-      for (const o of this.todos()) if (o.c !== c && o.tr === tr && this.yDe(o.c, o.tr) === this.yDe(c, tr) && (o.c.t || 0) > (c.t || 0)) lim = Math.min(lim, Math.max(w, (o.c.t - c.t) * pxs - 2));
+      const proximo = this.lay.proximoInicio.get(c);
+      if (proximo != null) lim = Math.min(lim, Math.max(w, (proximo - c.t) * pxs - 2));
       ctx.beginPath(); ctx.rect(x, y, lim, LH - 7); ctx.clip();
       ctx.font = (sel ? 'bold ' : '') + '11px sans-serif'; ctx.textBaseline = 'middle';
       ctx.fillStyle = d * pxs > 40 ? '#10081c' : '#e8e0ff';
@@ -484,7 +503,7 @@ FF.EstudioLinha = class {
   ret(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
 
   // ---------- ponteiro ----------
-  pos(e) { const r = this.cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+  pos(e) { const r = this.folha.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
   achar(p) {
     const L = this.host.linha();
     if (!this.lay) this.calcularLayout(L);

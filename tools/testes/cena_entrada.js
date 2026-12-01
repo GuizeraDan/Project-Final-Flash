@@ -9,7 +9,7 @@ const { chromium } = require('playwright');
   await p.goto('file://' + require('path').resolve(__dirname, '..', '..') + '/estudio.html?aba=golpes&personagem=goku&golpe=combo');
   await p.waitForFunction(() => FF.Estudio.pronto && FF.Estudio.Golpes && FF.Estudio.Golpes.doc && FF.Estudio.Golpes.palco._b, null, { timeout: 30000 });
   const ok = (c, m) => { console.log((c ? 'ok: ' : 'FALHOU: ') + m); if (!c) process.exitCode = 1; };
-  const txt = await p.evaluate(() => document.body.innerText);
+  const txt = await p.evaluate(() => { document.querySelectorAll('.es-palco-cfg').forEach(d => { d.open = true; }); return document.body.innerText; });
   ok(/Entrada da cena/.test(txt) && /Saída da cena/.test(txt) && /Entrada no Sparking/.test(txt), 'lista com entrada, saída e Sparking');
   ok(!/Aliado do alvo/.test(txt) && !/Quem é atacado/.test(txt) && /Parceiro 1/.test(txt), 'palco sem aliados nem "quem é atacado" (parceiro fica)');
   // entrada rush padrão: começa na formação, o corte (0,12 s) troca para a cena

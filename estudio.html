@@ -13,7 +13,7 @@
 <body class="estudio">
 <header class="es-topo">
   <a class="es-logo" href="index.html" title="Voltar ao jogo"><b>ESTÚDIO</b><span>FINAL FLASH</span></a>
-  <nav class="es-abas" id="es-abas"></nav>
+  <nav class="es-abas" id="es-abas" aria-label="Áreas do estúdio"></nav>
   <div class="es-acoes">
     <button id="es-desfazer" title="Desfazer (Ctrl+Z)">↶</button>
     <button id="es-refazer" title="Refazer (Ctrl+Y)">↷</button>
@@ -22,7 +22,7 @@
   </div>
 </header>
 <main id="es-corpo"></main>
-<div id="es-avisos"></div>
+<div id="es-avisos" role="status" aria-live="polite"></div>
 
 <script src="data/bundle.js"></script>
 <script src="data/acervo/indice.js"></script>

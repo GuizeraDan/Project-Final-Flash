@@ -483,14 +483,27 @@ FF.EstudioProps = {
     g.appendChild(sel(c, 'forca', 'Força', this.FORCAS, 'Muda o impacto, o som e o tremor', 'leve'));
     g.appendChild(chk(c, 'lanca', 'Lança o alvo'));
     g.appendChild(num(c, 'empurrao', 'Empurrão', 'Força do empurrão (ex.: 300)'));
-    g.appendChild(this.campoEfeito(c, 'fx', 'Explosão', host, true));
-    if (c.lanca && (c.forca === 'forte' || c.forca === 'energia')) g.appendChild(E.campo('check', 'Explosão extra no golpe final', c.fxExtra != null ? !!c.fxExtra : !c.fx, (v) => { if (v === !c.fx) delete c.fxExtra; else c.fxExtra = !!v; host.mudou('Explosão extra'); },
-      { dica: 'A explosão automática a mais quando o golpe lança o alvo (laranja na energia, impacto grande no forte). Já vem desligada quando você escolhe uma explosão no acerto.' }));
-    g.appendChild(E.campo('som', 'Som do acerto', c.som, (v) => { if (v) c.som = v; else delete c.som; host.mudou('Som do acerto'); }, { dica: 'Vazio = som automático pela força. Vários separados por vírgula = sorteia um.' }));
-    g.appendChild(E.campo('volume', 'Volume do acerto', c.volSom, (v) => { if (v == null) delete c.volSom; else c.volSom = v; host.mudou('Volume do acerto', true); }, { ouvir: () => c.som || { leve: 'hit_small-a', media: 'hit_midle-a', forte: 'hit_large-a', energia: 'hit_kidan' }[c.forca || 'leve'], dica: '100% = normal · 0% = mudo · até 200%' }));
-    g.appendChild(num(c, 'dx', 'Explosão X', 'A partir do peito do alvo; + = para longe de quem bate'));
-    g.appendChild(num(c, 'dy', 'Explosão Y'));
-    g.appendChild(num(c, 'fxEscala', 'Tamanho explosão', null, { passo: 0.05 }));
+    // Os campos caros (sons, miniaturas) só existem ao expandir o grupo.
+    const detalhes = (nome, montar) => {
+      const estados = host.secoesAcerto || (host.secoesAcerto = new Set());
+      const secao = E.grupoPreguica(nome, estados.has(nome), montar);
+      secao.addEventListener('toggle', () => {
+        if (secao.isConnected) { if (secao.open) estados.add(nome); else estados.delete(nome); }
+      });
+      g.appendChild(secao);
+    };
+    detalhes('Explosão e posição', grupo => {
+      grupo.appendChild(this.campoEfeito(c, 'fx', 'Explosão', host, true));
+      if (c.lanca && (c.forca === 'forte' || c.forca === 'energia')) grupo.appendChild(E.campo('check', 'Explosão extra no golpe final', c.fxExtra != null ? !!c.fxExtra : !c.fx, (v) => { if (v === !c.fx) delete c.fxExtra; else c.fxExtra = !!v; host.mudou('Explosão extra'); },
+        { dica: 'A explosão automática a mais quando o golpe lança o alvo (laranja na energia, impacto grande no forte). Já vem desligada quando você escolhe uma explosão no acerto.' }));
+      grupo.appendChild(num(c, 'dx', 'Explosão X', 'A partir do peito do alvo; + = para longe de quem bate'));
+      grupo.appendChild(num(c, 'dy', 'Explosão Y'));
+      grupo.appendChild(num(c, 'fxEscala', 'Tamanho explosão', null, { passo: 0.05 }));
+    });
+    detalhes('Som e volume', grupo => {
+      grupo.appendChild(E.campo('som', 'Som do acerto', c.som, (v) => { if (v) c.som = v; else delete c.som; host.mudou('Som do acerto'); }, { dica: 'Vazio = som automático pela força. Vários separados por vírgula = sorteia um.' }));
+      grupo.appendChild(E.campo('volume', 'Volume do acerto', c.volSom, (v) => { if (v == null) delete c.volSom; else c.volSom = v; host.mudou('Volume do acerto', true); }, { ouvir: () => c.som || { leve: 'hit_small-a', media: 'hit_midle-a', forte: 'hit_large-a', energia: 'hit_kidan' }[c.forca || 'leve'], dica: '100% = normal · 0% = mudo · até 200%' }));
+    });
     if (completo) g.appendChild(E.campo('select', 'Anel', c.anel === true ? 'novo' : c.anel === false ? 'mesmo' : '', (v) => { if (v === 'novo') c.anel = true; else if (v === 'mesmo') c.anel = false; else delete c.anel; host.mudou('Anel'); },
       { lista: [['', 'automático'], ['novo', 'abre um anel novo'], ['mesmo', 'usa o anel anterior']], dica: 'Anel de guarda (inimigo atacando) ou crítico (herói atacando)' }));
   },

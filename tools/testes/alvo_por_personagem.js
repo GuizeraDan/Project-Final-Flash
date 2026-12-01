@@ -10,7 +10,7 @@ const { chromium } = require('playwright');
   await p.waitForFunction(() => FF.Estudio.pronto && FF.Estudio.Golpes && FF.Estudio.Golpes.doc && FF.Estudio.Golpes.palco._b, null, { timeout: 30000 });
   const ok = (c, m) => { console.log((c ? 'ok: ' : 'FALHOU: ') + m); if (!c) process.exitCode = 1; };
   await p.evaluate(async () => { const G = FF.Estudio.Golpes; await G.aplicarCfg(Object.assign({}, G.cfg, { alvo: 'raditz' }), true); });
-  ok(/Trilha só para Raditz/.test(await p.evaluate(() => document.body.innerText)), 'botão "Trilha só para Raditz" no palco');
+  ok(/Trilha só para Raditz/.test(await p.evaluate(() => { document.querySelectorAll('.es-palco-cfg').forEach(d => { d.open = true; }); return document.body.innerText; })), 'botão "Trilha só para Raditz" no palco (Configuração do palco)');
   const r1 = await p.evaluate(() => {
     const G = FF.Estudio.Golpes; G.criarAlvoProprio();
     const tr = G.trAlvo(); const n0 = tr._base.length;

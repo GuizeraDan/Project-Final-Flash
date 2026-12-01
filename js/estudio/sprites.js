@@ -152,9 +152,12 @@
     ui.btTrazer = E.botao('⬆ Trazer de volta', () => FF.EstudioIO.trazer(ctxIO()), 'Traz a animação editada fora: substitui os quadros desta ou vira uma animação nova', 'ess-trazer');
     ui.btUsos = E.botao('🔎 Onde é usado', () => st.nome && FF.EstudioUsos.abrir(st.id, st.nome), 'Personagens, golpes, habilidades e cenas que usam esta animação (com trilha e clipe); dá para ir até lá ou trocar por outra');
     ui.btPixel = E.botao('🖌 Pixels', () => FF.EstudioPixel.abrir(ctxIO(), st.i), 'Editor de pixels: retocar, desenhar e animar quadro a quadro aqui mesmo (lápis, balde, seleção, paleta do sprite, papel vegetal, prévia 1×)', 'ess-pixel');
-    barra.append(ui.titulo, el('span', 'ess-esp'), ui.btUsos, ui.btPixel, ui.btBaixar, ui.btTrazer, ui.btSalvar, ui.btComo, ui.btOrig, ui.btApagar);
+    const arquivo = E.menu('Arquivo');
+    arquivo.painel.append(ui.btComo, ui.btBaixar, ui.btTrazer, ui.btUsos, ui.btOrig, ui.btApagar);
+    const vista = E.menu('Visualização');
+    barra.append(ui.titulo, el('span', 'ess-esp'), ui.btPixel, vista.raiz, arquivo.raiz, ui.btSalvar);
 
-    const opcoes = el('div', 'es-barra ess-opcoes');
+    const opcoes = vista.painel;
     const selFundo = E.campo('select', 'Fundo', st.fundo, (v) => { st.fundo = v; }, { lista: FUNDOS });
     selFundo.classList.add('ess-mini');
     const ck = (txt, chave, dica) => {
@@ -218,7 +221,7 @@
     tiraBarra.append(ui.btMulti, E.botao('Todos', () => { st.sel = new Set(frames().map((_, k) => k)); renderTira(); renderProps(); }, 'Escolher todos os quadros (Ctrl+A)'));
     ui.tira = el('div', 'ess-tira');
     ui.marca = el('div', 'ess-tira-marca'); ui.marca.hidden = true;
-    cen.append(barra, opcoes, ui.palcoWrap, ctr, tiraBarra, ui.tira);
+    cen.append(barra, ui.palcoWrap, ctr, tiraBarra, ui.tira);
 
     // direita: propriedades
     const dir = el('aside', 'es-lado dir ess-dir');
@@ -231,6 +234,7 @@
     FF.Assets.animsAcervo().then(() => { if (st.buscaSprite) renderSprites(); });   // nomes das animações para a busca
 
     raiz.append(esq, cen, dir);
+    E.colunasCompactas(raiz, [['Acervo', esq], ['Animação', cen], ['Propriedades', dir]], 1);
     E.ladoRedimensionavel(esq, 'sprites_esq', 'esq', 460);   // » expande a coluna para ler os nomes inteiros
     E.ladoRedimensionavel(dir, 'sprites_dir', 'dir', 460, { esconder: '⚙ Propriedades' });
     ligarPalco();

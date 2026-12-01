@@ -50,14 +50,26 @@
       camadas: [{ id: 'base', nome: 'Corpo', vis: true, alpha: 1, trava: false }], camAtiva: 'base',
     };
     const hist = [], refazer = [];
-    const foto = () => ({ q: S.q.map(x => Object.assign({}, x)), ax: S.ax, ay: S.ay, i: S.i, tags: JSON.parse(JSON.stringify(S.tags)) });
-    const voltarFoto = (f) => { S.q = f.q.map(x => Object.assign({}, x)); S.ax = f.ax; S.ay = f.ay; S.i = Math.min(f.i, S.q.length - 1); S.tags = f.tags || []; if (S._renderTags) S._renderTags(); };
+    const foto = () => ({
+      q: S.q.map(x => ({ ...x })), ax: S.ax, ay: S.ay, i: S.i,
+      fps: S.fps, loop: S.loop, repeatTo: S.repeatTo, camAtiva: S.camAtiva,
+      camadas: S.camadas.map(c => ({ ...c })), tags: S.tags.map(t => ({ ...t })),
+    });
+    const voltarFoto = f => {
+      S.q = f.q.map(x => ({ ...x })); S.ax = f.ax; S.ay = f.ay; S.i = f.i;
+      S.fps = f.fps; S.loop = f.loop; S.repeatTo = f.repeatTo;
+      S.camadas = f.camadas.map(c => ({ ...c })); S.camAtiva = f.camAtiva;
+      S.tags = f.tags.map(t => ({ ...t })); S.selQ.clear(); S.faixa = null;
+      S._renderTags(); renderCams(); btFaixa.classList.remove('on');
+    };
     const passo = (rot) => { hist.push(Object.assign(foto(), { rot })); if (hist.length > 80) hist.shift(); refazer.length = 0; S.sujo = true; };
     const desfazer = () => { const h = hist.pop(); if (!h) return; refazer.push(Object.assign(foto(), { rot: h.rot })); voltarFoto(h); S.sel = null; S.flutuante = null; tudo(); info('↶ ' + h.rot); };
     const refaz = () => { const h = refazer.pop(); if (!h) return; hist.push(Object.assign(foto(), { rot: h.rot })); voltarFoto(h); tudo(); info('↷ ' + h.rot); };
 
     // ---------------------------------------------------------------- tela
+    const focoAnterior = document.activeElement;
     const raiz = el('div', 'px-raiz');
+    raiz.setAttribute('role', 'dialog'); raiz.setAttribute('aria-modal', 'true'); raiz.setAttribute('aria-label', 'Editor de pixels');
     const topo = el('div', 'px-topo');
     const tit = el('b', null, '🖌 Pixels — ' + ctx.id + ' / ' + ctx.nome);
     const ferrs = el('div', 'px-ferrs');
@@ -96,7 +108,8 @@
     const avisoAlc = el('div', 'es-dica');
     gAlc.append(selAlc, avisoAlc);
     const gVer = el('div', 'px-grupo');
-    const ck = (txt, k, dica, depois) => { const l = el('label', 'px-ck'); l.title = dica || ''; const i = document.createElement('input'); i.type = 'checkbox'; i.checked = S[k]; i.onchange = () => { S[k] = i.checked; depois && depois(); desenhar(); }; l.append(i, document.createTextNode(' ' + txt)); return l; };
+    const checks = {};
+    const ck = (txt, k, dica, depois) => { const l = el('label', 'px-ck'); l.title = dica || ''; const i = document.createElement('input'); i.type = 'checkbox'; i.checked = S[k]; checks[k] = i; i.onchange = () => { S[k] = i.checked; depois && depois(); desenhar(); }; l.append(i, document.createTextNode(' ' + txt)); return l; };
     const rgCebola = document.createElement('input'); rgCebola.type = 'range'; rgCebola.min = 0.05; rgCebola.max = 0.8; rgCebola.step = 0.05; rgCebola.value = S.cebolaA; rgCebola.oninput = () => { S.cebolaA = +rgCebola.value; desenhar(); };
     const selFundo = E.campo('select', 'Fundo', S.fundo, (v) => { S.fundo = v; desenhar(); prevDesenhar(true); }, { lista: [['xadrez', 'Xadrez'], ['escuro', 'Escuro'], ['claro', 'Claro'], ['cenario', 'Cenário (verde)']] });
     const zoomTxt = el('span', 'px-zoom');
@@ -169,12 +182,17 @@
       listaCam.innerHTML = '';
       S.camadas.slice().reverse().forEach(c => {   // de cima para baixo, como num editor
         const ln = el('div', 'px-cam' + (c.id === S.camAtiva ? ' ativa' : ''));
-        const nm = el('span', 'px-cam-nome', c.nome); nm.title = 'Desenhar nesta camada'; nm.onclick = () => { S.camAtiva = c.id; renderCams(); info('Camada ativa: ' + c.nome); };
+        const nm = el('button', 'px-cam-nome'); nm.textContent = c.nome; nm.title = 'Desenhar nesta camada'; nm.onclick = () => { S.camAtiva = c.id; renderCams(); info('Camada ativa: ' + c.nome); };
         const v = E.botao(c.vis ? '👁' : '🙈', () => { c.vis = !c.vis; renderCams(); desenhar(); renderTira(); }, c.vis ? 'Ocultar (só no editor; ao aplicar entra igual)' : 'Mostrar');
         const t = E.botao(c.trava ? '🔒' : '🔓', () => { c.trava = !c.trava; renderCams(); }, c.trava ? 'Destravar' : 'Travar (não pinta por engano)');
-        const up = E.botao('▲', () => { const i = S.camadas.indexOf(c); if (i < S.camadas.length - 1) { S.camadas.splice(i, 1); S.camadas.splice(i + 1, 0, c); renderCams(); desenhar(); renderTira(); } }, 'Subir');
-        const dn = E.botao('▼', () => { const i = S.camadas.indexOf(c); if (i > 0) { S.camadas.splice(i, 1); S.camadas.splice(i - 1, 0, c); renderCams(); desenhar(); renderTira(); } }, 'Descer');
-        const op = document.createElement('input'); op.type = 'range'; op.min = 0.1; op.max = 1; op.step = 0.05; op.value = c.alpha; op.title = 'Opacidade'; op.oninput = () => { c.alpha = +op.value; desenhar(); };
+        const up = E.botao('▲', () => { const i = S.camadas.indexOf(c); if (i < S.camadas.length - 1) { passo('Subir camada'); S.camadas.splice(i, 1); S.camadas.splice(i + 1, 0, c); renderCams(); desenhar(); renderTira(); } }, 'Subir');
+        const dn = E.botao('▼', () => { const i = S.camadas.indexOf(c); if (i > 0) { passo('Descer camada'); S.camadas.splice(i, 1); S.camadas.splice(i - 1, 0, c); renderCams(); desenhar(); renderTira(); } }, 'Descer');
+        const op = document.createElement('input'); op.type = 'range'; op.min = 0.1; op.max = 1; op.step = 0.05; op.value = c.alpha; op.title = 'Opacidade'; let ajustando = false;
+        op.oninput = () => {
+          if (!ajustando) { passo('Opacidade da camada'); ajustando = true; }
+          c.alpha = +op.value; desenhar();
+        };
+        op.onchange = () => { ajustando = false; redesenharMinis(); };
         ln.append(nm, v, t, up, dn, op);
         if (c.id !== 'base') ln.appendChild(E.botao('✕', async () => {
           if (!(await E.confirmar('Apagar camada', 'Apagar a camada "' + c.nome + '" de todos os quadros?', 'Apagar', true))) return;
@@ -191,6 +209,7 @@
         if (!n) return;
         const id = 'c' + Date.now().toString(36);
         const i = S.camadas.findIndex(c => c.id === S.camAtiva);
+        passo('Criar camada');
         S.camadas.splice(i + 1, 0, { id, nome: String(n).trim(), vis: true, alpha: 1, trava: false });
         S.camAtiva = id; renderCams(); desenhar();
       }, 'Camada nova vazia em todos os quadros (exposições do mesmo desenho dividem a camada)'),
@@ -199,11 +218,20 @@
         const de = S.camadas[i], para = S.camadas[i - 1];
         passo('Juntar camadas');
         S.q = S.q.map(q => {
-          const a = imgCam(q, de.id); if (!a) return q;
-          const b = imgCam(q, para.id) || I.criar(S.W, S.H);
-          const cv = I.paraCanvas(b), x = cv.getContext('2d'); x.globalAlpha = de.alpha; x.drawImage(canv(a), 0, 0);
-          let r = comCam(q, para.id, I.deCanvas(cv)); const cams = Object.assign({}, r.cams); delete cams[de.id]; return Object.assign(r, { cams });
+          const cima = imgCam(q, de.id), baixo = imgCam(q, para.id);
+          if (de.id !== 'base' && !cima && (!baixo || para.alpha === 1)) return q;
+          const cv = document.createElement('canvas'); cv.width = S.W; cv.height = S.H;
+          const x = cv.getContext('2d');
+          if (baixo) { x.globalAlpha = para.alpha; x.drawImage(canv(baixo), 0, 0); }
+          if (cima) { x.globalAlpha = de.alpha; x.drawImage(canv(cima), 0, 0); }
+          const destino = de.id === 'base' ? 'base' : para.id;
+          const r = comCam(q, destino, I.deCanvas(cv));
+          const cams = { ...r.cams }; delete cams[de.id];
+          if (de.id === 'base') delete cams[para.id];
+          return { ...r, cams };
         });
+        if (de.id === 'base') para.id = 'base';
+        para.alpha = 1;
         S.camadas.splice(i, 1); S.camAtiva = para.id; renderCams(); tudo();
       }, 'Junta a camada ativa na de baixo (todos os quadros)'),
       el('p', 'es-dica', 'Ocultar e travar valem só aqui. Ao aplicar, as camadas são juntadas (com a opacidade) num desenho só — o jogo recebe um quadro por desenho, como antes.'));
@@ -211,6 +239,7 @@
     lado.append(gCam, gCor, gAlc, gVer, gPrev, gConf, gRef, gTag, gTr);
 
     document.body.appendChild(raiz);
+    E.atualizarFocoModal(); cv.focus();
     const ctx2 = cv.getContext('2d');
 
     // ---------------------------------------------------------------- utilidades de pixel
@@ -245,7 +274,7 @@
       return cv;
     }
     function comp(q) {   // FF.Imagem com todas as camadas (para aplicar, conferir e conta-gotas)
-      if (S.camadas.length === 1) return q.img;
+      if (S.camadas.length === 1 && S.camadas[0].alpha === 1) return q.img;
       const cv = compCanvas(q, false);
       if (cv._img && cv._img._de === cv) return cv._img;
       const im = I.deCanvas(cv); im._de = cv; cv._img = im; return im;
@@ -427,8 +456,8 @@
     // ⚡ cor debaixo do cursor sem montar a imagem inteira de todas as camadas
     function lerVisto(q, x, y) {
       if (x < 0 || y < 0 || x >= S.W || y >= S.H) return null;
-      if (S.camadas.length === 1) return ler(q.img, x, y);
-      const d = compCanvas(q, false).getContext('2d').getImageData(x, y, 1, 1).data; return [d[0], d[1], d[2], d[3]];
+      if (S.camadas.length === 1 && S.camadas[0].alpha === 1 && S.camadas[0].vis) return ler(q.img, x, y);
+      const d = compCanvas(q, true).getContext('2d').getImageData(x, y, 1, 1).data; return [d[0], d[1], d[2], d[3]];
     }
     function statusTxt(extra) {
       const q = Q(), c = mouse && lerVisto(q, mouse.x, mouse.y);
@@ -477,7 +506,12 @@
         E.botao('⏱ Duração…', () => duracao(), 'Duração do quadro atual ou dos marcados (em tempos: 1 tempo = 1/fps s)'),
         E.botao('🗑', () => { if (S.q.length < 2) return; passo('Apagar quadro'); const alvo = S.selQ.size ? [...S.selQ] : [S.i]; S.q = S.q.filter((_, k) => !alvo.includes(k)); if (!S.q.length) S.q = [{ img: I.criar(S.W, S.H), dur: 1, desenho: seqDesenho++ }]; S.selQ.clear(); S.i = Math.min(S.i, S.q.length - 1); tudo(); }, 'Apagar o quadro (ou os marcados)'),
       );
-      const fpsEl = E.campo('numero', 'fps', S.fps, (v) => { if (+v > 0) { passo('fps'); S.fps = +v; tudo(); } }, { min: 1, max: 60, passo: 1 });
+      const fpsEl = E.campo('numero', 'fps', S.fps, (v, digitando) => {
+        if (digitando) return;
+        const fps = Number.isFinite(v) ? Math.max(1, Math.min(60, Math.round(v))) : S.fps;
+        fpsEl._inp.value = fps;
+        if (fps !== S.fps) { passo('FPS'); S.fps = fps; info(); }
+      }, { min: 1, max: 60, passo: 1 });
       const loopEl = E.campo('check', 'Repetir (loop)', S.loop, (v) => { passo('Loop'); S.loop = v; });
       bar.append(fpsEl, loopEl);
       tira.appendChild(bar);
@@ -663,10 +697,11 @@
     let espaco = false;
     const tecla = (e) => {
       if (!document.body.contains(raiz) || document.querySelector('.es-modal')) return;
-      if (/input|select|textarea/i.test((e.target && e.target.tagName) || '') && e.target.type !== 'range' && e.target.type !== 'checkbox') return;
+      if (e.target.closest?.('input, select, textarea, [contenteditable=true]')) return;
       e.stopPropagation();
       const k = e.key.toLowerCase(), ctrl = e.ctrlKey || e.metaKey;
       if (e.type === 'keyup') { if (e.code === 'Space') espaco = false; return; }
+      if (e.code === 'Space' && e.target.closest?.('button,input,summary')) return;
       if (e.code === 'Space') { espaco = true; e.preventDefault(); return; }
       if (ctrl && k === 'z' && !e.shiftKey) { e.preventDefault(); desfazer(); return; }
       if (ctrl && (k === 'y' || (k === 'z' && e.shiftKey))) { e.preventDefault(); refaz(); return; }
@@ -680,9 +715,9 @@
       if (k === '+' || k === '=') { zm(1); return; } if (k === '-') { zm(-1); return; }
       if (k === '0') { caber(); return; }
       const atal = { b: 'lapis', e: 'borracha', i: 'conta', g: 'balde', l: 'linha', m: 'selecao', o: 'origem', p: 'ponto' }[k];
-      if (atal && !ctrl) { if (k === 'g' && e.shiftKey) { S.grade = !S.grade; desenhar(); return; } S.ferr = atal; marcarFerr(); return; }
+      if (atal && !ctrl) { if (k === 'g' && e.shiftKey) { checks.grade.click(); return; } S.ferr = atal; marcarFerr(); return; }
       if (k === 'x' && !ctrl) { btEsp.click(); return; }
-      if (k === 'n' && !ctrl) { S.cebola = !S.cebola; desenhar(); }
+      if (k === 'n' && !ctrl) { checks.cebola.click(); }
     };
     window.addEventListener('keydown', tecla, true);
     window.addEventListener('keyup', tecla, true);
@@ -699,18 +734,26 @@
       if (pcv.width !== W || pcv.height !== H) { pcv.width = W; pcv.height = H; }
       const x = pcv.getContext('2d'); x.imageSmoothingEnabled = false;
       if (S.fundo === 'xadrez') { x.fillStyle = x.createPattern(xadrez, 'repeat'); x.fillRect(0, 0, W, H); } else { x.fillStyle = corFundo(); x.fillRect(0, 0, W, H); }
-      const lista = S.faixa && S.faixa.length > 1 ? S.faixa : S.q.map((_, k) => k);
-      const q = S.q[lista[pq % lista.length]] || Q();
+      const q = quadroPrevia(pq);
       const cq = compCanvas(q, false); if (S.espelharPrev) { x.save(); x.translate(W, 0); x.scale(-1, 1); x.drawImage(cq, 0, 0, W, H); x.restore(); } else x.drawImage(cq, 0, 0, W, H);
+    }
+    function quadroPrevia(indice) {
+      const faixa = S.faixa;
+      const pos = faixa?.length ? faixa[indice % faixa.length] : indice % S.q.length;
+      return S.q[pos] || Q();
     }
     function laco(t) {
       if (!document.body.contains(raiz)) return;
       const dt = Math.min(0.1, (t - ultimo) / 1000); ultimo = t;
-      if (S.tocando) {
-        const lista = S.faixa && S.faixa.length > 1 ? S.faixa : S.q.map((_, k) => k);
+      if (S.tocando && !document.hidden && !raiz.inert) {
         pt += dt;
-        const q = S.q[lista[pq % lista.length]];
-        if (q && pt >= q.dur / S.fps) { pt = 0; pq = (pq + 1) % lista.length; }
+        const n = S.faixa?.length || S.q.length;
+        let duracao = Math.max(1, quadroPrevia(pq).dur || 1) / S.fps;
+        while (pt >= duracao) {
+          pt -= duracao;
+          pq = (pq + 1) % n;
+          duracao = Math.max(1, quadroPrevia(pq).dur || 1) / S.fps;
+        }
       }
       prevDesenhar();
       raf = requestAnimationFrame(laco);
@@ -749,7 +792,8 @@
       window.removeEventListener('keydown', tecla, true);
       window.removeEventListener('keyup', tecla, true);
       window.removeEventListener('resize', desenhar);
-      raiz.remove();
+      raiz.remove(); E.atualizarFocoModal();
+      if (focoAnterior?.isConnected) focoAnterior.focus({ preventScroll: true });
       FF.EstudioPixel.aberto = null;
     }
     function tudo() { verPix++; renderTira(); renderPaleta(); desenhar(); info(); }

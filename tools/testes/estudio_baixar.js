@@ -16,7 +16,8 @@ const ok = (c, m) => { console.log((c ? 'OK   ' : 'FALHA ') + m); if (!c) proces
   await p.waitForFunction(() => FF.Estudio && FF.Estudio.pronto && FF.Estudio.Sprites.st.set, null, { timeout: 20000 });
 
   // botões e menu
-  ok(await p.isVisible('.ess-baixar') && await p.isVisible('.ess-trazer'), 'botões ⬇ Baixar e ⬆ Trazer de volta na barra');
+  await p.click('.ess-barra .es-menu summary:has-text("Arquivo")');
+  ok(await p.isVisible('.ess-baixar') && await p.isVisible('.ess-trazer'), 'botões ⬇ Baixar e ⬆ Trazer de volta (menu Arquivo da barra)');
   await p.click('.ess-baixar');
   await p.waitForSelector('.es-io button[data-formato="folha"]');
   ok(await p.locator('.es-io button[data-formato]').count() === 4, 'menu com folha, ZIP, APNG e GIF');

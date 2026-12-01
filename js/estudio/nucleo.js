@@ -72,7 +72,7 @@ FF.Estudio = {
       requestAnimationFrame(loop);
     };
     requestAnimationFrame(loop);
-    const verModal = () => { this._modalCache = !!document.querySelector('.es-modal .es-org, .es-modal .es-seletor, .px-raiz'); };
+    const verModal = () => { this._modalCache = !!document.querySelector('.es-modal, .px-raiz'); };
     new MutationObserver(verModal).observe(document.body, { childList: true }); verModal();
     // tenta mandar o que ficou pendente de outra vez
     if (FF.Edicoes.conectado()) FF.Edicoes.enviar();
@@ -86,11 +86,27 @@ FF.Estudio = {
   async abrir(id) {
     const a = this.abas.find(x => x.id === id);
     if (!a) return;
+    const pedido = this._pedidoAba = (this._pedidoAba || 0) + 1;
     if (this.ativa && this.ativa !== a) { this.ativa.el.hidden = true; this.ativa.esconder && this.ativa.esconder(); }
-    document.querySelectorAll('.es-aba-bt').forEach(b => b.classList.toggle('sel', b.dataset.aba === id));
+    document.querySelectorAll('.es-aba-bt').forEach(b => {
+      b.classList.toggle('sel', b.dataset.aba === id);
+      if (b.dataset.aba === id) b.setAttribute('aria-current', 'page');
+      else b.removeAttribute('aria-current');
+    });
     a.el.hidden = false;
     this.ativa = a;
-    if (!a._montada) { a._montada = true; await a.montar(a.el); }
+    if (!a._montada) {
+      if (!a._montagem) a._montagem = Promise.resolve().then(() => a.montar(a.el))
+        .then(() => { a._montada = true; })
+        .finally(() => { a._montagem = null; });
+      try { await a._montagem; }
+      catch (erro) {
+        if (pedido === this._pedidoAba) this.aviso('Falha ao abrir ' + a.nome + '. Selecione a aba para tentar novamente.', 'erro');
+        console.error(erro);
+        return;
+      }
+    }
+    if (pedido !== this._pedidoAba) return;
     a.mostrar && a.mostrar();
     this.rascunho.gravar('aba', id);
     this.renderHist();
@@ -142,13 +158,13 @@ FF.Estudio = {
     const normal = () => { aside.style.width = ''; return aside.getBoundingClientRect().width; };
     const max = () => Math.max(260, Math.round(innerWidth * 0.6));
     let base = 0;
-    const aplicar = (w) => {
+    const aplicar = (w, salvar = true) => {
       if (!base) { const atual = aside.style.width; base = normal(); aside.style.width = atual; }
       if (w) aside.style.width = Math.max(140, Math.min(max(), Math.round(w))) + 'px'; else aside.style.width = '';
       const largo = aside.getBoundingClientRect().width > base + 20;
       bt.textContent = largo ? (lado === 'dir' ? '»' : '«') : (lado === 'dir' ? '«' : '»');
       bt.title = largo ? 'Voltar à largura normal' : 'Expandir esta coluna (para ler os nomes inteiros)';
-      this.rascunho.gravar(ch, w ? Math.round(w) : null);
+      if (salvar) this.rascunho.gravar(ch, w ? Math.round(w) : null);
       window.dispatchEvent(new Event('resize'));   // palco e linha do tempo se reajustam
     };
     bt.onclick = (e) => { e.stopPropagation(); const largo = aside.getBoundingClientRect().width > base + 20; aplicar(largo ? 0 : (larga || 440)); };
@@ -159,11 +175,12 @@ FF.Estudio = {
       e.preventDefault();
       const x0 = e.clientX, w0 = aside.getBoundingClientRect().width;
       alca.setPointerCapture(e.pointerId); document.body.classList.add('es-redimensionando');
-      const mover = (ev) => aplicar(w0 + (lado === 'dir' ? x0 - ev.clientX : ev.clientX - x0));
-      const soltar = () => { alca.removeEventListener('pointermove', mover); alca.removeEventListener('pointerup', soltar); alca.removeEventListener('pointercancel', soltar); document.body.classList.remove('es-redimensionando'); };
+      let largura = w0;
+      const mover = (ev) => { largura = w0 + (lado === 'dir' ? x0 - ev.clientX : ev.clientX - x0); aplicar(largura, false); };
+      const soltar = () => { aplicar(largura); alca.removeEventListener('pointermove', mover); alca.removeEventListener('pointerup', soltar); alca.removeEventListener('pointercancel', soltar); document.body.classList.remove('es-redimensionando'); };
       alca.addEventListener('pointermove', mover); alca.addEventListener('pointerup', soltar); alca.addEventListener('pointercancel', soltar);
     });
-    requestAnimationFrame(() => aplicar(this.rascunho.ler(ch) || 0));
+    requestAnimationFrame(() => aplicar(this.rascunho.ler(ch) || 0, false));
   },
 
   // avisa quando as edições mudam (pastas, favoritos, Lixeira, nomes…) — as listas de sprites se redesenham juntas.
@@ -216,10 +233,18 @@ FF.Estudio = {
     return t && (t.tagName === 'INPUT' && !['checkbox', 'radio', 'range', 'button'].includes(t.type) || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable);
   },
   teclado(e) {
+    if (e.defaultPrevented) return;
+    const modal = [...document.querySelectorAll('.es-modal:not([hidden])')].pop();
+    if (modal) {
+      if (e.key === 'Escape') { e.preventDefault(); modal._fechar?.(); }
+      return;
+    }
+    if (document.querySelector('.px-raiz')) return;
+    if (e.target.closest?.('button, summary, input, select, textarea, [contenteditable=true]') && (e.code === 'Space' || e.key === 'Enter')) return;
+    if (e.target.closest?.('.es-menu, input[type=range]')) return;
     const ctrl = e.ctrlKey || e.metaKey;
     if (ctrl && !this.digitando(e) && (e.key === 'z' || e.key === 'Z')) { e.preventDefault(); if (e.shiftKey) this.refazer(); else this.desfazer(); return; }
     if (ctrl && !this.digitando(e) && (e.key === 'y' || e.key === 'Y')) { e.preventDefault(); this.refazer(); return; }
-    if (e.key === 'Escape' && document.querySelector('.es-modal:not([hidden])')) { const m = [...document.querySelectorAll('.es-modal')].pop(); m._fechar && m._fechar(); return; }
     if (this.ativa && this.ativa.teclado && this.ativa.teclado(e)) e.preventDefault();
   },
 
@@ -358,6 +383,73 @@ FF.Estudio = {
     b.onclick = (e) => fn(e, b);
     return b;
   },
+  // Nas telas estreitas, cada coluna tem a largura inteira da área de edição.
+  colunasCompactas(raiz, colunas, inicial) {
+    const nav = this.el('nav', 'es-colunas-nav');
+    nav.setAttribute('aria-label', 'Painéis da área de edição');
+    const botoes = [];
+    const exibir = indice => {
+      colunas.forEach(([, coluna], i) => {
+        coluna.classList.toggle('es-coluna-atual', i === indice);
+        botoes[i].setAttribute('aria-pressed', String(i === indice));
+      });
+    };
+    colunas.forEach(([nome, coluna], i) => {
+      coluna.classList.add('es-coluna-compacta');
+      const b = this.botao(nome, () => exibir(i));
+      botoes.push(b); nav.appendChild(b);
+    });
+    raiz.prepend(nav); exibir(inicial);
+  },
+  menu(rotulo) {
+    const raiz = this.el('details', 'es-menu');
+    const botao = this.el('summary');
+    botao.textContent = rotulo;
+    const painel = this.el('div', 'es-menu-painel');
+    raiz.append(botao, painel);
+    const fechar = (foco) => {
+      raiz.open = false;
+      if (foco) botao.focus();
+    };
+    const posicionar = () => {
+      const r = botao.getBoundingClientRect();
+      const abaixo = innerHeight - r.bottom - 8;
+      const acima = r.top - 8;
+      const subir = abaixo < Math.min(painel.scrollHeight + 12, 300) && acima > abaixo;
+      painel.style.maxHeight = Math.max(40, subir ? acima : abaixo) + 'px';
+      painel.style.top = (subir ? Math.max(4, r.top - painel.offsetHeight - 3) : r.bottom + 3) + 'px';
+      painel.style.left = Math.max(4, Math.min(r.left, innerWidth - painel.offsetWidth - 4)) + 'px';
+    };
+    botao.addEventListener('click', e => {
+      e.preventDefault();
+      if (raiz.open) { fechar(false); return; }
+      document.querySelectorAll('.es-menu[open]').forEach(m => { m.open = false; });
+      raiz.open = true;
+      posicionar();
+    });
+    raiz.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && raiz.open) { e.preventDefault(); e.stopPropagation(); fechar(true); }
+    });
+    raiz.addEventListener('focusout', e => { if (e.relatedTarget && !raiz.contains(e.relatedTarget)) fechar(false); });
+    painel.addEventListener('click', e => {
+      if (e.target.closest('button')) fechar(document.activeElement === e.target && !document.querySelector('.es-modal'));
+    });
+    if (!this._menusInstalados) {
+      this._menusInstalados = true;
+      document.addEventListener('pointerdown', e => {
+        document.querySelectorAll('.es-menu[open]').forEach(m => { if (!m.contains(e.target)) m.open = false; });
+      }, true);
+      window.addEventListener('resize', () => document.querySelectorAll('.es-menu[open]').forEach(m => { m.open = false; }));
+    }
+    return { raiz, painel };
+  },
+  atualizarFocoModal() {
+    const janelas = [...document.querySelectorAll('body > .es-modal, body > .px-raiz')];
+    const atual = janelas[janelas.length - 1];
+    for (const area of document.querySelectorAll('.es-topo, #es-corpo, body > .px-raiz, body > .es-modal')) {
+      area.inert = !!atual && area !== atual;
+    }
+  },
   // janela por cima de tudo; devolve { el, fechar }
   modal(titulo, conteudo, opts = {}) {
     const m = document.createElement('div');
@@ -370,15 +462,24 @@ FF.Estudio = {
     topo.innerHTML = '<b></b>';
     topo.querySelector('b').textContent = titulo;
     const antes = document.activeElement;   // 050: o foco volta para onde estava ao fechar
-    const fechar = () => { m.remove(); opts.aoFechar && opts.aoFechar(); if (antes && antes.isConnected && antes.focus) setTimeout(() => { try { if (antes.isConnected && (!document.activeElement || document.activeElement === document.body)) antes.focus({ preventScroll: true }); } catch (e) { /* nada */ } }, 0); };   // depois da tecla que fechou (senão o Enter apertava o botão de trás)
+    const fechar = () => { if (!m.isConnected) return; m.remove(); this.atualizarFocoModal(); opts.aoFechar && opts.aoFechar(); if (antes && antes.isConnected && antes.focus) setTimeout(() => { try { if (antes.isConnected && (!document.activeElement || document.activeElement === document.body)) antes.focus({ preventScroll: true }); } catch (e) { /* nada */ } }, 0); };   // depois da tecla que fechou (senão o Enter apertava o botão de trás)
     m._fechar = fechar;
     topo.appendChild(this.botao('✕', fechar, 'Fechar (Esc)'));
     cx.append(topo, conteudo);
     m.appendChild(cx);
     m.addEventListener('pointerdown', (e) => { if (e.target === m) fechar(); });
+    m.addEventListener('keydown', (e) => {
+      if (e.key !== 'Tab') return;
+      const itens = [...cx.querySelectorAll('button, input, select, textarea, a[href], summary, [tabindex]')]
+        .filter(n => n.tabIndex >= 0 && !n.disabled && n.getClientRects().length);
+      const primeiro = itens[0], ultimo = itens[itens.length - 1];
+      if (e.shiftKey && document.activeElement === primeiro) { e.preventDefault(); ultimo.focus(); }
+      if (!e.shiftKey && document.activeElement === ultimo) { e.preventDefault(); primeiro.focus(); }
+    });
     document.body.appendChild(m);
+    this.atualizarFocoModal();
     // foco dentro da janela (teclado): o primeiro campo, senão o ✕
-    setTimeout(() => { if (m.contains(document.activeElement)) return; const f = cx.querySelector('input:not([type=hidden]), select, textarea') || cx.querySelector('button'); if (f) try { f.focus({ preventScroll: true }); } catch (e) { /* nada */ } }, 0);
+    setTimeout(() => { if (!m.isConnected || m !== [...document.querySelectorAll('.es-modal')].pop() || m.contains(document.activeElement)) return; const f = [...cx.querySelectorAll('input,select,textarea')].find(n => !n.disabled && n.getClientRects().length) || cx.querySelector('button'); if (f) try { f.focus({ preventScroll: true }); } catch (e) { /* nada */ } }, 0);
     return { el: m, fechar };
   },
   // pergunta com botões próprios (no lugar do confirm do navegador, que só tem OK/Cancelar).
@@ -390,16 +491,17 @@ FF.Estudio = {
       const bts = this.el('div', 'es-escolha-bts');
       let feito = false;
       const m = this.modal(titulo, c, { aoFechar: () => { if (!feito) res(null); } });
+      const foco = Math.max(0, opcoes.findIndex(o => o.foco));
       opcoes.forEach((o, i) => {
         const b = this.botao(o.txt, () => { feito = true; m.fechar(); res(o.valor); }, null, o.cls || '');
         bts.appendChild(b);
-        if (i === 0) setTimeout(() => b.focus(), 30);
+        if (i === foco) queueMicrotask(() => { if (b.isConnected && !m.el.inert) b.focus(); });
       });
       c.append(p, bts);
     });
   },
   confirmar(titulo, texto, sim, perigo) {
-    return this.escolha(titulo, texto, [{ txt: sim || 'Sim', valor: true, cls: perigo ? 'es-bt-perigo' : 'es-bt-ouro' }, { txt: 'Não', valor: false }]).then(v => !!v);
+    return this.escolha(titulo, texto, [{ txt: sim || 'Sim', valor: true, cls: perigo ? 'es-bt-perigo' : 'es-bt-ouro' }, { txt: 'Não', valor: false, foco: !!perigo }]).then(v => !!v);
   },
   perguntar(titulo, texto, valor) {
     return new Promise(res => {

@@ -42,7 +42,32 @@ window.FF = window.FF || {};
       E.ladoRedimensionavel(dir, 'golpes_dir', 'dir', 460, { esconder: '⚙ Propriedades' });
       // 029: ⛶ modo Animar — recolhe biblioteca e propriedades (voltam sob demanda) e dá a altura à linha do tempo
       this.raizAba = el;
-      this.animar = (lig) => { el.classList.toggle('es-animar', lig); E.rascunho.gravar('golpes_animar', lig); if (this.btAnimar) this.btAnimar.classList.toggle('on', lig); requestAnimationFrame(() => { this.tl.render(); this.redesenhar(); }); };
+      this.animar = (lig) => {
+        el.classList.toggle('es-animar', lig);
+        E.rascunho.gravar('golpes_animar', lig);
+        this.btAnimar.setAttribute('aria-pressed', String(lig));
+        this.fecharPainel();
+        requestAnimationFrame(() => { this.tl.render(); if (this.doc) this.redesenhar(); });
+      };
+      this.fecharPainel = (devolverFoco = false) => {
+        const atual = el.dataset.painel;
+        delete el.dataset.painel;
+        for (const botao of el.querySelectorAll('.es-abrir-painel')) {
+          botao.setAttribute('aria-expanded', 'false');
+          if (devolverFoco && botao.dataset.painel === atual) botao.focus();
+        }
+      };
+      el.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && el.dataset.painel) {
+          this.fecharPainel(true); e.preventDefault(); e.stopPropagation();
+        }
+      });
+      el.addEventListener('pointerdown', e => {
+        if (!e.target.closest('.es-lado, .es-abrir-painel') && el.dataset.painel) this.fecharPainel();
+      });
+      const fecharPainel = E.botao('Fechar painel', () => this.fecharPainel(true), 'Fechar painel (Esc)', 'es-fechar-painel');
+      el.appendChild(fecharPainel);
+      matchMedia('(max-width: 980px)').addEventListener('change', () => this.fecharPainel());
 
       FF.W = FF.BW;
       this.palco = new FF.EstudioPalco(this.cv);
@@ -96,7 +121,7 @@ window.FF = window.FF || {};
       if (this.doc) { this.irPara(this.t); this.redesenhar(); }
       if (this.larga) E.aviso('📱 Tela larga (1600): só para ver. Desligue para editar as posições.');
     },
-    esconder() { this.pausar(); },
+    esconder() { this.pausar(); this.fecharPainel?.(); },
 
     async carregarDefs() {
       await this.palco.montar(this.cfg);
@@ -122,7 +147,7 @@ window.FF = window.FF || {};
       const box = E.el('div', 'es-rolar es-golpes-cfg');
       box.style.flex = 'none';
       const nomes = FF.Assets.listaPersonagens().map(id => [id, (FF.Assets.json['data/characters/' + id + '.json'] || {}).nome || id]);
-      box.appendChild(E.campo('select', 'Personagem', cfg.atacante, async (v) => { await this.aplicarCfg(Object.assign({}, cfg, { atacante: v, forma: null })); this.montarLado(); }, { lista: nomes }));
+      box.appendChild(E.campo('select', 'Personagem', cfg.atacante, (v) => this.aplicarCfg(Object.assign({}, cfg, { atacante: v, forma: null })), { lista: nomes }));
       box.appendChild(E.campo('select', 'Forma', cfg.forma, (v) => this.aplicarCfg(Object.assign({}, cfg, { forma: v }), true), { lista: Object.entries(def.formas).map(([k, f]) => [k, f.nome || k]) }));
       const buffs = [['', 'nenhum']].concat(Object.keys(def.buffs || {}).map(k => [k, def.buffs[k].nome || k]));
       if (buffs.length > 1) box.appendChild(E.campo('select', 'Buff ativo', cfg.buff || '', (v) => this.aplicarCfg(Object.assign({}, cfg, { buff: v || null }), true), { lista: buffs, dica: 'Para golpes que só aparecem com um buff (ex.: Kaioken)' }));
@@ -139,7 +164,7 @@ window.FF = window.FF || {};
         const fm = formaDe(gid) || '—';
         if (fm !== grupo) { grupo = fm; lista.appendChild(E.el('div', 'es-sub', 'Forma: ' + ((def.formas[fm] || {}).nome || fm))); }
         const g = def.golpes[gid];
-        const it = E.el('div', 'es-item' + (this.doc && this.doc.origem.tipo === 'golpe' && this.doc.origem.id === gid && this.doc.origem.personagem === cfg.atacante ? ' sel' : ''));
+        const it = E.el('button', 'es-item' + (this.doc && this.doc.origem.tipo === 'golpe' && this.doc.origem.id === gid && this.doc.origem.personagem === cfg.atacante ? ' sel' : ''));
         const n = E.el('span'); n.textContent = FF.UI && FF.UI.icone ? g.nome : g.nome;
         it.appendChild(n);
         if (FF.Edicoes.golpeAlterado(cfg.atacante, gid)) it.appendChild(E.el('span', 'tag alt', '✎'));
@@ -151,7 +176,7 @@ window.FF = window.FF || {};
       const habs = FF.Habilidades.listar(cfg.atacante);
       lista.appendChild(E.el('div', 'es-sub', '⭐ Habilidades (' + habs.length + ')'));
       habs.forEach(h => {
-        const it = E.el('div', 'es-item' + (this.doc && this.doc.origem.tipo === 'habilidade' && this.doc.origem.id === h.id ? ' sel' : ''));
+        const it = E.el('button', 'es-item' + (this.doc && this.doc.origem.tipo === 'habilidade' && this.doc.origem.id === h.id ? ' sel' : ''));
         const n = E.el('span'); n.textContent = '⭐ ' + h.nome; it.appendChild(n);
         if (!h.equipada) it.appendChild(E.el('span', 'tag', 'desligada'));
         const sm = E.el('small'); sm.textContent = (h.golpe.custoKi || 0) + ' ki'; it.appendChild(sm);
@@ -161,7 +186,7 @@ window.FF = window.FF || {};
       // cena de KO: o que acontece quando alguém é derrotado (padrão de todos + própria do alvo do palco)
       lista.appendChild(E.el('div', 'es-sub', '💀 Cena de KO'));
       const itemKO = (id, nome, tag, dica) => {
-        const it = E.el('div', 'es-item' + (this.doc && this.doc.origem.tipo === 'ko' && this.doc.origem.id === id ? ' sel' : ''));
+        const it = E.el('button', 'es-item' + (this.doc && this.doc.origem.tipo === 'ko' && this.doc.origem.id === id ? ' sel' : ''));
         const n = E.el('span'); n.textContent = nome; it.appendChild(n);
         if (tag) it.appendChild(E.el('span', 'tag' + (tag === '✎' ? ' alt' : ''), tag));
         it.title = dica;
@@ -180,7 +205,7 @@ window.FF = window.FF || {};
       const secaoCena = (qual, titulo) => {
         lista.appendChild(E.el('div', 'es-sub', titulo));
         TIPOS.forEach(([tipo, ic, nm]) => {
-          const it = E.el('div', 'es-item' + (ehDoc({ tipo: 'cena', qual, tipoCena: tipo, id: 'padrao' }) ? ' sel' : ''));
+          const it = E.el('button', 'es-item' + (ehDoc({ tipo: 'cena', qual, tipoCena: tipo, id: 'padrao' }) ? ' sel' : ''));
           const n = E.el('span'); n.textContent = ic + ' ' + nm + ' (todos)'; it.appendChild(n);
           if (FF.CenaGolpe.temSalva(qual, tipo, 'padrao')) it.appendChild(E.el('span', 'tag alt', '✎'));
           it.title = (qual === 'saida' ? 'Saída' : 'Entrada') + ' padrão da cena dos golpes ' + nm;
@@ -202,7 +227,7 @@ window.FF = window.FF || {};
       secaoCena('saida', '🎬 Saída da cena');
       lista.appendChild(E.el('div', 'es-sub', '⚡ Entrada no Sparking'));
       const itemSp = (id, nome, tag, dica) => {
-        const it = E.el('div', 'es-item' + (ehDoc({ tipo: 'sparking', id }) ? ' sel' : ''));
+        const it = E.el('button', 'es-item' + (ehDoc({ tipo: 'sparking', id }) ? ' sel' : ''));
         const n = E.el('span'); n.textContent = nome; it.appendChild(n);
         if (tag) it.appendChild(E.el('span', 'tag' + (tag === '✎' ? ' alt' : ''), tag));
         it.title = dica;
@@ -211,10 +236,33 @@ window.FF = window.FF || {};
       };
       itemSp('padrao', '⚡ Padrão (todos)', FF.Sparking.temSalva('padrao') ? '✎' : '', 'Toca quando a Fúria de quem não tem cena própria enche');
       itemSp(cfg.atacante, '⚡ Quando ' + nAtk + ' entra', FF.Sparking.temPropria(cfg.atacante) ? '✎' : 'usa a padrão', 'Cena própria do ' + nAtk + ' (troque "Quem solta" para editar a de outro)');
-      L.appendChild(lista);
+      const busca = document.createElement('input');
+      busca.type = 'search'; busca.className = 'es-busca-golpes'; busca.placeholder = 'Filtrar golpes e cenas';
+      busca.setAttribute('aria-label', busca.placeholder);
+      busca.value = this.filtroGolpes || '';
+      const vazio = E.el('p', 'es-vazio', 'Nenhum resultado.');
+      const normalizar = texto => texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+      const filtrar = () => {
+        this.filtroGolpes = busca.value;
+        const termo = normalizar(busca.value.trim());
+        let cabecalho, visiveis = 0;
+        for (const item of lista.children) {
+          if (item === vazio) continue;
+          if (item.classList.contains('es-sub')) { cabecalho = item; item.hidden = true; continue; }
+          item.hidden = !normalizar(item.textContent + ' ' + (cabecalho?.textContent || '')).includes(termo);
+          if (!item.hidden) { visiveis++; if (cabecalho) cabecalho.hidden = false; }
+        }
+        vazio.hidden = visiveis > 0;
+      };
+      busca.oninput = filtrar;
+      lista.appendChild(vazio);
+      filtrar();
+      L.append(busca, lista);
       // alvo e parceiro
-      const t3 = E.el('div', 'es-titulo', 'Palco');
-      L.appendChild(t3);
+      const palcoCfg = E.grupo('Configuração do palco', !!this.palcoCfgAberta);
+      palcoCfg.classList.add('es-palco-cfg');
+      palcoCfg.ontoggle = () => { if (palcoCfg.isConnected) this.palcoCfgAberta = palcoCfg.open; };
+      L.appendChild(palcoCfg);
       const pb = E.el('div', 'es-rolar'); pb.style.flex = 'none';
       const trA = this.doc && this.trAlvo(), propriosA = Object.assign({}, (trA && trA.porAlvo) || {}, trA && trA._ver ? { [trA._ver]: 1 } : {});
       pb.appendChild(E.campo('select', 'Alvo', cfg.alvo, (v) => this.aplicarCfg(Object.assign({}, cfg, { alvo: v, alvoForma: null }), true), { lista: nomes.map(([id, n]) => [id, n + (propriosA[id] ? ' 🎭' : '')]) }));
@@ -242,7 +290,7 @@ window.FF = window.FF || {};
       pb.appendChild(E.el('div', 'es-dica', 'Na cena do golpe só aparecem quem solta, o alvo e os parceiros com trilha.'));
       pb.appendChild(E.campo('select', 'Parceiro 1 (' + ladoAtk + ')', par[0] || '', (v) => mudarLista('parceiros', 0, v), { lista: lista1(cfg.atacante), dica: 'Entra no time de quem solta (Sparking Combo: o parceiro ganha uma trilha própria)' }));
       if (par[0]) pb.appendChild(E.campo('select', 'Parceiro 2 (' + ladoAtk + ')', par[1] || '', (v) => mudarLista('parceiros', 1, v), { lista: lista1(cfg.atacante), dica: 'Terceiro lutador do time de quem solta' }));
-      L.appendChild(pb);
+      palcoCfg.appendChild(pb);
     },
 
     async confirmarTroca(fn) {
@@ -917,45 +965,67 @@ window.FF = window.FF || {};
       const vel = E.campo('select', '', '1', (v) => { this.vel = +v; }, { lista: [['0.25', '0,25×'], ['0.5', '0,5×'], ['1', '1×'], ['1.5', '1,5×'], ['2', '2×']] });
       vel.title = 'Velocidade';
       b.appendChild(vel);
-      const rep = E.el('label', '', '<input type="checkbox"> 🔁');
-      rep.title = 'Repetir ao chegar no fim';
+      vel._inp.setAttribute('aria-label', 'Velocidade de reprodução');
+      const rep = E.el('label', 'es-repetir', '<input type="checkbox"> Repetir');
       this.ckRepetir = rep.querySelector('input');
       b.appendChild(rep);
-      b.appendChild(E.el('span', 'sep'));
-      const op = (k, txt, dica) => { const l = E.el('label', '', '<input type="checkbox"> ' + txt); l.title = dica; const i = l.querySelector('input'); i.checked = !!this.palco.opts[k]; i.onchange = () => { this.palco.opts[k] = i.checked; E.rascunho.gravar('palco_opts', this.palco.opts); this.redesenhar(); }; return l; };
-      Object.assign(this.palco.opts, E.rascunho.ler('palco_opts') || {});
-      this.btAnimar = E.botao('⛶ Animar', () => this.animar(!this.raizAba.classList.contains('es-animar')), 'Modo Animar: esconde a biblioteca e as propriedades (aparecem de novo pelo mesmo botão ou passando o mouse na borda) e dá mais espaço ao palco e à linha do tempo');
+      this.btAnimar = E.botao('Foco', () => this.animar(!this.raizAba.classList.contains('es-animar')), 'Ampliar o espaço do palco e da linha do tempo');
+      this.btAnimar.setAttribute('aria-pressed', 'false');
       b.appendChild(this.btAnimar);
-      b.appendChild(op('cebola', '🧅', 'Casca de cebola: quadro anterior (vermelho) e próximo (azul) translúcidos'));
-      b.appendChild(op('grade', '▦', 'Grade de 50 px e linha do chão'));
-      b.appendChild(op('refs', '✚', 'Pontos de referência: pés (verde), peito (rosa), disparo (amarelo)'));
-      b.appendChild(op('hud', 'HUD', 'Mostrar as barras de vida/ki'));
-      b.appendChild(op('fora', '🔍 Fora', 'Ver fora da tela: o palco encolhe e mostra uma faixa em volta da tela do jogo, para pegar e posicionar o que está fora dela'));
-      // 038: inspecionar partes da cena isoladas (preferência de visualização do autor; não muda o golpe salvo)
-      {
-        const vb = E.el('span', 'es-vista');
-        vb.title = 'Ver só partes da cena (preferência de visualização; o golpe salvo não muda)';
-        const vi = (k, txt, dica) => { const l = E.el('label', '', '<input type="checkbox"> ' + txt); l.title = dica; const i = l.querySelector('input'); i.checked = !this.palco.opts[k]; i.onchange = () => { this.palco.opts[k] = !i.checked; E.rascunho.gravar('palco_opts', this.palco.opts); this.redesenhar(); }; return l; };
-        const vSil = E.el('label', '', '<input type="checkbox"> ⬛'); vSil.title = '019: lutadores só como silhueta preta (a pose se lê sem cor e sem detalhe?)'; { const i = vSil.querySelector('input'); i.checked = !!this.palco.opts.silhueta; i.onchange = () => { this.palco.opts.silhueta = i.checked; E.rascunho.gravar('palco_opts', this.palco.opts); this.redesenhar(); }; }
-        const vCon = E.campo('select', '', this.palco.opts.contraste || '', (v) => { this.palco.opts.contraste = v || null; E.rascunho.gravar('palco_opts', this.palco.opts); this.redesenhar(); }, { lista: [['', '🎨 Cor'], ['cinza', '◐ Cinza'], ['borrar', '◐ Cinza borrado']] });
-        vCon.title = '017/109: teste de contraste — em cinza (e borrado) o que importa (lutadores, anel, golpe) continua se destacando do cenário?';
-        vb.append(vSil, vCon);
-        vb.append(vi('semCenario', '🏞', 'Cenário (desligado: fundo cinza, para ver a pose limpa)'), vi('semCamera', '🎥', 'Câmera e tremor (desligado: enquadramento fixo)'), vi('semEfeitos', '✺', 'Efeitos, projéteis e camadas'), vi('semAudio', '🔊', 'Sons e vozes ao tocar'));
-        b.appendChild(vb);
+      for (const [id, nome, painel] of [['biblioteca', 'Biblioteca', this.lado], ['inspetor', 'Inspetor', this.props.parentElement]]) {
+        painel.id = 'es-painel-' + id;
+        const botao = E.botao(nome, () => {
+          const abrir = this.raizAba.dataset.painel !== id;
+          this.fecharPainel();
+          if (abrir) {
+            this.raizAba.dataset.painel = id;
+            botao.setAttribute('aria-expanded', 'true');
+            painel.querySelector('button:not(:disabled),input,select,summary')?.focus();
+          }
+        }, 'Abrir ou fechar ' + nome, 'es-abrir-painel');
+        botao.dataset.painel = id;
+        botao.setAttribute('aria-expanded', 'false');
+        botao.setAttribute('aria-controls', painel.id);
+        b.appendChild(botao);
       }
-      // 🛡 ver o golpe como se o último acerto fosse defendido (regra da defesa)
-      const dfd = E.el('label', '', '<input type="checkbox"> 🛡 Defendido');
-      dfd.title = 'Ver o golpe como se o alvo defendesse o último acerto: o que vem depois na trilha do Alvo (queda, lançado, bater na parede) e os efeitos presos no alvo não tocam (cada clipe pode mudar em "🛡 Se o último golpe for defendido")';
-      this.ckDefendido = dfd.querySelector('input');
-      this.ckDefendido.onchange = () => { this.palco.opts.defendido = this.ckDefendido.checked; this.irPara(this.t); this.redesenhar(); };
-      b.appendChild(dfd);
-      // 📱 tela larga (1600, como num celular deitado): só para ver como o golpe fica — a cena se espalha até a borda
-      const larga = E.el('label', '', '<input type="checkbox"> 📱 Tela larga');
-      larga.title = 'Ver na tela mais larga do jogo (1600 de largura, como num celular deitado). Na cena, as posições se espalham até a borda. Só para conferir: as alças de edição somem; desligue para editar.';
+      const vista = E.menu('Visualização');
+      const teste = E.menu('Simular');
+      b.append(vista.raiz, teste.raiz);
+      const opts = this.palco.opts;
+      Object.assign(opts, E.rascunho.ler('palco_opts') || {});
+      const check = (nome, valor, aplicar) => {
+        const l = E.el('label');
+        const i = document.createElement('input');
+        i.type = 'checkbox'; i.checked = valor; i.onchange = () => aplicar(i.checked);
+        l.append(i, ' ' + nome);
+        return l;
+      };
+      const opcao = (chave, nome, invertida = false) => {
+        vista.painel.appendChild(check(nome, invertida ? !opts[chave] : !!opts[chave], marcado => {
+          opts[chave] = invertida ? !marcado : marcado;
+          E.rascunho.gravar('palco_opts', opts);
+          this.redesenhar();
+        }));
+      };
+      opcao('cebola', 'Casca de cebola');
+      opcao('grade', 'Grade e chão');
+      opcao('refs', 'Pontos de referência');
+      opcao('hud', 'Barras de vida e ki');
+      opcao('fora', 'Área fora da tela');
+      opcao('silhueta', 'Silhueta dos lutadores');
+      vista.painel.appendChild(E.campo('select', 'Contraste', opts.contraste || '', v => {
+        opts.contraste = v || null; E.rascunho.gravar('palco_opts', opts); this.redesenhar();
+      }, { lista: [['', 'Cor original'], ['cinza', 'Tons de cinza'], ['borrar', 'Cinza com desfoque']] }));
+      opcao('semCenario', 'Cenário', true);
+      opcao('semCamera', 'Câmera e tremor', true);
+      opcao('semEfeitos', 'Efeitos e projéteis', true);
+      opcao('semAudio', 'Sons e vozes', true);
+      opts.defendido = false;
+      const defesa = check('Último acerto defendido', false, v => { opts.defendido = v; this.irPara(this.t); this.redesenhar(); });
+      this.ckDefendido = defesa.querySelector('input');
+      const larga = check('Tela larga (prévia)', false, v => this.trocarLarga(v));
       this.ckLarga = larga.querySelector('input');
-      this.ckLarga.onchange = () => this.trocarLarga(this.ckLarga.checked);
-      b.appendChild(larga);
-      this.palco.opts.defendido = false;   // 🛡 começa sempre desligado
+      teste.painel.append(defesa, larga);
       // fileiras rápidas (Diagonal): 🧍 quem solta e 🎯 alvo nos lugares 1 (frente), 2 (meio), 3 (fundo)
       // fileiras e ajustes por combinação saíram: todo golpe que acerta alguém vira cena (palco fixo)
       this.renderFilas = () => {};
@@ -964,8 +1034,8 @@ window.FF = window.FF || {};
       this.btLado = E.botao('', () => this.trocarLado(), 'Ver o golpe saindo do outro lado da luta (atalho: L). O tempo e o clipe selecionado continuam; as alças gravam como se fosse da esquerda.', 'es-bt-lado');
       this.pintarLado = () => { if (this.btLado) this.btLado.textContent = (this.cfg && this.cfg.lado === 'inimigo') ? '⬅ Solta da direita' : '➡ Solta da esquerda'; };
       this.pintarLado();
-      b.appendChild(this.btLado);
-      b.appendChild(E.botao('⚔ Na batalha', () => this.naBatalha(), 'Roda o golpe completo na batalha real (dano, anéis de guarda/crítico). Espaço/clique = apertar no anel.'));
+      teste.painel.appendChild(this.btLado);
+      teste.painel.appendChild(E.botao('Testar na batalha', () => this.naBatalha(), 'Roda o golpe completo na batalha real (dano, anéis de guarda/crítico). Espaço/clique = apertar no anel.'));
       b.appendChild(E.botao('＋ Trilha', () => this.novaTrilha(), 'Nova trilha (efeitos, sons, parceiro…)'));
     },
 
@@ -993,7 +1063,7 @@ window.FF = window.FF || {};
       if (!r || !this.doc) return;
       r.innerHTML = '';
       const o = this.doc.origem;
-      const salvar = E.botao('💾 Salvar no jogo' + (this.sujo ? ' ●' : ''), () => this.salvar(), 'Vale no jogo inteiro e em todos os aparelhos (Ctrl+S)', 'es-bt-ouro');
+      const salvar = E.botao('💾 Salvar no jogo' + (this.sujo ? ' ●' : ''), () => this.salvar(), 'Aplicar ao jogo neste aparelho. O envio aos outros aparelhos depende da sincronização (Ctrl+S)', 'es-bt-ouro');
       salvar.style.flex = '1';
       r.appendChild(salvar);
       if (o.tipo === 'golpe' && FF.Edicoes.golpeAlterado(o.personagem, o.id)) r.appendChild(E.botao('↺ Original', () => this.original(), 'Volta este golpe ao original do jogo'));
