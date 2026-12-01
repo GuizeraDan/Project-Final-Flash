@@ -155,7 +155,12 @@
     const arquivo = E.menu('Arquivo');
     arquivo.painel.append(ui.btComo, ui.btBaixar, ui.btTrazer, ui.btUsos, ui.btOrig, ui.btApagar);
     const vista = E.menu('Visualização');
-    barra.append(ui.titulo, el('span', 'ess-esp'), ui.btPixel, vista.raiz, arquivo.raiz, ui.btSalvar);
+    // menus da barra com o que antes ficava no painel (pedido do usuário: o painel fica só com fps e duração)
+    ui.menus = { origem: E.menu('Origem e disparo'), recorte: E.menu('Recorte e atlas'), tamanho: E.menu('Tamanho e sprite'), atalhos: E.menu('⌨') };
+    ui.menus.atalhos.raiz.querySelector('summary').title = 'Atalhos do teclado';
+    Object.values(ui.menus).forEach(m => m.painel.classList.add('ess-menu-largo'));
+    ui.barraModos = el('div', 'ess-modos-barra');
+    barra.append(ui.titulo, el('span', 'ess-esp'), ui.barraModos, ui.btPixel, ui.menus.origem.raiz, ui.menus.recorte.raiz, ui.menus.tamanho.raiz, vista.raiz, arquivo.raiz, ui.menus.atalhos.raiz, ui.btSalvar);
 
     const opcoes = vista.painel;
     const selFundo = E.campo('select', 'Fundo', st.fundo, (v) => { st.fundo = v; }, { lista: FUNDOS });
@@ -183,11 +188,11 @@
       ['cortar', '✂ Cortar', 'Desenhe um retângulo no palco para aproveitar só um pedaço dos quadros (ex.: só o raio de um golpe) e crie uma animação nova com ele'],
       ['mao', '✋ Mover vista', 'Arraste para mover a vista (também: botão do meio ou arrastar fora do desenho)']].forEach(([m, t, d]) => {
       const b = E.botao(t, () => { st.modo = m; renderModos(); }, d);
-      ui.modos[m] = b; modos.appendChild(b);
+      ui.modos[m] = b; ui.barraModos.appendChild(b);   // ferramentas na barra de cima (antes flutuavam por cima do desenho)
     });
     const zooms = el('div', 'ess-zoom');
     zooms.append(E.botao('−', () => zoomEm(1 / 1.25), 'Diminuir zoom'), E.botao('＋', () => zoomEm(1.25), 'Aumentar zoom'), E.botao('⤢', () => enquadrar(), 'Enquadrar a animação'));
-    ui.palcoWrap.append(ui.cv, ui.info, modos, zooms);
+    ui.palcoWrap.append(ui.cv, ui.info, zooms);
 
     const ctr = el('div', 'es-barra ess-ctr');
     ui.btIni = E.botao('⏮', () => irPara(0), 'Primeiro quadro (Home)');
@@ -672,9 +677,13 @@
   function renderProps() {
     const p = ui.props;
     if (!p || !st.set) return;
-    if (p.contains(document.activeElement) && document.activeElement.tagName === 'INPUT' && document.activeElement.type !== 'checkbox') return;
+    const ae = document.activeElement, emMenu = ae && ae.closest && ae.closest('.ess-menu-largo');
+    if ((p.contains(ae) || emMenu) && ae.tagName === 'INPUT' && ae.type !== 'checkbox') return;
     p.innerHTML = '';
-    if (!st.anim) { p.appendChild(grupoSprite()); return; }
+    // conteúdo de um grupo vai para o menu da barra (sem o título do grupo)
+    const paraMenu = (m, g) => { const mm = ui.menus && ui.menus[m]; if (!mm) return; mm.painel.replaceChildren(...[...g.childNodes].filter(n => n.tagName !== 'SUMMARY')); };
+    const vazioMenu = (m, txt) => { const mm = ui.menus && ui.menus[m]; if (mm) mm.painel.replaceChildren(el('p', 'es-dica', txt)); };
+    if (!st.anim) { p.appendChild(grupoSprite()); paraMenu('tamanho', grupoSprite()); vazioMenu('origem', 'Abra uma animação.'); vazioMenu('recorte', 'Abra uma animação.'); return; }
     const a = st.anim, fr = frames(), esc = escolhidos(), f = fr[st.i];
     if (st.modo === 'cortar') p.appendChild(grupoCorte());
     // animação
@@ -694,8 +703,10 @@
       const gQ = E.grupo(multi ? '🖼 ' + esc.length + ' quadros escolhidos' : '🖼 Quadro ' + (st.i + 1) + ' de ' + fr.length);
       gQ.appendChild(E.campo('numero', 'Duração', f[7] || 1, (v, vivo) => { esc.forEach(k => { fr[k][7] = Math.max(0.1, Math.min(99, v || 1)); }); mudou('Duração do quadro', true, vivo); }, { passo: 1, min: 0.1, dica: 'Em "batidas" de 1/fps (2 = fica o dobro do tempo)' + (multi ? ' — vale para todos os escolhidos' : '') }));
       const ref = [f[5], f[6]];
-      gQ.appendChild(E.campo('numero', 'Origem X', f[5], (v, vivo) => { const d = Math.round(v || 0) - ref[0]; ref[0] += d; esc.forEach(k => { fr[k][5] += d; }); mudou('Mover origem', true, vivo); }, { passo: 1, dica: 'Origem (pés) dentro do quadro' + (multi ? ' — a diferença vale para todos os escolhidos' : '') }));
-      gQ.appendChild(E.campo('numero', 'Origem Y', f[6], (v, vivo) => { const d = Math.round(v || 0) - ref[1]; ref[1] += d; esc.forEach(k => { fr[k][6] += d; }); mudou('Mover origem', true, vivo); }, { passo: 1 }));
+      const gO = el('div');   // origem (pés): vai para o menu "Origem e disparo"
+      gO.appendChild(el('div', 'es-dica', '<b>✥ Origem</b> (os pés)' + (multi ? ' dos ' + esc.length + ' escolhidos' : '') + ' — também dá para arrastar no palco com a ferramenta ✥ Origem:'));
+      gO.appendChild(E.campo('numero', 'Origem X', f[5], (v, vivo) => { const d = Math.round(v || 0) - ref[0]; ref[0] += d; esc.forEach(k => { fr[k][5] += d; }); mudou('Mover origem', true, vivo); }, { passo: 1, dica: 'Origem (pés) dentro do quadro' + (multi ? ' — a diferença vale para todos os escolhidos' : '') }));
+      gO.appendChild(E.campo('numero', 'Origem Y', f[6], (v, vivo) => { const d = Math.round(v || 0) - ref[1]; ref[1] += d; esc.forEach(k => { fr[k][6] += d; }); mudou('Mover origem', true, vivo); }, { passo: 1 }));
       p.appendChild(gQ);
       // 039: recorte, atlas, folha e mesclar num grupo próprio (fechado): o caminho comum é animação → quadro → loop
       const gR = E.grupo('🧱 Recorte, atlas e montagem', st.modo === 'caixa');
@@ -732,7 +743,7 @@
       }
       }
       // disparo
-      const gD = E.grupo('🎯 Ponto de disparo', !!(f[8] && f[8][0]) || st.modo === 'disparo');
+      const gD = E.grupo('🎯 Ponto de disparo', true);
       const pt = f[8] && f[8][0];
       gD.appendChild(el('div', 'es-dica', pt ? 'De onde saem os raios/projéteis neste quadro (relativo à origem).' : 'Este quadro não tem ponto de disparo. Use o modo 🎯 e clique no palco.'));
       if (pt) {
@@ -744,15 +755,17 @@
         E.botao('🗑 Apagar ponto', () => apagarDisparo(), 'Apaga o ponto de disparo dos quadros escolhidos'));
       if (pt && fr.length > 1) bd.append(E.botao('Copiar p/ escolhidos', () => { esc.forEach(k => { if (k !== st.i) { fr[k][8] = fr[k][8] || []; fr[k][8][0] = pt.slice(); } }); mudou('Copiar ponto de disparo'); renderTira(); }, 'Usa este ponto em todos os quadros escolhidos'));
       gD.appendChild(bd);
-      p.appendChild(gD);
-      p.appendChild(gR);
-    }
+      gO.appendChild(el('div', 'es-dica', '<b>🎯 Ponto de disparo</b>'));
+      [...gD.childNodes].filter(n => n.tagName !== 'SUMMARY').forEach(n => gO.appendChild(n));
+      paraMenu('origem', gO);
+      paraMenu('recorte', gR);
+    } else { vazioMenu('origem', 'Escolha um quadro na tira.'); vazioMenu('recorte', 'Escolha um quadro na tira.'); }
 
-    p.appendChild(grupoSprite());
+    paraMenu('tamanho', grupoSprite());
 
     const gH = E.grupo('⌨ Atalhos', false);
     gH.appendChild(el('div', 'es-dica ess-atalhos', 'Espaço tocar/pausar · vírgula/ponto quadro anterior/próximo · setas movem a origem (Shift = 10 px) · Delete apaga · Ctrl+D duplica · Ctrl+A escolhe todos · Ctrl+S salva · Ctrl+Z/Ctrl+Y desfaz/refaz · roda do mouse = zoom · arrastar quadros na tira reordena.'));
-    p.appendChild(gH);
+    paraMenu('atalhos', gH);
   }
 
   // depois de cada mudança no documento

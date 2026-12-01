@@ -16,8 +16,8 @@ const ok = (c, m) => { console.log((c ? 'OK   ' : 'FALHA ') + m); if (!c) proces
   await p.waitForTimeout(300);
 
   // 039
-  const r39 = await p.evaluate(() => { const t = document.querySelector('.ess-props').innerText; return { loop: /Conferir o loop/.test(t), recorte: /Recorte, atlas e montagem/.test(t) }; });
-  ok(r39.loop && r39.recorte, '039: "🔁 Conferir o loop" junto da animação e recorte/atlas num grupo próprio');
+  const r39 = await p.evaluate(() => { const t = document.querySelector('.ess-props').innerText; const m = [...document.querySelectorAll('.ess-barra .es-menu')].find(x => /Recorte e atlas/.test(x.querySelector('summary').textContent)); return { loop: /Conferir o loop/.test(t), recorte: !!m && /Recorte no atlas/.test(m.querySelector('.es-menu-painel').textContent) }; });
+  ok(r39.loop && r39.recorte, '039: "🔁 Conferir o loop" junto da animação; recorte/atlas no menu "Recorte e atlas" da barra');
 
   // 021 / 042 / 060 no editor de pixels
   await p.click('.ess-pixel'); await p.waitForSelector('.px-raiz'); await p.waitForTimeout(300);

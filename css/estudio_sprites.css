@@ -366,3 +366,14 @@
 body:has(.px-raiz) #es-avisos { z-index: 930; }
 .ess-barra .es-menu-painel > label { display: flex; align-items: center; gap: 6px; }
 .ess-barra .es-menu-painel > button { width: 100%; }
+/* ferramentas do palco e menus na barra de cima (01/12) */
+.ess-modos-barra { display: flex; gap: 3px; flex-wrap: wrap; }
+.ess-modos-barra button.sel { background: #5a3fa8; border-color: #b49cff; color: #fff; }
+.ess-menu-largo { width: min(340px, 95vw) !important; }
+.ess-menu-largo .es-campo { display: flex; align-items: center; gap: 6px; }
+.ess-menu-largo .es-campo > .es-rot { flex: 0 0 96px; }
+.ess-menu-largo .ess-bts { display: flex; flex-wrap: wrap; gap: 4px; }
+.ess-menu-largo .ess-bts > button { width: auto !important; }
+.ess-barra { flex-wrap: wrap; row-gap: 4px; }
+.ess-barra .es-menu > summary, .ess-modos-barra button { white-space: nowrap; }
+.ess-barra .ess-titulo { min-width: 140px; }
