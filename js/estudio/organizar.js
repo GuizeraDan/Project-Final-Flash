@@ -141,15 +141,15 @@
     const selCat = document.createElement('select');
     Object.keys(porCat).forEach(k => { const o = document.createElement('option'); o.value = k; o.textContent = (NOME_CAT[k] || k) + ' (' + porCat[k].length + ')'; selCat.appendChild(o); });
     selCat.value = st.cat;
-    selCat.onchange = () => { st.dentro = null; st.cat = selCat.value; E.rascunho.gravar('org_cat', st.cat); st.limite = LIMITE; marcados.clear(); st.sugestoes = null; tudo(); };
+    selCat.onchange = () => { grade.scrollTop = 0; st.dentro = null; st.cat = selCat.value; E.rascunho.gravar('org_cat', st.cat); st.limite = LIMITE; marcados.clear(); st.sugestoes = null; tudo(); };
     const selTipo = document.createElement('select');
     [['', 'Todos os tipos'], ['personagens', 'Personagens'], ['efeitos', 'Efeitos'], ['cenarios', 'Cenários'], ['interface', 'Interface'], ['cutscenes', 'Cutscenes']].forEach(([v, t]) => { const o = document.createElement('option'); o.value = v; o.textContent = t; selTipo.appendChild(o); });
     selTipo.value = st.tipo;
     selTipo.onchange = () => { st.tipo = selTipo.value; E.rascunho.gravar('org_tipo', st.tipo); st.limite = LIMITE; marcados.clear(); st.sugestoes = null; tudo(); };
-    const chkSem = E.campo('check', 'Só sem pasta', st.semPasta, (v) => { st.semPasta = v; E.rascunho.gravar('org_sem_pasta', v); st.limite = LIMITE; tudo(); }, { dica: 'Esconde os sprites que você já colocou numa pasta' });
+    const chkSem = E.campo('check', 'Só sem pasta', st.semPasta, (v) => { st.semPasta = v; E.rascunho.gravar('org_sem_pasta', v); st.limite = LIMITE; tudo(); grade.scrollTop = 0; }, { dica: 'Esconde os sprites que você já colocou numa pasta' });
     const busca = document.createElement('input');
     busca.type = 'search'; busca.placeholder = 'Filtrar (nome do sprite)…';
-    busca.oninput = () => { st.busca = busca.value; st.limite = LIMITE; renderGrade(); };
+    busca.oninput = () => { st.busca = busca.value; st.limite = LIMITE; renderGrade(); grade.scrollTop = 0; };
     const btTodos = E.botao('Marcar todos', () => { lista.slice(0, st.limite).forEach(id => marcados.add(id)); pintar(); }, 'Marca todos os cartões que estão aparecendo');
     const btLimpar = E.botao('Limpar', () => { marcados.clear(); pintar(); }, 'Desmarcar todos');
     let ultimoMov = null;
@@ -163,6 +163,7 @@
     grade.addEventListener('wheel', (ev) => { if (!ev.ctrlKey) return; ev.preventDefault(); mudarTam(tam * (ev.deltaY < 0 ? 1.12 : 1 / 1.12), true); }, { passive: false });
     const sug = E.el('div', 'es-org-sug');
     esq.append(filtros, barraDentro, info, grade, sug);
+    E.botaoTopo(grade);
 
     // ---- direita: pastas
     const dir = E.el('div', 'es-org-dir');
@@ -412,9 +413,10 @@
     async function abrirDentro(id) {
       st.dentro = id; marcA.clear(); marcados.clear();
       await FF.Assets.loadSprite(id).catch(() => null);
-      tudo();
+      tudo(); grade.scrollTop = 0;
     }
-    function sairDentro() { st.dentro = null; marcA.clear(); tudo(); }
+    // voltando de dentro de um sprite, a lista recomeça do topo
+    function sairDentro() { st.dentro = null; marcA.clear(); st.limite = LIMITE; tudo(); grade.scrollTop = 0; }
     // imagem do arrasto: a prévia do cartão + um selo com quantos vão juntos
     function seloArrasto(ev, cv, n, um, varios) {
       if (!ev.dataTransfer.setDragImage) return;

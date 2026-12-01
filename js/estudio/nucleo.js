@@ -503,6 +503,16 @@ FF.Estudio = {
     bt.onclick = (e) => { e.stopPropagation(); mais(); };
     mais();
   },
+  // ⬆ botão flutuante que volta ao topo de uma lista com rolagem (aparece depois de rolar um pouco)
+  botaoTopo(rolar) {
+    const pai = rolar.parentElement; if (!pai) return null;
+    if (getComputedStyle(pai).position === 'static') pai.style.position = 'relative';
+    const b = this.botao('⬆ Topo', () => { rolar.scrollTop = 0; }, 'Voltar ao começo da lista', 'es-topo');
+    b.hidden = true; pai.appendChild(b);
+    const ver = () => { b.hidden = rolar.scrollTop < 300; };
+    rolar.addEventListener('scroll', ver, { passive: true }); ver();
+    return b;
+  },
   // grupo que só monta o conteúdo quando é aberto pela 1ª vez
   grupoPreguica(titulo, aberto, montar) {
     const d = this.grupo(titulo, aberto); let feito = false;
