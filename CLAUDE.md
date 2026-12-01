@@ -101,6 +101,12 @@ Jogo de Dragon Ball por turnos (projeto pessoal, não distribuído), inspirado n
 - Afinidade: campo `tipo` do golpe (Estúdio "Afinidade"); sem ele, projétil/raio = energia antes de olhar movimento (`FF.Battle.tipoGolpe`).
 - Treino: `def.treino.cpuGolpe`, 🔁 Repetir (`hero.ultimoGolpe`). Conforto: `FF.Conforto` (FF.Save `flashPct`/`tremorPct`).
 - Estúdio: `js/estudio/ficha.js` (`FF.EstudioFicha.grupo` = 📋 ficha, `diagnostico` = 🩺), Personagens → IA → 🤖 Simular, linha do tempo ⤢▣ (`enquadrarSelecao`).
+- 🖌 Editor de pixels: `js/estudio/pixel.js` (`FF.EstudioPixel.abrir(ctxIO, i)`; usa `FF.EstudioIO.celulas/montar`). Teste `estudio_pixel.js`.
+- 🔎 Onde é usado: `js/estudio/usos.js` (`FF.EstudioUsos.buscar/trocar/abrir`; converte roteiros antigos com `FF.Linha.converter`, ids `c<trilha>_<clipe>`).
+- Linha do tempo: `linha.fases [{nome,a,b}]` (🏷), ⚖ Regras (`Golpes.simularRegras/irCausa`, eventos `anel`/`escudo` em `b.registrar`), ⚖ A/B (`Golpes.compararAB`), grupo (`grupoSel/colarGrupo`), ⛶ Animar (`.es-animar`), vistas `palco.opts.semCenario/semCamera/semEfeitos/semAudio` → `b.vista`. Teste `estudio_linha_112.js`.
+- Tempo e sorteio: `docs/TEMPO.md`; `FF.Clock.agora(event.timeStamp)`; `b.rnd`/`b.semente` (`def.semente` fixa). Replays: `node tools/testes/replay.js` (`--gravar` só quando a regra muda de propósito; suba `VERSAO_REGRAS`). Rodada: `node tools/testes/rodada.js`.
+- Jogo: `FF.Battle.previaTatica/textoPrevia`, `FF.UI.revisarPlano` (2+ heróis; testes trocam por `async () => 'ok'`), `def.rascunho` (treino aberto pelo Estúdio com o golpe não salvo). Teste `jogo_112.js`.
+- Estúdio geral: `E.Perf` (📊), `E.Recentes`, `FF.Edicoes.estadoDetalhado/FORMATO/migrar`, Projeto `validar/diferencas/revisar/aplicar` (com volta), 🧹 imagens sem uso. Teste `estudio_projeto_112.js`, `estudio_medidas.js`.
 
 ## Onde está o quê
 - `docs/ROADMAP.md` — lista priorizada de tarefas.

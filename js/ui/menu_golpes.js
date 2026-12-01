@@ -55,6 +55,12 @@ FF.MenuGolpes = {
       // Ataque Z (todos os inimigos quebrados): botão dourado à direita das esferas (tecla Z)
       if (mini && opts.ataqueZ) {
         const bz = document.createElement('button'); bz.className = 'mg-ataquez'; bz.innerHTML = '⚡ ATAQUE Z <small>todos atacam juntos</small>';
+        // 101: custo de oportunidade à vista: usa a rodada do time inteiro; quem participa e quem é atingido
+        if (battle) {
+          const quem = battle.heroes.filter(f => !f.ko).map(f => f.nome), alvos = battle.enemies.filter(f => !f.ko).map(f => f.nome);
+          bz.querySelector('small').textContent = quem.join(', ') + ' → ' + alvos.join(', ') + ' · usa a rodada do time';
+          bz.title = 'Ataque Z: ' + quem.join(', ') + ' atacam ' + alvos.join(', ') + ' juntos. Usa a rodada do time inteiro (ninguém planeja golpe próprio nem carrega Ki nesta rodada); os inimigos quebrados perdem a vez. Tecla Z.';
+        }
         bz.onclick = () => done('__ataquez');
         box.appendChild(bz);
       }
@@ -141,6 +147,15 @@ FF.MenuGolpes = {
         desc.append(t, d);
         const mot = UI.motivo(hero, x.m);
         if (mot) { const e = document.createElement('em'); e.className = 'mg-motivo'; e.textContent = ' 🚫 ' + mot; desc.appendChild(e); }
+        // 003/093: prévia tática contra o alvo provável (o inimigo de pé com a fraqueza vista, senão o primeiro)
+        if (battle && FF.Battle.previaTatica) {
+          const foes = (hero.isHero ? battle.enemies : battle.heroes).filter(f => !f.ko);
+          const tp = FF.Battle.tipoGolpe(x.m);
+          const alvo = foes.find(f => tp && f.fraqVistas && f.fraqVistas.has(tp) && (f.fraquezas || []).includes(tp)) || foes[0];
+          const pv = FF.Battle.previaTatica(hero, alvo, x.m, boost);
+          const txt = FF.Battle.textoPrevia(pv, alvo ? alvo.nome : '');
+          if (txt) { const sm = document.createElement('small'); sm.className = 'mg-previa'; sm.textContent = txt; desc.appendChild(sm); }
+        }
       };
 
       const render = () => {

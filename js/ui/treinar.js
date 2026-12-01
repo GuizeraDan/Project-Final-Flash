@@ -40,6 +40,15 @@ FF.Treinar = {
       tq.innerHTML = l.length ? '' : '<p class="hab-dica">Nenhum toque ainda.</p>';
       l.forEach(x => { const d = document.createElement('div'); d.className = 'treino-toque t-' + x.resultado; d.textContent = (nome[x.resultado] || x.resultado) + ' · ' + (x.ms == null ? '—' : x.ms + ' ms') + ' · ' + (x.modo === 'guarda' ? 'guarda' : 'crítico') + ' (janela ' + x.janela + ' ms, perfeita ≤' + x.perfeito + ' ms)'; tq.appendChild(d); });
     }
+    // 103: esperas antes do 1º contato do último golpe (comando → contato, com o cartão)
+    const esp = sel('esperas');
+    if (esp) {
+      const ev = b.eventos || [];
+      const ia = [...ev].reverse().findIndex(e => e.tipo === 'acao' && e.alvo && e.ator);
+      const ac = ia >= 0 ? ev[ev.length - 1 - ia] : null;
+      const ct = ac && ev.slice(ev.indexOf(ac)).find(e => e.tipo === 'contato' && e.ator === ac.ator);
+      esp.textContent = ac && ct ? ac.ator + ' · ' + ac.golpe + ': ' + ((ct.t - ac.t)).toFixed(2).replace('.', ',') + ' s do começo da ação ao 1º contato (inclui cartão, entrada da cena e aproximação). Golpes com "esperarCartao: false" começam junto com o cartão.' : 'Nenhum golpe com contato ainda.';
+    }
     const ia = sel('ia');
     if (ia && FF.AI.explicar) ia.textContent = FF.AI.explicar(FF.AI.ultimo);
     sel('dificuldade').value = FF.Dificuldade.id();

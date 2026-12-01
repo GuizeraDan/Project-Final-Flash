@@ -805,3 +805,12 @@ Cache do app: `finalflash-v47`.
 - **Estúdio:** campo Afinidade, 📋 Ficha do golpe, 🩺 Diagnóstico (`js/estudio/ficha.js`), 🤖 Simular a escolha da IA (Personagens → IA), zoom na seleção, rótulo de clipe sem invadir o vizinho, estado vazio do Organizar, PNG com último quadro transparente.
 - Testes novos: `tools/testes/melhorias_112.js`, `tools/testes/menu_treino.js`.
 - Falta: editor de pixels (052–061), itens ⏳ do Estúdio (029, 033–042, 044–051), replays (069), A/B de golpe (086), revisar o time (100), simular rodada (106).
+
+## 30/11/2026 (noite) — 112 melhorias (2ª a 5ª rodada)
+- Situação final em `docs/MELHORIAS_112.md`: ✅ 77 · 🟡 9 · 📝 26 (arte, playtest, balanceamento e design ficam registrados).
+- **🖌 Editor de pixels** (`js/estudio/pixel.js`, botão na aba Sprites): ferramentas, paleta do sprite, alcance desenho/quadro, quadros com duração, papel vegetal, prévia 1×, transformações com origem/disparo, grava pelo caminho do ⬆ Trazer de volta.
+- **Linha do tempo:** fases nomeadas com loop, ⚖ faixa de regras (anel, contato, escudo, quebra; previsto × real), saltos para contato, ímã que diz o que encaixou, trecho em grupo, ⛶ Animar, vistas isoladas no palco, ⚖ A/B salvo × rascunho.
+- **Sprites/Projeto:** prévia 1×, tira com ms e desenhos repetidos, 🔎 Onde é usado (`js/estudio/usos.js`), ↶ desfazer movimentação, 🕘 recentes, ☁ camadas, importação validada e recuperável, 🧹 imagens sem uso, 📊 medidas, acessibilidade.
+- **Motor:** `docs/TEMPO.md`, `FF.Clock.agora`, `b.rnd`/`b.semente`, replays (`tools/testes/replay.js`, `tools/replays/`), rodada completa (`tools/testes/rodada.js` — achou o substituto escolhendo golpe escondido; corrigido em `causaInvalida`), formato versionado.
+- **Jogo:** prévia tática no menu e no alvo, revisão do plano em times de 2+, Ataque Z com custo à vista, treino com o rascunho do Estúdio e espera até o 1º contato.
+- Pendências conhecidas: `estudio_organizar.js` falha no `zl3_cooler` (já falhava: todos os sprites do ZL3 estão em pastas). Ainda à espera do usuário: conserto do recorte do Construct 3 (Mini Champion, Super Pixel Warriors, Ultimate Heroes) e BJUS de Deadpool em diante.

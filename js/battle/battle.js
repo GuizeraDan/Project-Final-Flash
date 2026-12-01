@@ -189,6 +189,44 @@ FF.Battle = class {
     return this.all.filter(f => !f.ko).sort((a, b) => (ini(b) - ini(a)) || ((b.isHero ? 1 : 0) - (a.isHero ? 1 : 0)));
   }
 
+  // 003/093: prévia tática de um golpe contra um alvo (mesmas regras do applyHit, sem sorteio): faixa de dano,
+  // % da vida, escudos tirados, fraqueza (só se já foi descoberta), contatos e efeito na próxima rodada
+  static previaTatica(actor, target, move, boost) {
+    if (!move || !actor) return null;
+    boost = boost || 0;
+    const num1 = (v) => v == null || v === '' || isNaN(+v) ? 1 : +v;
+    let fr = 0, contatos = 0;
+    const L = ((move.roteiro || []).find(p => p && p.linha) || {}).linha;
+    if (L) (L.trilhas || []).forEach(tr => (tr.clipes || []).forEach(c => { if (c.tipo === 'acerto') { fr += num1(c.fracao); contatos++; } else if (c.tipo === 'projetil') { fr += num1(c.acerto && c.acerto.fracao != null ? c.acerto.fracao : 0.3); contatos++; } }));
+    else JSON.stringify(move.roteiro || []).replace(/"fracao":\s*([\d.]+)/g, (m, v) => { fr += +v; contatos++; return m; });
+    if (!contatos && FF.Battle.ofensivo(move)) { fr = 1; contatos = 1; }
+    const tipo = FF.Battle.tipoGolpe(move);
+    const out = { tipo, contatos, iniciativa: FF.Battle.velGolpe(move), custo: move.custoKi || 0 };
+    if (!target || !FF.Battle.ofensivo(move)) return out;
+    const def = target;
+    let base = num1(move.poder) * fr * actor.stat('ataque') * 100 / (100 + def.stat('defesa')) * (1 + 0.25 * boost);
+    const visto = tipo && def.fraqVistas && def.fraqVistas.has(tipo);
+    const fraca = tipo && (def.fraquezas || []).includes(tipo);
+    if (def.quebrado) base *= 1.6;
+    out.fraqueza = !def.escudosMax ? 'sem escudos' : visto ? (fraca ? 'sim' : 'não') : (def.fraqVistas && def.fraqVistas.size >= (def.fraquezas || []).length ? 'não' : '?');
+    if (out.fraqueza === 'sim') base *= 1.15;
+    out.dano = [Math.round(base * 0.9), Math.round(base * 1.1)];
+    out.pctVida = Math.round(100 * base / Math.max(1, def.hpMax));
+    out.derruba = base * 0.9 >= def.hp;
+    out.escudos = out.fraqueza === 'sim' && !def.quebrado ? Math.min(def.escudos, 1 + boost + (move.supremo ? 1 : 0)) : 0;
+    out.quebra = out.escudos > 0 && out.escudos >= def.escudos;
+    return out;
+  }
+  static textoPrevia(p, alvoNome) {
+    if (!p) return '';
+    const l = [];
+    if (p.dano) l.push('≈ ' + p.dano[0] + '–' + p.dano[1] + ' de dano (' + p.pctVida + '% da vida de ' + alvoNome + ')' + (p.derruba ? ' · derruba!' : ''));
+    l.push((p.tipo === 'corpo' ? '👊 Corpo' : p.tipo === 'energia' ? '🔥 Energia' : '✨ Sem afinidade') + ' · ' + p.contatos + ' contato(s)');
+    if (p.fraqueza) l.push(p.fraqueza === 'sim' ? '🛡 fraqueza: tira ' + p.escudos + ' escudo(s)' + (p.quebra ? ' → QUEBRA' : '') : p.fraqueza === '?' ? '🛡 fraqueza ainda desconhecida' : p.fraqueza === 'não' ? '🛡 não é a fraqueza' : '');
+    if (p.iniciativa) l.push(p.iniciativa > 0 ? '▲ age antes na próxima rodada (+' + p.iniciativa + ')' : '▼ age depois na próxima rodada (' + p.iniciativa + ')');
+    return l.filter(Boolean).join(' · ');
+  }
+
   // intenção escrita (002): além do ícone, uma palavra que diz o que vem
   static textoIntencao(m) {
     if (m.supremo) return 'Supremo';
@@ -304,8 +342,22 @@ FF.Battle = class {
       e.intencao = { icone: FF.Battle.iconeIntencao(mv) + (imp ? '×' + (imp + 1) : ''), texto: FF.Battle.textoIntencao(mv) + (imp ? ' forte' : ''), alvo: ofens ? alvo : null };
     }
     this.planejando = true;
-    for (let i = 0; i < herois.length;) {
+    let editando = -1;   // 100: herói reaberto pela revisão do plano (os outros planos ficam)
+    for (let i = 0; ; ) {
+      if (i >= herois.length) {
+        // 100: em times de 2+ heróis, revisar o plano do time antes de confirmar (1×1 continua curto)
+        if (herois.length > 1 && this.ui.revisarPlano && !this.enemies.every(f => f.ko)) {
+          const r = await this.ui.revisarPlano(this, herois, plano);
+          if (typeof r === 'number' && r >= 0 && herois[r]) {
+            const ant = herois[r]; plano.delete(ant); ant.impulsoReservado = 0; ant.planoIcone = null;
+            editando = r; i = r; this.registrar('revisar', { ator: ant.nome });
+            continue;
+          }
+        }
+        break;
+      }
       const h = herois[i];
+      if (editando >= 0 && i !== editando && plano.has(h)) { i++; continue; }
       const foes = this.enemies.filter(f => !f.ko);
       if (!foes.length) break;
       this.turnLabel = 'Planejando ' + (i + 1) + '/' + herois.length + ': ' + h.nome;
@@ -330,12 +382,15 @@ FF.Battle = class {
       if (moveId === '__voltar') { h.impulsoPlan = 0; i--; const ant = herois[i]; plano.delete(ant); ant.impulsoReservado = 0; ant.impulsoPlan = 0; ant.planoIcone = null; this.registrar('voltar', { ator: ant.nome }); continue; }
       const mv = h.def.golpes[moveId];
       let alvo = foes[0];
+      this.golpeEscolhido = { ator: h, move: mv, boost: h.impulsoPlan || 0 };
       if (foes.length > 1 && FF.Battle.ofensivo(mv)) alvo = await this.ui.chooseTarget(foes, this);
+      this.golpeEscolhido = null;
       if (!alvo) { h.impulsoPlan = 0; h.impulsoReservado = 0; h.planoIcone = null; continue; }   // "↩ Trocar golpe": volta ao menu do mesmo herói
       plano.set(h, { moveId, alvo, impulso: Math.min(h.impulsoPlan || 0, h.impulso) });
       h.planoIcone = (FF.UI && FF.UI.icone ? FF.UI.icone(mv) : '✔') + (h.impulsoPlan ? ' ×' + (h.impulsoPlan + 1) : '');
       h.impulsoReservado = h.impulsoPlan || 0;
       h.impulsoPlan = 0;
+      if (editando === i) { editando = -1; i = herois.length; continue; }   // reeditou um só: volta direto para a revisão
       i++;
     }
     this.planejando = false;
@@ -1614,6 +1669,8 @@ FF.Battle = class {
   static causaInvalida(actor, id, m) {
     if (!m) return { tipo: 'inexistente', curto: 'SEM AÇÃO', texto: 'o golpe não existe' };
     if (!(actor.form.golpes || []).includes(id)) return { tipo: 'forma', curto: 'FORMA MUDOU', texto: 'o golpe não existe na forma ' + (actor.form.nome || actor.formId) };
+    // golpe escondido no estado atual (ex.: Sequência Kaioken sem o Kaioken; parceiro fora do time) não serve
+    if (FF.UI && FF.UI.visivel && !FF.UI.visivel(actor, m)) return { tipo: 'forma', curto: 'NÃO DÁ', texto: 'o golpe não aparece agora (forma/buff)' };
     if (m.supremo && !actor.rageCheia) return { tipo: 'furia', curto: 'SEM FÚRIA', texto: 'Fúria em ' + Math.round(actor.rage || 0) + '%' };
     if ((m.custoKi || 0) > actor.ki) return { tipo: 'ki', curto: 'SEM KI!', texto: 'faltam ' + Math.ceil((m.custoKi || 0) - actor.ki) + ' Ki' };
     if (m.requer && FF.UI && FF.UI.meets && !FF.UI.meets(actor, m.requer)) return { tipo: 'requisito', curto: 'NÃO DÁ', texto: (FF.UI.motivo && FF.UI.motivo(actor, m)) || 'requisito não cumprido' };

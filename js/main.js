@@ -139,6 +139,10 @@ FF.UI = {
         if (i === sel) return;
         sel = i; battle.alvoMarcado = i >= 0 ? foes[i] : null;
         if (i >= 0) FF.Audio.play('tap_sound', 0.35);
+        // 093: prévia tática contra o inimigo destacado
+        const ge = battle.golpeEscolhido;
+        if (ge && i >= 0 && FF.Battle.previaTatica) tit.textContent = '🎯 ' + foes[i].nome + ': ' + FF.Battle.textoPrevia(FF.Battle.previaTatica(ge.ator, foes[i], ge.move, ge.boost), foes[i].nome);
+        else tit.textContent = '🎯 Clique no inimigo que vai atacar';
       };
       // ponto da tela → lutador (caixa do corpo; sobrepostos: ganha o que está mais na frente)
       const naTela = (e) => {
@@ -198,6 +202,46 @@ FF.UI = {
       if (!pf || pf.ki < (req.parceiro.ki || 0)) return false;
     }
     return true;
+  },
+  // 100: revisão do plano do time (2+ heróis): uma linha por aliado com ação, alvo, Ki, Impulso e ordem prevista;
+  // ✏ reabre só aquele; aviso quando o alvo provavelmente já cai antes (recursos concentrados à toa).
+  // Resolve 'ok' ou o índice do herói a reeditar.
+  revisarPlano(battle, herois, plano) {
+    return new Promise(resolve => {
+      const box = document.getElementById('menu');
+      box.innerHTML = '';
+      box.className = 'revisar open';
+      const tit = document.createElement('div'); tit.className = 'cmd-titulo'; tit.textContent = '📋 Plano do time — confira antes de confirmar';
+      const ok = document.createElement('button'); ok.className = 'rev-ok'; ok.textContent = '✔ Confirmar plano (Enter)';
+      box.append(tit, ok);
+      const ordem = battle.previsaoOrdem ? battle.previsaoOrdem(plano) : herois;
+      const danoAcum = new Map();
+      herois.forEach((h, i) => {
+        const p = plano.get(h);
+        const r = document.createElement('div'); r.className = 'rev-linha';
+        const mv = p && h.def.golpes[p.moveId];
+        let aviso = '';
+        if (p && mv && p.alvo && FF.Battle.previaTatica) {
+          const ja = danoAcum.get(p.alvo) || 0;
+          if (ja >= p.alvo.hp && FF.Battle.ofensivo(mv)) aviso = ' ⚠ ' + p.alvo.nome + ' provavelmente já caiu antes: considere outro alvo';
+          const pv = FF.Battle.previaTatica(h, p.alvo, mv, p.impulso || 0);
+          if (pv && pv.dano) danoAcum.set(p.alvo, ja + pv.dano[0]);
+        }
+        const txt = document.createElement('span');
+        txt.textContent = (ordem.indexOf(h) + 1) + 'º · ' + h.nome + ': ' + (mv ? (FF.UI.icone ? FF.UI.icone(mv) + ' ' : '') + mv.nome : '—') + (p && p.alvo && mv && FF.Battle.ofensivo(mv) ? ' → ' + p.alvo.nome : '') +
+          ' · Ki ' + Math.floor(h.ki) + (mv && mv.custoKi ? ' (−' + mv.custoKi + ')' : '') + (p && p.impulso ? ' · Impulso ×' + (p.impulso + 1) : '') + aviso;
+        if (aviso) r.classList.add('aviso');
+        const ed = document.createElement('button'); ed.className = 'rev-editar'; ed.textContent = '✏'; ed.title = 'Mudar o plano de ' + h.nome; ed.setAttribute('aria-label', ed.title);
+        ed.onclick = () => fim(i);
+        r.append(txt, ed);
+        box.appendChild(r);
+      });
+      const key = (e) => { if (e.code === 'Enter') { e.preventDefault(); fim('ok'); } else if (/^Digit[1-9]$/.test(e.code)) { const n = +e.code.slice(5) - 1; if (herois[n]) fim(n); } };
+      const fim = (v) => { window.removeEventListener('keydown', key, true); box.classList.remove('open', 'revisar'); box.innerHTML = ''; FF.Audio.play('decide_charasel', 0.6); resolve(v); };
+      ok.onclick = () => fim('ok');
+      window.addEventListener('keydown', key, true);
+      setTimeout(() => ok.focus({ preventScroll: true }), 30);
+    });
   },
   showEnd(win) {
     const el = document.getElementById('fim');
@@ -323,6 +367,17 @@ FF.start = async function (escolhida) {
     }
   }));
 
+  // 037: treino aberto pelo Estúdio com o golpe do rascunho (não publicado) e a forma escolhida no palco
+  if (def.rascunho && def.rascunho.golpe) {
+    const r = def.rascunho, alvo = heroDefs.concat(foeDefs).find(c => c.id === r.pid);
+    if (alvo) {
+      alvo.golpes[r.gid] = JSON.parse(JSON.stringify(r.golpe));
+      const f = alvo.formas[r.forma] || alvo.formas[alvo.formaInicial] || Object.values(alvo.formas)[0];
+      if (f && !(f.golpes || []).includes(r.gid)) f.golpes = (f.golpes || []).concat(r.gid);
+      (r.golpe.spritesUsados || []).forEach(id => spriteIds.add(id));
+      await Promise.all([...spriteIds].map(id => FF.Assets.loadSprite(id)));
+    }
+  }
   // habilidades criadas pelo usuário no Estúdio (equipadas) entram no menu de golpes
   if (FF.Habilidades) {
     new Set(heroDefs.concat(foeDefs)).forEach(c => FF.Habilidades.sincronizar(c));

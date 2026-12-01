@@ -737,6 +737,48 @@ window.FF = window.FF || {};
       this.tl.render();
       E.aviso('⚖ ' + contatos.length + ' contato(s), ' + evs.filter(e => e.tipo === 'anel').length + ' anel(éis)' + (diferencas.length ? ', ' + diferencas.length + ' projétil(eis) comparado(s)' : '') + '. A faixa some quando o golpe muda (clique de novo para atualizar).');
     },
+    // 086: A/B — versão salva (A) × rascunho (B) com o mesmo alvo, lado, distância, semente e toques (o palco é determinístico);
+    // mostra lado a lado os eventos de regra e o que mudou nos campos de combate (para separar pose/tempo de regra)
+    eventosDe(golpe, linha) {
+      const p = this.palco;
+      p.irPara(Object.assign({}, golpe), linha, (linha.duracao || 1) + 2);
+      const b = p._b, atr = p.atraso || 0;
+      return (b.eventos || []).filter(e => ['anel', 'contato', 'escudo', 'quebra'].includes(e.tipo)).map(e => ({ tipo: e.tipo, t: Math.round((e.t - atr) * 1000) / 1000, dano: e.dano != null ? Math.round(e.dano) : null, modo: e.modo || null }));
+    },
+    compararAB() {
+      const o = this.doc && this.doc.origem;
+      if (!o || this.palco.modo === 'batalha') return;
+      let gA = null;
+      if (o.tipo === 'golpe') gA = (this.defs[o.personagem] || {}).golpes[o.id];
+      else if (o.tipo === 'habilidade') gA = ((FF.Edicoes.dados().habilidades || {})[o.id] || {}).golpe;
+      if (!gA) { E.aviso('Sem versão salva para comparar (golpe novo): salve uma vez e mude o rascunho.', 'erro'); return; }
+      const LA = this.linhaDe(gA), metaA = this.meta(gA), gB = this.golpeAtual(), LB = this.linhaBase();
+      const evA = this.eventosDe(metaA, LA), evB = this.eventosDe(gB, LB);
+      this.irPara(this.t);
+      const c = E.el('div', 'es-ab');
+      const CAMPOS = [['tipo', 'Afinidade'], ['custoKi', 'Custo de Ki'], ['poder', 'Poder'], ['supremo', 'Supremo'], ['categoria', 'Tipo de cena'], ['velocidade', 'Velocidade']];
+      const mud = CAMPOS.filter(([k]) => JSON.stringify(metaA[k]) !== JSON.stringify(gB[k]));
+      const tA = FF.Battle.tipoGolpe(Object.assign({}, metaA, { roteiro: [{ linha: LA }] })), tB = FF.Battle.tipoGolpe(Object.assign({}, gB, { roteiro: [{ linha: LB }] }));
+      c.appendChild(E.el('p', mud.length || tA !== tB ? 'es-aviso-erro' : 'es-dica', mud.length || tA !== tB ? '⚠ Regra de combate mudou: ' + mud.map(([k, n]) => n + ' ' + (metaA[k] ?? '—') + ' → ' + (gB[k] ?? '—')).concat(tA !== tB ? ['afinidade efetiva ' + (tA || '—') + ' → ' + (tB || '—')] : []).join(' · ') : '✔ Mesmas regras de combate (custo, poder, afinidade): a diferença é de pose, tempo ou efeito.'));
+      const durA = LA.duracao || 0, durB = LB.duracao || 0;
+      c.appendChild(E.el('p', null, 'Duração: A ' + String(durA).replace('.', ',') + ' s · B ' + String(durB).replace('.', ',') + ' s (' + (durB >= durA ? '+' : '') + Math.round((durB - durA) * 1000) + ' ms)'));
+      const tb = document.createElement('table'); tb.className = 'es-usos-tab';
+      tb.innerHTML = '<tr><th>#</th><th>Evento</th><th>A (salvo)</th><th>B (rascunho)</th><th>Δ</th></tr>';
+      const n = Math.max(evA.length, evB.length);
+      const nome = { anel: '◎ anel', contato: '◆ contato', escudo: '🛡 escudo', quebra: '💥 quebra' };
+      for (let i = 0; i < n; i++) {
+        const a = evA[i], b2 = evB[i], tr = document.createElement('tr');
+        const fmt = (e) => e ? String(e.t).replace('.', ',') + ' s' + (e.dano != null ? ' · ' + e.dano + ' dano' : '') : '—';
+        const d = a && b2 ? Math.round((b2.t - a.t) * 1000) : null;
+        [String(i + 1), nome[(a || b2).tipo] + (a && b2 && a.tipo !== b2.tipo ? ' ≠ ' + nome[b2.tipo] : ''), fmt(a), fmt(b2), d == null ? 'só em ' + (a ? 'A' : 'B') : (d > 0 ? '+' : '') + d + ' ms'].forEach(x => { const td = document.createElement('td'); td.textContent = x; tr.appendChild(td); });
+        if (!a || !b2 || a.tipo !== b2.tipo || Math.abs(d) > 0 || (a.dano !== b2.dano)) tr.classList.add('es-ab-dif');
+        tb.appendChild(tr);
+      }
+      c.appendChild(tb);
+      c.appendChild(E.el('p', 'es-dica', 'Mesmo alvo, lado, distância, semente e toques nas duas versões (palco determinístico). Mude uma coisa por vez e compare de novo.'));
+      E.modal('⚖ A/B — ' + (gB.nome || 'golpe'), c, { larga: true });
+      return { evA, evB, mud };
+    },
     // clique num evento de regra: seleciona o clipe que causou
     irCausa(ev) {
       const todos = [];
@@ -896,7 +938,8 @@ window.FF = window.FF || {};
       if (o.tipo === 'sparking' && FF.Sparking.temSalva(o.id)) r.appendChild(E.botao('↺ Original', () => this.original(), 'Volta à original (padrão) / apaga a própria'));
       if (!['ko', 'cena', 'sparking'].includes(o.tipo)) r.appendChild(E.botao('⧉', () => this.duplicarGolpe(), 'Duplicar como habilidade nova'));
       if (o.tipo === 'habilidade') r.appendChild(E.botao('🗑', () => this.apagarHab(), 'Apagar esta habilidade', 'es-bt-perigo'));
-      r.appendChild(E.botao('🎮', () => this.testarNoJogo(), 'Abrir uma Batalha Livre com este personagem para testar (salve antes)'));
+      r.appendChild(E.botao('⚖ A/B', () => this.compararAB(), 'Compara a versão salva (A) com o rascunho (B): eventos de regra lado a lado e o que mudou nas regras de combate'));
+      r.appendChild(E.botao('🎮', () => this.testarNoJogo(), 'Treinar este golpe agora (com o rascunho, sem publicar): mesma forma, alvo e lado'));
       r.appendChild(E.botao('{ }', () => this.verJson(), 'Ver/colar o JSON do golpe'));
       const tipo = { golpe: 'golpe do jogo', habilidade: '⭐ habilidade', novo: 'novo (vira ⭐ habilidade ao salvar)', ko: '💀 cena de KO', cena: '🎬 cena do golpe', sparking: '⚡ Sparking' }[o.tipo];
       this.titProps.innerHTML = '';
@@ -988,16 +1031,21 @@ window.FF = window.FF || {};
       this.abrirGolpe(this.cfg.atacante, Object.keys(this.defs[this.cfg.atacante].golpes)[0]);
     },
     async testarNoJogo() {
-      if (this.sujo) {
-        const r = await E.escolha('Testar no jogo', 'O jogo usa a versão salva. Salvar as mudanças antes de testar?', [
-          { txt: '💾 Salvar e testar', valor: 'salvar', cls: 'es-bt-ouro' }, { txt: 'Testar sem salvar', valor: 'nao' }, { txt: 'Cancelar', valor: null }]);
-        if (!r) return;
-        if (r === 'salvar') this.salvar();
-      }
+      // 037: o Treinamento abre com o golpe do RASCUNHO (sem publicar), a forma, o alvo e o lado do palco;
+      // esta aba continua aberta no mesmo clipe e instante (o treino abre em outra aba)
+      let rascunho = null;
+      const o = this.doc && this.doc.origem;
+      const r = await E.escolha('🥋 Testar no Treinamento', 'Treinar com este golpe' + (this.sujo ? ' (tem mudanças não salvas)' : '') + ': mesma forma, alvo e lado do palco.', [
+        { txt: '🧪 Usar o rascunho (sem salvar)', valor: 'rascunho', cls: 'es-bt-ouro' }, { txt: '💾 Salvar e testar', valor: 'salvar' }, { txt: 'Versão salva', valor: 'salva' }, { txt: 'Cancelar', valor: null }]);
+      if (!r) return;
+      if (r === 'salvar') this.salvar();
+      if (r === 'rascunho' && o && ['golpe', 'habilidade', 'novo'].includes(o.tipo)) rascunho = { pid: o.personagem, gid: o.tipo === 'golpe' ? o.id : 'hab_' + (o.id || 'rascunho'), forma: this.cfg.forma, golpe: this.montarGolpe() };
       const h = [this.cfg.atacante, ...(this.cfg.parceiros || [])].slice(0, 3), i = [this.cfg.alvo, ...(this.cfg.aliadosAlvo || [])].slice(0, 3);
       const herois = this.cfg.lado === 'inimigo' ? i : h, inimigos = this.cfg.lado === 'inimigo' ? h : i;
       const posH = { 1: [170], 2: [250, 150], 3: [250, 150, 350] }[herois.length], posI = { 1: [915], 2: [870, 990], 3: [820, 930, 1020] }[inimigos.length];
-      const def = { id: 'livre', saga: 'livre', titulo: 'Teste do Estúdio', cenario: 'campo', musica: 'tournament_theme', escala: herois.length === 1 && inimigos.length === 1 ? 2.5 : 2.2, posicoes: { herois: posH, inimigos: posI }, herois, inimigos, ajustes: {} };
+      const def = { id: 'treino', saga: 'treino', titulo: 'Treino do Estúdio', cenario: 'campo', musica: 'tournament_theme', escala: herois.length === 1 && inimigos.length === 1 ? 2.5 : 2.2, posicoes: { herois: posH, inimigos: posI }, herois, inimigos, ajustes: {},
+        treino: Object.assign(FF.Treinar ? FF.Treinar.cfg() : {}, { vida: 'ambos', kiInf: true }), formas: { herois: herois.map(id => id === this.cfg.atacante && this.cfg.lado !== 'inimigo' ? this.cfg.forma : null), inimigos: inimigos.map(id => id === this.cfg.atacante && this.cfg.lado === 'inimigo' ? this.cfg.forma : null) }, rascunho };
+      E.rascunho.gravar('golpe_volta', { t: this.t, sel: this.sel });
       try { sessionStorage.setItem('ff_livre_def', JSON.stringify(def)); } catch (e) { /* nada */ }
       const w = window.open('index.html?livre=1', '_blank');
       if (!w) location.href = 'index.html?livre=1';

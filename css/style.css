@@ -752,3 +752,10 @@ button, select, input, label, [data-acao], [data-golpe], [data-p] { touch-action
 #menu .mg-repetir { position: absolute; left: 100%; bottom: 6cqw; margin-left: 1.4cqw; white-space: nowrap; cursor: pointer; z-index: 3;
   background: rgba(20,14,40,.9); color: #e8e0ff; border: 1px solid #8a7cff; border-radius: 99px; padding: .4em 1em; font-size: 13px; }
 #menu .mg-repetir:hover { background: #3a2a7a; }
+.mg-previa { display: block; margin-top: 2px; font-size: 12px; color: #cfe6ff; opacity: .95; }
+/* 100: revisão do plano do time */
+#menu.revisar { display: flex; flex-direction: column; gap: 6px; padding: 10px 14px; background: rgba(12,8,28,.92); border: 1px solid #5a4ab0; border-radius: 10px; max-width: 760px; margin: 0 auto; }
+#menu.revisar .rev-linha { display: flex; justify-content: space-between; gap: 10px; align-items: center; font-size: 14px; color: #e8e0ff; }
+#menu.revisar .rev-linha.aviso { color: #ffcf6b; }
+#menu.revisar .rev-ok { align-self: flex-start; background: #ffd84a; color: #241800; font-weight: bold; border: 0; border-radius: 8px; padding: 6px 14px; cursor: pointer; }
+#menu.revisar .rev-editar { min-width: 34px; cursor: pointer; }

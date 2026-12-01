@@ -163,6 +163,10 @@
     const c = E.el('div', 'es-io');
     c.appendChild(E.el('p', null, 'Baixar <b></b> para editar fora do Estúdio. Todos os quadros saem do mesmo tamanho, com os pés no mesmo ponto — não mude o tamanho da célula para o alinhamento continuar certo ao trazer de volta.'));
     c.querySelector('b').textContent = ctx.id + ' / ' + ctx.nome;
+    // 063: os números que precisam bater na volta — quadros, célula, duração total
+    { const g = geometria(ctx.anim), fps = fpsDe(ctx.anim), tot = ctx.anim.frames.reduce((s2, f) => s2 + (f[7] || 1), 0) / fps;
+      const resumo = E.el('p', 'es-io-resumo'); resumo.textContent = '📐 ' + ctx.anim.frames.length + ' quadro(s) · célula ' + g.W + '×' + g.H + ' px · origem ' + g.ax + ',' + g.ay + ' · ' + fps + ' fps · duração total ' + tot.toFixed(2).replace('.', ',') + ' s' + (ctx.anim.loop ? ' (repete)' : '') + '. Para integrar: folha ou ZIP (guardam tudo). Para revisar: APNG (sem perda) ou GIF (até 256 cores, sem os dados).';
+      c.appendChild(resumo); }
     const ops = [
       ['folha', '🧩 Folha de sprites (PNG)', 'Quadros lado a lado. Abre direto no Aseprite (Importar sprite sheet, com o tamanho da célula), Photoshop, Piskel…'],
       ['zip', '🗜 ZIP com um PNG por quadro', 'quadro_01.png, quadro_02.png… Bom para editar quadro a quadro em qualquer programa.'],
