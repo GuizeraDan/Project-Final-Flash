@@ -70,6 +70,33 @@ const ok = (c, m) => { console.log((c ? 'OK   ' : 'FALHA ') + m); if (!c) proces
   await p.evaluate(() => document.activeElement && document.activeElement.blur());
   await p.keyboard.press('Control+z');
 
+  // ↻ editor livre: girar 90° troca largura × altura e os pixels vão exatos para o lugar girado; ângulo livre aumenta a caixa
+  s = await p.evaluate(async () => {
+    const S = FF.Estudio.Sprites, st = S.st; st.sel = new Set([0]); st.i = 0;
+    const f = st.anim.frames[0].slice(), set = st.set;
+    const orig = document.createElement('canvas'); orig.width = f[3]; orig.height = f[4];
+    const og = orig.getContext('2d'); og.drawImage(set.images[f[0]], f[1], f[2], f[3], f[4], 0, 0, f[3], f[4]);
+    const od = og.getImageData(0, 0, f[3], f[4]).data;
+    const ed = S.editorLivre(); await new Promise(r => setTimeout(r, 100));
+    ed.camadas[0].rot = 90;
+    let saida = null; const ant = st.anim.frames.length;
+    await ed.criar(false);   // vira um quadro novo depois do escolhido
+    const g = st.anim.frames[1], cv = document.createElement('canvas'); cv.width = g[3]; cv.height = g[4];
+    const gx = cv.getContext('2d'); gx.drawImage(st.set.images[g[0]], g[1], g[2], g[3], g[4], 0, 0, g[3], g[4]);
+    const gd = gx.getImageData(0, 0, g[3], g[4]).data;
+    // 90° no sentido do relógio: (x, y) do original vai para (H-1-y, x)
+    let erros = 0, conf = 0;
+    for (let y = 0; y < f[4]; y += 3) for (let x = 0; x < f[3]; x += 3) { const a0 = od[(y * f[3] + x) * 4 + 3], X = f[4] - 1 - y, Y = x; const a1 = gd[(Y * g[3] + X) * 4 + 3]; conf++; if ((a0 > 8) !== (a1 > 8)) erros++; }
+    const ed2 = S.editorLivre(); await new Promise(r => setTimeout(r, 100));
+    ed2.camadas[0].rot = 30; await ed2.criar(false);
+    const h = st.anim.frames[2];
+    return { f: [f[3], f[4]], g: [g[3], g[4]], erros, conf, h: [h[3], h[4]], n: st.anim.frames.length - ant };
+  });
+  ok(s.g[0] === s.f[1] && s.g[1] === s.f[0] && s.erros === 0, '↻ girar 90° no editor livre: ' + s.f.join('×') + ' → ' + s.g.join('×') + ', pixels no lugar (' + s.erros + ' erros em ' + s.conf + ')');
+  ok(s.h[0] > s.f[0] && s.h[1] > s.f[1], '↻ ângulo livre (30°): caixa cresce para caber (' + s.h.join('×') + ')');
+  await p.evaluate(() => { document.activeElement && document.activeElement.blur(); });
+  await p.keyboard.press('Control+z'); await p.keyboard.press('Control+z');
+
   // ---- 2) sprite importado (já existente): salvar como nova, renomear, última animação, juntar, apagar
   await p.evaluate(async () => {
     const I = FF.Imagem, a = I.criar(10, 20); a.rgba.fill(255);

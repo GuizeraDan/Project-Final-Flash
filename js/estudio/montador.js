@@ -1,6 +1,6 @@
 // Estúdio — ✂ Editor livre de quadros (aba Sprites).
 // Os quadros escolhidos viram camadas soltas num palco: arrastar move, as bordas recortam, dá para esticar,
-// espelhar, duplicar, mudar a ordem e marcar a origem. "Criar quadro" junta tudo numa imagem só.
+// girar (↻ livre ou 90°, k.rot em graus em volta do meio), espelhar, duplicar, mudar a ordem e marcar a origem. "Criar quadro" junta tudo numa imagem só.
 //
 // FF.EstudioMontador.abrir({ set, quadros: [quadro], todos: [quadro], aoCriar({ img, ox, oy, pontos, dur }, substituir) })
 //   quadro = [atlas, x, y, w, h, ox, oy, dur, pontos]
@@ -47,7 +47,7 @@ FF.EstudioMontador = (function () {
       const g = c.getContext('2d', { willReadFrequently: true });
       g.drawImage(set.images[f[0]], f[1], f[2], f[3], f[4], 0, 0, f[3], f[4]);
       const dados = g.getImageData(0, 0, c.width, c.height);   // falha em file:// com imagem do jogo (SecurityError)
-      return { id: ++n, nome: 'Camada ' + n, c, dados, cx: 0, cy: 0, cw: c.width, ch: c.height, x: 0, y: 0, esc: 1, flip: false, vis: true, ox: f[5], oy: f[6], pontos: f[8] || null, dur: f[7] || 1 };
+      return { id: ++n, nome: 'Camada ' + n, c, dados, cx: 0, cy: 0, cw: c.width, ch: c.height, x: 0, y: 0, esc: 1, flip: false, rot: 0, vis: true, ox: f[5], oy: f[6], pontos: f[8] || null, dur: f[7] || 1 };
     };
     let cams;
     try { cams = o.quadros.map(camadaDe); } catch (e) { Es.aviso('❌ Não consegui ler os pixels: ' + e.message, 'erro'); return; }
@@ -79,7 +79,7 @@ FF.EstudioMontador = (function () {
     palco.append(barra, cv, info);
     const lado = Es.el('div', 'mt-lado');
     raiz.append(palco, lado);
-    const MODOS = [['mover', '✥ Mover', 'Arraste uma camada para mover (setas = 1 px, Shift = 10 px)'], ['recortar', '✂ Recortar', 'Arraste as bordas da camada escolhida para cortar'], ['origem', '✚ Origem', 'Clique para marcar a origem (os pés) do quadro novo'], ['mao', '✋ Vista', 'Arraste para mover a vista (roda do mouse = zoom)']];
+    const MODOS = [['mover', '✥ Mover', 'Arraste uma camada para mover (setas = 1 px, Shift = 10 px)'], ['girar', '↻ Girar', 'Arraste em volta da camada escolhida para girar livre (Shift = de 15 em 15°) · [ e ] = 1° (Shift 15°) · R = 90°'], ['recortar', '✂ Recortar', 'Arraste as bordas da camada escolhida para cortar'], ['origem', '✚ Origem', 'Clique para marcar a origem (os pés) do quadro novo'], ['mao', '✋ Vista', 'Arraste para mover a vista (roda do mouse = zoom)']];
     const btModo = {};
     MODOS.forEach(([m, t, d]) => { btModo[m] = Es.botao(t, () => { modo = m; tudo(); }, d); barra.appendChild(btModo[m]); });
     barra.appendChild(Es.botao('⤢ Enquadrar', () => { enquadrar(); desenhar(); }, 'Mostra tudo'));
@@ -98,10 +98,38 @@ FF.EstudioMontador = (function () {
       desenhar();
     }
     const larg = (k) => k.cw * k.esc, alt = (k) => k.ch * k.esc;
+    // ↻ giro (graus) em volta do meio da camada; k.x/k.y continuam sendo a caixa sem giro.
+    // geo(k): caixa girada (l, t, r, b) e o centro usado para desenhar — alinhado aos pixels, para 90°/180°/270° saírem exatos
+    const girada = (k) => ((k.rot || 0) % 360 + 360) % 360 !== 0;
+    function geo(k) {
+      const w = larg(k), h = alt(k), a = (k.rot || 0) * Math.PI / 180, co = Math.abs(Math.cos(a)), si = Math.abs(Math.sin(a));
+      const hw = (w * co + h * si) / 2, hh = (w * si + h * co) / 2, cx = k.x + w / 2, cy = k.y + h / 2;
+      const l = Math.round(cx - hw), t = Math.round(cy - hh);
+      return { l, t, r: l + 2 * hw, b: t + 2 * hh, cx: l + hw, cy: t + hh, w, h, a };
+    }
+    // desenha a camada com espelho e giro; dx/dy = deslocamento do mundo
+    function pintarCamada(g, k, dx, dy) {
+      const q = geo(k);
+      g.save();
+      g.translate(q.cx - dx, q.cy - dy); if (q.a) g.rotate(q.a); if (k.flip) g.scale(-1, 1);
+      g.drawImage(k.c, k.cx, k.cy, k.cw, k.ch, -q.w / 2, -q.h / 2, q.w, q.h);
+      g.restore();
+    }
+    // ponto da imagem da camada (u, v em pixels da imagem original) → mundo
+    function noMundo(k, u, v) {
+      const q = geo(k), lx = (k.flip ? k.cw - (u - k.cx) : (u - k.cx)) * k.esc - q.w / 2, ly = (v - k.cy) * k.esc - q.h / 2;
+      return [q.cx + lx * Math.cos(q.a) - ly * Math.sin(q.a), q.cy + lx * Math.sin(q.a) + ly * Math.cos(q.a)];
+    }
+    // mundo → posição dentro da caixa sem giro da camada (0..w, 0..h)
+    function naCamada(k, wx, wy) {
+      const q = geo(k), dx = wx - q.cx, dy = wy - q.cy, co = Math.cos(-q.a), si = Math.sin(-q.a);
+      return [dx * co - dy * si + q.w / 2, dx * si + dy * co + q.h / 2];
+    }
     function caixa() {
       const vis = cams.filter(k => k.vis);
       if (!vis.length) return { x0: 0, y0: 0, x1: 1, y1: 1 };
-      return { x0: Math.floor(Math.min(...vis.map(k => k.x))), y0: Math.floor(Math.min(...vis.map(k => k.y))), x1: Math.ceil(Math.max(...vis.map(k => k.x + larg(k)))), y1: Math.ceil(Math.max(...vis.map(k => k.y + alt(k)))) };
+      const gs = vis.map(geo);
+      return { x0: Math.floor(Math.min(...gs.map(q => q.l))), y0: Math.floor(Math.min(...gs.map(q => q.t))), x1: Math.ceil(Math.max(...gs.map(q => q.r)) - 1e-6), y1: Math.ceil(Math.max(...gs.map(q => q.b)) - 1e-6) };
     }
     function enquadrar() {
       const b = caixa(), bw = b.x1 - b.x0 + 40, bh = b.y1 - b.y0 + 40;
@@ -122,13 +150,7 @@ FF.EstudioMontador = (function () {
       g.save();
       g.translate(vx, vy); g.scale(z, z);
       g.imageSmoothingEnabled = false;
-      cams.forEach(k => {
-        if (!k.vis) return;
-        g.save();
-        if (k.flip) { g.translate(k.x + larg(k), k.y); g.scale(-1, 1); g.drawImage(k.c, k.cx, k.cy, k.cw, k.ch, 0, 0, larg(k), alt(k)); }
-        else g.drawImage(k.c, k.cx, k.cy, k.cw, k.ch, k.x, k.y, larg(k), alt(k));
-        g.restore();
-      });
+      cams.forEach(k => { if (k.vis) pintarCamada(g, k, 0, 0); });
       g.restore();
       // caixa do quadro final
       g.setLineDash([5, 4]); g.strokeStyle = '#8f86c9'; g.lineWidth = 1;
@@ -136,10 +158,17 @@ FF.EstudioMontador = (function () {
       g.strokeRect(bx + 0.5, by + 0.5, (b.x1 - b.x0) * z, (b.y1 - b.y0) * z);
       g.setLineDash([]);
       // camada escolhida
-      if (sel && sel.vis) {
+      if (sel && sel.vis && girada(sel)) {   // contorno girado
+        const q = geo(sel), [scx, scy] = tela(q.cx, q.cy);
+        g.save(); g.translate(scx, scy); g.rotate(q.a);
+        g.strokeStyle = '#ffd54a'; g.lineWidth = 2; g.strokeRect(-q.w * z / 2, -q.h * z / 2, q.w * z, q.h * z);
+        g.restore();
+        if (modo === 'girar') { g.fillStyle = '#ffd54a'; g.beginPath(); g.arc(scx, scy, 4, 0, Math.PI * 2); g.fill(); }
+      } else if (sel && sel.vis) {
         const [sx, sy] = tela(sel.x, sel.y);
         g.strokeStyle = modo === 'recortar' ? '#ff7a59' : '#ffd54a'; g.lineWidth = 2;
         g.strokeRect(sx, sy, larg(sel) * z, alt(sel) * z);
+        if (modo === 'girar') { const [scx, scy] = tela(sel.x + larg(sel) / 2, sel.y + alt(sel) / 2); g.fillStyle = '#ffd54a'; g.beginPath(); g.arc(scx, scy, 4, 0, Math.PI * 2); g.fill(); }
         if (modo === 'recortar') {
           g.fillStyle = '#ff7a59';
           const w = larg(sel) * z, h = alt(sel) * z;
@@ -150,25 +179,27 @@ FF.EstudioMontador = (function () {
       const [ox, oy] = tela(origem[0], origem[1]);
       g.strokeStyle = '#ff3b3b'; g.lineWidth = 2;
       g.beginPath(); g.moveTo(ox - 9, oy); g.lineTo(ox + 9, oy); g.moveTo(ox, oy - 9); g.lineTo(ox, oy + 9); g.stroke();
-      info.textContent = 'quadro final ' + (b.x1 - b.x0) + '×' + (b.y1 - b.y0) + ' px · zoom ' + Math.round(z * 100) + '%' + (sel ? ' · ' + sel.nome + ' em ' + Math.round(sel.x - b.x0) + ',' + Math.round(sel.y - b.y0) : '');
+      info.textContent = 'quadro final ' + (b.x1 - b.x0) + '×' + (b.y1 - b.y0) + ' px · zoom ' + Math.round(z * 100) + '%' + (sel ? ' · ' + sel.nome + ' em ' + Math.round(sel.x - b.x0) + ',' + Math.round(sel.y - b.y0) + (girada(sel) ? ' · girada ' + Math.round(sel.rot * 10) / 10 + '°' : '') : '');
     }
 
     // ---------- mouse
     function acertar(wx, wy) {
       for (let i = cams.length - 1; i >= 0; i--) {
         const k = cams[i];
-        if (!k.vis || wx < k.x || wy < k.y || wx >= k.x + larg(k) || wy >= k.y + alt(k)) continue;
-        let u = Math.floor((wx - k.x) / k.esc); const v = Math.floor((wy - k.y) / k.esc);
+        if (!k.vis) continue;
+        const [lx, ly] = naCamada(k, wx, wy);
+        if (lx < 0 || ly < 0 || lx >= larg(k) || ly >= alt(k)) continue;
+        let u = Math.floor(lx / k.esc); const v = Math.floor(ly / k.esc);
         if (k.flip) u = k.cw - 1 - u;
         const sx = k.cx + u, sy = k.cy + v;
         if (k.dados.data[(sy * k.c.width + sx) * 4 + 3] > 8) return k;
       }
       // sem pixel: a escolhida, se o clique cair na caixa dela
-      if (sel && sel.vis && wx >= sel.x && wy >= sel.y && wx < sel.x + larg(sel) && wy < sel.y + alt(sel)) return sel;
+      if (sel && sel.vis) { const [lx, ly] = naCamada(sel, wx, wy); if (lx >= 0 && ly >= 0 && lx < larg(sel) && ly < alt(sel)) return sel; }
       return null;
     }
     function bordaEm(sx, sy) {
-      if (!sel || !sel.vis) return null;
+      if (!sel || !sel.vis || girada(sel)) return null;   // girada: o corte vai pelos números do painel
       const [x0, y0] = tela(sel.x, sel.y), x1 = x0 + larg(sel) * z, y1 = y0 + alt(sel) * z, t = 8;
       const dentroY = sy > y0 - t && sy < y1 + t, dentroX = sx > x0 - t && sx < x1 + t;
       if (dentroY && Math.abs(sx - x0) < t) return 'e';
@@ -184,6 +215,10 @@ FF.EstudioMontador = (function () {
       cv.setPointerCapture(e.pointerId);
       if (modo === 'mao' || e.button === 1 || e.button === 2) { arr = { tipo: 'vista', sx, sy, vx, vy }; return; }
       if (modo === 'origem') { guardar(); origem = [Math.round(wx), Math.round(wy)]; desenhar(); arr = { tipo: 'origem' }; return; }
+      if (modo === 'girar' && sel) {
+        const q = geo(sel);
+        guardar(); arr = { tipo: 'girar', a0: Math.atan2(wy - q.cy, wx - q.cx), r0: sel.rot || 0 }; return;
+      }
       if (modo === 'recortar') {
         const bd = bordaEm(sx, sy);
         if (bd) { guardar(); arr = { tipo: 'corte', bd, wx, wy, k: Object.assign({}, sel) }; return; }
@@ -196,11 +231,16 @@ FF.EstudioMontador = (function () {
     cv.addEventListener('pointermove', (e) => {
       const r = cv.getBoundingClientRect(), sx = e.clientX - r.left, sy = e.clientY - r.top;
       const [wx, wy] = mundo(sx, sy);
-      if (!arr) { cv.style.cursor = modo === 'recortar' ? ({ e: 'ew-resize', d: 'ew-resize', c: 'ns-resize', b: 'ns-resize' }[bordaEm(sx, sy)] || 'default') : modo === 'mao' ? 'grab' : modo === 'origem' ? 'crosshair' : 'move'; return; }
+      if (!arr) { cv.style.cursor = modo === 'girar' ? 'alias' : modo === 'recortar' ? ({ e: 'ew-resize', d: 'ew-resize', c: 'ns-resize', b: 'ns-resize' }[bordaEm(sx, sy)] || 'default') : modo === 'mao' ? 'grab' : modo === 'origem' ? 'crosshair' : 'move'; return; }
       if (arr.tipo === 'vista') { vx = arr.vx + sx - arr.sx; vy = arr.vy + sy - arr.sy; }
       else if (arr.tipo === 'origem') origem = [Math.round(wx), Math.round(wy)];
       else if (arr.tipo === 'mover') { sel.x = Math.round(arr.x + wx - arr.wx); sel.y = Math.round(arr.y + wy - arr.wy); }
       else if (arr.tipo === 'corte') cortar(arr, wx - arr.wx, wy - arr.wy);
+      else if (arr.tipo === 'girar') {
+        const q = geo(sel); let r = arr.r0 + (Math.atan2(wy - q.cy, wx - q.cx) - arr.a0) * 180 / Math.PI;
+        r = e.shiftKey ? Math.round(r / 15) * 15 : Math.round(r);
+        sel.rot = normRot(r);
+      }
       desenhar();
     });
     const soltar = () => { if (arr && arr.tipo !== 'vista') renderLado(); arr = null; };
@@ -215,6 +255,8 @@ FF.EstudioMontador = (function () {
       desenhar();
     }, { passive: false });
 
+    const normRot = (r) => { r = ((r % 360) + 360) % 360; return r > 180 ? r - 360 : r; };
+    function girar(k, d) { guardar(); k.rot = normRot((k.rot || 0) + d); }
     // corta a camada pelas bordas (em pixels da imagem original)
     function cortar(a, dx, dy) {
       const k0 = a.k, k = sel, W0 = k.c.width, H0 = k.c.height;
@@ -261,6 +303,9 @@ FF.EstudioMontador = (function () {
       else if (e.key === 'ArrowRight' && sel) { guardar(); sel.x += passo; }
       else if (e.key === 'ArrowUp' && sel) { guardar(); sel.y -= passo; }
       else if (e.key === 'ArrowDown' && sel) { guardar(); sel.y += passo; }
+      else if ((e.key === '[' || e.key === '{') && sel) girar(sel, -(e.shiftKey ? 15 : 1));
+      else if ((e.key === ']' || e.key === '}') && sel) girar(sel, e.shiftKey ? 15 : 1);
+      else if (e.key.toLowerCase() === 'r' && !e.ctrlKey && !e.metaKey && sel) girar(sel, e.shiftKey ? -90 : 90);
       else if ((e.key === 'Delete' || e.key === 'Backspace') && sel) apagar(sel);
       else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'd' && sel) duplicar(sel);
       else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') desfazer();
@@ -294,7 +339,7 @@ FF.EstudioMontador = (function () {
     // ---------- painel da direita
     function renderLado() {
       lado.innerHTML = '';
-      lado.appendChild(Es.el('div', 'mt-dica', '<b>✥ Mover</b>: arraste as camadas · <b>✂ Recortar</b>: arraste as bordas da camada escolhida · <b>✚ Origem</b>: clique onde ficam os pés · roda do mouse = zoom · setas = 1 px (Shift 10) · Ctrl+D duplica · Delete apaga.'));
+      lado.appendChild(Es.el('div', 'mt-dica', '<b>✥ Mover</b>: arraste as camadas · <b>↻ Girar</b>: arraste em volta (Shift = 15°), R = 90° · <b>✂ Recortar</b>: arraste as bordas da camada escolhida · <b>✚ Origem</b>: clique onde ficam os pés · roda do mouse = zoom · setas = 1 px (Shift 10) · Ctrl+D duplica · Delete apaga.'));
       const g1 = Es.grupo('🗂 Camadas (a de baixo fica na frente)');
       const lista = Es.el('div', 'mt-camadas');
       cams.forEach(k => {
@@ -329,6 +374,15 @@ FF.EstudioMontador = (function () {
         num('Y', Math.round(k.y - b.y0), (v) => { k.y = b.y0 + Math.round(v); });
         num('Tamanho (%)', Math.round(k.esc * 100), (v) => { const c = [k.x + larg(k) / 2, k.y + alt(k) / 2]; k.esc = Math.max(0.05, v / 100); k.x = Math.round(c[0] - larg(k) / 2); k.y = Math.round(c[1] - alt(k) / 2); }, { passo: 5, min: 5 });
         g2.appendChild(Es.campo('check', 'Espelhar', k.flip, (v) => { guardar(); k.flip = !!v; tudo(); }));
+        num('Girar (°)', Math.round((k.rot || 0) * 10) / 10, (v) => { k.rot = normRot(+v); }, { passo: 1 });
+        const bGiro = Es.el('div', 'mt-bts');
+        bGiro.append(
+          Es.botao('⟲ 90°', () => { girar(k, -90); tudo(); }, 'Gira 90° para a esquerda (Shift+R)'),
+          Es.botao('⟳ 90°', () => { girar(k, 90); tudo(); }, 'Gira 90° para a direita (R)'),
+          Es.botao('180°', () => { girar(k, 180); tudo(); }, 'De cabeça para baixo'),
+          Es.botao('↺ Sem giro', () => { guardar(); k.rot = 0; tudo(); }, 'Volta ao ângulo original'));
+        g2.appendChild(bGiro);
+        if (girada(k)) g2.appendChild(Es.el('div', 'mt-dica', '↻ Girada: o corte pelas bordas no palco fica desligado — use os números abaixo (ou "Sem giro", corte e gire de novo). Ângulos fora de 90° deixam os pixels um pouco serrilhados.'));
         g2.appendChild(Es.el('div', 'mt-dica', 'Recorte (pixels da imagem original ' + k.c.width + '×' + k.c.height + '):'));
         num('Corte X', k.cx, (v) => { k.cx = Math.max(0, Math.min(k.c.width - 1, Math.round(v))); k.cw = Math.min(k.cw, k.c.width - k.cx); });
         num('Corte Y', k.cy, (v) => { k.cy = Math.max(0, Math.min(k.c.height - 1, Math.round(v))); k.ch = Math.min(k.ch, k.c.height - k.cy); });
@@ -341,7 +395,7 @@ FF.EstudioMontador = (function () {
           Es.botao('⧉ Duplicar', () => { duplicar(k); tudo(); }, 'Ctrl+D — bom para repetir um pedaço do raio'),
           Es.botao('⬆ Para trás', () => { ordem(k, -1); tudo(); }, 'Desenha antes (fica atrás das outras)'),
           Es.botao('⬇ Para frente', () => { ordem(k, 1); tudo(); }, 'Desenha depois (fica na frente)'),
-          Es.botao('✚ Origem aqui', () => { guardar(); origem = [Math.round(k.x + (k.flip ? k.cw - (k.ox - k.cx) : k.ox - k.cx) * k.esc), Math.round(k.y + (k.oy - k.cy) * k.esc)]; tudo(); }, 'Põe a origem do quadro novo na origem original desta camada'),
+          Es.botao('✚ Origem aqui', () => { guardar(); origem = noMundo(k, k.ox, k.oy).map(Math.round); tudo(); }, 'Põe a origem do quadro novo na origem original desta camada'),
           Es.botao('🗑 Apagar', () => { apagar(k); tudo(); }, 'Delete', 'es-bt-perigo'));
         g2.appendChild(bts);
         lado.appendChild(g2);
@@ -363,22 +417,12 @@ FF.EstudioMontador = (function () {
       const c = document.createElement('canvas'); c.width = Math.max(1, w); c.height = Math.max(1, h);
       const g = c.getContext('2d', { willReadFrequently: true });
       g.imageSmoothingEnabled = false;
-      cams.forEach(k => {
-        if (!k.vis) return;
-        g.save();
-        const x = k.x - b.x0, y = k.y - b.y0;
-        if (k.flip) { g.translate(x + larg(k), y); g.scale(-1, 1); g.drawImage(k.c, k.cx, k.cy, k.cw, k.ch, 0, 0, larg(k), alt(k)); }
-        else g.drawImage(k.c, k.cx, k.cy, k.cw, k.ch, x, y, larg(k), alt(k));
-        g.restore();
-      });
+      cams.forEach(k => { if (k.vis) pintarCamada(g, k, b.x0, b.y0); });
       const ox = Math.round(origem[0] - b.x0), oy = Math.round(origem[1] - b.y0);
       // ponto de disparo: o da primeira camada que tiver, levado para a posição dela no quadro novo
       let pontos = null;
       const kp = cams.find(k => k.vis && k.pontos && k.pontos.length);
-      if (kp) {
-        const oxk = kp.x + (kp.flip ? kp.cw - (kp.ox - kp.cx) : kp.ox - kp.cx) * kp.esc, oyk = kp.y + (kp.oy - kp.cy) * kp.esc;
-        pontos = kp.pontos.map(p => [Math.round(oxk + p[0] * (kp.flip ? -1 : 1) * kp.esc - origem[0]), Math.round(oyk + p[1] * kp.esc - origem[1])]);
-      }
+      if (kp) pontos = kp.pontos.map(p => { const [x, y] = noMundo(kp, kp.ox + p[0], kp.oy + p[1]); return [Math.round(x - origem[0]), Math.round(y - origem[1])]; });
       try {
         await o.aoCriar({ img: FF.Imagem.deCanvas(c), ox, oy, pontos, dur: cams[0].dur }, substituir);
         m.fechar();

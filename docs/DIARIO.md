@@ -841,3 +841,4 @@ Cache do app: `finalflash-v47`.
 - 01/12: ☁ envio ao GitHub falhava desde 30/11 ("Cannot read properties of undefined (reading 'golpes')"): o `migrar(o)` novo do formato foi sobrescrito pelo `migrar()` antigo no mesmo objeto → renomeado para `migrarFormato`. O botão ⬆ Topo usava `.es-topo` (classe do cabeçalho) e jogou o menu do Estúdio para baixo → `.es-voltar-topo`. Teste `edicoes_enviar.js`.
 - 01/12: 🛡 regra da defesa não valia quando o último dano era de projétil (Rajada de Ki do Raditz: o alvo defendia e caía no lançado). Agora projéteis contam; teste em `defesa_final.js`.
 - 01/12: ⬆ Topo saiu de cima dos botões (flutuava sobre "Excluir"/"Usar"): agora fica na barra de cima do Organizar e do seletor.
+- 01/12: ↻ Girar camadas no ✂ Editor livre de quadro (livre arrastando, ⟲/⟳ 90°, 180°, campo em graus, R e [ ]); 90° exato (teste em estudio_sprites.js).
