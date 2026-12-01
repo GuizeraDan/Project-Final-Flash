@@ -85,6 +85,7 @@ const ok = (c, m) => { console.log((c ? 'OK   ' : 'FALHA ') + m); if (!c) proces
     clearInterval(vigia);
     const serv = G.palco._b.audio !== FF.Audio && G.palco._b.rndVisual !== Math.random;
     G.sel = null; G.renderProps();
+    G.props.querySelectorAll('details').forEach(d => { d.open = true; });   // grupos do golpe começam fechados
     const ini = /Iniciativa/.test(G.props.innerText);
     return { trocou: trocou || Math.random !== orig || FF.Audio.play !== play, serv, det: x1 === x2, ini };
   });

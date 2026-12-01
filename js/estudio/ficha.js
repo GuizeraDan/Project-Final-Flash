@@ -32,7 +32,7 @@
   const FF_E = FF.EstudioFicha = {
     ler,
     grupo(g, host) {
-      const caixa = E.grupo('📋 Ficha do golpe (calculada)', true);
+      const caixa = host._grupoFechado ? host._grupoFechado('ficha', '📋 Ficha do golpe (calculada)') : E.grupo('📋 Ficha do golpe (calculada)', false);
       const L = ler(host.doc.linha);
       const tipo = FF.Battle.tipoGolpe(Object.assign({}, g, { roteiro: [{ linha: host.doc.linha }] }));
       const ini = FF.Battle.velGolpe(Object.assign({}, g, { roteiro: [{ linha: host.doc.linha }] }));
@@ -83,7 +83,7 @@
       });
       const tipoAuto = FF.Battle.tipoGolpe(Object.assign({}, g, { tipo: null, roteiro: [{ linha: host.doc.linha }] }));
       if (!g.tipo && L.acertos.length && tipoAuto === 'corpo' && L.projeteis.length === 0 && /kame|ha\b|onda|raio|beam|blast|ki/i.test(g.nome || '')) itens.push(['aviso', 'Nome de golpe de energia, mas a afinidade automática deu Corpo: fixe a afinidade se for Energia', null]);
-      const caixa = E.grupo('🩺 Diagnóstico (' + itens.length + ')', itens.length > 0);
+      const caixa = host._grupoFechado ? host._grupoFechado('diag', '🩺 Diagnóstico (' + itens.length + ')') : E.grupo('🩺 Diagnóstico (' + itens.length + ')', false);
       // 023: enquadramento sob demanda (simula cada contato com a câmera)
       if (host.conferirEnquadramento) {
         const res = E.el('div');

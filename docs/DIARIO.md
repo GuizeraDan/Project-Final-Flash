@@ -850,3 +850,4 @@ Cache do app: `finalflash-v47`.
 - 01/12: a "explosão" verde no acerto de energia era a Quebra de Guarda: no palco do Estúdio (fora do execute) cada hit tirava um escudo — a rajada de 10 hits zerava os 4 escudos do Raditz. Agora 1 escudo por golpe também no palco (`_escudoMarcado` criado na hora).
 - 01/12: botões ⇤/⇥ de retrair também nas colunas da esquerda (Golpes, Sprites, Elenco) e na Ficha de Personagens.
 - 01/12: aba Sprites — ferramentas do palco e os grupos Origem/disparo, Recorte e atlas, Tamanho e sprite, Atalhos foram para a barra de cima (menus); o painel ficou com fps e duração.
+- 01/12: grupos das propriedades do golpe (Golpe, Ficha, Diagnóstico, Cartão, Duração, Regras, Dicas) sempre começam fechados.

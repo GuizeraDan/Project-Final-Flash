@@ -526,6 +526,14 @@ FF.EstudioProps = {
   },
 
   golpe(host, num, chk, txt, sel) {
+    // os grupos do golpe começam sempre fechados (pedido do usuário); o que ele abrir fica aberto até recarregar
+    const fechado = (chave, titulo) => {
+      const abertos = host.gruposGolpe || (host.gruposGolpe = new Set());
+      const d = E.grupo(titulo, abertos.has(chave));
+      d.addEventListener('toggle', () => { if (d.isConnected) { if (d.open) abertos.add(chave); else abertos.delete(chave); } });
+      return d;
+    };
+    host._grupoFechado = fechado;
     const E = FF.Estudio;
     const g = host.doc.golpe;
     const box = E.el('div');
@@ -552,7 +560,7 @@ FF.EstudioProps = {
         ' Acertos não valem aqui. O "congelamento" do golpe final continua automático.'));
       box.appendChild(k);
     } else {
-    const a = E.grupo('⚔ Golpe');
+    const a = fechado('golpe', '⚔ Golpe');
     a.appendChild(txt(g, 'nome', 'Nome'));
     a.appendChild(E.campo('area', 'Descrição', g.descricao, (v) => { if (v) g.descricao = v; else delete g.descricao; host.mudou('Descrição'); }, { linhas: 2 }));
     {
@@ -585,7 +593,7 @@ FF.EstudioProps = {
     if (FF.EstudioFicha) { box.appendChild(FF.EstudioFicha.grupo(g, host)); box.appendChild(FF.EstudioFicha.diagnostico(g, host)); }
     // 🪪 cartão de ataque: arte própria deste golpe (sem ela: a da forma / do personagem / a do Z Legends 3)
     if (FF.EstudioArte && FF.Cartao) {
-      const k = E.grupo('🪪 Cartão de ataque', !!g.arte);
+      const k = fechado('cartao', '🪪 Cartão de ataque');
       const pid = host.cfg.atacante, def = host.defs[pid], fid = host.cfg.forma;
       const her = FF.Cartao.arte(def, fid, null);
       k.appendChild(FF.EstudioArte.painel({ def, formId: fid, texto: g.nome, atual: g.arte || null, herdadaArte: her, chave: pid + '_' + (host.doc.origem.id || 'golpe'),
@@ -603,17 +611,17 @@ FF.EstudioProps = {
     }
     }
     const L = host.doc.linha;
-    const d = E.grupo('⏱ Duração');
+    const d = fechado('duracao', '⏱ Duração');
     const row = E.campo('numero', 'Fim da linha (s)', L.duracao, (v) => { if (v > 0) { L.duracao = v; L.duracaoManual = true; host.mudou('Duração'); } }, { passo: 0.05, min: 0.1 });
     d.appendChild(row);
     d.appendChild(E.campo('check', 'Automática', !L.duracaoManual, (v) => { if (v) { delete L.duracaoManual; host.autoDuracao(); } else L.duracaoManual = true; host.mudou('Duração automática'); }, { dica: 'Termina 0,1 s depois do último clipe' }));
     box.appendChild(d);
-    const r = E.grupo('🔒 Regras', false);
+    const r = fechado('regras', '🔒 Regras');
     if (['ko', 'cena', 'sparking'].includes(host.doc.origem.tipo)) r.style.display = 'none';
     r.appendChild(E.el('p', 'es-dica', 'mostrar/esconder: {"buff": "kaioken"} ou {"forma": "ssj"}. requer: {"parceiro": {"id": "piccolo", "ki": 30}} para Sparking Combo, {"semBuff": "kaioken"}.'));
     ['mostrar', 'esconder', 'requer'].forEach(k => r.appendChild(E.campo('json', k, g[k], (v) => { if (v === undefined) delete g[k]; else g[k] = v; host.mudou('Regra ' + k); }, { linhas: 2 })));
     box.appendChild(r);
-    const dicas = E.grupo('💡 Dicas', false);
+    const dicas = fechado('dicas', '💡 Dicas');
     dicas.appendChild(E.el('div', 'es-dica', '<p>Espaço: tocar/pausar · ← →: quadro a quadro (Shift = 10) · Home/End · Del: apagar clipe · Ctrl+D: duplicar · Ctrl+C/V: copiar/colar · Ctrl+Z/Y: desfazer/refazer · Ctrl+S: salvar.</p><p>Escolha um clipe para ver e mudar tudo dele. Clique no palco para escolher o que está lá.</p>'));
     box.appendChild(dicas);
     return box;

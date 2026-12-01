@@ -45,7 +45,7 @@ const ok = (c, m) => { if (!c) { console.log('FALHOU:', m); process.exitCode = 1
   await p.goto(raiz + '/estudio.html?aba=golpes&personagem=goku&golpe=kamehameha');
   await p.waitForFunction(() => FF.Estudio.pronto && FF.Estudio.Golpes.doc, null, { timeout: 30000 });
   await p.evaluate(() => { const G = FF.Estudio.Golpes; G.sel = null; G.renderProps(); });
-  const txt = await p.evaluate(() => document.body.innerText);
+  const txt = await p.evaluate(() => { document.querySelectorAll('#es-painel-inspetor details').forEach(d => { d.open = true; }); return document.body.innerText; });   // grupos do golpe começam fechados
   ok(/Afinidade/.test(txt) && /Automática — agora/.test(txt), 'props: campo "Afinidade" com a inferida');
   ok(/Ficha do golpe/.test(txt) && /Janelas de input/.test(txt) && /Impulso/.test(txt), 'props: 📋 Ficha do golpe calculada');
   ok(/Diagnóstico/.test(txt), 'props: 🩺 Diagnóstico');
