@@ -710,8 +710,9 @@ window.FF = window.FF || {};
       const t0s = performance.now();
       this.palco.irPara(this.golpeAtual(), this.doc.linha, this.t);
       if (E.Perf) E.Perf.medir('palco_simular', performance.now() - t0s);
-      // no meio de um arraste o laço de quadros (quadro()) já redesenha o palco a cada quadro: não desenha duas vezes
-      if (!arrastando) this.redesenhar();
+      // ⚡ o desenho fica para o laço de quadros (quadro()): vários saltos/seleções no mesmo quadro = um desenho só
+      this._versaoPalco = (this._versaoPalco || 0) + 1; this._chavePalco = null;
+      if (this.palco.modo === 'batalha' || !E.ativa || E.ativa.id !== 'golpes') this.redesenhar();
       if (!arrastando) this.tl.seguir();
       this.tl.desenhar();
     },

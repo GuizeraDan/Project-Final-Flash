@@ -10,6 +10,7 @@ window.FF = window.FF || {};
     id: 'projeto', nome: 'Projeto', icone: '📦',
     montar(el) { this.el = el; el.classList.add('es-projeto'); },
     mostrar() { this.render(); },
+    esconder() { if (this.el) this.el.replaceChildren(); },   // ⚡ a lista pode ter milhares de itens
 
     // lista plana de [caminho, valor]
     itens() {
@@ -49,9 +50,13 @@ window.FF = window.FF || {};
       const q = (this.busca || '').toLowerCase();
       const itens = this.itens().filter(([cam, v]) => (!this.tipo || cam[0] === this.tipo) && (!q || (cam.join(' ') + ' ' + ((v && v.nome) || '')).toLowerCase().includes(q)));
       if (!itens.length) rol.appendChild(E.el('p', 'es-vazio', 'Nenhuma mudança ainda. Tudo o que você salvar no Estúdio aparece aqui.'));
-      let grupo = null, box = null;
-      itens.forEach(([cam, v]) => {
-        if (cam[0] !== grupo) { grupo = cam[0]; box = E.grupo(NOMES[grupo] || grupo); rol.appendChild(box); }
+      // ⚡ uma seção por tipo, fechada (com busca, aberta); itens montados em levas de 100
+      const porGrupo = new Map();
+      itens.forEach(it => { const g = it[0][0]; if (!porGrupo.has(g)) porGrupo.set(g, []); porGrupo.get(g).push(it); });
+      porGrupo.forEach((lista, grupo) => {
+        rol.appendChild(E.grupoPreguica((NOMES[grupo] || grupo) + ' (' + lista.length + ')', !!q || !!this.tipo || lista.length <= 30, (box) => E.emLevas(box, lista, (it) => linha(it, box), 100)));
+      });
+      function linha([cam, v], box) {
         const r = E.el('div', 'es-item');
         const n = E.el('span');
         n.textContent = cam.slice(1).join(' › ') + (v && v.nome ? ' — ' + v.nome : '');
@@ -62,7 +67,7 @@ window.FF = window.FF || {};
         // imagens extras de um sprite do jogo: animações salvas apontam para elas, então só a escala volta
         if (cam[0] === 'spritesInfo' && v && v.atlas && v.atlas.length) {
           sm.textContent = v.atlas.length + ' imagem(ns) extra' + (v.escala ? ' · escala ' + v.escala : '');
-          if (v.escala) r.appendChild(E.botao('↺ Escala', () => { E.salvarNoJogo(['spritesInfo', cam[1], 'escala'], null, '↺ Escala original.'); this.render(); }, 'Volta à escala original (as imagens extras ficam, porque animações usam elas)'));
+          if (v.escala) r.appendChild(E.botao('↺ Escala', () => { E.salvarNoJogo(['spritesInfo', cam[1], 'escala'], null, '↺ Escala original.'); P.render(); }, 'Volta à escala original (as imagens extras ficam, porque animações usam elas)'));
           box.appendChild(r);
           return;
         }
@@ -70,10 +75,10 @@ window.FF = window.FF || {};
           if (!(await E.confirmar('Desfazer/apagar', 'Desfazer/apagar "' + cam.slice(1).join(' › ') + '" em todos os aparelhos?', 'Sim, desfazer', true))) return;
           E.salvarNoJogo(cam, null, '↺ Removido.');
           if (cam[0] === 'sprites' && FF.Mods) FF.Mods.restaurar(cam[1], cam[2]);
-          this.render();
+          P.render();
         }, 'Voltar ao original / apagar'));
         box.appendChild(r);
-      });
+      }
       c.appendChild(rol);
       el.appendChild(c);
     },

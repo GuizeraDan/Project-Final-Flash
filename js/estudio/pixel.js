@@ -230,12 +230,17 @@
     function compCanvas(q, soVisiveis) {
       const lista = S.camadas.filter(c => (!soVisiveis || c.vis) && imgCam(q, c.id));
       if (lista.length === 1 && lista[0].alpha === 1) return canv(imgCam(q, lista[0].id));
-      const chave = (soVisiveis ? 'v' : 't') + lista.map(c => c.id + ':' + c.alpha + ':' + idImg(imgCam(q, c.id))).join('|');
+      const chave = (soVisiveis ? 'v' : 't') + lista.map(c => c.id + ':' + c.alpha + ':' + idImg(imgCam(q, c.id)) + '.' + (imgCam(q, c.id)._ver || 0)).join('|');
       q._comp = q._comp || {};
       if (q._comp[soVisiveis ? 'v' : 't'] && q._comp[soVisiveis ? 'v' : 't'].chave === chave) return q._comp[soVisiveis ? 'v' : 't'].cv;
-      const cv = document.createElement('canvas'); cv.width = S.W; cv.height = S.H;
-      const x = cv.getContext('2d', { willReadFrequently: true });
+      const velho = q._comp[soVisiveis ? 'v' : 't'];
+      const cv = velho && velho.cv.width === S.W && velho.cv.height === S.H ? velho.cv : document.createElement('canvas');
+      if (cv.width !== S.W || cv.height !== S.H) { cv.width = S.W; cv.height = S.H; }
+      cv._img = null;
+      const x = cv.getContext('2d');
+      x.globalAlpha = 1; x.clearRect(0, 0, S.W, S.H);
       lista.forEach(c => { x.globalAlpha = c.alpha; x.drawImage(canv(imgCam(q, c.id)), 0, 0); });
+      x.globalAlpha = 1;
       q._comp[soVisiveis ? 'v' : 't'] = { chave, cv };
       return cv;
     }
@@ -245,21 +250,23 @@
       if (cv._img && cv._img._de === cv) return cv._img;
       const im = I.deCanvas(cv); im._de = cv; cv._img = im; return im;
     }
-    function imgEditavel() {
+    // nova versão da imagem; sem pixel marcado depois (sujar), o cache repõe a imagem inteira
+    function tocar(im, parcial) { im._ver = (im._ver || 0) + 1; verPix++; if (!parcial) { im._inteira = true; im._suja = null; } }
+    function imgEditavel(parcial) {
       const q = Q(), id = S.camAtiva, cam = camDe(id);
       if (cam && cam.trava) return null;
-      if (gesto && gesto.feitos.has(S.i)) return imgCam(q, id);
+      if (gesto && gesto.feitos.has(S.i)) { const im = imgCam(q, id); if (im) tocar(im, parcial); return im; }
       const atual = imgCam(q, id) || I.criar(S.W, S.H);
-      const nova = copiaImg(atual);
+      const nova = copiaImg(atual); tocar(nova, parcial);
       if (S.alcance === 'quadro') S.q[S.i] = Object.assign(comCam(q, id, nova), { desenho: seqDesenho++ });
       else S.q.forEach((x, k) => { if (x.desenho === q.desenho) { S.q[k] = comCam(x, id, nova); if (gesto) gesto.feitos.set(k, true); } });
       if (gesto) gesto.feitos.set(S.i, true);
       return nova;
     }
     function pintar(x, y, cor) {
-      const im = imgEditavel();
+      const im = imgEditavel(true);
       if (!im) { info('🔒 Camada travada'); return; }
-      const pt = (px) => { if (px < 0 || y < 0 || px >= im.largura || y >= im.altura) return; const o = (y * im.largura + px) * 4; im.rgba[o] = cor[0]; im.rgba[o + 1] = cor[1]; im.rgba[o + 2] = cor[2]; im.rgba[o + 3] = cor[3]; };
+      const pt = (px) => { if (px < 0 || y < 0 || px >= im.largura || y >= im.altura) return; sujar(im, px, y); const o = (y * im.largura + px) * 4; im.rgba[o] = cor[0]; im.rgba[o + 1] = cor[1]; im.rgba[o + 2] = cor[2]; im.rgba[o + 3] = cor[3]; };
       if (S.sel && !(x >= S.sel.x && y >= S.sel.y && x < S.sel.x + S.sel.w && y < S.sel.y + S.sel.h)) return;   // com seleção, só pinta dentro
       pt(x);
       if (S.espelho) pt(2 * S.ax - x - 1);
@@ -296,11 +303,47 @@
     const xadrez = (() => { const c = document.createElement('canvas'); c.width = c.height = 16; const x = c.getContext('2d'); x.fillStyle = '#2a2638'; x.fillRect(0, 0, 16, 16); x.fillStyle = '#3a3550'; x.fillRect(0, 0, 8, 8); x.fillRect(8, 8, 8, 8); return c; })();
     const corFundo = () => ({ escuro: '#0d0a16', claro: '#e8e6f0', cenario: '#5d9a4a' })[S.fundo];
     const cache = new WeakMap();
-    const canv = (im) => { let c = cache.get(im); if (!c || c._v !== im.rgba) { c = I.paraCanvas(im); c._v = im.rgba; cache.set(im, c); } return c; };
+    // ⚡ cache por imagem: a mesma imagem editada no lugar (traço) só repõe o retângulo que mudou
+    const canv = (im) => {
+      let c = cache.get(im);
+      if (!c || c._v !== im.rgba) { c = I.paraCanvas(im); c._v = im.rgba; c._ver = im._ver || 0; im._suja = null; im._inteira = false; cache.set(im, c); return c; }
+      if (c._ver !== (im._ver || 0)) {
+        const x = c.getContext('2d'), r = im._suja, dados = new ImageData(im.rgba, im.largura, im.altura);
+        if (r && !im._inteira) x.putImageData(dados, 0, 0, r.x0, r.y0, r.x1 - r.x0 + 1, r.y1 - r.y0 + 1); else x.putImageData(dados, 0, 0);
+        c._ver = im._ver || 0; im._suja = null; im._inteira = false;
+      }
+      return c;
+    };
+    // marca a imagem como mudada (sem retângulo = inteira); verPix muda a cada edição (prévia, paleta)
+    let verPix = 0;
+    function sujar(im, x, y) {
+      if (im._inteira) return;
+      const r = im._suja;
+      if (!r) im._suja = { x0: x, y0: y, x1: x, y1: y };
+      else { if (x < r.x0) r.x0 = x; if (y < r.y0) r.y0 = y; if (x > r.x1) r.x1 = x; if (y > r.y1) r.y1 = y; }
+    }
     let mouse = null;
+    // ⚡ o tamanho da área só é lido quando ela muda (ler a cada desenho força o navegador a refazer o layout)
+    let tamArea = null;
+    if (window.ResizeObserver) new ResizeObserver(() => { tamArea = null; pedirDesenho(); }).observe(area);
+    // ⚡ eventos do ponteiro chegam mais rápido que a tela: junta tudo num desenho por quadro
+    let pedido = 0;
+    function pedirDesenho() { if (!pedido) pedido = requestAnimationFrame(() => { pedido = 0; if (document.body.contains(raiz)) desenhar(); }); }
+    // casca de cebola tingida, refeita só quando o quadro vizinho muda
+    const cebolas = new WeakMap();
+    function cebolaDe(q, tom) {
+      const base = compCanvas(q, true), chave = tom + idImg(q.img) + '.' + (q.img._ver || 0) + JSON.stringify(Object.entries(q.cams || {}).map(([k, v]) => k + (v ? idImg(v) + '.' + (v._ver || 0) : ''))) + S.camadas.map(c => c.id + c.vis + c.alpha).join();
+      let m = cebolas.get(q); if (!m) { m = {}; cebolas.set(q, m); }
+      if (m[tom] && m[tom].chave === chave) return m[tom].cv;
+      const t = (m[tom] && m[tom].cv) || document.createElement('canvas'); t.width = S.W; t.height = S.H; const tx = t.getContext('2d');
+      tx.drawImage(base, 0, 0); tx.globalCompositeOperation = 'source-atop'; tx.fillStyle = tom + '0.55)'; tx.fillRect(0, 0, S.W, S.H);
+      m[tom] = { chave, cv: t };
+      return t;
+    }
     function desenhar() {
-      const r = area.getBoundingClientRect();
-      if (cv.width !== Math.floor(r.width) || cv.height !== Math.floor(r.height)) { cv.width = Math.max(50, Math.floor(r.width)); cv.height = Math.max(50, Math.floor(r.height)); }
+      if (pedido) { cancelAnimationFrame(pedido); pedido = 0; }
+      if (!tamArea) { const r = area.getBoundingClientRect(); tamArea = { w: Math.max(50, Math.floor(r.width)), h: Math.max(50, Math.floor(r.height)) }; }
+      if (cv.width !== tamArea.w || cv.height !== tamArea.h) { cv.width = tamArea.w; cv.height = tamArea.h; }
       const c = ctx2, z = S.zoom, { ox, oy } = offs();
       c.imageSmoothingEnabled = false;
       c.fillStyle = '#100c1c'; c.fillRect(0, 0, cv.width, cv.height);
@@ -310,8 +353,7 @@
         const ant = S.q[S.i - 1] || (S.loop ? S.q[S.q.length - 1] : null), seg = S.q[S.i + 1] || (S.loop ? S.q[0] : null);
         [[ant, 'rgba(255,60,60,'], [seg, 'rgba(60,140,255,']].forEach(([q, tom]) => {
           if (!q || q === Q()) return;
-          const t = document.createElement('canvas'); t.width = S.W; t.height = S.H; const tx = t.getContext('2d');
-          tx.drawImage(compCanvas(q, true), 0, 0); tx.globalCompositeOperation = 'source-atop'; tx.fillStyle = tom + '0.55)'; tx.fillRect(0, 0, S.W, S.H);
+          const t = cebolaDe(q, tom);
           c.globalAlpha = S.cebolaA; c.drawImage(t, ox, oy, S.W * z, S.H * z); c.globalAlpha = 1;
         });
       }
@@ -344,8 +386,14 @@
       statusTxt();
     }
     // 021: pé de apoio (meio dos pixels da linha mais baixa) e disparo de cada quadro, relativos à origem
+    const cachePontos = new WeakMap();
     function pontosDe(q) {
-      const im = comp(q), W = im.largura, H = im.altura, d = im.rgba;
+      const im0 = comp(q), chave = (im0._ver || 0) + ':' + S.ax + ',' + S.ay + ':' + JSON.stringify(q.pontos || null), c0 = cachePontos.get(im0);
+      if (c0 && c0.chave === chave) return c0.r;
+      const r = pontosDe0(q, im0); cachePontos.set(im0, { chave, r }); return r;
+    }
+    function pontosDe0(q, im) {
+      const W = im.largura, H = im.altura, d = im.rgba;
       let pe = null;
       for (let y = H - 1; y >= 0 && !pe; y--) { let soma = 0, n = 0; for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3] > 40) { soma += x; n++; } if (n) pe = [soma / n - S.ax, y - S.ay]; }
       const disp = q.pontos && q.pontos[0] ? q.pontos[0] : null;
@@ -376,8 +424,14 @@
       };
       linha('pe', '#7dffb0'); linha('disp', '#ff5ad0');
     }
+    // ⚡ cor debaixo do cursor sem montar a imagem inteira de todas as camadas
+    function lerVisto(q, x, y) {
+      if (x < 0 || y < 0 || x >= S.W || y >= S.H) return null;
+      if (S.camadas.length === 1) return ler(q.img, x, y);
+      const d = compCanvas(q, false).getContext('2d').getImageData(x, y, 1, 1).data; return [d[0], d[1], d[2], d[3]];
+    }
     function statusTxt(extra) {
-      const q = Q(), c = mouse && ler(comp(q), mouse.x, mouse.y);
+      const q = Q(), c = mouse && lerVisto(q, mouse.x, mouse.y);
       status.textContent = 'Quadro ' + (S.i + 1) + '/' + S.q.length + ' · célula ' + S.W + '×' + S.H + ' px · origem ' + S.ax + ',' + S.ay +
         (mouse ? ' · x ' + (mouse.x - S.ax) + ', y ' + (mouse.y - S.ay) + ' (pixel ' + mouse.x + ',' + mouse.y + ')' + (c ? ' ' + (c[3] ? hex(c[0], c[1], c[2]) : 'transparente') : '') : '') +
         ' · ' + (q.dur) + ' tempo(s) a ' + S.fps + ' fps = ' + Math.round(q.dur / S.fps * 1000) + ' ms' + (extra ? ' · ' + extra : '');
@@ -400,7 +454,7 @@
         const b = el('div', 'px-q' + (n === S.i ? ' atual' : '') + (S.selQ.has(n) ? ' marcado' : ''));
         const c = document.createElement('canvas'); const lado = 48, s = Math.min(lado / S.W, lado / S.H);
         c.width = Math.max(1, Math.round(S.W * s)); c.height = Math.max(1, Math.round(S.H * s));
-        const x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(compCanvas(q, true), 0, 0, c.width, c.height);
+        const x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(compCanvas(q, true), 0, 0, c.width, c.height); c._q = n;
         const n1 = el('span', 'px-qn', String(n + 1)), d = el('span', 'px-qd', q.dur + 't');
         b.append(c, n1, d);
         if (cores.has(q.desenho)) { const m = el('i', 'px-qlig'); m.style.background = cores.get(q.desenho); m.title = 'Mesmo desenho de outros quadros com esta cor'; b.appendChild(m); }
@@ -428,6 +482,12 @@
       bar.append(fpsEl, loopEl);
       tira.appendChild(bar);
     }
+    // ⚡ depois de um traço: só redesenha as miniaturas (sem refazer a tira inteira)
+    function redesenharMinis() {
+      const cs = tira.querySelectorAll('.px-q canvas');
+      if (cs.length !== S.q.length) { renderTira(); return; }
+      cs.forEach((c, n) => { const x = c.getContext('2d'); x.clearRect(0, 0, c.width, c.height); x.imageSmoothingEnabled = false; x.drawImage(compCanvas(S.q[n], true), 0, 0, c.width, c.height); });
+    }
     function mover(d) { const j = S.i + d; if (j < 0 || j >= S.q.length) return; passo('Mover quadro'); const t = S.q[S.i]; S.q[S.i] = S.q[j]; S.q[j] = t; S.i = j; tudo(); }
     async function duracao() {
       const alvo = S.selQ.size ? [...S.selQ] : [S.i];
@@ -437,11 +497,22 @@
       passo('Duração'); alvo.forEach(k => { S.q[k] = Object.assign({}, S.q[k], { dur: Math.round(n * 1000) / 1000 }); }); tudo();
     }
 
+    // ⚡ cores de cada desenho contadas uma vez (números inteiros, sem montar texto para cada pixel)
+    const cachoCores = new WeakMap();
+    function contarCores(im) {
+      const c = cachoCores.get(im); if (c && c.ver === (im._ver || 0)) return c.mapa;
+      const d = im.rgba, num = new Map();
+      for (let o = 0; o < d.length; o += 4) if (d[o + 3] > 0) { const k = (d[o] << 16) | (d[o + 1] << 8) | d[o + 2]; num.set(k, (num.get(k) || 0) + 1); }
+      const mapa = new Map(); num.forEach((n, k) => mapa.set('#' + k.toString(16).padStart(6, '0'), n));
+      cachoCores.set(im, { ver: im._ver || 0, mapa }); return mapa;
+    }
+    let paletaT = 0;
+    function paletaDepois() { clearTimeout(paletaT); paletaT = setTimeout(() => { if (document.body.contains(raiz)) renderPaleta(); }, 350); }
     function renderPaleta() {
       recEl.innerHTML = ''; S.recentes.forEach(h => { const b = el('button', 'px-cor'); b.style.background = h; b.title = h; b.onclick = () => usarCor(deHex(h)); recEl.appendChild(b); });
       palEl.innerHTML = '';
-      const cont = new Map();
-      S.q.forEach(q => { const d = comp(q).rgba; for (let o = 0; o < d.length; o += 4) if (d[o + 3] > 0) { const h = hex(d[o], d[o + 1], d[o + 2]); cont.set(h, (cont.get(h) || 0) + 1); } });
+      const cont = new Map(), vistas = new Set();
+      S.q.forEach(q => { const im = comp(q); if (vistas.has(im)) return; vistas.add(im); contarCores(im).forEach((n, h) => cont.set(h, (cont.get(h) || 0) + n)); });
       [...cont.entries()].sort((a, b) => b[1] - a[1]).slice(0, 48).forEach(([h]) => { const b = el('button', 'px-cor'); b.style.background = h; b.title = h; b.onclick = () => usarCor(deHex(h)); palEl.appendChild(b); });
     }
 
@@ -535,7 +606,7 @@
       const p = pixelDe(e);
       if (e.button === 1 || e.button === 2 || espaco) { arr = { pan: true, x: e.clientX, y: e.clientY, px: S.panX, py: S.panY }; return; }
       const f = e.altKey ? 'conta' : S.ferr;
-      if (f === 'conta') { usarCor(ler(comp(Q()), p.x, p.y)); return; }
+      if (f === 'conta') { usarCor(lerVisto(Q(), p.x, p.y)); return; }
       if (f === 'troca') { const c = ler(imgCam(Q(), S.camAtiva) || comp(Q()), p.x, p.y); if (c && c[3]) fazerTroca(c); return; }
       if (f === 'origem') { comecarGesto('Mover origem'); arr = { origem: true, x0: p.x, y0: p.y, ax: S.ax, ay: S.ay }; return; }
       if (f === 'ponto') { passo(e.shiftKey ? 'Tirar ponto' : 'Ponto de disparo'); const q = Q(); const pts = (q.pontos || []).slice(); if (e.shiftKey) pts.pop(); else pts[0] = [p.x - S.ax, p.y - S.ay]; S.q[S.i] = Object.assign({}, q, { pontos: pts.length ? pts : null }); tudo(); return; }
@@ -550,18 +621,18 @@
       comecarGesto(f === 'borracha' ? 'Borracha' : 'Lápis');
       pintar(p.x, p.y, cor);
       arr = { pinta: true, cor, ult: p };
-      desenhar();
+      pedirDesenho();
     });
     cv.addEventListener('pointermove', (e) => {
       const p = pixelDe(e); mouse = p;
-      if (!arr) { desenhar(); return; }
+      if (!arr) { pedirDesenho(); return; }
       if (arr.pan) { S.panX = arr.px + e.clientX - arr.x; S.panY = arr.py + e.clientY - arr.y; }
       else if (arr.pinta) { linha(arr.ult.x, arr.ult.y, p.x, p.y, (x, y) => pintar(x, y, arr.cor)); arr.ult = p; }
       else if (arr.linha) { lin.x1 = p.x; lin.y1 = p.y; }
       else if (arr.sel) { const x = Math.min(arr.x0, p.x), y = Math.min(arr.y0, p.y); S.sel = { x: Math.max(0, x), y: Math.max(0, y), w: Math.min(S.W, Math.abs(p.x - arr.x0) + 1), h: Math.min(S.H, Math.abs(p.y - arr.y0) + 1) }; }
       else if (arr.moverSel) { const dx = p.x - arr.x0, dy = p.y - arr.y0; S.flutuante.x = arr.fx + dx; S.flutuante.y = arr.fy + dy; S.sel.x = arr.sx + dx; S.sel.y = arr.sy + dy; }
       else if (arr.origem) { S.ax = arr.ax + p.x - arr.x0; S.ay = arr.ay + p.y - arr.y0; }
-      desenhar();
+      pedirDesenho();
     });
     const fim = () => {
       if (arr && arr.linha && lin) { comecarGesto('Linha'); linha(lin.x0, lin.y0, lin.x1, lin.y1, (x, y) => pintar(x, y, S.cor)); lin = null; }
@@ -570,12 +641,12 @@
         const dx = S.ax - arr.ax, dy = S.ay - arr.ay;
         if (dx || dy) S.q = S.q.map(q => q.pontos ? Object.assign({}, q, { pontos: q.pontos.map(pp => [pp[0] - dx, pp[1] - dy]) }) : q);
       }
-      if (arr && (arr.pinta || arr.linha || arr.origem)) { gesto = null; renderTira(); renderPaleta(); info(); }
+      if (arr && (arr.pinta || arr.linha || arr.origem)) { gesto = null; redesenharMinis(); paletaDepois(); info(); }
       arr = null; desenhar();
     };
     cv.addEventListener('pointerup', fim);
     cv.addEventListener('pointercancel', fim);
-    cv.addEventListener('pointerleave', () => { mouse = null; desenhar(); });
+    cv.addEventListener('pointerleave', () => { mouse = null; pedirDesenho(); });
     cv.addEventListener('contextmenu', (e) => e.preventDefault());
     cv.addEventListener('wheel', (e) => {
       e.preventDefault();
@@ -586,7 +657,7 @@
         S.zoom = Math.max(1, Math.min(48, S.zoom + (e.deltaY < 0 ? 1 : -1) * Math.max(1, Math.round(S.zoom / 6))));
         if (S.zoom !== z0) { S.panX += (px * z0 - px * S.zoom); S.panY += (py * z0 - py * S.zoom); }
       } else S.panX -= e.deltaY;
-      desenhar();
+      pedirDesenho();
     }, { passive: false });
 
     let espaco = false;
@@ -620,7 +691,10 @@
 
     // ---------------------------------------------------------------- prévia 1× com a duração real de cada quadro (041/056)
     let pq = 0, pt = 0, ultimo = performance.now(), raf = 0;
+    let chavePrev = '';
     function prevDesenhar(forcar) {
+      const chave = pq + '|' + S.escalaPrev + '|' + S.fundo + '|' + S.espelharPrev + '|' + verPix + '|' + S.q.length + '|' + (S.faixa || []).join() + '|' + S.camadas.map(c => c.id + c.alpha).join();
+      if (!forcar && chave === chavePrev) return; chavePrev = chave;
       const s = S.escalaPrev, W = Math.ceil(S.W * s), H = Math.ceil(S.H * s);
       if (pcv.width !== W || pcv.height !== H) { pcv.width = W; pcv.height = H; }
       const x = pcv.getContext('2d'); x.imageSmoothingEnabled = false;
@@ -678,7 +752,7 @@
       raiz.remove();
       FF.EstudioPixel.aberto = null;
     }
-    function tudo() { renderTira(); renderPaleta(); desenhar(); info(); }
+    function tudo() { verPix++; renderTira(); renderPaleta(); desenhar(); info(); }
 
     window.addEventListener('resize', desenhar);
     marcarFerr();

@@ -11,7 +11,8 @@ window.FF = window.FF || {};
     modo: 'sprites',
     montar(el) { this.el = el; el.classList.add('es-favs'); },
     mostrar() { this.render(); },
-    esconder() { if (this.tocando) this.tocando.pause(); },
+    // ⚡ fora da aba, os cartões saem da página (milhares de nós deixavam as outras abas lentas)
+    esconder() { if (this.tocando) this.tocando.pause(); if (this._obs) { this._obs.disconnect(); this._obs = null; } if (this.el) this.el.replaceChildren(); },
 
     render() {
       const el = this.el;
@@ -34,6 +35,16 @@ window.FF = window.FF || {};
       const g = E.el('div', 'es-grade es-favs-grade');
       corpo.appendChild(g);
       return g;
+    },
+    // ⚡ seção que abre/fecha e só monta os itens quando está aberta (em levas)
+    abertas: null,
+    secaoFechavel(corpo, chave, titulo, l, desenhar, nivel) {
+      this.abertas = this.abertas || (() => { try { return JSON.parse(localStorage.getItem('ff_favs_abertas') || '{}'); } catch (e) { return {}; } })();
+      const d = E.grupoPreguica(titulo + ' (' + l.length + ')', !!this.abertas[chave], (d) => desenhar(d, l));
+      d.classList.add('es-favs-sec'); if (nivel) d.style.marginLeft = (nivel * 16) + 'px';
+      d.addEventListener('toggle', () => { if (d.open) this.abertas[chave] = 1; else delete this.abertas[chave]; try { localStorage.setItem('ff_favs_abertas', JSON.stringify(this.abertas)); } catch (e) { /* sem armazenamento */ } });
+      corpo.appendChild(d);
+      return d;
     },
 
     // 📁 pastas do usuário: barra com "＋ Nova pasta" e uma seção por pasta (✏ renomear, 🗑 apagar)
@@ -66,23 +77,24 @@ window.FF = window.FF || {};
         }, 'Apagar a pasta (os itens continuam)', 'es-bt-perigo'));
         corpo.appendChild(h);
         if (!l.length) { corpo.appendChild(E.el('p', 'es-dica', 'Pasta vazia: use a ☆ de um item e marque "' + nome + '".')); return; }
-        desenharItens(l);
+        // ⚡ itens da pasta só aparecem com ela aberta (clique em "ver itens")
+        const d = this.secaoFechavel(corpo, 'p:' + (this.modo || '') + ':' + nome, 'Ver itens', l, (d, l) => desenharItens(l, d), F.nivel(nome));
+        d.classList.add('es-favs-sub');
       });
     },
 
     sprites(corpo) {
       const F = FF.Favoritos;
-      const cartoes = (g, l) => l.forEach(v => this.cartaoSprite(g, F, v));
+      const cartoes = (g, l) => E.emLevas(g, l, (v) => this.cartaoSprite(g, F, v), 48);
       // 045: 🕘 recentes primeiro (o que o autor quer reencontrar), depois pastas e categorias
       const rec = E.Recentes ? E.Recentes.lista('sprites') : [];
       if (rec.length) cartoes(this.secao(corpo, '🕘', 'Usados por último', rec.length), rec);
-      this.pastas(corpo, F, (l) => { const g = E.el('div', 'es-grade es-favs-grade'); corpo.appendChild(g); cartoes(g, l); });
+      this.pastas(corpo, F, (l, onde) => { const g = E.el('div', 'es-grade es-favs-grade'); (onde || corpo).appendChild(g); cartoes(g, l); });
       if (!F.lista().length) { corpo.appendChild(E.el('p', 'es-vazio', 'Nenhum sprite favoritado ainda.')); return; }
       F.TIPOS.forEach(([t, ic]) => {
         const l = F.lista(t);
         if (!l.length) return;
-        const g = this.secao(corpo, ic, F.plural[t], l.length);
-        cartoes(g, l);
+        this.secaoFechavel(corpo, 'c:sprites:' + t, ic + ' ' + F.plural[t], l, (d, l) => { const g = E.el('div', 'es-grade es-favs-grade'); d.appendChild(g); cartoes(g, l); });
       });
     },
 
@@ -114,7 +126,7 @@ window.FF = window.FF || {};
       E.sonsAcervo().forEach(([id, nome, dur, cat, fonte]) => (info[id] = { nome, dur, fonte }));
       if (FF.SonsUsr) FF.SonsUsr.importados().forEach(v => (info[v.id] = { nome: v.nome, dur: v.dur, fonte: 'usr' }));
       const NOMES = Object.assign({ zl3: 'Z Legends 3', usr: 'Meus sons' }, (window.FF_ACERVO_SONS && FF_ACERVO_SONS.fontes) || {});
-      const linhas = (l) => l.forEach(v => {
+      const linhas = (l, onde) => E.emLevas(onde || corpo, l, (v) => {
           const id = v.sprite, x = info[id] || { nome: id, fonte: 'zl3' };
           const r = E.el('div', 'es-som');
           const play = E.botao('▶', () => {
@@ -126,16 +138,14 @@ window.FF = window.FF || {};
           const meta = E.el('small', 'es-som-meta'); meta.textContent = (NOMES[x.fonte] || x.fonte) + (x.dur ? ' · ' + x.dur.toFixed(1).replace('.', ',') + ' s' : '');
           const copiar = E.botao('📋', () => { navigator.clipboard && navigator.clipboard.writeText(id).catch(() => {}); E.aviso('Copiado: ' + id); }, 'Copiar o nome do som (para colar num campo de som)');
           r.append(play, n, meta, copiar, F.botao(id, null, () => this.render()));
-          corpo.appendChild(r);
-      });
+          (onde || corpo).appendChild(r);
+      }, 80);
       this.pastas(corpo, F, linhas);
       if (!F.lista().length) { corpo.appendChild(E.el('p', 'es-vazio', 'Nenhum som favoritado ainda. Abra o seletor de sons (botão 🎧 num campo de som) e clique na ☆.')); return; }
       F.TIPOS.forEach(([t, ic]) => {
         const l = F.lista(t);
         if (!l.length) return;
-        const h = E.el('div', 'es-favs-tit'); h.textContent = ic + ' ' + F.plural[t] + ' (' + l.length + ')';
-        corpo.appendChild(h);
-        linhas(l);
+        this.secaoFechavel(corpo, 'c:sons:' + t, ic + ' ' + F.plural[t], l, (d, l) => linhas(l, d));
       });
     },
   };

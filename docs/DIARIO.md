@@ -830,3 +830,9 @@ Cache do app: `finalflash-v47`.
 - ✅ Camadas no 🖌 Pixels (059), ⚙ Dificuldade em partes no treino (008, `def.treino.dif`), Revanche na tela do fim (112, `FF.Revanche`, localStorage `ff_revanche`), topo do menu com o que decide o turno (006).
 - Achado importante para decidir: cada ação leva ~4 s do comando ao 1º contato (cartão + entrada + aproximação).
 - Testes novos: `experimentos.js`, `pixel_camadas.js`, `ritmo.js`. Replays iguais (experimentos desligados não mudam as regras).
+
+## 01/12 — Estúdio lento (menus e 🖌 Pixels)
+- Medido com CPU 4× (Playwright + CDP). Causa principal: Favoritos e Projeto montavam todos os itens (milhares de pastas/edições) e deixavam ~100 mil nós na página mesmo escondidos — tudo ficava lento. Agora seções fechadas/em levas e a aba esvazia ao sair.
+- Antes → depois (4×): aba Favoritos 5,7 s → 0,27 s; Projeto 6,4 s → 0,13 s; voltar ao Golpes 1,5 s → 0,16 s; palco do Golpes parado 1,5 → 51 quadros/s; `mudou` 42 → 10 ms; seletor de sprites 4,3 → 2,3 s; abrir 🖌 Pixels 1,25 → 0,64 s; mover o mouse → desenho no Pixels ~19 ms.
+- Pixels: cache por versão com retângulo sujo, desenho uma vez por quadro, paleta/cebola/conferir em cache. Motor: sombra pronta e cenário guardado entre batalhas (o palco do Estúdio cria uma batalha por salto).
+- Falhas antigas que continuam (não são desta sessão): estudio_organizar (`zl3_cooler`), organizar_separar_arrastar, algumas de estudio_melhorias.

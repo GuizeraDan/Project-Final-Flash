@@ -72,7 +72,7 @@ FF.Estudio = {
       requestAnimationFrame(loop);
     };
     requestAnimationFrame(loop);
-    const verModal = () => { this._modalCache = !!document.querySelector('.es-modal .es-org, .es-modal .es-seletor'); };
+    const verModal = () => { this._modalCache = !!document.querySelector('.es-modal .es-org, .es-modal .es-seletor, .px-raiz'); };
     new MutationObserver(verModal).observe(document.body, { childList: true }); verModal();
     // tenta mandar o que ficou pendente de outra vez
     if (FF.Edicoes.conectado()) FF.Edicoes.enviar();
@@ -490,6 +490,26 @@ FF.Estudio = {
     row._inp = inp;
     return row;
   },
+  // ⚡ listas grandes em levas: mostra `passo` itens e um botão "Mostrar mais" (milhares de nós deixavam o Estúdio inteiro lento)
+  emLevas(caixa, itens, criar, passo = 60, rotulo) {
+    let n = 0;
+    const bt = document.createElement('button'); bt.className = 'es-bt es-levas-mais';
+    const mais = () => {
+      bt.remove();
+      const fim = Math.min(itens.length, n + passo);
+      for (; n < fim; n++) criar(itens[n], n);
+      if (n < itens.length) { bt.textContent = '⬇ Mostrar mais ' + Math.min(passo, itens.length - n) + ' (faltam ' + (itens.length - n) + ')' + (rotulo ? ' ' + rotulo : ''); caixa.appendChild(bt); }
+    };
+    bt.onclick = (e) => { e.stopPropagation(); mais(); };
+    mais();
+  },
+  // grupo que só monta o conteúdo quando é aberto pela 1ª vez
+  grupoPreguica(titulo, aberto, montar) {
+    const d = this.grupo(titulo, aberto); let feito = false;
+    const ver = () => { if (d.open && !feito) { feito = true; montar(d); } };
+    d.addEventListener('toggle', ver); ver();
+    return d;
+  },
   grupo(titulo, aberto = true) {
     const d = document.createElement('details');
     d.className = 'es-grupo';
@@ -812,7 +832,7 @@ FF.Estudio = {
     if (!atlas) return false;
     const pint = FF.Pintura && FF.Pintura.de(null, a);   // 🎨 cor padrão da animação (efeitos do Beyond Jump)
     const chave = [this.VER_PREVIA, id, anim, cv.width, cv.height, atlas, f.slice(1, 5).join(','), pint ? JSON.stringify(pint) : ''].join('|');
-    const ctx = cv.getContext('2d');
+    const ctx = this.ctxMini(cv);
     const guardada = await this.lerPrevia(chave);
     if (guardada) {
       try { const bm = await createImageBitmap(guardada); ctx.clearRect(0, 0, cv.width, cv.height); ctx.drawImage(bm, 0, 0); return true; } catch (e) { /* refaz abaixo */ }
@@ -861,8 +881,11 @@ FF.Estudio = {
   },
 
   // desenha um quadro centralizado num canvas (miniaturas)
+  // ⚡ miniaturas desenhadas sem a placa de vídeo: centenas de canvas acelerados viravam centenas de camadas
+  // para o navegador juntar a cada quadro (o seletor e as pastas travavam)
+  ctxMini(cv) { return cv._ctx || (cv._ctx = cv.getContext('2d', { willReadFrequently: true })); },
   miniatura(cv, set, anim, quadro, opts = {}) {
-    const ctx = cv.getContext('2d');
+    const ctx = this.ctxMini(cv);
     ctx.imageSmoothingEnabled = false;
     ctx.clearRect(0, 0, cv.width, cv.height);
     const a = set && set.anim(anim);

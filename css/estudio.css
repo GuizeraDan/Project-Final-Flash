@@ -424,3 +424,11 @@ a { color: var(--ouro); }
 /* 050: foco visível no teclado */
 .es-raiz button:focus-visible, .es-modal button:focus-visible, .es-raiz select:focus-visible, .es-raiz input:focus-visible, button:focus-visible { outline: 2px solid #ffd84a; outline-offset: 1px; }
 .es-ab-dif td { background: rgba(255,200,60,.08); }
+/* ⚡ listas em levas e seções que montam ao abrir */
+.es-levas-mais { display: block; margin: 8px auto; grid-column: 1 / -1; }
+.es-favs-sec { margin: 4px 0 10px; }
+.es-favs-sec > summary { cursor: pointer; color: var(--ouro, #ffd84a); font-weight: bold; }
+.es-favs-sub > summary { font-weight: normal; font-size: 12px; opacity: .85; }
+/* ⚡ cartões fora da tela não são desenhados (centenas de miniaturas na grade travavam o seletor e as pastas) */
+.es-cartao { content-visibility: auto; contain-intrinsic-size: auto 130px; }
+.es-som, .es-nav .es-item, .ess-sprites .es-item { content-visibility: auto; contain-intrinsic-size: auto 26px; }

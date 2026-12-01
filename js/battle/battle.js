@@ -1865,7 +1865,30 @@ FF.Battle = class {
     }
   }
 
+  // ⚡ a sombra é uma imagem pronta (gradiente desenhado uma vez), esticada para cada lutador
+  static sombraPronta() {
+    if (FF._sombra) return FF._sombra;
+    const c = document.createElement('canvas'); c.width = c.height = 64;
+    const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+    g.addColorStop(0, 'rgba(10,20,10,0.55)'); g.addColorStop(0.7, 'rgba(10,20,10,0.35)'); g.addColorStop(1, 'rgba(10,20,10,0)');
+    x.fillStyle = g; x.beginPath(); x.arc(32, 32, 32, 0, Math.PI * 2); x.fill();
+    return (FF._sombra = c);
+  }
   desenharSombras(ctx) {
+    if (typeof document !== 'undefined' && !FF.sombraGradiente) {
+      const img = FF.Battle.sombraPronta(), a0 = ctx.globalAlpha;
+      for (const f of this.all) {
+        if (!(f.alpha > 0.05) || f.vaporizado || (this.cena && !f.naCena)) continue;
+        const alto = Math.max(0, f.groundY - (f.y + (f.offY || 0)));
+        const k = Math.max(0.35, 1 - alto / 160);
+        const rx = 21 * f.scale * k, ry = 5.5 * f.scale * k;
+        const x = f.x + (f.offX || 0), y = f.groundY + 1;
+        ctx.globalAlpha = a0 * Math.min(1, f.alpha * k);
+        ctx.drawImage(img, x - rx, y - ry, rx * 2, ry * 2);
+      }
+      ctx.globalAlpha = a0;
+      return;
+    }
     for (const f of this.all) {
       if (!(f.alpha > 0.05) || f.vaporizado || (this.cena && !f.naCena)) continue;
       const alto = Math.max(0, f.groundY - (f.y + (f.offY || 0)));
@@ -2117,8 +2140,14 @@ FF.Battle = class {
   // trilha de terra que afina até o horizonte, tufos de grama, pedras e uma névoa clara no fundo.
   // Desenhado uma vez numa imagem guardada (só refaz se a tela mudar de tamanho).
   drawStagePersp(ctx) {
-    const R = FF.RES || 1, chave = FF.W + 'x' + R;
-    if (!this._palcoPersp || this._palcoPersp.chave !== chave) this._palcoPersp = { chave, c: this.gerarPalcoPersp(R) };
+    // ⚡ guardado entre batalhas (o palco do Estúdio cria uma batalha nova a cada salto no tempo)
+    const R = FF.RES || 1, chave = FF.W + 'x' + R + '|' + (this.stage && (this.stage.id || this.stage.sprite)) + '|' + JSON.stringify(this.PERSP) + '|' + !!this.stageSprite;
+    const G = FF._palcosPersp || (FF._palcosPersp = new Map());
+    if (!this._palcoPersp || this._palcoPersp.chave !== chave) {
+      let c = G.get(chave);
+      if (!c) { c = this.gerarPalcoPersp(R); G.set(chave, c); if (G.size > 6) G.delete(G.keys().next().value); }
+      this._palcoPersp = { chave, c };
+    }
     ctx.drawImage(this._palcoPersp.c, 0, 0, FF.W, FF.H);
   }
   gerarPalcoPersp(R) {
