@@ -11,6 +11,21 @@ FF.Estudio = {
   ativa: null,
 
   registrarAba(a) { this.abas.push(a); },
+  // 074: medidas por parte (simulação do palco, desenho do palco, desenho da linha do tempo, decodificação…):
+  // média, p95 e pior caso — para decidir o que otimizar antes de trocar tecnologia. Projeto → 📊 Medidas.
+  Perf: {
+    dados: {}, contagens: {},
+    medir(nome, ms) { const l = this.dados[nome] || (this.dados[nome] = []); l.push(ms); if (l.length > 600) l.splice(0, 100); },
+    contar(nome) { this.contagens[nome] = (this.contagens[nome] || 0) + 1; },
+    zerar() { this.dados = {}; this.contagens = {}; },
+    resumo() {
+      const r = {};
+      Object.entries(this.dados).forEach(([k, l]) => { const o = l.slice().sort((a, b) => a - b); r[k] = { n: l.length, media: +(l.reduce((a, b) => a + b, 0) / l.length).toFixed(2), p95: +o[Math.min(o.length - 1, Math.floor(o.length * 0.95))].toFixed(2), pior: +o[o.length - 1].toFixed(2) }; });
+      Object.entries(this.contagens).forEach(([k, n]) => { r[k] = Object.assign(r[k] || {}, { vezes: n }); });
+      if (performance.memory) r.memoria_mb = +(performance.memory.usedJSHeapSize / 1048576).toFixed(1);
+      return r;
+    },
+  },
 
   async iniciar() {
     const nav = document.getElementById('es-abas');

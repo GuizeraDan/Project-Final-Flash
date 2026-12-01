@@ -46,6 +46,8 @@ window.FF = window.FF || {};
 
       FF.W = FF.BW;
       this.palco = new FF.EstudioPalco(this.cv);
+      ['pointermove', 'pointerdown', 'pointerup', 'wheel'].forEach(ev => this.cv.addEventListener(ev, () => { this._versaoPalco = (this._versaoPalco || 0) + 1; }, { passive: true }));
+      window.addEventListener('keydown', () => { this._versaoPalco = (this._versaoPalco || 0) + 1; }, true);
       this.tl = new FF.EstudioLinha(tl, this);
       this.historico = new E.Historico(() => this.doc, (d) => { this.doc = d; if (!this.achar(this.sel)) this.sel = null; this.tudo(); this.salvarRascunho(); });
       this.montarBarra();
@@ -449,6 +451,7 @@ window.FF = window.FF || {};
     },
     // rotulo: texto para o desfazer; juntar: agrupa mudanças seguidas; arrastando: ainda no meio de um arraste
     mudou(rot, juntar, arrastando) {
+      this._versaoPalco = (this._versaoPalco || 0) + 1;   // 072: edição = redesenha
       this.sincronizarPresos();
       this.autoDuracao();
       this.sujo = true;
@@ -700,11 +703,13 @@ window.FF = window.FF || {};
       if (this.palco.modo === 'batalha') return;
       // 071: arrastando o cursor, cada movimento re-simulava do zero; agora só a posição mais recente, uma vez por quadro
       if (arrastando) {
-        if (!this._saltoPend) { this._saltoPend = true; requestAnimationFrame(() => { this._saltoPend = false; if (this.doc && this.palco.modo !== 'batalha') { this.palco.irPara(this.golpeAtual(), this.doc.linha, this.t); this.tl.desenhar(); } }); }
+        if (!this._saltoPend) { this._saltoPend = true; requestAnimationFrame(() => { this._saltoPend = false; if (this.doc && this.palco.modo !== 'batalha') { const t0 = performance.now(); this.palco.irPara(this.golpeAtual(), this.doc.linha, this.t); if (E.Perf) E.Perf.medir('palco_simular', performance.now() - t0); this.tl.desenhar(); } }); }
         this.tl.desenhar();
         return;
       }
+      const t0s = performance.now();
       this.palco.irPara(this.golpeAtual(), this.doc.linha, this.t);
+      if (E.Perf) E.Perf.medir('palco_simular', performance.now() - t0s);
       // no meio de um arraste o laço de quadros (quadro()) já redesenha o palco a cada quadro: não desenha duas vezes
       if (!arrastando) this.redesenhar();
       if (!arrastando) this.tl.seguir();
@@ -786,7 +791,15 @@ window.FF = window.FF || {};
         this.tl.seguir();
         this.tl.desenhar();
       }
+      // 072: pausado e nada mudou (tempo, seleção, opções, tamanho, mouse, edição) = não redesenha o palco a cada quadro.
+      // Um redesenho a cada 0,5 s cobre imagens que terminam de carregar sozinhas.
+      const agora = performance.now();
+      const chave = this.tocando ? null : [this.t, this.sel, this.multi ? this.multi.size : 0, JSON.stringify(p.opts), this.cv.clientWidth, this.cv.clientHeight, this._versaoPalco || 0].join('|');
+      if (chave && chave === this._chavePalco && agora - (this._ultPalco || 0) < 500) { if (E.Perf) E.Perf.contar('palco_pulado'); return; }
+      this._chavePalco = chave; this._ultPalco = agora;
+      const t0 = agora;
       this.redesenhar();
+      if (E.Perf) E.Perf.medir('palco_desenho', performance.now() - t0);
     },
 
     // ---------- barra de controles ----------

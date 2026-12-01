@@ -30,7 +30,9 @@ window.FF = window.FF || {};
       barra.append(
         E.botao('📤 Exportar projeto', () => this.exportar(), 'Baixa um JSON com todas as suas mudanças e imagens importadas', 'es-bt-ouro'),
         E.botao('📥 Importar projeto…', () => this.importar(), 'Aplica um projeto exportado (substitui os itens iguais)'),
-        E.botao('☁ Sincronização', () => E.abrirSync()));
+        E.botao('☁ Sincronização', () => E.abrirSync()),
+        E.botao('📊 Medidas', () => this.medidas(), 'Quanto tempo cada parte do Estúdio está levando (média, p95, pior caso) e a memória — para saber o que otimizar'),
+        E.botao('🧹 Imagens sem uso', () => this.semUso(), 'Imagens guardadas neste aparelho que nenhuma edição usa mais (atlas antigos de recortes e redimensionamentos)'));
       c.appendChild(barra);
       const rol = E.el('div', 'es-rolar');
       rol.style.padding = '8px 14px';
@@ -76,6 +78,33 @@ window.FF = window.FF || {};
       el.appendChild(c);
     },
 
+    medidas() {
+      const r = E.Perf.resumo(), c = E.el('div');
+      const nomes = { palco_simular: 'Simular o golpe até o instante (palco)', palco_desenho: 'Desenhar o palco', palco_pulado: 'Redesenhos do palco evitados (nada mudou)', linha_desenho: 'Desenhar a linha do tempo', pixels_decodificar: 'Ler pixels (editor/baixar)' };
+      const tb = document.createElement('table'); tb.className = 'es-usos-tab';
+      tb.innerHTML = '<tr><th>Parte</th><th>n</th><th>média (ms)</th><th>p95</th><th>pior</th></tr>';
+      Object.entries(r).filter(([k]) => k !== 'memoria_mb').forEach(([k, v]) => { const tr = document.createElement('tr'); [nomes[k] || k, v.n != null ? v.n : v.vezes, v.media != null ? v.media : '—', v.p95 != null ? v.p95 : '—', v.pior != null ? v.pior : '—'].forEach(x => { const td = document.createElement('td'); td.textContent = x; tr.appendChild(td); }); tb.appendChild(tr); });
+      c.appendChild(E.el('p', 'es-dica', 'Medido desde que o Estúdio abriu (use as abas e volte aqui).' + (r.memoria_mb ? ' Memória do JavaScript: ' + r.memoria_mb + ' MB.' : '')));
+      c.appendChild(tb);
+      c.appendChild(E.botao('Zerar', () => { E.Perf.zerar(); m.fechar(); }));
+      const m = E.modal('📊 Medidas do Estúdio', c, { larga: true });
+    },
+    // 081: imagens do aparelho que nenhuma edição referencia (recortar/redimensionar/reimportar criam atlas novos)
+    async semUso() {
+      const txt = JSON.stringify(FF.Edicoes.dados()) + JSON.stringify(window.FF_EDICOES_BASE || {});
+      const todas = FF.ImagensUsr ? await FF.ImagensUsr.todas() : [];
+      const sobra = todas.filter(im => /assets\/img\/usr\//.test(im.caminho) && !txt.includes(im.caminho));
+      const kb = sobra.reduce((s, im) => s + ((im.blob && im.blob.size) || 0), 0) / 1024;
+      const c = E.el('div');
+      c.appendChild(E.el('p', null, todas.length + ' imagem(ns) guardadas neste aparelho; <b>' + sobra.length + '</b> sem uso (' + kb.toFixed(0) + ' KB).'));
+      const ul = E.el('ul', 'es-proj-dif'); sobra.slice(0, 100).forEach(im => { const li = E.el('li'); li.textContent = im.caminho.split('/').pop() + (im.enviada ? '' : ' (não enviada)'); ul.appendChild(li); }); c.appendChild(ul);
+      const m = E.modal('🧹 Imagens sem uso', c, { larga: true });
+      if (sobra.length) c.appendChild(E.botao('🗑 Tirar ' + sobra.length + ' deste aparelho', async () => {
+        if (!(await E.confirmar('Tirar imagens sem uso', 'Tirar ' + sobra.length + ' imagem(ns) que nenhuma edição usa da memória deste aparelho? (O que já foi enviado continua no GitHub; nada que está em uso é tocado.)', 'Tirar', true))) return;
+        for (const im of sobra) await FF.ImagensUsr._op('readwrite', st => st.delete(im.caminho));
+        E.aviso('🧹 ' + sobra.length + ' imagem(ns) sem uso tiradas deste aparelho.', 'ok'); m.fechar();
+      }, null, 'es-bt-perigo'));
+    },
     async exportar() {
       const imagens = {};
       if (FF.ImagensUsr) for (const im of await FF.ImagensUsr.todas()) {

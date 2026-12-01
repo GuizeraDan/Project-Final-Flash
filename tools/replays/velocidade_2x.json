@@ -1,0 +1,189 @@
+{
+ "versaoRegras": 1,
+ "cenario": {
+  "nome": "velocidade_2x",
+  "herois": [
+   "goku"
+  ],
+  "inimigos": [
+   "raditz"
+  ],
+  "semente": 505,
+  "plano": [
+   1,
+   4
+  ],
+  "toques": "pb",
+  "turnos": 3,
+  "velocidade": 2
+ },
+ "eventos": [
+  {
+   "tipo": "ia",
+   "ator": "Raditz",
+   "golpe": "combo"
+  },
+  {
+   "tipo": "acao",
+   "ator": "Goku",
+   "alvo": "Raditz",
+   "golpe": "Sequência de Golpes",
+   "impulso": 0
+  },
+  {
+   "tipo": "contato",
+   "ator": "Goku",
+   "alvo": "Raditz",
+   "dano": 32,
+   "guarda": null,
+   "qte": "critico:perfeito",
+   "escudos": 4
+  },
+  {
+   "tipo": "contato",
+   "ator": "Goku",
+   "alvo": "Raditz",
+   "dano": 22,
+   "guarda": null,
+   "qte": "critico:bom",
+   "escudos": 4
+  },
+  {
+   "tipo": "contato",
+   "ator": "Goku",
+   "alvo": "Raditz",
+   "dano": 32,
+   "guarda": null,
+   "qte": "critico:perfeito",
+   "escudos": 4
+  },
+  {
+   "tipo": "contato",
+   "ator": "Goku",
+   "alvo": "Raditz",
+   "dano": 48,
+   "guarda": null,
+   "qte": "critico:bom",
+   "escudos": 4
+  },
+  {
+   "tipo": "acao",
+   "ator": "Raditz",
+   "alvo": "Goku",
+   "golpe": "Ataque de Raditz",
+   "impulso": 0
+  },
+  {
+   "tipo": "contato",
+   "ator": "Raditz",
+   "alvo": "Goku",
+   "dano": 0,
+   "guarda": "perfeito",
+   "qte": "guarda:perfeito",
+   "escudos": null
+  },
+  {
+   "tipo": "contato",
+   "ator": "Goku",
+   "alvo": "Raditz",
+   "dano": 57,
+   "guarda": null,
+   "qte": null,
+   "escudos": 4
+  },
+  {
+   "tipo": "contato",
+   "ator": "Raditz",
+   "alvo": "Goku",
+   "dano": 9,
+   "guarda": "bom",
+   "qte": "guarda:bom",
+   "escudos": null
+  },
+  {
+   "tipo": "contato",
+   "ator": "Raditz",
+   "alvo": "Goku",
+   "dano": 0,
+   "guarda": "perfeito",
+   "qte": "guarda:perfeito",
+   "escudos": null
+  },
+  {
+   "tipo": "contato",
+   "ator": "Raditz",
+   "alvo": "Goku",
+   "dano": 15,
+   "guarda": "bom",
+   "qte": "guarda:bom",
+   "escudos": null
+  },
+  {
+   "tipo": "ia",
+   "ator": "Raditz",
+   "golpe": "carregar_ki"
+  },
+  {
+   "tipo": "acao",
+   "ator": "Goku",
+   "alvo": "Raditz",
+   "golpe": "Carregar Ki",
+   "impulso": 0
+  },
+  {
+   "tipo": "acao",
+   "ator": "Raditz",
+   "alvo": "Goku",
+   "golpe": "Carregar Ki",
+   "impulso": 0
+  },
+  {
+   "tipo": "ia",
+   "ator": "Raditz",
+   "golpe": "hab_aqui_vai_um_presentinho_akka"
+  },
+  {
+   "tipo": "acao",
+   "ator": "Goku",
+   "alvo": "Raditz",
+   "golpe": "Carregar Ki",
+   "impulso": 0
+  },
+  {
+   "tipo": "acao",
+   "ator": "Raditz",
+   "alvo": "Goku",
+   "golpe": "Aqui vai um presentinho",
+   "impulso": 0
+  },
+  {
+   "tipo": "contato",
+   "ator": "Raditz",
+   "alvo": "Goku",
+   "dano": 0,
+   "guarda": "perfeito",
+   "qte": "guarda:perfeito",
+   "escudos": null
+  },
+  {
+   "tipo": "ia",
+   "ator": "Raditz",
+   "golpe": "combo"
+  }
+ ],
+ "final": [
+  {
+   "id": "goku",
+   "hp": 1176,
+   "ki": 100,
+   "ko": false
+  },
+  {
+   "id": "raditz",
+   "hp": 1309,
+   "ki": 23,
+   "escudos": 4,
+   "ko": false
+  }
+ ]
+}

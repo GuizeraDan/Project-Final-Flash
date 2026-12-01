@@ -300,6 +300,11 @@ FF.EstudioLinha = class {
 
   // ---------- desenho ----------
   desenhar() {
+    const t0 = performance.now();
+    this._desenhar();
+    if (FF.Estudio.Perf) FF.Estudio.Perf.medir('linha_desenho', performance.now() - t0);
+  }
+  _desenhar() {
     const L = this.host.linha();
     if (!L) return;
     const ctx = this.cv.getContext('2d');

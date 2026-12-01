@@ -1,0 +1,135 @@
+{
+ "versaoRegras": 1,
+ "cenario": {
+  "nome": "projetil",
+  "herois": [
+   "goku"
+  ],
+  "inimigos": [
+   "raditz"
+  ],
+  "semente": 303,
+  "plano": [
+   4,
+   3
+  ],
+  "toques": "p",
+  "turnos": 3,
+  "ki": 100
+ },
+ "eventos": [
+  {
+   "tipo": "ia",
+   "ator": "Raditz",
+   "golpe": "carregar_ki"
+  },
+  {
+   "tipo": "acao",
+   "ator": "Goku",
+   "alvo": "Raditz",
+   "golpe": "Carregar Ki",
+   "impulso": 0
+  },
+  {
+   "tipo": "acao",
+   "ator": "Raditz",
+   "alvo": "Goku",
+   "golpe": "Carregar Ki",
+   "impulso": 0
+  },
+  {
+   "tipo": "ia",
+   "ator": "Raditz",
+   "golpe": "hab_aqui_vai_um_presentinho_akka"
+  },
+  {
+   "tipo": "acao",
+   "ator": "Goku",
+   "alvo": "Raditz",
+   "golpe": "Kaioken",
+   "impulso": 0
+  },
+  {
+   "tipo": "acao",
+   "ator": "Raditz",
+   "alvo": "Goku",
+   "golpe": "Aqui vai um presentinho",
+   "impulso": 0
+  },
+  {
+   "tipo": "contato",
+   "ator": "Raditz",
+   "alvo": "Goku",
+   "dano": 0,
+   "guarda": "perfeito",
+   "qte": "guarda:perfeito",
+   "escudos": null
+  },
+  {
+   "tipo": "ia",
+   "ator": "Raditz",
+   "golpe": "carregar_ki"
+  },
+  {
+   "tipo": "acao",
+   "ator": "Goku",
+   "alvo": "Raditz",
+   "golpe": "Combo Kaioken",
+   "impulso": 0
+  },
+  {
+   "tipo": "contato",
+   "ator": "Goku",
+   "alvo": "Raditz",
+   "dano": 60,
+   "guarda": null,
+   "qte": "critico:perfeito",
+   "escudos": 4
+  },
+  {
+   "tipo": "contato",
+   "ator": "Goku",
+   "alvo": "Raditz",
+   "dano": 74,
+   "guarda": null,
+   "qte": "critico:perfeito",
+   "escudos": 4
+  },
+  {
+   "tipo": "contato",
+   "ator": "Goku",
+   "alvo": "Raditz",
+   "dano": 60,
+   "guarda": null,
+   "qte": "critico:perfeito",
+   "escudos": 4
+  },
+  {
+   "tipo": "acao",
+   "ator": "Raditz",
+   "alvo": "Goku",
+   "golpe": "Carregar Ki",
+   "impulso": 0
+  },
+  {
+   "tipo": "ia",
+   "ator": "Raditz",
+   "golpe": "combo"
+  }
+ ],
+ "final": [
+  {
+   "id": "goku",
+   "hp": 1128,
+   "ki": 79,
+   "ko": false
+  },
+  {
+   "id": "raditz",
+   "hp": 1306,
+   "ki": 74,
+   "escudos": 4,
+   "ko": false
+  }
+ ]
+}

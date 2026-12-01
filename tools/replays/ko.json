@@ -1,0 +1,84 @@
+{
+ "versaoRegras": 1,
+ "cenario": {
+  "nome": "ko",
+  "herois": [
+   "goku"
+  ],
+  "inimigos": [
+   "raditz"
+  ],
+  "semente": 404,
+  "plano": [
+   1
+  ],
+  "toques": "p",
+  "turnos": 4,
+  "hpInimigos": 120
+ },
+ "eventos": [
+  {
+   "tipo": "ia",
+   "ator": "Raditz",
+   "golpe": "combo"
+  },
+  {
+   "tipo": "acao",
+   "ator": "Goku",
+   "alvo": "Raditz",
+   "golpe": "Sequência de Golpes",
+   "impulso": 0
+  },
+  {
+   "tipo": "contato",
+   "ator": "Goku",
+   "alvo": "Raditz",
+   "dano": 33,
+   "guarda": null,
+   "qte": "critico:perfeito",
+   "escudos": 4
+  },
+  {
+   "tipo": "contato",
+   "ator": "Goku",
+   "alvo": "Raditz",
+   "dano": 30,
+   "guarda": null,
+   "qte": "critico:perfeito",
+   "escudos": 4
+  },
+  {
+   "tipo": "contato",
+   "ator": "Goku",
+   "alvo": "Raditz",
+   "dano": 31,
+   "guarda": null,
+   "qte": "critico:perfeito",
+   "escudos": 4
+  },
+  {
+   "tipo": "contato",
+   "ator": "Goku",
+   "alvo": "Raditz",
+   "dano": 67,
+   "guarda": null,
+   "qte": "critico:perfeito",
+   "escudos": 4
+  }
+ ],
+ "final": [
+  {
+   "id": "goku",
+   "hp": 1200,
+   "ki": 0,
+   "ko": false
+  },
+  {
+   "id": "raditz",
+   "hp": 0,
+   "ki": 34,
+   "escudos": 4,
+   "ko": true
+  }
+ ]
+}

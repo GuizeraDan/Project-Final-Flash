@@ -10,9 +10,24 @@ FF.Clock = {
   pausado: false,      // menu de pausa aberto: o tempo de jogo para
   velocidade: 1,       // velocidade da batalha escolhida nas opções (1×, 1,5×, 2×)
 
+  // 065/066 — contrato de tempo (docs/TEMPO.md):
+  //  · tempo real = performance.now(); tempo de jogo = FF.Clock.t (escala com a velocidade 1×/1,5×/2× e com "scale";
+  //    para no hitstop/freeze e na pausa). A guarda e o crítico são julgados no TEMPO DE JOGO: acelerar a batalha encurta
+  //    a janela real na mesma proporção (decisão consciente: a janela acompanha a animação que o jogador vê).
+  //  · o toque é medido quando o evento CHEGA (event.timeStamp), não no próximo quadro desenhado: agora(instante)
+  //    interpola o tempo de jogo entre o último tick e o instante do evento (queda de FPS não atrasa o toque).
+  _real: 0, _congelado: false,
+  agora(instanteReal) {
+    if (this.pausado || this._congelado || !this._real) return this.t;
+    const r = instanteReal != null ? instanteReal : (typeof performance !== 'undefined' ? performance.now() : 0);
+    const dt = Math.max(0, Math.min(0.25, (r - this._real) / 1000)) * this.velocidade * this.scale;
+    return this.t + dt;
+  },
   tick(realDt) {
+    this._real = typeof performance !== 'undefined' ? performance.now() : 0;
     if (this.pausado) return 0;
     realDt *= this.velocidade;
+    this._congelado = this.freeze > 0;
     if (this.freeze > 0) {
       this.freeze -= realDt;
       return 0;

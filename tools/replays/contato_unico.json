@@ -1,0 +1,177 @@
+{
+ "versaoRegras": 1,
+ "cenario": {
+  "nome": "contato_unico",
+  "herois": [
+   "goku"
+  ],
+  "inimigos": [
+   "raditz"
+  ],
+  "semente": 101,
+  "plano": [
+   1
+  ],
+  "toques": "p",
+  "turnos": 2
+ },
+ "eventos": [
+  {
+   "tipo": "ia",
+   "ator": "Raditz",
+   "golpe": "combo"
+  },
+  {
+   "tipo": "acao",
+   "ator": "Goku",
+   "alvo": "Raditz",
+   "golpe": "Sequência de Golpes",
+   "impulso": 0
+  },
+  {
+   "tipo": "contato",
+   "ator": "Goku",
+   "alvo": "Raditz",
+   "dano": 32,
+   "guarda": null,
+   "qte": "critico:perfeito",
+   "escudos": 4
+  },
+  {
+   "tipo": "contato",
+   "ator": "Goku",
+   "alvo": "Raditz",
+   "dano": 31,
+   "guarda": null,
+   "qte": "critico:perfeito",
+   "escudos": 4
+  },
+  {
+   "tipo": "contato",
+   "ator": "Goku",
+   "alvo": "Raditz",
+   "dano": 30,
+   "guarda": null,
+   "qte": "critico:perfeito",
+   "escudos": 4
+  },
+  {
+   "tipo": "contato",
+   "ator": "Goku",
+   "alvo": "Raditz",
+   "dano": 66,
+   "guarda": null,
+   "qte": "critico:perfeito",
+   "escudos": 4
+  },
+  {
+   "tipo": "acao",
+   "ator": "Raditz",
+   "alvo": "Goku",
+   "golpe": "Ataque de Raditz",
+   "impulso": 0
+  },
+  {
+   "tipo": "contato",
+   "ator": "Raditz",
+   "alvo": "Goku",
+   "dano": 0,
+   "guarda": "perfeito",
+   "qte": "guarda:perfeito",
+   "escudos": null
+  },
+  {
+   "tipo": "contato",
+   "ator": "Goku",
+   "alvo": "Raditz",
+   "dano": 55,
+   "guarda": null,
+   "qte": null,
+   "escudos": 4
+  },
+  {
+   "tipo": "contato",
+   "ator": "Raditz",
+   "alvo": "Goku",
+   "dano": 0,
+   "guarda": "perfeito",
+   "qte": "guarda:perfeito",
+   "escudos": null
+  },
+  {
+   "tipo": "contato",
+   "ator": "Raditz",
+   "alvo": "Goku",
+   "dano": 0,
+   "guarda": "perfeito",
+   "qte": "guarda:perfeito",
+   "escudos": null
+  },
+  {
+   "tipo": "contato",
+   "ator": "Raditz",
+   "alvo": "Goku",
+   "dano": 0,
+   "guarda": "perfeito",
+   "qte": "guarda:perfeito",
+   "escudos": null
+  },
+  {
+   "tipo": "ia",
+   "ator": "Raditz",
+   "golpe": "rajada"
+  },
+  {
+   "tipo": "acao",
+   "ator": "Goku",
+   "alvo": "Raditz",
+   "golpe": "Carregar Ki",
+   "impulso": 0
+  },
+  {
+   "tipo": "acao",
+   "ator": "Raditz",
+   "alvo": "Goku",
+   "golpe": "Rajada de Energia",
+   "impulso": 0
+  },
+  {
+   "tipo": "contato",
+   "ator": "Raditz",
+   "alvo": "Goku",
+   "dano": 0,
+   "guarda": "perfeito",
+   "qte": "guarda:perfeito",
+   "escudos": null
+  },
+  {
+   "tipo": "contato",
+   "ator": "Raditz",
+   "alvo": "Goku",
+   "dano": 0,
+   "guarda": "perfeito",
+   "qte": "guarda:perfeito",
+   "escudos": null
+  },
+  {
+   "tipo": "ia",
+   "ator": "Raditz",
+   "golpe": "carregar_ki"
+  }
+ ],
+ "final": [
+  {
+   "id": "goku",
+   "hp": 1200,
+   "ki": 71,
+   "ko": false
+  },
+  {
+   "id": "raditz",
+   "hp": 1286,
+   "ki": 19,
+   "escudos": 4,
+   "ko": false
+  }
+ ]
+}

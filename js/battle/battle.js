@@ -87,6 +87,10 @@ FF.Battle = class {
     this.tweens = [];
     this.shakeAmt = 0;
     this.flashAmt = 0;
+    // 068: sorteio do COMBATE (dano, IA, alvo, guarda da CPU) separado do visual (tremor, partículas, vozes):
+    // semente registrada → a mesma rodada dá o mesmo resultado com efeitos ligados ou desligados (replays)
+    this.semente = (this.def && this.def.semente != null) ? (this.def.semente >>> 0) : ((Math.random() * 4294967296) >>> 0);
+    { let s = this.semente; this.rnd = () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
     this.bannerTxt = null;
     this.over = false;
     this.lockUntil = 0;
@@ -96,7 +100,7 @@ FF.Battle = class {
     this.objs = {};
     this.paralelos = [];                             // sub-roteiros de parceiros (Sparking Combo)                                  // objetos persistentes de golpes (ex.: Genki Dama crescendo)
     this.stageSprite = FF.Assets.sprites[stage.sprite];
-    this._tirarInput = FF.Input.onAction(() => this.onPress());
+    this._tirarInput = FF.Input.onAction((e) => this.onPress(e));
   }
 
   get all() { return this.heroes.concat(this.enemies); }
@@ -393,7 +397,7 @@ FF.Battle = class {
     const foes = (actor.isHero ? this.enemies : this.heroes).filter(f => !f.ko);
     if (foes.length < 2) return foes[0] || null;
     const pesos = foes.map(f => 1 + 2 * (1 - f.hp / f.hpMax));
-    let x = Math.random() * pesos.reduce((a, b) => a + b, 0);
+    let x = this.rnd() * pesos.reduce((a, b) => a + b, 0);
     return foes.find((f, i) => (x -= pesos[i]) <= 0) || foes[0];
   }
 
@@ -478,7 +482,7 @@ FF.Battle = class {
     let target = foes[0];
     if (!isHero && foes.length > 1) {
       const pesos = foes.map(f => 1 + 2 * (1 - f.hp / f.hpMax));
-      let x = Math.random() * pesos.reduce((a, b) => a + b, 0);
+      let x = this.rnd() * pesos.reduce((a, b) => a + b, 0);
       target = foes.find((f, i) => (x -= pesos[i]) <= 0) || foes[0];
     }
     // atordoado (ex.: Taiyoken do Kuririn): perde a vez
@@ -909,9 +913,10 @@ FF.Battle = class {
   // ⏱ toque de guarda/crítico. Tolerância curta na borda (até 60 ms antes da janela conta como dentro) e o bloqueio por
   // "cedo demais" caiu de 350 para 150 ms: uma tentativa adiantada não impede mais a certa logo depois (antes uma entrada
   // 310 ms antes bloqueava a de 10 ms). Cada toque fica em this.tentativas (Treinamento mostra em milissegundos).
-  onPress() {
+  onPress(e) {
     if (this.over || FF.Clock.pausado) return;
-    const now = FF.Clock.t;
+    // 066: instante em que o toque chegou (event.timeStamp), em tempo de jogo
+    const now = FF.Clock.agora && e && e.timeStamp ? FF.Clock.agora(e.timeStamp) : FF.Clock.t;
     const pend = this.qtes.filter(q => q.result === undefined && !q.press).sort((a, b) => a.at - b.at)[0];
     const reg = (r, left) => {
       const tt = { t: +now.toFixed(3), ms: left == null ? null : Math.round(left * 1000), resultado: r, modo: pend && pend.mode, janela: Math.round((FF.janela || 0.30) * 1000), perfeito: Math.round(FF.Dificuldade.atual().janelaPerf * 1000) };
@@ -947,7 +952,7 @@ FF.Battle = class {
     const num1 = (v) => v == null || v === '' || isNaN(+v) ? 1 : +v;
     const semDano = num1(move.poder) === 0 || num1(spec.fracao) === 0;
     let dmg = num1(move.poder) * num1(spec.fracao) * att.stat('ataque') * 100 / (100 + def.stat('defesa'));
-    dmg *= 0.9 + Math.random() * 0.2;
+    dmg *= 0.9 + this.rnd() * 0.2;
     if (att.boost) dmg *= 1 + 0.25 * att.boost;   // Impulso: +25% por nível (×1,75 com 3)
     if (att.desafioMult) dmg *= att.desafioMult;   // desafio de botão do golpe
     let guard = false;
@@ -1091,7 +1096,7 @@ FF.Battle = class {
     for (let r = 0; r < 2; r++) {
       for (const h of herois) {
         const alvos = foes(); if (!alvos.length || h.ko) break;
-        const alvo = alvos[Math.floor(Math.random() * alvos.length)];
+        const alvo = alvos[Math.floor(this.rnd() * alvos.length)];
         h.busy = true;
         h.x = alvo.x - h.dir * 40 * h.scale;   // aparece colado (teletransporte rápido)
         this.spawnFx('poeira', h.x, h.groundY, h.dir < 0, 0.8);
@@ -1324,7 +1329,7 @@ FF.Battle = class {
     const tg = this.treino && this.treino.cpuGuarda;
     if (pode && tg !== 'nunca') {
       const D = FF.Dificuldade.atual(), jeito = def.def.guardaIA != null ? def.def.guardaIA : 1;   // "guardaIA" no JSON: 1,5 = defende mais
-      if (tg === 'sempre' || Math.random() < D.guarda * jeito) g = Math.random() < D.perfeita ? 'perfeito' : 'bom';
+      if (tg === 'sempre' || this.rnd() < D.guarda * jeito) g = this.rnd() < D.perfeita ? 'perfeito' : 'bom';
     }
     this._guardaIA.set(def, g);
     return g;
@@ -1333,7 +1338,7 @@ FF.Battle = class {
     if (this.semDesafios || !f || f.isHero || f.ko || f.quebrado || f.atordoado > 0) return false;
     if (this.treino && this.treino.cpuGuarda === 'nunca') return false;
     const jeito = f.def.guardaIA != null ? f.def.guardaIA : 1;
-    return Math.random() < FF.Dificuldade.atual().contraPerf * jeito;
+    return this.rnd() < FF.Dificuldade.atual().contraPerf * jeito;
   }
   // contra-ataque do inimigo depois de defender perfeito o seu golpe: aparece o anel azul — defenda perfeito = PERCEPÇÃO
   async contraIA(quem, alvo) {
