@@ -458,7 +458,10 @@ FF.Linha = {
         // na tela: o lado vem de ladoTela (posição, espelho e giro; "↔ Não espelhar" fica igual dos dois lados)
         const dir = c.em === 'tela' ? this.ladoTela(actor, c) : actor ? actor.dir : 1;
         const kf = c.em === 'tela' ? 1 : (b.fov || 1);
-        let ex = p.x + (c.em === 'tela' ? this.xTela(c.dx || 0, dir) : (c.dx || 0) * dir * kf), ey = p.y + (c.dy || 0) * kf;
+        // 📱 tela larga: a distância na horizontal (dx) se espalha junto com os lutadores — o efeito cai no mesmo ponto
+        // relativo da cena (ex.: preso no alvo com dx -599 = na frente de quem solta, em qualquer largura)
+        const kl = c.em === 'tela' ? 1 : this.esticar(b);
+        let ex = p.x + (c.em === 'tela' ? this.xTela(c.dx || 0, dir) : (c.dx || 0) * dir * kf * kl), ey = p.y + (c.dy || 0) * kf;
         if (c.em === 'tela') ex = this.telaX(b, ex);
         // perspectiva: efeitos presos em quem solta ou na tela vão para o lugar certo entre ele e o alvo
         // (os de tela bem no alto, como faixas e brilhos de tela cheia, ficam onde estão)
@@ -489,6 +492,13 @@ FF.Linha = {
             frente *= e.scale; tras *= e.scale;
             if (frente + tras > 4 && dist > 4) { e.kx = Math.max(0.15, Math.min(4, (dist + tras) / (frente + tras))); e.kxBase = tras; }
           } else e.corte = Math.max(0, dist);
+        }
+        // 📱 tela larga: efeitos que cobrem a tela (fundos, linhas de velocidade — 60% da largura ou mais) esticam na
+        // horizontal junto com a cena, para continuar cobrindo (c.largaEsticar: true = sempre, false = nunca)
+        const kl2 = this.esticar(b);
+        if (e && kl2 !== 1 && !e.kx && c.largaEsticar !== false) {
+          let wq = 0; try { e.set.anim(c.fx).frames.forEach(fr => { wq = Math.max(wq, fr[3]); }); } catch (err) { wq = 0; }
+          if (c.largaEsticar === true || wq * e.scale >= FF.BW * 0.6) { e.kx = kl2; e.kxBase = 0; }
         }
         // seguir: o efeito anda junto com o lutador em que está preso (aura, rastro durante um avanço…)
         const f = c.em === 'alvo' || c.em === 'alvoPes' ? target : c.em === 'tela' ? null : actor;

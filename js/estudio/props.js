@@ -273,6 +273,8 @@ FF.EstudioProps = {
           { dica: 'Na luta em diagonal, o efeito fica sempre no mesmo lugar em relação ao boneco (só o tamanho acompanha a fileira) e não inclina sozinho. Desmarcado: vai pela diagonal até o alvo (bom para raios). Padrão: marcado quando "Acompanha o lutador" está marcado.' }));
         g.appendChild(sel(c, 'ateAlvo', 'Até o alvo', [['', 'Não (tamanho normal)'], ['cortar', '✂ Cortar no alvo'], ['esticar', '↔ Esticar/encolher até o alvo']],
           'Para raios e rajadas (ex.: Kamehameha): o desenho termina no peito do alvo em vez de passar dele e sair da tela', ''));
+        g.appendChild(E.campo('select', '📱 Na tela larga', c.largaEsticar === true ? 'sim' : c.largaEsticar === false ? 'nao' : '', (v) => { if (v === 'sim') c.largaEsticar = true; else if (v === 'nao') c.largaEsticar = false; else delete c.largaEsticar; host.mudou('Tela larga'); },
+          { lista: [['', 'Automático (estica se cobrir a tela)'], ['sim', '↔ Esticar na largura'], ['nao', 'Tamanho normal']], dica: 'Em telas mais largas que o palco (celular deitado, monitor largo) a cena se espalha para os lados. Efeitos grandes (fundos, linhas de velocidade, raios — 60% da tela ou mais) esticam na horizontal para continuar cobrindo. Confira com "📱 Tela larga" no palco.' }));
         g.appendChild(E.el('p', 'es-dica', 'Arraste no palco para posicionar; alça amarela = tamanho, alça azul = giro.'));
         g.appendChild(num(c, 'dx', 'X (px)', 'Para a frente de quem solta (+)'));
         g.appendChild(num(c, 'dy', 'Y (px)'));
