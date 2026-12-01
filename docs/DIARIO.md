@@ -844,3 +844,4 @@ Cache do app: `finalflash-v47`.
 - 01/12: ↻ Girar camadas no ✂ Editor livre de quadro (livre arrastando, ⟲/⟳ 90°, 180°, campo em graus, R e [ ]); 90° exato (teste em estudio_sprites.js).
 - 01/12: ✸ Rajada de hits num acerto só (hits, duração, ritmo igual ou no ritmo da animação, dano total dividido); defendido não conta no contador de hits. Teste `rajada.js`.
 - 01/12: ✂ Cortar animações pelas bordas na linha do tempo (começo e fim, por quadro). Teste `cortar_anim.js`.
+- 01/12: a explosão laranja automática do golpe final de energia (Explosao4) não sai mais quando o acerto tem explosão escolhida; opção "Explosão extra no golpe final" no acerto.

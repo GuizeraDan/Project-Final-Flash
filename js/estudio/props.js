@@ -482,6 +482,8 @@ FF.EstudioProps = {
     g.appendChild(chk(c, 'lanca', 'Lança o alvo'));
     g.appendChild(num(c, 'empurrao', 'Empurrão', 'Força do empurrão (ex.: 300)'));
     g.appendChild(this.campoEfeito(c, 'fx', 'Explosão', host, true));
+    if (c.lanca && (c.forca === 'forte' || c.forca === 'energia')) g.appendChild(E.campo('check', 'Explosão extra no golpe final', c.fxExtra != null ? !!c.fxExtra : !c.fx, (v) => { if (v === !c.fx) delete c.fxExtra; else c.fxExtra = !!v; host.mudou('Explosão extra'); },
+      { dica: 'A explosão automática a mais quando o golpe lança o alvo (laranja na energia, impacto grande no forte). Já vem desligada quando você escolhe uma explosão no acerto.' }));
     g.appendChild(E.campo('som', 'Som do acerto', c.som, (v) => { if (v) c.som = v; else delete c.som; host.mudou('Som do acerto'); }, { dica: 'Vazio = som automático pela força. Vários separados por vírgula = sorteia um.' }));
     g.appendChild(E.campo('volume', 'Volume do acerto', c.volSom, (v) => { if (v == null) delete c.volSom; else c.volSom = v; host.mudou('Volume do acerto', true); }, { ouvir: () => c.som || { leve: 'hit_small-a', media: 'hit_midle-a', forte: 'hit_large-a', energia: 'hit_kidan' }[c.forca || 'leve'], dica: '100% = normal · 0% = mudo · até 200%' }));
     g.appendChild(num(c, 'dx', 'Explosão X', 'A partir do peito do alvo; + = para longe de quem bate'));

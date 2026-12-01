@@ -1159,8 +1159,9 @@ FF.Battle = class {
       if (!spec.semFx) this.spawnFx(fxName, ex, ey, att.dir < 0, spec.fxEscala || (forca === 'forte' ? 0.5 : 1), spec.sprite ? { sprite: spec.sprite } : undefined);
       // som do acerto: o escolhido no Estúdio ("som" do acerto) ou o automático pela força
       if (!spec.semFx) this.audio.play(spec.som ? FF.Script.pick(spec.som) : { leve: ['hit_small-a', 'hit_small-b'], media: 'hit_midle-a', forte: 'hit_large-a', energia: 'hit_kidan' }[forca], null, FF.Audio.pct(spec.volSom));
-      if (spec.lanca || def.hp <= 0) {
-        // golpe final: impacto extra (corpo a corpo) ou explosão no alvo (energia)
+      // golpe final: impacto extra (corpo a corpo) ou explosão no alvo (energia) — só no automático: com uma explosão
+      // escolhida no acerto (spec.fx) ou fxExtra: false, fica só a escolhida
+      if ((spec.lanca || def.hp <= 0) && !spec.semFx && (spec.fxExtra === true || (!spec.fx && spec.fxExtra !== false))) {
         if (forca === 'forte') this.spawnFx('Extreme', ex, ey, att.dir < 0, 0.7);
         if (forca === 'energia') this.spawnFx('Explosao4', ex, ey, att.dir < 0, 0.8);
       }
