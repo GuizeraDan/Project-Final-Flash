@@ -249,8 +249,10 @@ FF.drawFrame = (function () {
       src = tmp; srcX = 0; srcY = 0;
     }
     const dw = w * scale, dh = h * scale;
-    const dx = flip ? x - (w - ox) * scale : x - ox * scale;
-    const dy = y - oy * scale;
+    let dx = flip ? x - (w - ox) * scale : x - ox * scale;
+    let dy = y - oy * scale;
+    // 🧪 024 Pixels firmes: encaixa o desenho na grade dos pixels de arte (sem o padrão de pixels "andando" ao mover)
+    if (FF.Exp && FF.Exp.ligado('pixelFirme') && scale >= 1) { dx = Math.round(dx / scale) * scale; dy = Math.round(dy / scale) * scale; }
     ctx.save();
     if (opts.alpha != null) ctx.globalAlpha = opts.alpha;
     if (flip) {

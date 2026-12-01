@@ -822,3 +822,11 @@ Cache do app: `finalflash-v47`.
 - Battle com serviços (`new FF.Battle(def, stage, ui, {audio, rndVisual, entrada})`); palco usa `servicos()` e não mexe mais em Math.random/FF.Audio.
 - Bug achado e corrigido: fechar uma janela com Enter devolvia o foco na hora e o mesmo Enter apertava o botão de trás (reabria o editor/pergunta). O foco agora volta depois da tecla.
 - Teste: `tools/testes/parciais_112.js`.
+
+## 01/12/2026 (madrugada, sem o usuário) — os 26 que dependiam de decisão
+- Situação das 112: ✅ 89 · 🟡 1 (094) · 🧪 8 · 🛠 10 · 📄 4. Tudo explicado em `docs/PROPOSTAS_26.md`.
+- 🧪 Experimentos (`js/core/experimentos.js`, `FF.Exp`, Opções → 🧪, todos desligados): Pixels firmes (024, em `FF.drawFrame`), Sinais (022), Uma dica por rodada (012), Firmar guarda (004, ação `__firmar`), Passivas (013), Impulso para agir antes (102, `adiantarPlan`/`p.adiantar`), Áudio por função (026) e Música da virada (110) em `Battle.ajustarMusica`.
+- 🛠 Ferramentas: ⬛ Silhueta e ◐ Cinza/borrado no palco (`palco.opts.silhueta/contraste`), ⬛ na aba Sprites, 🎥 Conferir enquadramento (`Golpes.conferirEnquadramento`), `tools/relatorio_golpes.js` → `docs/RELATORIO_GOLPES.md`, `tools/testes/ritmo.js` → `docs/RITMO.md` (ritmo 1×1 e 3×3, paridade clássico × planejado).
+- ✅ Camadas no 🖌 Pixels (059), ⚙ Dificuldade em partes no treino (008, `def.treino.dif`), Revanche na tela do fim (112, `FF.Revanche`, localStorage `ff_revanche`), topo do menu com o que decide o turno (006).
+- Achado importante para decidir: cada ação leva ~4 s do comando ao 1º contato (cartão + entrada + aproximação).
+- Testes novos: `experimentos.js`, `pixel_camadas.js`, `ritmo.js`. Replays iguais (experimentos desligados não mudam as regras).

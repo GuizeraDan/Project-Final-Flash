@@ -433,7 +433,7 @@ FF.HUD = {
       const yb = 248;   // abaixo dos painéis do HUD (3 por lado ocupam até ~235 na tela de 720)
       ctx.fillRect(0, yb, FF.W, 54);
       ctx.restore();
-      this.text(ctx, bn.text, FF.W / 2, yb + 27, 34 * (0.7 + 0.3 * k), '#ffe25a', 'center');
+      this.text(ctx, bn.text, FF.W / 2, yb + 27, (bn.text.length > 42 ? 19 : 34) * (0.7 + 0.3 * k), '#ffe25a', 'center');   // dicas longas (🧪 012) em letra menor
     }
     this.cartao(ctx, b);
     if (FF.Tutorial && b.def && b.def.tutorial) FF.Tutorial.desenharDica(ctx, b);   // luta de treino: dicas

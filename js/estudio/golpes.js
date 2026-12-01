@@ -779,6 +779,29 @@ window.FF = window.FF || {};
       E.modal('⚖ A/B — ' + (gB.nome || 'golpe'), c, { larga: true });
       return { evA, evB, mud };
     },
+    // 023: em cada contato (e na abertura do anel), o alvo e o anel aparecem na tela, já com a câmera do golpe?
+    conferirEnquadramento() {
+      if (!this.doc || this.palco.modo === 'batalha') return [];
+      const L = this.doc.linha, LEAD = FF.Linha.LEAD || 0.55, avisos = [], W = FF.W, H = FF.H, M = 30;
+      const tela = (b, x, y) => {
+        const cam = b.cam; if (!cam || (cam.zoom === 1 && !cam.x && !cam.y)) return { x, y };
+        const z = cam.zoom, mx = Math.max(0, W / 2 - W / (2 * z)), my = Math.max(0, H / 2 - H / (2 * z));
+        const cx = Math.max(-mx, Math.min(mx, cam.x)), cy = Math.max(-my, Math.min(my, cam.y));
+        return { x: (x - W / 2 - cx) * z + W / 2, y: (y - H / 2 - cy) * z + H / 2 };
+      };
+      const ac = []; L.trilhas.forEach(tr => (tr.clipes || []).forEach(c => { if (c.tipo === 'acerto') ac.push(c); }));
+      const pontos = []; ac.forEach(c => { pontos.push({ t: c.t, o: 'contato', c }); pontos.push({ t: Math.max(0, c.t - LEAD), o: 'anel abre', c }); });
+      pontos.forEach(p => {
+        this.palco.irPara(this.golpeAtual(), L, p.t);
+        const b = this.palco._b, al = b && b.alvo; if (!al) return;
+        const pe = al.peito ? al.peito() : { x: al.x, y: al.y - 60 };
+        const s = tela(b, pe.x, pe.y);
+        if (s.x < M || s.x > W - M || s.y < M || s.y > H - M) avisos.push({ t: p.t, txt: (p.o === 'contato' ? 'Contato' : 'Anel abre') + ' em ' + String(Math.round(p.t * 1000) / 1000).replace('.', ',') + ' s: o alvo fica fora da tela (' + Math.round(s.x) + ', ' + Math.round(s.y) + ')', c: p.c });
+        else if (b.cam && b.cam.zoom > 1.6 && p.o === 'anel abre') avisos.push({ t: p.t, txt: 'Anel abre em ' + String(Math.round(p.t * 1000) / 1000).replace('.', ',') + ' s com zoom ×' + b.cam.zoom.toFixed(1) + ': confira se dá para ler o anel', c: p.c, leve: true });
+      });
+      this.irPara(this.t);
+      return avisos;
+    },
     // clique num evento de regra: seleciona o clipe que causou
     irCausa(ev) {
       const todos = [];
@@ -876,6 +899,10 @@ window.FF = window.FF || {};
         const vb = E.el('span', 'es-vista');
         vb.title = 'Ver só partes da cena (preferência de visualização; o golpe salvo não muda)';
         const vi = (k, txt, dica) => { const l = E.el('label', '', '<input type="checkbox"> ' + txt); l.title = dica; const i = l.querySelector('input'); i.checked = !this.palco.opts[k]; i.onchange = () => { this.palco.opts[k] = !i.checked; E.rascunho.gravar('palco_opts', this.palco.opts); this.redesenhar(); }; return l; };
+        const vSil = E.el('label', '', '<input type="checkbox"> ⬛'); vSil.title = '019: lutadores só como silhueta preta (a pose se lê sem cor e sem detalhe?)'; { const i = vSil.querySelector('input'); i.checked = !!this.palco.opts.silhueta; i.onchange = () => { this.palco.opts.silhueta = i.checked; E.rascunho.gravar('palco_opts', this.palco.opts); this.redesenhar(); }; }
+        const vCon = E.campo('select', '', this.palco.opts.contraste || '', (v) => { this.palco.opts.contraste = v || null; E.rascunho.gravar('palco_opts', this.palco.opts); this.redesenhar(); }, { lista: [['', '🎨 Cor'], ['cinza', '◐ Cinza'], ['borrar', '◐ Cinza borrado']] });
+        vCon.title = '017/109: teste de contraste — em cinza (e borrado) o que importa (lutadores, anel, golpe) continua se destacando do cenário?';
+        vb.append(vSil, vCon);
         vb.append(vi('semCenario', '🏞', 'Cenário (desligado: fundo cinza, para ver a pose limpa)'), vi('semCamera', '🎥', 'Câmera e tremor (desligado: enquadramento fixo)'), vi('semEfeitos', '✺', 'Efeitos, projéteis e camadas'), vi('semAudio', '🔊', 'Sons e vozes ao tocar'));
         b.appendChild(vb);
       }

@@ -237,8 +237,10 @@ FF.EstudioPalco = class {
       ctx.fillStyle = '#0b0814'; ctx.fillRect(0, 0, this.cv.width, this.cv.height);
       this.aplicarVista(ctx);
     }
-    b.vista = { semCenario: !!this.opts.semCenario, semCamera: !!this.opts.semCamera, semEfeitos: !!this.opts.semEfeitos };
-    try { b.draw(ctx); } finally { FF.HUD.draw = hud; }
+    b.vista = { semCenario: !!this.opts.semCenario, semCamera: !!this.opts.semCamera, semEfeitos: !!this.opts.semEfeitos, silhueta: !!this.opts.silhueta };
+    // 017/109: teste de contraste — tudo em cinza (e borrado, como "apertar os olhos"): o que importa ainda se destaca?
+    if (this.opts.contraste) ctx.filter = this.opts.contraste === 'borrar' ? 'grayscale(1) blur(3px)' : 'grayscale(1)';
+    try { b.draw(ctx); } finally { FF.HUD.draw = hud; ctx.filter = 'none'; }
     if (!(this.modo === 'batalha' || this.opts.hud) && b.cartaoAtk) FF.HUD.cartao(ctx, b);   // 🪪 o cartão aparece mesmo sem o HUD
     if (fora) {   // a borda da tela do jogo e um véu no que está fora dela
       ctx.save();

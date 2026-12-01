@@ -45,6 +45,9 @@
       alcance: 'desenho', sel: null, flutuante: null, fundo: 'xadrez', tocando: true, faixa: null, escalaPrev: 1,
       sujo: false, trajeto: false, ref: null, refA: 0.4, espelharPrev: false,
       tags: JSON.parse(JSON.stringify(ctx.anim.tags || [])),   // 060: trechos nomeados [{nome, de, ate}]
+      // 059: camadas (de baixo para cima). 'base' = o desenho do quadro (q.img); as outras ficam em q.cams[id].
+      // Ver/ocultar e travar valem só no editor; ao aplicar, TODAS as camadas são juntadas (com a opacidade) num desenho só.
+      camadas: [{ id: 'base', nome: 'Corpo', vis: true, alpha: 1, trava: false }], camAtiva: 'base',
     };
     const hist = [], refazer = [];
     const foto = () => ({ q: S.q.map(x => Object.assign({}, x)), ax: S.ax, ay: S.ay, i: S.i, tags: JSON.parse(JSON.stringify(S.tags)) });
@@ -159,7 +162,53 @@
       el('p', 'es-dica', 'Variantes: ＋ Variante grava uma animação nova; desenhos iguais viram uma imagem só no atlas.'));
     renderTags();
     S._renderTags = renderTags;
-    lado.append(gCor, gAlc, gVer, gPrev, gConf, gRef, gTag, gTr);
+    // 059: camadas (corpo, arma, sombra, aura): ordem, ver, travar, opacidade; juntadas ao aplicar
+    const gCam = el('div', 'px-grupo');
+    const listaCam = el('div', 'px-cams');
+    const renderCams = () => {
+      listaCam.innerHTML = '';
+      S.camadas.slice().reverse().forEach(c => {   // de cima para baixo, como num editor
+        const ln = el('div', 'px-cam' + (c.id === S.camAtiva ? ' ativa' : ''));
+        const nm = el('span', 'px-cam-nome', c.nome); nm.title = 'Desenhar nesta camada'; nm.onclick = () => { S.camAtiva = c.id; renderCams(); info('Camada ativa: ' + c.nome); };
+        const v = E.botao(c.vis ? '👁' : '🙈', () => { c.vis = !c.vis; renderCams(); desenhar(); renderTira(); }, c.vis ? 'Ocultar (só no editor; ao aplicar entra igual)' : 'Mostrar');
+        const t = E.botao(c.trava ? '🔒' : '🔓', () => { c.trava = !c.trava; renderCams(); }, c.trava ? 'Destravar' : 'Travar (não pinta por engano)');
+        const up = E.botao('▲', () => { const i = S.camadas.indexOf(c); if (i < S.camadas.length - 1) { S.camadas.splice(i, 1); S.camadas.splice(i + 1, 0, c); renderCams(); desenhar(); renderTira(); } }, 'Subir');
+        const dn = E.botao('▼', () => { const i = S.camadas.indexOf(c); if (i > 0) { S.camadas.splice(i, 1); S.camadas.splice(i - 1, 0, c); renderCams(); desenhar(); renderTira(); } }, 'Descer');
+        const op = document.createElement('input'); op.type = 'range'; op.min = 0.1; op.max = 1; op.step = 0.05; op.value = c.alpha; op.title = 'Opacidade'; op.oninput = () => { c.alpha = +op.value; desenhar(); };
+        ln.append(nm, v, t, up, dn, op);
+        if (c.id !== 'base') ln.appendChild(E.botao('✕', async () => {
+          if (!(await E.confirmar('Apagar camada', 'Apagar a camada "' + c.nome + '" de todos os quadros?', 'Apagar', true))) return;
+          passo('Apagar camada'); S.camadas = S.camadas.filter(x => x !== c); S.q = S.q.map(q => { if (!q.cams || !q.cams[c.id]) return q; const cams = Object.assign({}, q.cams); delete cams[c.id]; return Object.assign({}, q, { cams }); });
+          if (S.camAtiva === c.id) S.camAtiva = 'base'; renderCams(); tudo();
+        }, 'Apagar a camada'));
+        listaCam.appendChild(ln);
+      });
+    };
+    gCam.append(el('b', null, 'Camadas'), listaCam,
+      E.botao('＋ Camada…', async () => {
+        const nomes = ['Arma', 'Sombra', 'Aura', 'Efeito'];
+        const n = await E.perguntar('＋ Camada', 'Nome da camada (fica por cima da ativa):', nomes[(S.camadas.length - 1) % nomes.length]);
+        if (!n) return;
+        const id = 'c' + Date.now().toString(36);
+        const i = S.camadas.findIndex(c => c.id === S.camAtiva);
+        S.camadas.splice(i + 1, 0, { id, nome: String(n).trim(), vis: true, alpha: 1, trava: false });
+        S.camAtiva = id; renderCams(); desenhar();
+      }, 'Camada nova vazia em todos os quadros (exposições do mesmo desenho dividem a camada)'),
+      E.botao('⤓ Juntar com a de baixo', () => {
+        const i = S.camadas.findIndex(c => c.id === S.camAtiva); if (i <= 0) return;
+        const de = S.camadas[i], para = S.camadas[i - 1];
+        passo('Juntar camadas');
+        S.q = S.q.map(q => {
+          const a = imgCam(q, de.id); if (!a) return q;
+          const b = imgCam(q, para.id) || I.criar(S.W, S.H);
+          const cv = I.paraCanvas(b), x = cv.getContext('2d'); x.globalAlpha = de.alpha; x.drawImage(canv(a), 0, 0);
+          let r = comCam(q, para.id, I.deCanvas(cv)); const cams = Object.assign({}, r.cams); delete cams[de.id]; return Object.assign(r, { cams });
+        });
+        S.camadas.splice(i, 1); S.camAtiva = para.id; renderCams(); tudo();
+      }, 'Junta a camada ativa na de baixo (todos os quadros)'),
+      el('p', 'es-dica', 'Ocultar e travar valem só aqui. Ao aplicar, as camadas são juntadas (com a opacidade) num desenho só — o jogo recebe um quadro por desenho, como antes.'));
+    renderCams();
+    lado.append(gCam, gCor, gAlc, gVer, gPrev, gConf, gRef, gTag, gTr);
 
     document.body.appendChild(raiz);
     const ctx2 = cv.getContext('2d');
@@ -171,18 +220,45 @@
     // copy-on-write: a 1ª mudança de um gesto copia a imagem do quadro (e das exposições, se o alcance for o desenho)
     let gesto = null;
     function comecarGesto(rot) { gesto = { rot, feitos: new Map() }; passo(rot); }
+    // ---- 059: camadas
+    let uid = 1;
+    const idImg = (im) => im ? (im._uid || (im._uid = uid++)) : 0;
+    const imgCam = (q, id) => id === 'base' ? q.img : (q.cams && q.cams[id]) || null;
+    const comCam = (q, id, im) => id === 'base' ? Object.assign({}, q, { img: im }) : Object.assign({}, q, { cams: Object.assign({}, q.cams, { [id]: im }) });
+    const camDe = (id) => S.camadas.find(c => c.id === id);
+    // composição: soVisiveis = como aparece no editor; sem = o que vai para o jogo (todas, com a opacidade)
+    function compCanvas(q, soVisiveis) {
+      const lista = S.camadas.filter(c => (!soVisiveis || c.vis) && imgCam(q, c.id));
+      if (lista.length === 1 && lista[0].alpha === 1) return canv(imgCam(q, lista[0].id));
+      const chave = (soVisiveis ? 'v' : 't') + lista.map(c => c.id + ':' + c.alpha + ':' + idImg(imgCam(q, c.id))).join('|');
+      q._comp = q._comp || {};
+      if (q._comp[soVisiveis ? 'v' : 't'] && q._comp[soVisiveis ? 'v' : 't'].chave === chave) return q._comp[soVisiveis ? 'v' : 't'].cv;
+      const cv = document.createElement('canvas'); cv.width = S.W; cv.height = S.H;
+      const x = cv.getContext('2d', { willReadFrequently: true });
+      lista.forEach(c => { x.globalAlpha = c.alpha; x.drawImage(canv(imgCam(q, c.id)), 0, 0); });
+      q._comp[soVisiveis ? 'v' : 't'] = { chave, cv };
+      return cv;
+    }
+    function comp(q) {   // FF.Imagem com todas as camadas (para aplicar, conferir e conta-gotas)
+      if (S.camadas.length === 1) return q.img;
+      const cv = compCanvas(q, false);
+      if (cv._img && cv._img._de === cv) return cv._img;
+      const im = I.deCanvas(cv); im._de = cv; cv._img = im; return im;
+    }
     function imgEditavel() {
-      const q = Q();
-      if (gesto && gesto.feitos.has(S.i)) return q.img;
-      const nova = copiaImg(q.img);
-      if (S.alcance === 'quadro') { q.img = nova; q.desenho = seqDesenho++; }
-      else S.q.forEach((x, k) => { if (x.desenho === q.desenho) { S.q[k] = Object.assign({}, x, { img: nova }); if (gesto) gesto.feitos.set(k, true); } });
-      if (S.alcance === 'quadro') S.q[S.i] = Object.assign({}, q, { img: nova });
+      const q = Q(), id = S.camAtiva, cam = camDe(id);
+      if (cam && cam.trava) return null;
+      if (gesto && gesto.feitos.has(S.i)) return imgCam(q, id);
+      const atual = imgCam(q, id) || I.criar(S.W, S.H);
+      const nova = copiaImg(atual);
+      if (S.alcance === 'quadro') S.q[S.i] = Object.assign(comCam(q, id, nova), { desenho: seqDesenho++ });
+      else S.q.forEach((x, k) => { if (x.desenho === q.desenho) { S.q[k] = comCam(x, id, nova); if (gesto) gesto.feitos.set(k, true); } });
       if (gesto) gesto.feitos.set(S.i, true);
       return nova;
     }
     function pintar(x, y, cor) {
       const im = imgEditavel();
+      if (!im) { info('🔒 Camada travada'); return; }
       const pt = (px) => { if (px < 0 || y < 0 || px >= im.largura || y >= im.altura) return; const o = (y * im.largura + px) * 4; im.rgba[o] = cor[0]; im.rgba[o + 1] = cor[1]; im.rgba[o + 2] = cor[2]; im.rgba[o + 3] = cor[3]; };
       if (S.sel && !(x >= S.sel.x && y >= S.sel.y && x < S.sel.x + S.sel.w && y < S.sel.y + S.sel.h)) return;   // com seleção, só pinta dentro
       pt(x);
@@ -195,9 +271,10 @@
       for (let n = 0; n < 4096; n++) { fn(x, y); if (x === x1 && y === y1) break; const e2 = 2 * err; if (e2 >= dy) { err += dy; x += sx; } if (e2 <= dx) { err += dx; y += sy; } }
     }
     function balde(x, y, cor) {
-      const im0 = Q().img, alvo = ler(im0, x, y);
+      const im0 = imgCam(Q(), S.camAtiva) || I.criar(S.W, S.H), alvo = ler(im0, x, y);
       if (!alvo || igual(alvo, cor)) return;
-      const im = imgEditavel(), W = im.largura, H = im.altura, vis = new Uint8Array(W * H), pilha = [x, y];
+      const im = imgEditavel(); if (!im) return;
+      const W = im.largura, H = im.altura, vis = new Uint8Array(W * H), pilha = [x, y];
       const dentro = (px, py) => !S.sel || (px >= S.sel.x && py >= S.sel.y && px < S.sel.x + S.sel.w && py < S.sel.y + S.sel.h);
       while (pilha.length) {
         const py = pilha.pop(), px = pilha.pop();
@@ -234,7 +311,7 @@
         [[ant, 'rgba(255,60,60,'], [seg, 'rgba(60,140,255,']].forEach(([q, tom]) => {
           if (!q || q === Q()) return;
           const t = document.createElement('canvas'); t.width = S.W; t.height = S.H; const tx = t.getContext('2d');
-          tx.drawImage(canv(q.img), 0, 0); tx.globalCompositeOperation = 'source-atop'; tx.fillStyle = tom + '0.55)'; tx.fillRect(0, 0, S.W, S.H);
+          tx.drawImage(compCanvas(q, true), 0, 0); tx.globalCompositeOperation = 'source-atop'; tx.fillStyle = tom + '0.55)'; tx.fillRect(0, 0, S.W, S.H);
           c.globalAlpha = S.cebolaA; c.drawImage(t, ox, oy, S.W * z, S.H * z); c.globalAlpha = 1;
         });
       }
@@ -245,7 +322,7 @@
         else if (S.ref.set) { const fr = S.ref.set.anim(S.ref.anim).frames[Math.min(S.ref.q, S.ref.set.anim(S.ref.anim).frames.length - 1)]; if (fr) FF.drawFrame(c, S.ref.set, fr, ox + S.ax * z, oy + S.ay * z, z * (S.ref.escala || 1), !!S.ref.flip); }
         c.globalAlpha = 1;
       }
-      c.drawImage(canv(Q().img), ox, oy, S.W * z, S.H * z);
+      c.drawImage(compCanvas(Q(), true), ox, oy, S.W * z, S.H * z);
       if (S.trajeto) desenharTrajeto(c, ox, oy, z);
       if (S.flutuante) c.drawImage(canv(S.flutuante.img), ox + S.flutuante.x * z, oy + S.flutuante.y * z, S.flutuante.img.largura * z, S.flutuante.img.altura * z);
       if (S.grade && z >= 6) {
@@ -268,7 +345,7 @@
     }
     // 021: pé de apoio (meio dos pixels da linha mais baixa) e disparo de cada quadro, relativos à origem
     function pontosDe(q) {
-      const im = q.img, W = im.largura, H = im.altura, d = im.rgba;
+      const im = comp(q), W = im.largura, H = im.altura, d = im.rgba;
       let pe = null;
       for (let y = H - 1; y >= 0 && !pe; y--) { let soma = 0, n = 0; for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3] > 40) { soma += x; n++; } if (n) pe = [soma / n - S.ax, y - S.ay]; }
       const disp = q.pontos && q.pontos[0] ? q.pontos[0] : null;
@@ -300,7 +377,7 @@
       linha('pe', '#7dffb0'); linha('disp', '#ff5ad0');
     }
     function statusTxt(extra) {
-      const q = Q(), c = mouse && ler(q.img, mouse.x, mouse.y);
+      const q = Q(), c = mouse && ler(comp(q), mouse.x, mouse.y);
       status.textContent = 'Quadro ' + (S.i + 1) + '/' + S.q.length + ' · célula ' + S.W + '×' + S.H + ' px · origem ' + S.ax + ',' + S.ay +
         (mouse ? ' · x ' + (mouse.x - S.ax) + ', y ' + (mouse.y - S.ay) + ' (pixel ' + mouse.x + ',' + mouse.y + ')' + (c ? ' ' + (c[3] ? hex(c[0], c[1], c[2]) : 'transparente') : '') : '') +
         ' · ' + (q.dur) + ' tempo(s) a ' + S.fps + ' fps = ' + Math.round(q.dur / S.fps * 1000) + ' ms' + (extra ? ' · ' + extra : '');
@@ -323,7 +400,7 @@
         const b = el('div', 'px-q' + (n === S.i ? ' atual' : '') + (S.selQ.has(n) ? ' marcado' : ''));
         const c = document.createElement('canvas'); const lado = 48, s = Math.min(lado / S.W, lado / S.H);
         c.width = Math.max(1, Math.round(S.W * s)); c.height = Math.max(1, Math.round(S.H * s));
-        const x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(canv(q.img), 0, 0, c.width, c.height);
+        const x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(compCanvas(q, true), 0, 0, c.width, c.height);
         const n1 = el('span', 'px-qn', String(n + 1)), d = el('span', 'px-qd', q.dur + 't');
         b.append(c, n1, d);
         if (cores.has(q.desenho)) { const m = el('i', 'px-qlig'); m.style.background = cores.get(q.desenho); m.title = 'Mesmo desenho de outros quadros com esta cor'; b.appendChild(m); }
@@ -339,7 +416,7 @@
       const bar = el('div', 'px-tira-bts');
       bar.append(
         E.botao('＋ Vazio', () => { passo('Quadro vazio'); S.q.splice(S.i + 1, 0, { img: I.criar(S.W, S.H), dur: 1, pontos: null, desenho: seqDesenho++ }); S.i++; tudo(); }, 'Quadro transparente depois do atual (pausa/sumir)'),
-        E.botao('⧉ Duplicar', () => { passo('Duplicar desenho'); const q = Q(); S.q.splice(S.i + 1, 0, Object.assign({}, q, { img: copiaImg(q.img), desenho: seqDesenho++, pontos: q.pontos && JSON.parse(JSON.stringify(q.pontos)) })); S.i++; tudo(); }, 'Copia os pixels: um desenho novo, independente'),
+        E.botao('⧉ Duplicar', () => { passo('Duplicar desenho'); const q = Q(); S.q.splice(S.i + 1, 0, Object.assign({}, q, { img: copiaImg(q.img), cams: Object.fromEntries(Object.entries(q.cams || {}).map(([k, v]) => [k, v && copiaImg(v)])), desenho: seqDesenho++, pontos: q.pontos && JSON.parse(JSON.stringify(q.pontos)) })); S.i++; tudo(); }, 'Copia os pixels: um desenho novo, independente'),
         E.botao('↻ Repetir', () => { passo('Repetir exposição'); const q = Q(); S.q.splice(S.i + 1, 0, Object.assign({}, q)); S.i++; tudo(); }, 'Mostra o mesmo desenho mais uma vez (não ocupa espaço novo no atlas)'),
         E.botao('◀', () => mover(-1), 'Mover o quadro para a esquerda'),
         E.botao('▶', () => mover(1), 'Mover o quadro para a direita'),
@@ -364,7 +441,7 @@
       recEl.innerHTML = ''; S.recentes.forEach(h => { const b = el('button', 'px-cor'); b.style.background = h; b.title = h; b.onclick = () => usarCor(deHex(h)); recEl.appendChild(b); });
       palEl.innerHTML = '';
       const cont = new Map();
-      S.q.forEach(q => { const d = q.img.rgba; for (let o = 0; o < d.length; o += 4) if (d[o + 3] > 0) { const h = hex(d[o], d[o + 1], d[o + 2]); cont.set(h, (cont.get(h) || 0) + 1); } });
+      S.q.forEach(q => { const d = comp(q).rgba; for (let o = 0; o < d.length; o += 4) if (d[o + 3] > 0) { const h = hex(d[o], d[o + 1], d[o + 2]); cont.set(h, (cont.get(h) || 0) + 1); } });
       [...cont.entries()].sort((a, b) => b[1] - a[1]).slice(0, 48).forEach(([h]) => { const b = el('button', 'px-cor'); b.style.background = h; b.title = h; b.onclick = () => usarCor(deHex(h)); palEl.appendChild(b); });
     }
 
@@ -372,7 +449,7 @@
     function soltarFlutuante() {
       if (!S.flutuante) return;
       const f = S.flutuante; S.flutuante = null;
-      const im = imgEditavel();
+      const im = imgEditavel(); if (!im) return;
       for (let y = 0; y < f.img.altura; y++) for (let x = 0; x < f.img.largura; x++) {
         const tx = f.x + x, ty = f.y + y; if (tx < 0 || ty < 0 || tx >= im.largura || ty >= im.altura) continue;
         const so = (y * f.img.largura + x) * 4; if (!f.img.rgba[so + 3]) continue;
@@ -383,14 +460,15 @@
     function levantarSelecao() {
       if (S.flutuante || !S.sel) return;
       comecarGesto('Mover seleção');
-      const im = imgEditavel(), r = S.sel;
+      const im = imgEditavel(), r = S.sel; if (!im) { info('🔒 Camada travada'); return; }
       S.flutuante = { img: I.recortar(im, r), x: r.x, y: r.y };
       for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) if (x >= 0 && y >= 0 && x < im.largura && y < im.altura) im.rgba.fill(0, (y * im.largura + x) * 4, (y * im.largura + x) * 4 + 4);
     }
     function moverTudo(dx, dy) {
-      if (S.sel) { levantarSelecao(); S.flutuante.x += dx; S.flutuante.y += dy; S.sel.x += dx; S.sel.y += dy; desenhar(); return; }
+      if (S.sel) { levantarSelecao(); if (!S.flutuante) return; S.flutuante.x += dx; S.flutuante.y += dy; S.sel.x += dx; S.sel.y += dy; desenhar(); return; }
       comecarGesto('Mover quadro');
-      const im = imgEditavel(), src = copiaImg(im);
+      const im = imgEditavel(); if (!im) { gesto = null; info('🔒 Camada travada'); return; }
+      const src = copiaImg(im);
       im.rgba.fill(0);
       for (let y = 0; y < im.altura; y++) for (let x = 0; x < im.largura; x++) { const sx = x - dx, sy = y - dy; if (sx < 0 || sy < 0 || sx >= im.largura || sy >= im.altura) continue; im.rgba.set(src.rgba.subarray((sy * im.largura + sx) * 4, (sy * im.largura + sx) * 4 + 4), (y * im.largura + x) * 4); }
       gesto = null; tudo();
@@ -398,7 +476,10 @@
 
     // ---------------------------------------------------------------- transformações (061)
     function transformarQuadro(k, tipo) {
-      const q = S.q[k], src = q.img, W = S.W, H = S.H, out = I.criar(W, H), ax = S.ax, ay = S.ay;
+      // 059: todas as camadas do quadro mudam juntas (continuam alinhadas)
+      const q = S.q[k];
+      const tImg = (src) => {
+      const W = S.W, H = S.H, out = I.criar(W, H), ax = S.ax, ay = S.ay;
       const mapa = { h: (x, y) => [2 * ax - x - 1, y], v: (x, y) => [x, 2 * ay - y - 1], r: (x, y) => [ax - (y - ay) - 1, ay + (x - ax)] };
       if (tipo === 'x2' || tipo === 'meio') {
         const f = tipo === 'x2' ? 2 : 0.5;
@@ -407,18 +488,22 @@
         const m = mapa[tipo];
         for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const c = ler(src, x, y); if (!c || !c[3]) continue; const [tx, ty] = m(x, y); if (tx >= 0 && ty >= 0 && tx < W && ty < H) out.rgba.set(c, (ty * W + tx) * 4); }
       }
+      return out;
+      };
+      const out = tImg(q.img), cams = {};
+      Object.entries(q.cams || {}).forEach(([id, im]) => { if (im) cams[id] = tImg(im); });
       const pt = (p) => tipo === 'h' ? [-p[0], p[1]] : tipo === 'v' ? [p[0], -p[1]] : tipo === 'r' ? [-p[1], p[0]] : tipo === 'x2' ? [p[0] * 2, p[1] * 2] : [Math.round(p[0] / 2), Math.round(p[1] / 2)];
-      S.q[k] = Object.assign({}, q, { img: out, pontos: q.pontos ? q.pontos.map(pt) : null });
+      S.q[k] = Object.assign({}, q, { img: out, cams, pontos: q.pontos ? q.pontos.map(pt) : null });
       return q.desenho;
     }
     function transformar(tipo, todos) {
       todos = todos || (window.event && window.event.shiftKey);
       soltarFlutuante(); S.sel = null;
       passo('Transformar ' + tipo + (todos ? ' (todos)' : ''));
-      if (todos) { const feitos = new Map(); S.q.forEach((q, k) => { if (feitos.has(q.desenho)) { S.q[k] = Object.assign({}, q, { img: feitos.get(q.desenho).img, pontos: feitos.get(q.desenho).pontos }); return; } transformarQuadro(k, tipo); feitos.set(q.desenho, S.q[k]); }); }
+      if (todos) { const feitos = new Map(); S.q.forEach((q, k) => { if (feitos.has(q.desenho)) { S.q[k] = Object.assign({}, q, { img: feitos.get(q.desenho).img, cams: feitos.get(q.desenho).cams, pontos: feitos.get(q.desenho).pontos }); return; } transformarQuadro(k, tipo); feitos.set(q.desenho, S.q[k]); }); }
       else {
         const d = Q().desenho; transformarQuadro(S.i, tipo);
-        if (S.alcance === 'desenho') S.q.forEach((q, k) => { if (k !== S.i && q.desenho === d) S.q[k] = Object.assign({}, q, { img: Q().img }); });
+        if (S.alcance === 'desenho') S.q.forEach((q, k) => { if (k !== S.i && q.desenho === d) S.q[k] = Object.assign({}, q, { img: Q().img, cams: Q().cams, pontos: Q().pontos }); });
         else Q().desenho = seqDesenho++;
       }
       tudo();
@@ -434,8 +519,11 @@
       if (!esc) return;
       passo('Trocar cor');
       const troca = (im, r) => { const n = copiaImg(im); for (let y = 0; y < n.altura; y++) for (let x = 0; x < n.largura; x++) { if (r && !(x >= r.x && y >= r.y && x < r.x + r.w && y < r.y + r.h)) continue; const o = (y * n.largura + x) * 4; if (n.rgba[o + 3] && n.rgba[o] === de[0] && n.rgba[o + 1] === de[1] && n.rgba[o + 2] === de[2]) { n.rgba[o] = S.cor[0]; n.rgba[o + 1] = S.cor[1]; n.rgba[o + 2] = S.cor[2]; } } return n; };
-      if (esc === 'a') { const feitos = new Map(); S.q = S.q.map(q => { if (!feitos.has(q.img)) feitos.set(q.img, troca(q.img)); return Object.assign({}, q, { img: feitos.get(q.img) }); }); }
-      else { const d = Q().desenho, n = troca(Q().img, S.sel); S.q = S.q.map((q, k) => (k === S.i || (S.alcance === 'desenho' && q.desenho === d)) ? Object.assign({}, q, { img: n }) : q); }
+      // 059: troca só na camada ativa
+      const id = S.camAtiva;
+      if (camDe(id) && camDe(id).trava) { info('🔒 Camada travada'); return; }
+      if (esc === 'a') { const feitos = new Map(); S.q = S.q.map(q => { const im = imgCam(q, id); if (!im) return q; if (!feitos.has(im)) feitos.set(im, troca(im)); return comCam(q, id, feitos.get(im)); }); }
+      else { const d = Q().desenho, im0 = imgCam(Q(), id); if (!im0) { tudo(); return; } const n = troca(im0, S.sel); S.q = S.q.map((q, k) => (k === S.i || (S.alcance === 'desenho' && q.desenho === d)) ? comCam(q, id, n) : q); }
       tudo();
     }
 
@@ -447,8 +535,8 @@
       const p = pixelDe(e);
       if (e.button === 1 || e.button === 2 || espaco) { arr = { pan: true, x: e.clientX, y: e.clientY, px: S.panX, py: S.panY }; return; }
       const f = e.altKey ? 'conta' : S.ferr;
-      if (f === 'conta') { usarCor(ler(Q().img, p.x, p.y)); return; }
-      if (f === 'troca') { const c = ler(Q().img, p.x, p.y); if (c && c[3]) fazerTroca(c); return; }
+      if (f === 'conta') { usarCor(ler(comp(Q()), p.x, p.y)); return; }
+      if (f === 'troca') { const c = ler(imgCam(Q(), S.camAtiva) || comp(Q()), p.x, p.y); if (c && c[3]) fazerTroca(c); return; }
       if (f === 'origem') { comecarGesto('Mover origem'); arr = { origem: true, x0: p.x, y0: p.y, ax: S.ax, ay: S.ay }; return; }
       if (f === 'ponto') { passo(e.shiftKey ? 'Tirar ponto' : 'Ponto de disparo'); const q = Q(); const pts = (q.pontos || []).slice(); if (e.shiftKey) pts.pop(); else pts[0] = [p.x - S.ax, p.y - S.ay]; S.q[S.i] = Object.assign({}, q, { pontos: pts.length ? pts : null }); tudo(); return; }
       if (f === 'selecao') {
@@ -513,7 +601,7 @@
       if (ctrl && (k === 'y' || (k === 'z' && e.shiftKey))) { e.preventDefault(); refaz(); return; }
       if (ctrl && k === 's') { e.preventDefault(); aplicar(false, true); return; }
       if (e.key === 'Escape') { if (S.sel || S.flutuante) { soltarFlutuante(); S.sel = null; tudo(); } else fechar(); return; }
-      if (e.key === 'Delete' || e.key === 'Backspace') { if (S.flutuante) { S.flutuante = null; gesto = null; tudo(); } else if (S.sel) { comecarGesto('Apagar seleção'); const im = imgEditavel(), r = S.sel; for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) im.rgba.fill(0, (y * im.largura + x) * 4, (y * im.largura + x) * 4 + 4); gesto = null; tudo(); } e.preventDefault(); return; }
+      if (e.key === 'Delete' || e.key === 'Backspace') { if (S.flutuante) { S.flutuante = null; gesto = null; tudo(); } else if (S.sel) { comecarGesto('Apagar seleção'); const im = imgEditavel(), r = S.sel; if (!im) { gesto = null; return; } for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) im.rgba.fill(0, (y * im.largura + x) * 4, (y * im.largura + x) * 4 + 4); gesto = null; tudo(); } e.preventDefault(); return; }
       const setas = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
       if (setas) { e.preventDefault(); const n = e.shiftKey ? 8 : 1; moverTudo(setas[0] * n, setas[1] * n); return; }
       if (k === ',' || k === '<') { S.i = (S.i - 1 + S.q.length) % S.q.length; soltarFlutuante(); S.sel = null; tudo(); return; }
@@ -539,7 +627,7 @@
       if (S.fundo === 'xadrez') { x.fillStyle = x.createPattern(xadrez, 'repeat'); x.fillRect(0, 0, W, H); } else { x.fillStyle = corFundo(); x.fillRect(0, 0, W, H); }
       const lista = S.faixa && S.faixa.length > 1 ? S.faixa : S.q.map((_, k) => k);
       const q = S.q[lista[pq % lista.length]] || Q();
-      if (S.espelharPrev) { x.save(); x.translate(W, 0); x.scale(-1, 1); x.drawImage(canv(q.img), 0, 0, W, H); x.restore(); } else x.drawImage(canv(q.img), 0, 0, W, H);
+      const cq = compCanvas(q, false); if (S.espelharPrev) { x.save(); x.translate(W, 0); x.scale(-1, 1); x.drawImage(cq, 0, 0, W, H); x.restore(); } else x.drawImage(cq, 0, 0, W, H);
     }
     function laco(t) {
       if (!document.body.contains(raiz)) return;
@@ -566,7 +654,7 @@
       const r = {
         meta: { final_flash_anim: 1, tags: S.tags.filter(t => t.de < S.q.length).map(t => ({ nome: t.nome, de: t.de, ate: Math.min(t.ate, S.q.length - 1) })), fps: S.fps, loop: S.loop, repeatTo: Math.min(S.repeatTo, S.q.length - 1), n: S.q.length, quadros: S.q.map(q => ({ dur: q.dur, pontos: q.pontos || undefined })) },
         g: { W: S.W, H: S.H, ax: S.ax, ay: S.ay },
-        lidos: S.q.map(q => ({ img: q.img })),
+        lidos: S.q.map(q => ({ img: comp(q) })),   // 059: camadas juntadas num desenho só
       };
       [btAplicar, btSalvar, btVar].forEach(b => { b.disabled = true; });
       info('⏳ Montando o atlas…');

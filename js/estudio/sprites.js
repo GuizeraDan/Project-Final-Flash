@@ -167,7 +167,7 @@
     };
     opcoes.append(selFundo, ck('Grade', 'grade', 'Grade de pixels'), ck('Cebola', 'cebola', 'Mostra o quadro anterior (vermelho) e o próximo (azul) por baixo'),
       ck('Caixa', 'caixa', 'Mostra a caixa do quadro'), ck('Disparo', 'pontos', 'Mostra o ponto de disparo'),
-      ck('Escala do jogo', 'usarEscala', 'Mostra o sprite com a escala geral dele (spritesInfo)'));
+      ck('Escala do jogo', 'usarEscala', 'Mostra o sprite com a escala geral dele (spritesInfo)'), ck('⬛ Silhueta', 'silhueta', '019: o quadro só como silhueta preta — a pose se lê sem cor e sem detalhe?'));
 
     ui.palcoWrap = el('div', 'es-palco-wrap ess-palco');
     ui.cv = document.createElement('canvas');
@@ -1493,7 +1493,8 @@
         if (ant) FF.drawFrame(ctx, st.set, ant, cx, cy, z, flip, { tint: 'rgba(255,70,90,0.55)', alpha: 0.4 });
         if (prox) FF.drawFrame(ctx, st.set, prox, cx, cy, z, flip, { tint: 'rgba(80,150,255,0.55)', alpha: 0.4 });
       }
-      FF.drawFrame(ctx, st.set, f, cx, cy, z, flip);
+      if (st.silhueta) { ctx.save(); ctx.filter = 'brightness(0)'; FF.drawFrame(ctx, st.set, f, cx, cy, z, flip); ctx.restore(); }   // 019
+      else FF.drawFrame(ctx, st.set, f, cx, cy, z, flip);
       // caixa do quadro
       const [x0, y0] = mundoParaTela(flip ? f[3] - f[5] : -f[5], -f[6]);
       const bw = f[3] * z, bh = f[4] * z;

@@ -82,6 +82,16 @@
       const tipoAuto = FF.Battle.tipoGolpe(Object.assign({}, g, { tipo: null, roteiro: [{ linha: host.doc.linha }] }));
       if (!g.tipo && L.acertos.length && tipoAuto === 'corpo' && L.projeteis.length === 0 && /kame|ha\b|onda|raio|beam|blast|ki/i.test(g.nome || '')) itens.push(['aviso', 'Nome de golpe de energia, mas a afinidade automática deu Corpo: fixe a afinidade se for Energia', null]);
       const caixa = E.grupo('🩺 Diagnóstico (' + itens.length + ')', itens.length > 0);
+      // 023: enquadramento sob demanda (simula cada contato com a câmera)
+      if (host.conferirEnquadramento) {
+        const res = E.el('div');
+        caixa.appendChild(E.botao('🎥 Conferir enquadramento', () => {
+          const av = host.conferirEnquadramento(); res.innerHTML = '';
+          if (!av.length) res.appendChild(E.el('div', 'es-diag', '✓ Em todos os contatos o alvo e o anel ficam na tela.'));
+          av.forEach(a => { const r = E.el('div', 'es-diag es-diag-' + (a.leve ? 'aviso' : 'erro'), (a.leve ? '⚠ ' : '⛔ ') + a.txt); r.style.cursor = 'pointer'; r.onclick = () => { host.irPara(a.t); if (a.c && a.c.id) host.selecionar(a.c.id); }; res.appendChild(r); });
+        }, 'Simula cada contato e a abertura do anel com a câmera do golpe e avisa se o alvo sai da tela'));
+        caixa.appendChild(res);
+      }
       if (!itens.length) { caixa.appendChild(E.el('p', 'es-dica', '✓ Nenhum problema encontrado.')); return caixa; }
       itens.forEach(([niv, txt, c]) => {
         const r = E.el('div', 'es-diag es-diag-' + niv, (niv === 'erro' ? '⛔ ' : '⚠ ') + txt);

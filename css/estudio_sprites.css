@@ -355,3 +355,8 @@
 .ess-q-lig { position: absolute; right: 3px; bottom: 16px; width: 8px; height: 8px; border-radius: 50%; box-shadow: 0 0 0 1px #000; }
 .px-tags .px-linha button:first-child { flex: 1; text-align: left; }
 .ess-tag { align-self: center; font-size: 11px; padding: 2px 6px; white-space: nowrap; }
+.px-cam { display: flex; align-items: center; gap: 2px; padding: 2px; border-radius: 4px; }
+.px-cam.ativa { background: #3a2a7a; outline: 1px solid #b8a4ff; }
+.px-cam-nome { flex: 1; cursor: pointer; font-size: 12px; }
+.px-cam button { min-width: 0; padding: 0 4px; font-size: 11px; }
+.px-cam input[type=range] { width: 46px; }

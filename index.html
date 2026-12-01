@@ -69,6 +69,7 @@
       <label>Cenas de golpe <select id="cenas"><option value="ligadas">Ligadas</option><option value="supremos">Só supremos</option></select></label>
       <label title="Clarões brancos da tela (0 = nenhum)">Clarão <input type="range" id="flash-pct" min="0" max="100" step="10"></label>
       <label title="Tremor da tela (0 = nenhum)">Tremor <input type="range" id="tremor-pct" min="0" max="100" step="10"></label>
+      <details class="exp-painel"><summary>🧪 Experimentos (desligados por padrão)</summary><div id="experimentos"></div></details>
       <label>Qualidade <select id="qualidade"><option value="auto">Automática</option><option value="alta">Alta</option><option value="leve">Leve (mais rápida)</option></select></label>
       <label>Campo de visão <select id="fov"><option value="perto">Perto</option><option value="normal">Normal</option><option value="longe">Longe</option><option value="bemlonge">Bem longe</option></select></label>
       <label>Dificuldade <select id="dificuldade"><option value="facil">Fácil</option><option value="normal">Normal</option><option value="dificil">Difícil</option></select></label>
@@ -175,6 +176,7 @@
         <label>Fúria sempre cheia (seu time) <input type="checkbox" data-t="furia"></label>
         <label>Golpe fixo da CPU <select data-t="cpuGolpe"><option value="">— escolha normal —</option></select></label>
         <p class="hab-dica">Muda na hora, sem reiniciar o treino.</p>
+        <details class="treino-info"><summary>⚙ Dificuldade em partes</summary><div data-t="dif"></div></details>
         <details class="treino-info"><summary>⏱ Seus toques (ms antes do impacto)</summary><div data-t="toques"></div></details>
         <details class="treino-info"><summary>🤖 Por que a CPU escolheu isso?</summary><pre data-t="ia"></pre></details>
         <details class="treino-info"><summary>⏳ Espera até o 1º contato</summary><p data-t="esperas"></p></details>
@@ -192,6 +194,7 @@
   <div id="fim">
     <h2>Vitória!</h2>
     <div id="nota"></div>
+    <div id="revanche"></div>
     <p id="ap-ganho"></p>
     <button id="denovo">Lutar de novo</button>
     <button id="proximo">Próximo capítulo</button>
@@ -209,6 +212,7 @@
 <script src="js/core/modificacoes.js"></script>
 <script src="js/core/assets.js"></script>
 <script src="js/core/elenco.js"></script>
+<script src="js/core/experimentos.js"></script>
 <script src="js/core/sprite.js"></script>
 <script src="js/core/audio.js"></script>
 <script src="js/core/input.js"></script>

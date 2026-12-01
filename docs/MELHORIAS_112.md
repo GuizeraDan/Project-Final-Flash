@@ -1,8 +1,8 @@
 # 112 melhorias — situação
 
-Lista enviada em 30/11/2026. Legenda: ✅ feito e testado · 🟡 parcial · ⏳ pendente (dá para fazer em código) · 📝 registrado (precisa de arte, playtest ou decisão de design).
+Lista enviada em 30/11/2026. Legenda: ✅ feito e testado · 🟡 parcial · 🧪 experimento pronto (desligado; Opções → 🧪 Experimentos) · 🛠 ferramenta pronta, decisão sua · 📄 proposta escrita (precisa da sua arte/decisão). Detalhes dos 26 que dependiam de você: `docs/PROPOSTAS_26.md`.
 
-**Resumo:** ✅ 85 · 🟡 1 · 📝 26
+**Resumo:** ✅ 89 · 🟡 1 · 🧪 8 · 🛠 10 · 📄 4
 
 Testes: `melhorias_112.js`, `menu_treino.js`, `estudio_pixel.js`, `estudio_linha_112.js`, `estudio_projeto_112.js`, `estudio_medidas.js`, `jogo_112.js`, `parciais_112.js`, `replay.js` (regras) e `rodada.js` (rodada completa), todos em `tools/testes/`.
 
@@ -11,31 +11,31 @@ Testes: `melhorias_112.js`, `menu_treino.js`, `estudio_pixel.js`, `estudio_linha
 | 001 | (G01) — Corrigir o clique que fecha o menu de Ataques. | ✅ | 1º clique numa esfera aberta pelo mouse fixa a lista; tirar o mouse não fecha mais (js/ui/menu_golpes.js). Teste: menu_treino.js |
 | 002 | (G02) — Escrever a intenção inimiga no momento do planejamento. | ✅ | Balão da intenção agora escreve: "🔥 Energia → Goku", "💥 Supremo", "Carregar Ki", "forte" com Impulso (Battle.textoIntencao) |
 | 003 | (G03) — Mostrar por que dois golpes de 30 Ki são escolhas diferentes. | ✅ | Prévia tática no menu do jogo (dano, % da vida, afinidade, contatos, fraqueza, iniciativa) e 📋 Ficha no Estúdio |
-| 004 | (G04) — Fazer a intenção inimiga mudar a melhor resposta. | 📝 | Depende de balanceamento/playtest (a intenção já mostra tipo e alvo) |
+| 004 | (G04) — Fazer a intenção inimiga mudar a melhor resposta. | 🧪 | Experimento "Firmar guarda" (Opções → 🧪): contra intenção forte, não ataca, metade do dano e +1 Impulso — docs/PROPOSTAS_26.md |
 | 005 | (G05) — Explicar exatamente por que uma ação está indisponível. | ✅ | Motivo "🚫 …" aparece no foco (teclado) e pisca no toque de um golpe bloqueado (celular) |
-| 006 | (G06) — Organizar o HUD pela decisão do turno. | 📝 | Reorganização visual do HUD: precisa de arte/decisão de layout |
+| 006 | (G06) — Organizar o HUD pela decisão do turno. | ✅ | Topo do menu junta Ki, Impulso, Fúria e escudo/fraqueza do inimigo provável |
 | 007 | (G07) — Rever o bloqueio após uma tentativa de guarda adiantada. | ✅ | Tolerância de 60 ms na borda; bloqueio por toque cedo caiu de 350 para 150 ms; cada toque registrado em b.tentativas |
-| 008 | (G08) — Separar os componentes da dificuldade durante o balanceamento. | 📝 | Balanceamento: registrar só |
-| 009 | (G09) — Dar uma função específica a cada pedido de input cronometrado. | 📝 | Design de input: registrar só |
+| 008 | (G08) — Separar os componentes da dificuldade durante o balanceamento. | ✅ | Treino → ⚙ Dificuldade em partes (CPU defende, perfeitas, contra-ataque, sua janela perfeita) |
+| 009 | (G09) — Dar uma função específica a cada pedido de input cronometrado. | 📄 | Proposta: guarda = sobreviver, crítico = recompensa, desafio de botão = Supremo (docs/PROPOSTAS_26.md) |
 | 010 | (G10) — Explicar o resultado da guarda e do crítico. | ✅ | Treinamento: popup "±N ms" a cada toque e lista "⏱ Seus toques" na pausa |
 | 011 | (G11) — Reduzir o tempo repetitivo entre escolher e voltar a jogar. | ✅ | 🔁 Repetir (R) no treino, 🥋 Treinar com o rascunho direto do Estúdio, revisão do plano com ✏ só no herói certo |
-| 012 | (G12) — Usar a primeira luta para ensinar uma decisão por vez. | 📝 | Tutorial/1ª luta: precisa de playtest |
-| 013 | (G13) — Dar identidade tática aos personagens. | 📝 | Design de personagens |
+| 012 | (G12) — Usar a primeira luta para ensinar uma decisão por vez. | 🧪 | Experimento "Uma dica por rodada" |
+| 013 | (G13) — Dar identidade tática aos personagens. | 🧪 | Experimento "Passivas" (Goku, Piccolo, Kuririn, Vegeta, Raditz/Nappa) — escolha a identidade de cada um |
 | 014 | (G14) — Dar personalidade à IA e tornar o sorteio verificável. | ✅ | Peso 0 desativa, vazio = 1; FF.AI.historico/ultimo com sorteio; "🤖 Por que a CPU escolheu" na pausa do treino; Estúdio → IA → 🤖 Simular a escolha |
 | 015 | (G15) — Definir o que acontece quando um plano deixa de ser válido. | ✅ | Plano inválido: troca pelo que faz sentido para a causa real (Carregar Ki só se faltou Ki); popup com a causa |
-| 016 | (G16) — Avaliar o ritmo em lutas completas e revanches. | 📝 | Playtest de lutas completas |
-| 017 | (A01) — Criar uma arena piloto com hierarquia de contraste. | 📝 | Arte |
-| 018 | (A02) — Definir regras visuais para incorporar assets ao acervo. | 📝 | Arte/processo |
-| 019 | (A03) — Aprovar as poses de um golpe olhando só a silhueta. | 📝 | Arte |
-| 020 | (A04) — Usar duração dos desenhos para comunicar força e intenção. | 📝 | Arte |
+| 016 | (G16) — Avaliar o ritmo em lutas completas e revanches. | 🛠 | tools/testes/ritmo.js → docs/RITMO.md: ~4 s do comando ao 1º contato por ação (decidir onde encurtar) |
+| 017 | (A01) — Criar uma arena piloto com hierarquia de contraste. | 🛠 | Palco: ◐ Cinza / Cinza borrado para julgar o contraste |
+| 018 | (A02) — Definir regras visuais para incorporar assets ao acervo. | 📄 | Regras do acervo propostas (docs/PROPOSTAS_26.md) |
+| 019 | (A03) — Aprovar as poses de um golpe olhando só a silhueta. | 🛠 | ⬛ Silhueta no palco e na aba Sprites |
+| 020 | (A04) — Usar duração dos desenhos para comunicar força e intenção. | 🛠 | tools/relatorio_golpes.js → docs/RELATORIO_GOLPES.md (antecipação × poder) |
 | 021 | (A05) — Conferir pivô, pé de apoio, mão e ponto de disparo. | ✅ | 🖌 Pixels: 〰 trajetória do pé (verde) e do disparo (rosa) em todos os quadros; 🔍 Conferir acusa pé deslizando e disparo longe do desenho; prévia espelhada e em escala do jogo |
-| 022 | (A06) — Definir uma linguagem visual para perigo, defesa e crítico. | 📝 | Arte/linguagem visual |
-| 023 | (A07) — Enquadrar a informação relevante para o input. | 📝 | Direção de câmera por golpe |
-| 024 | (A08) — Verificar estabilidade dos pixels em movimento. | 📝 | Arte |
-| 025 | (A09) — Dar peso próprio a golpes leves, fortes e de energia. | 📝 | Arte/som |
-| 026 | (A10) — Organizar o áudio pela função na decisão. | 📝 | Áudio |
+| 022 | (A06) — Definir uma linguagem visual para perigo, defesa e crítico. | 🧪 | Experimento "Sinais" (escudo/estrela nos anéis, intenção forte pisca) |
+| 023 | (A07) — Enquadrar a informação relevante para o input. | 🛠 | 🩺 → 🎥 Conferir enquadramento (alvo/anel fora da tela com a câmera) |
+| 024 | (A08) — Verificar estabilidade dos pixels em movimento. | 🧪 | Experimento "Pixels firmes" |
+| 025 | (A09) — Dar peso próprio a golpes leves, fortes e de energia. | 🛠 | Relatório mostra força dos acertos e som/efeito próprio |
+| 026 | (A10) — Organizar o áudio pela função na decisão. | 🧪 | Experimento "Áudio por função" (música abaixa com o anel aberto) |
 | 027 | (A11) — Oferecer ajustes independentes para flash e tremor. | ✅ | Opções: "Clarão" e "Tremor" separados (0–100%), com prévia na hora (FF.Conforto) |
-| 028 | (A12) — Produzir uma amostra visual autoral completa. | 📝 | Arte autoral |
+| 028 | (A12) — Produzir uma amostra visual autoral completa. | 📄 | Proposta de amostra (campo + Goku + Kamehameha) — precisa da sua arte |
 | 029 | (E01) — Criar um modo Animar com mais espaço para trabalhar. | ✅ | ⛶ Animar recolhe biblioteca e propriedades (voltam passando o mouse na borda); palco e linha do tempo ganham espaço |
 | 030 | (E02) — Impedir que o nome de um clipe invada o próximo. | ✅ | Rótulo do clipe para antes do próximo clipe da mesma fileira |
 | 031 | (E03) — Melhorar o zoom e a navegação de precisão. | ✅ | ⤢ tudo, ⤢▣ seleção, ◂◆/◆▸ contato anterior/seguinte (Shift: começo de clipe); zoom no cursor já existia |
@@ -66,12 +66,12 @@ Testes: `melhorias_112.js`, `menu_treino.js`, `estudio_pixel.js`, `estudio_linha
 | 056 | (P05) — Animar quadro a quadro com controle de duração. | ✅ | Quadros: vazio, duplicar desenho, repetir exposição, mover, duração; papel vegetal; prévia 1× no mesmo ritmo |
 | 057 | (P06) — Deixar explícito o alcance da edição dos pixels. | ✅ | Alcance: o desenho (todas as exposições) ou só este quadro; aviso de outras animações que usam o desenho (não mudam) |
 | 058 | (P07) — Aplicar o retoque no rascunho da cena imediatamente. | ✅ | ✔ Aplicar / 💾 Aplicar e salvar: o golpe já usa os quadros; teste pinta, desfaz, refaz, salva e reabre |
-| 059 | (P08) — Adicionar camadas depois de estabilizar quadros e histórico. | 📝 | Camadas no editor: registrado para depois que quadros e histórico estabilizarem (como o item pede) |
+| 059 | (P08) — Adicionar camadas depois de estabilizar quadros e histórico. | ✅ | 🖌 Pixels → Camadas (ativa, ver, travar, ordem, opacidade, juntar); juntadas ao aplicar. Teste pixel_camadas.js |
 | 060 | (P09) — Nomear trechos e criar variantes sem duplicação excessiva. | ✅ | Trechos nomeados guardados na animação (anim.tags), na tira da aba Sprites e no ⬇/⬆; clique repete só o trecho; ＋ Variante |
 | 061 | (P10) — Dar prévia às transformações que mexem nos pontos. | ✅ | Espelhar, virar, 90°, ×2, ½ em volta da origem, com origem e disparo à vista e indo junto |
 | 062 | (P11) — Garantir a ida e volta com editores externos. | ✅ | ⬆ Trazer de volta mantém um último quadro transparente de propósito (usa a contagem do anim.json/tEXt) |
 | 063 | (P12) — Exportar de acordo com o uso do arquivo. | ✅ | ⬇ Baixar mostra quadros, célula, origem, fps e duração total, e para que serve cada formato |
-| 064 | (P13) — Priorizar ferramentas avançadas por custo real de produção. | 📝 | Priorização |
+| 064 | (P13) — Priorizar ferramentas avançadas por custo real de produção. | 📄 | Regra: anotar no DIARIO o que obrigou a sair do Estúdio; a próxima ferramenta é a mais citada |
 | 065 | (M01) — Definir um contrato de tempo para o motor. | ✅ | docs/TEMPO.md: tempo real, de jogo, passo do palco e duração do desenho; o que congela e o que escala |
 | 066 | (M02) — Registrar o input quando ele chega. | ✅ | FF.Clock.agora(event.timeStamp): toque medido quando chega; decisão da janela em tempo de jogo documentada |
 | 067 | (M03) — Passar as dependências da simulação explicitamente. | ✅ | Battle recebe serviços (audio, rndVisual, entrada); o palco não troca mais Math.random nem FF.Audio do jogo inteiro e continua determinístico; tempo segue em FF.Clock (docs/TEMPO.md) |
@@ -98,25 +98,25 @@ Testes: `melhorias_112.js`, `menu_treino.js`, `estudio_pixel.js`, `estudio_linha
 | 088 | (O02) — Definir a precedência entre guarda perfeita e quebra. | ✅ | Guarda perfeita vem antes da quebra: protege o escudo |
 | 089 | (O03) — Impedir gasto silencioso de reserva em ação substituta. | ✅ | Ação substituída não gasta o Impulso reservado |
 | 090 | (O04) — Fazer Voltar desfazer o plano por inteiro. | ✅ | ↩ Voltar limpa ícone ✔, aura e Impulso do herói anterior |
-| 091 | (O05) — Conferir a paridade entre modo clássico e planejado. | 📝 | Conferir com playtest |
+| 091 | (O05) — Conferir a paridade entre modo clássico e planejado. | 🛠 | ritmo.js compara os modos: mesmo golpe, mesmo dano (×1,02) |
 | 092 | (O06) — Dar semântica explícita a poder e fração iguais a zero. | ✅ | Poder/fração 0 = sem dano (finta); vazio = 1 |
 | 093 | (O07) — Dar uma prévia tática ao selecionar golpe e alvo. | ✅ | Prévia tática no menu e ao destacar o alvo (dano, % da vida, escudos, quebra, derruba, iniciativa) |
 | 094 | (O08) — Balancear separadamente abrir a guarda e aproveitar a abertura. | 🟡 | Com a guarda perfeita antes da quebra, o bônus ×1,6 vale só para os contatos depois da quebra |
 | 095 | (O09) — Mostrar na fila quando a vulnerabilidade termina. | ✅ | Linha "próx." com a ordem da rodada seguinte enquanto planeja |
 | 096 | (O10) — Explicar a pressão de escudo dos golpes multi-hit. | ✅ | Ficha explica: a fraqueza tira 1 escudo por ação (+Impulso/supremo), não por contato |
 | 097 | (O11) — Fixar a afinidade sem prender a coreografia. | ✅ | Campo "Afinidade" (automática mostra a inferida); projétil/raio continua Energia mesmo com movimento |
-| 098 | (O12) — Explorar Corpo e Energia antes de ampliar a lista de tipos. | 📝 | Design |
+| 098 | (O12) — Explorar Corpo e Energia antes de ampliar a lista de tipos. | 🛠 | Relatório: golpes 👊/🔥 por personagem × fraquezas |
 | 099 | (O13) — Mostrar a ordem seguinte antes de confirmar. | ✅ | Linha "próx." com o golpe planejado já contando na iniciativa |
 | 100 | (O14) — Permitir revisar o plano do time em equipes maiores. | ✅ | Times de 2+: revisão do plano (ação, alvo, Ki, Impulso, ordem) com ✏ e aviso de alvo que já cai antes; 1×1 continua curto |
 | 101 | (O15) — Tornar Ataque Z uma escolha com custo de oportunidade. | ✅ | Botão do Ataque Z diz quem participa, quem é atingido e que usa a rodada do time |
-| 102 | (O16) — Dar funções distintas a Ki, Impulso e Fúria. | 📝 | Design |
+| 102 | (O16) — Dar funções distintas a Ki, Impulso e Fúria. | 🧪 | Experimento "Impulso para agir antes" (⏩ dano ou tempo) |
 | 103 | (O17) — Medir as esperas que se acumulam antes do golpe. | ✅ | Treino → ⏳ Espera até o 1º contato (do começo da ação ao contato, com cartão e entrada) |
 | 104 | (O18) — Criar uma ficha calculada para o golpe inteiro. | ✅ | Estúdio: 📋 Ficha do golpe (custo, contatos, janelas, 1º aviso/contato, iniciativa, escudos, tabela Impulso 0–3) |
 | 105 | (O19) — Sincronizar timeline de direção e timeline de regras. | ✅ | ⚖ Faixa de regras embaixo das trilhas (anel, contato, escudo, quebra) com clique até o clipe responsável |
 | 106 | (O20) — Simular uma rodada completa, além de executar um golpe. | ✅ | tools/testes/rodada.js: quebra antes/depois do chefe e parceiro que cai com Impulso reservado (achou e corrigiu: o substituto podia ser um golpe escondido) |
 | 107 | (O21) — Criar diagnósticos com acesso direto à causa. | ✅ | Estúdio: 🩺 Diagnóstico (acerto depois do fim, fração 0, contato cedo demais, animações disputando o ator, sprite/animação inexistente); clique seleciona o clipe |
 | 108 | (O22) — Fazer a edição de pixels terminar numa verificação de combate. | ✅ | Teste do editor: pinta 3 pixels, quadro transparente com outra duração, aplica, salva e reabre igual |
-| 109 | (O23) — Aprovar a arena em três estados visuais. | 📝 | Arte/playtest |
-| 110 | (O24) — Usar música e som para indicar mudança de situação. | 📝 | Áudio |
-| 111 | (O25) — Usar um encontro de equipe como prova do sistema. | 📝 | Playtest |
-| 112 | (O26) — Medir entendimento e capacidade de melhorar na revanche. | 📝 | Playtest |
+| 109 | (O23) — Aprovar a arena em três estados visuais. | 🛠 | Palco: normal, ◐ Cinza e Supremo (escurecer) = os três estados |
+| 110 | (O24) — Usar música e som para indicar mudança de situação. | 🧪 | Experimento "Música da virada" |
+| 111 | (O25) — Usar um encontro de equipe como prova do sistema. | 🛠 | ritmo.js roda um 3×3 completo (11 rodadas) |
+| 112 | (O26) — Medir entendimento e capacidade de melhorar na revanche. | ✅ | Fim da luta mostra a Revanche (antes × agora) e dica de toques cedo/tarde |

@@ -293,7 +293,7 @@ FF.Qualidade = {
     if (this._lentos >= 3) { this.rebaixada = true; FF.aplicarResolucao(); console.log('[FF] qualidade automática: resolução 1× (aparelho lento)'); }
   },
 };
-if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded', () => { FF.Qualidade.ligar(); FF.Conforto.ligar(); });
+if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded', () => { FF.Qualidade.ligar(); FF.Conforto.ligar(); if (FF.Exp) FF.Exp.painel(document.getElementById('experimentos')); });
 
 // Ajusta a largura lógica do jogo à proporção da tela (celulares compridos ganham campo mais largo
 // em vez de faixas pretas). Altura fixa em FF.H (720); largura entre FF.BW (1280, 16:9) e 1600.
@@ -731,9 +731,46 @@ FF.jogarCapitulo = async function (n) {
   FF.Voltar.armar();
 };
 
+// 112/016: revanche — compara esta luta com a última tentativa da mesma luta (mesmos lutadores), para ver se melhorou
+FF.Revanche = {
+  chave(b) { const d = b.def || {}; return (d.id || 'livre') + ':' + b.heroes.map(f => f.id).join(',') + ' x ' + b.enemies.map(f => f.id).join(','); },
+  medir(b, win) {
+    const t = b.tentativas || [], s = b.stats || {};
+    const dentro = t.filter(x => x.resultado === 'perfeita' || x.resultado === 'aceita');
+    return { venceu: !!win, rodadas: s.rodadas || b.rodada || 0, guardasPerfeitas: s.guardasPerfeitas || 0, criticos: s.criticos || 0, quebras: s.quebras || 0,
+      danoRecebido: Math.round(s.danoRecebido || 0), toques: t.length, precisao: t.length ? Math.round(100 * dentro.length / t.length) : null,
+      cedo: t.filter(x => x.resultado === 'adiantada' || x.resultado === 'bloqueada').length, tarde: t.filter(x => x.resultado === 'atrasada').length, quando: Date.now() };
+  },
+  registrar(b, win) {
+    let hist = {}; try { hist = JSON.parse(localStorage.getItem('ff_revanche') || '{}'); } catch (e) { /* nada */ }
+    const k = this.chave(b), agora = this.medir(b, win), antes = hist[k] || null;
+    hist[k] = agora;
+    try { localStorage.setItem('ff_revanche', JSON.stringify(hist)); } catch (e) { /* nada */ }
+    return { antes, agora };
+  },
+  html(r) {
+    const el = document.getElementById('revanche'); if (!el) return;
+    el.innerHTML = '';
+    if (!r.antes) { el.innerHTML = '<small>Primeira vez nesta luta: a próxima tentativa mostra se você melhorou.</small>'; return; }
+    const linhas = [['Rodadas', 'rodadas', -1], ['Guardas perfeitas', 'guardasPerfeitas', 1], ['Críticos', 'criticos', 1], ['Quebras de escudo', 'quebras', 1], ['Dano recebido', 'danoRecebido', -1], ['Toques na janela (%)', 'precisao', 1]];
+    const tb = document.createElement('table'); tb.className = 'revanche-tab';
+    tb.innerHTML = '<tr><th>Revanche</th><th>Antes</th><th>Agora</th></tr>';
+    linhas.forEach(([n, k, bom]) => {
+      const a = r.antes[k], b = r.agora[k]; if (a == null && b == null) return;
+      const tr = document.createElement('tr'), d = (b || 0) - (a || 0), seta = !d ? '=' : (d * bom > 0 ? '▲' : '▼');
+      tr.innerHTML = '<td></td><td></td><td></td>'; tr.children[0].textContent = n; tr.children[1].textContent = a == null ? '—' : a; tr.children[2].textContent = (b == null ? '—' : b) + ' ' + seta;
+      tr.className = !d ? '' : d * bom > 0 ? 'melhor' : 'pior';
+      tb.appendChild(tr);
+    });
+    el.appendChild(tb);
+    if (r.agora.cedo > r.agora.tarde && r.agora.cedo >= 2) el.appendChild(Object.assign(document.createElement('small'), { textContent: 'Dica: ' + r.agora.cedo + ' toques saíram cedo — espere o anel fechar um pouco mais.' }));
+    else if (r.agora.tarde > r.agora.cedo && r.agora.tarde >= 2) el.appendChild(Object.assign(document.createElement('small'), { textContent: 'Dica: ' + r.agora.tarde + ' toques saíram tarde — aperte um pouco antes do anel fechar.' }));
+  },
+};
 const _showEnd = FF.UI.showEnd.bind(FF.UI);
 FF.UI.showEnd = async function (win) {
   document.getElementById('bt-pausa').hidden = true;
+  try { if (FF.battle) FF.Revanche.html(FF.Revanche.registrar(FF.battle, win)); } catch (e) { /* nada */ }
   const mh = FF.modoHistoria;
   const apEl = document.getElementById('ap-ganho');
   if (FF.battle && FF.battle.def && FF.battle.def.treino) {   // treino: sem nota nem prêmio

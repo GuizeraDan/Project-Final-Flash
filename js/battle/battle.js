@@ -54,7 +54,11 @@ FF.Dificuldade = {
     dificil: { nome: 'Difícil', guarda: 0.36, perfeita: 0.40, contraPerf: 0.40, janelaPerf: 0.075, vida: 1.1, ataque: 1.1 },
   },
   id() { const v = FF.Save && FF.Save.get && FF.Save.get().dificuldade; return this.NIVEIS[v] ? v : 'normal'; },
-  atual() { return this.NIVEIS[this.id()]; },
+  // 008: no Treinamento cada parte da dificuldade pode ser mudada sozinha (def.treino.dif: guarda, perfeita, contraPerf, janelaPerf)
+  atual() {
+    const base = this.NIVEIS[this.id()], o = FF.battle && FF.battle.def && FF.battle.def.treino && FF.battle.def.treino.dif;
+    return o && Object.keys(o).length ? Object.assign({}, base, o) : base;
+  },
   mudar(v) { if (this.NIVEIS[v] && FF.Save) FF.Save.set({ dificuldade: v }); },
   // liga os <select> de dificuldade (Opções do título e da pausa)
   ligar() {
@@ -234,6 +238,12 @@ FF.Battle = class {
     return l.filter(Boolean).join(' · ');
   }
 
+  // janela perfeita de um anel (🧪 013: Kuririn tem janela de crítico 50% maior)
+  janelaPerf(q) {
+    const j = FF.Dificuldade.atual().janelaPerf;
+    return q && q.mode === 'critico' && FF.Exp && FF.Exp.ligado('passivas') && this.atual && /^krillin/.test(this.atual.id || '') ? j * 1.5 : j;
+  }
+
   // intenção escrita (002): além do ícone, uma palavra que diz o que vem
   static textoIntencao(m) {
     if (m.supremo) return 'Supremo';
@@ -313,6 +323,16 @@ FF.Battle = class {
       const ordem = this.all.slice().sort((a, b) => (ini(b) - ini(a)) || ((b.isHero ? 1 : 0) - (a.isHero ? 1 : 0)));
       this.ordem = ordem;   // mostrada no HUD (linha do tempo)
       this.rodada = (this.rodada || 0) + 1;
+      // 🧪 012: uma decisão por rodada nas primeiras rodadas (guarda → crítico → escudos e fraqueza → Impulso → Fúria)
+      if (FF.Exp && FF.Exp.ligado('dicaTurno') && !this.def.treino) {
+        const DICAS = ['🛡 Rodada 1 · Guarda: quando o inimigo atacar, aperte (Espaço/toque) quando o anel azul fechar.',
+          '⭐ Rodada 2 · Crítico: no SEU golpe, aperte quando o anel dourado fechar — dano extra.',
+          '🔷 Rodada 3 · Escudos: o número no inimigo são escudos. Golpe do tipo da fraqueza (👊/🔥) tira escudo; zerou = QUEBRA.',
+          '⚡ Rodada 4 · Impulso: você ganha 1 por rodada. No menu, Q/E gasta Impulso para um golpe mais forte.',
+          '🔥 Rodada 5 · Fúria: enche com dano dado e levado. Cheia, libera o Supremo.'];
+        const d = DICAS[this.rodada - 1];
+        if (d) { this.banner(d, 4.5); this.registrar('dica', { rodada: this.rodada }); }
+      }
       if (this.stats) this.stats.rodadas = this.rodada;
       this.jaAgiu = new Set();
       // Opções → Modo de turno "Planejamento": escolhe as ações de todos primeiro, depois tudo acontece
@@ -387,13 +407,18 @@ FF.Battle = class {
       }
       // ↩ Voltar: desfaz tudo o que o plano do herói anterior mostrava (ícone ✔, aura do Impulso reservado, plano de Impulso)
       if (moveId === '__voltar') { h.impulsoPlan = 0; i--; const ant = herois[i]; plano.delete(ant); ant.impulsoReservado = 0; ant.impulsoPlan = 0; ant.planoIcone = null; this.registrar('voltar', { ator: ant.nome }); continue; }
+      if (moveId === '__firmar') {   // 🧪 004: firmar a guarda já vale desde o começo da rodada (antes dos golpes do inimigo)
+        plano.set(h, { moveId: '__firmar', alvo: null, impulso: 0 }); h.firmar = true; h.planoIcone = '🛡'; h.impulsoReservado = 0; h.impulsoPlan = 0;
+        if (editando === i) { editando = -1; i = herois.length; continue; }
+        i++; continue;
+      }
       const mv = h.def.golpes[moveId];
       let alvo = foes[0];
       this.golpeEscolhido = { ator: h, move: mv, boost: h.impulsoPlan || 0 };
       if (foes.length > 1 && FF.Battle.ofensivo(mv)) alvo = await this.ui.chooseTarget(foes, this);
       this.golpeEscolhido = null;
       if (!alvo) { h.impulsoPlan = 0; h.impulsoReservado = 0; h.planoIcone = null; continue; }   // "↩ Trocar golpe": volta ao menu do mesmo herói
-      plano.set(h, { moveId, alvo, impulso: Math.min(h.impulsoPlan || 0, h.impulso) });
+      plano.set(h, { moveId, alvo, impulso: Math.min(h.impulsoPlan || 0, h.impulso), adiantar: !!(FF.Exp && FF.Exp.ligado('impulsoAdiantar') && h.adiantarPlan) });
       h.planoIcone = (FF.UI && FF.UI.icone ? FF.UI.icone(mv) : '✔') + (h.impulsoPlan ? ' ×' + (h.impulsoPlan + 1) : '');
       h.impulsoReservado = h.impulsoPlan || 0;
       h.impulsoPlan = 0;
@@ -421,7 +446,7 @@ FF.Battle = class {
       f.planoIcone = null; f.intencao = null;
       if (this.checkEnd()) return;
     }
-    this.all.forEach(f => { f.planoIcone = null; f.intencao = null; });
+    this.all.forEach(f => { f.planoIcone = null; f.intencao = null; f.firmar = false; f.adiantarPlan = false; });
   }
 
   // campo de visão em tempo real: tudo o que tem tamanho na batalha é multiplicado pela razão nova/antiga
@@ -465,6 +490,11 @@ FF.Battle = class {
 
   async turnoPlanejado(actor, p) {
     if (actor.atordoado > 0) { await this.perderVez(actor); return; }
+    if (p && p.moveId === '__firmar') {   // 🧪 004: não ataca; ganha 1 Impulso (a guarda firmada vale até o fim da rodada)
+      this.atual = actor; this.popup(actor, '🛡 GUARDA FIRME', '#9fd8ff', -60); this.registrar('acao', { ator: actor, golpe: 'Firmar guarda' });
+      actor.impulso = Math.min(5, (actor.impulso || 0) + 1);
+      await FF.Clock.wait(0.5); this.atual = null; await this.endTurn(actor); return;
+    }
     // embate de raios: acontece na vez do primeiro dos dois; o outro perde a ação (já foi gasta no embate)
     if (p && p.embate) {
       const em = p.embate;
@@ -512,10 +542,12 @@ FF.Battle = class {
     // Impulso: gasta os pontos escolhidos (não ganha ponto no fim deste turno)
     const imp = substituida ? 0 : Math.min(p.impulso || 0, actor.impulso || 0);
     actor.impulsoReservado = 0;
-    if (imp > 0) { actor.impulso -= imp; actor.boost = imp; actor._impulsou = true; }
+    const adiantar = imp > 0 && p && p.adiantar;   // 🧪 102: Impulso gasto em tempo (age antes na próxima rodada) em vez de dano
+    if (imp > 0) { actor.impulso -= imp; actor.boost = adiantar ? 0 : imp; actor._impulsou = true; }
     await this.execute(actor, alvo, mv);
     actor.boost = 0;
-    actor.iniciativaProx = FF.Battle.velGolpe(mv);
+    actor.iniciativaProx = FF.Battle.velGolpe(mv) + (adiantar ? 30 * imp : 0);
+    if (adiantar) this.popup(actor, '⏩ +' + (30 * imp) + ' iniciativa', '#9fd8ff', -70);
     if (this.jaAgiu) this.jaAgiu.add(actor);
     this.atual = null;
     if (this.checkEnd()) return;
@@ -883,6 +915,7 @@ FF.Battle = class {
     }
     if (!f._impulsou && !f.ko) f.impulso = Math.min(5, (f.impulso || 0) + 1);
     f._impulsou = false;
+    if (FF.Exp && FF.Exp.ligado('passivas') && /^piccolo/.test(f.id || '') && !f.ko && f.hp < f.hpMax) { const c = Math.round(f.hpMax * 0.04); f.hp = Math.min(f.hpMax, f.hp + c); this.popup(f, '+' + c, '#7dff9a', -60); }   // 🧪 013 Piccolo
     // buffs (ex.: Kaioken)
     for (const [id, bf] of Object.entries(f.buffs)) {
       if (bf.hpPorTurno) {
@@ -965,7 +998,7 @@ FF.Battle = class {
   resolveQte(q) {
     if (!q) return null;
     if (q.result === undefined) {
-      q.result = !q.press ? null : (q.at - q.press <= FF.Dificuldade.atual().janelaPerf ? 'perfeito' : 'bom');
+      q.result = !q.press ? null : (q.at - q.press <= this.janelaPerf(q) ? 'perfeito' : 'bom');
       q.doneAt = FF.Clock.t;
       if (!q.result && q.mode === 'guarda') this.popup(q.alvo, 'Sem guarda', '#bbbbbb', -40);
     }
@@ -997,7 +1030,7 @@ FF.Battle = class {
     const left = pend.at - now, jan = FF.janela || 0.30, borda = 0.06;
     if (left <= jan + borda && left >= -0.02) {
       pend.press = Math.max(now, pend.at - jan);   // na borda: conta como o começo da janela
-      reg(pend.at - pend.press <= FF.Dificuldade.atual().janelaPerf ? 'perfeita' : 'aceita', left);
+      reg(pend.at - pend.press <= this.janelaPerf(pend) ? 'perfeita' : 'aceita', left);
     } else if (left > jan + borda) {
       this.lockUntil = now + 0.15;
       reg('adiantada', left);
@@ -1020,6 +1053,8 @@ FF.Battle = class {
     let guard = false;
     if (def.quebrado) dmg *= 1.6;   // sem guarda: leva bem mais dano
     if ((def.capsulas || []).includes('armadura')) dmg *= 0.9;   // cápsula Armadura Saiyajin
+    if (FF.Exp && FF.Exp.ligado('firmarGuarda') && def.firmar) dmg *= 0.5;   // 🧪 004: guarda firmada contra golpe forte
+    if (FF.Exp && FF.Exp.ligado('passivas') && def.quebrado && /raditz|nappa/.test(att.id || '')) dmg *= 1.10;   // 🧪 013: saiyajins brutos
 
     let guardaRes = null;   // resultado da defesa de quem leva o golpe (herói pelo botão, inimigo pela IA)
     if (mode === 'guarda' && res) {
@@ -1032,11 +1067,15 @@ FF.Battle = class {
         if (this.iaDefendePerfeito(att)) (this.posGolpe = this.posGolpe || []).push(() => this.percepcao(def, att));
         else this.paralelos.push(this.contraAtaque(def, att));
       }
-      if (!qte._shown) { this.popup(def, res === 'perfeito' ? 'GUARDA PERFEITA!' : 'GUARDA!', res === 'perfeito' ? '#7dffb0' : '#a0e0ff', -46); qte._shown = true; }
+      if (!qte._shown) { this.popup(def, res === 'perfeito' ? 'GUARDA PERFEITA!' : 'GUARDA!', res === 'perfeito' ? '#7dffb0' : '#a0e0ff', -46); qte._shown = true;
+        if (res === 'perfeito' && FF.Exp && FF.Exp.ligado('passivas') && /^goku/.test(def.id || '') && !qte._passiva) { qte._passiva = true; def.impulso = Math.min(5, (def.impulso || 0) + 1); this.popup(def, '+1 IMPULSO', '#9fd8ff', -70); }   // 🧪 013 Goku
+      }
     }
     if (mode === 'critico' && res) {
       dmg *= res === 'perfeito' ? 1.8 : 1.4;
-      if (!qte._shown) { this.popup(def, res === 'perfeito' ? 'CRÍTICO!!' : 'CRÍTICO!', '#ffd84a', -46); qte._shown = true; }
+      if (!qte._shown) { this.popup(def, res === 'perfeito' ? 'CRÍTICO!!' : 'CRÍTICO!', '#ffd84a', -46); qte._shown = true;
+        if (res === 'perfeito' && FF.Exp && FF.Exp.ligado('passivas') && /^vegeta/.test(att.id || '')) { att.rage = Math.min(100, (att.rage || 0) + 6); }   // 🧪 013 Vegeta
+      }
     }
     // INIMIGO DEFENDE (dificuldade): decide uma vez por golpe; o crítico perfeito fura a guarda; guarda perfeita no
     // corpo a corpo → contra-ataque dele, que você pode defender perfeito para entrar na PERCEPÇÃO
@@ -1808,7 +1847,8 @@ FF.Battle = class {
         const it = f.intencao, txt = it.icone + (it.texto ? ' ' + it.texto : '') + (it.alvo ? ' → ' + it.alvo.nome + (it.alvo.sufixo || '') : '');
         ctx.font = 'bold 13px sans-serif';
         const tw = ctx.measureText(txt).width + 14, iy = y - s - 16;
-        ctx.fillStyle = 'rgba(10,8,24,0.82)'; ctx.strokeStyle = it.icone.startsWith('💥') ? '#ff7a3a' : '#ffcf3a'; ctx.lineWidth = 1.5;
+        const perigo = FF.Exp && FF.Exp.ligado('sinais') && (it.icone.startsWith('💥') || /×/.test(it.icone));   // 🧪 022: golpe forte/Supremo pisca vermelho
+        ctx.fillStyle = perigo && Math.sin(FF.Clock.t * 10) > 0 ? 'rgba(120,10,10,0.9)' : 'rgba(10,8,24,0.82)'; ctx.strokeStyle = perigo ? '#ff3a3a' : it.icone.startsWith('💥') ? '#ff7a3a' : '#ffcf3a'; ctx.lineWidth = perigo ? 3 : 1.5;
         ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x - tw / 2, iy - 10, tw, 20, 10); else ctx.rect(x - tw / 2, iy - 10, tw, 20); ctx.fill(); ctx.stroke();
         FF.HUD.text(ctx, txt, x, iy + 1, 13, '#fff', 'center');
       }
@@ -1880,6 +1920,23 @@ FF.Battle = class {
     const esp = o.lado === 'direita' ? true : o.lado === 'esquerda' ? false : !f.isHero;
     this.cartaoAtk = { f, mv: (move && move._origem) || move, def: f.def, formId: f.formId, arte: FF.Cartao.arte(f.def, f.formId, move), texto, start: FF.Clock.t, until: FF.Clock.t + dur, esp, y: o.y != null ? o.y : 250, estilo: o.estilo || 'deslizar' };
   }
+  // 🧪 026 (música abaixa com o anel aberto) e 110 (virada: herói com pouca vida ou Fúria cheia → música acelera + aviso)
+  ajustarMusica() {
+    const m = FF.Audio && FF.Audio.musica; if (!m || !FF.Exp || this.def.id === 'estudio') return;
+    if (FF.Exp.ligado('audioFuncao')) {
+      const anel = this.qtes.some(q => q.result === undefined);
+      const alvo = (FF.Audio.volMusica || 0.5) * (anel ? 0.35 : 1);
+      if (Math.abs(m.volume - alvo) > 0.01) m.volume = Math.max(0, Math.min(1, m.volume + (alvo - m.volume) * 0.25));
+    }
+    if (FF.Exp.ligado('musicaVirada')) {
+      const virada = this.heroes.some(h => !h.ko && (h.hp < h.hpMax * 0.25 || h.rageCheia));
+      if (virada !== !!this._virada) {
+        this._virada = virada;
+        try { m.preservesPitch = true; m.playbackRate = virada ? 1.08 : 1; } catch (e) { /* nada */ }
+        if (virada) this.audio.play('battle_ready', 0.6);
+      }
+    }
+  }
   banner(text, dur) { this.bannerTxt = { text, until: FF.Clock.t + (dur || 1.2), start: FF.Clock.t }; }
   // d (s): tremor/flash com duração (clipe esticado no Estúdio) — segura a força até o fim e some nos últimos instantes
   shake(n, d) { n *= FF.Conforto ? FF.Conforto.tremor() : 1; if (!n) return; this.shakeAmt = Math.max(this.shakeAmt, n); if (d > 0) (this.telaDur = this.telaDur || []).push({ k: 'shakeAmt', n, ate: FF.Clock.t + d, sai: Math.min(0.15, d / 2) }); }
@@ -1888,6 +1945,7 @@ FF.Battle = class {
   // ---------- loop ----------
   update(dt) {
     this.all.forEach(f => f.update(dt));
+    this.ajustarMusica();
     const tr = this.treino;
     if (tr) for (const f of this.heroes) {   // treino: ki infinito / fúria sempre cheia (seu lutador); vida infinita não deixa cair
       if (tr.kiInf) f.ki = f.kiMax;
@@ -2020,7 +2078,8 @@ FF.Battle = class {
         const d = f.homeG != null ? Math.max(0, Math.min(1, (this.PERSP.frente - f.groundY) / (this.PERSP.frente - this.PERSP.fundo))) : 0;
         // (um véu claro por cima do desenho, pelo tint do quadro: ctx.filter na tela era o que mais pesava)
         f.nevoa = d > 0.05 && !f.busy ? d : 0;
-        f.draw(ctx, this.fx);
+        if (vista.silhueta) { ctx.save(); ctx.filter = 'brightness(0)'; f.draw(ctx, this.fx); ctx.restore(); }   // 019: só a silhueta
+        else f.draw(ctx, this.fx);
       });
       profAte(Infinity);
     }
@@ -2159,6 +2218,13 @@ FF.Battle = class {
       ctx.strokeStyle = inWin ? 'rgba(255,255,255,0.95)' : 'rgba(' + col + ',0.7)';
       ctx.beginPath(); ctx.arc(p.x, p.y, 26 + 90 * k, 0, Math.PI * 2); ctx.stroke();
       if (q.press) { ctx.fillStyle = 'rgba(' + col + ',0.35)'; ctx.beginPath(); ctx.arc(p.x, p.y, 26, 0, Math.PI * 2); ctx.fill(); }
+      // 🧪 022: forma diz a função (guarda = escudo, crítico = estrela), além da cor
+      if (FF.Exp && FF.Exp.ligado('sinais')) {
+        ctx.fillStyle = 'rgba(' + col + ',0.95)'; ctx.beginPath();
+        if (q.mode === 'guarda') { ctx.moveTo(p.x - 11, p.y - 12); ctx.lineTo(p.x + 11, p.y - 12); ctx.lineTo(p.x + 11, p.y + 1); ctx.quadraticCurveTo(p.x + 11, p.y + 11, p.x, p.y + 15); ctx.quadraticCurveTo(p.x - 11, p.y + 11, p.x - 11, p.y + 1); }
+        else for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 6 : 14; ctx[i ? 'lineTo' : 'moveTo'](p.x + Math.cos(a) * r, p.y + Math.sin(a) * r); }
+        ctx.closePath(); ctx.fill();
+      }
       // o anel do crítico não tem texto: "CRÍTICO!" só aparece quando o jogador acerta (popup em applyHit)
       if (q.mode === 'guarda') FF.HUD.text(ctx, 'GUARDA', p.x, p.y - 38 - 90 * k * 0.3, 14, '#fff', 'center');
       ctx.restore();

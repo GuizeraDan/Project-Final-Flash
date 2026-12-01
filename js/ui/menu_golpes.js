@@ -44,7 +44,13 @@ FF.MenuGolpes = {
       const topo = document.createElement('div'); topo.className = 'mg-topo';
       topo.innerHTML = '<b></b><span></span>';
       topo.querySelector('b').textContent = hero.nome;
-      topo.querySelector('span').textContent = 'KI ' + Math.floor(hero.ki) + '/' + hero.kiMax + ' · Fúria ' + Math.floor(hero.rage) + '%';
+      // 006: o que importa para a decisão do turno, num lugar só: recursos do herói e o estado do inimigo provável
+      {
+        const foes = battle ? (hero.isHero ? battle.enemies : battle.heroes).filter(f => !f.ko) : [];
+        const f0 = foes[0];
+        const fq = f0 && f0.escudosMax ? ' · ' + f0.nome + ' 🛡' + (f0.quebrado ? 'QUEBRADO' : f0.escudos) + ' fraqueza ' + ((f0.fraquezas || []).map(t => f0.fraqVistas && f0.fraqVistas.has(t) ? (t === 'corpo' ? '👊' : '🔥') : '?').join('') || '—') : '';
+        topo.querySelector('span').textContent = 'KI ' + Math.floor(hero.ki) + '/' + hero.kiMax + ' · Impulso ' + (hero.impulso || 0) + ' · Fúria ' + Math.floor(hero.rage) + '%' + fq;
+      }
       const cats = document.createElement('div'); cats.className = 'mg-cats';
       const lista = document.createElement('div'); lista.className = 'mg-golpes';
       const desc = document.createElement('div'); desc.className = 'mg-desc';
@@ -53,6 +59,12 @@ FF.MenuGolpes = {
       info.forEach(x => { const b = document.createElement('button'); b.dataset.golpe = x.id; if (!x.pode) b.classList.add('bloq'); b.onclick = () => (x.pode ? done(x.id) : null); todos.appendChild(b); });
       box.append(topo, cats, lista, desc, todos);
       // Ataque Z (todos os inimigos quebrados): botão dourado à direita das esferas (tecla Z)
+      // 🧪 004: contra intenção de golpe forte/Supremo, firmar a guarda em vez de atacar
+      if (mini && opts.plano && FF.Exp && FF.Exp.ligado('firmarGuarda') && battle && battle.enemies.some(e => !e.ko && e.intencao && (e.intencao.icone.startsWith('💥') || e.intencao.icone.includes('×')))) {
+        const bf = document.createElement('button'); bf.className = 'mg-firmar'; bf.textContent = '🛡 Firmar guarda (F)';
+        bf.title = 'Não ataca nesta rodada: leva metade do dano do golpe forte e ganha 1 Impulso';
+        bf.onclick = () => done('__firmar'); box.appendChild(bf); opts._firmar = bf;
+      }
       if (mini && opts.ataqueZ) {
         const bz = document.createElement('button'); bz.className = 'mg-ataquez'; bz.innerHTML = '⚡ ATAQUE Z <small>todos atacam juntos</small>';
         // 101: custo de oportunidade à vista: usa a rodada do time inteiro; quem participa e quem é atingido
@@ -87,6 +99,12 @@ FF.MenuGolpes = {
           : 'Q/E: gaste Impulso para +25% de dano por nível e +1 escudo na fraqueza';
         if (boost) { const ef = document.createElement('small'); ef.className = 'mg-imp-ef'; ef.textContent = '+' + (25 * boost) + '% dano · ' + (1 + boost) + ' escudo' + (boost ? 's' : ''); t.appendChild(document.createElement('br')); t.appendChild(ef); }
         imp.append(t, menos, orbs, mais);
+        if (FF.Exp && FF.Exp.ligado('impulsoAdiantar')) {   // 🧪 102: Impulso em dano ou em tempo
+          const ad = document.createElement('button'); ad.className = 'mg-imp-bt' + (hero.adiantarPlan ? ' on' : ''); ad.textContent = '⏩'; ad.title = hero.adiantarPlan ? 'Impulso vai ADIANTAR você na próxima rodada (+30 por ponto). Clique para voltar a dar dano.' : 'Usar o Impulso para agir antes na próxima rodada em vez de dano';
+          ad.onclick = () => { hero.adiantarPlan = !hero.adiantarPlan; desenharImp(); };
+          imp.appendChild(ad);
+          if (hero.adiantarPlan && boost) t.textContent = '⏩ ADIANTAR ×' + boost;
+        }
         menos.disabled = boost <= 0; mais.disabled = boost >= maxB();
       };
       const mudarBoost = (d) => {
@@ -205,6 +223,7 @@ FF.MenuGolpes = {
         else if (e.code === 'Enter' && mini && !box.classList.contains('mg-aberto')) { e.preventDefault(); abrir(); }
         else if (e.code === 'Enter') { e.preventDefault(); const x = l[sel]; if (x && x.pode) done(x.id); }
         else if (e.code === 'KeyR' && opts._repetir) { e.preventDefault(); opts._repetir.click(); }
+        else if (e.code === 'KeyF' && opts._firmar) { e.preventDefault(); opts._firmar.click(); }
         else if (mini && (e.code === 'KeyE' || e.code === 'NumpadAdd' || e.code === 'Equal')) { e.preventDefault(); mudarBoost(1); }
         else if (mini && (e.code === 'KeyQ' || e.code === 'NumpadSubtract' || e.code === 'Minus')) { e.preventDefault(); mudarBoost(-1); }
         else if (mini && opts.ataqueZ && e.code === 'KeyZ') { e.preventDefault(); done('__ataquez'); }
