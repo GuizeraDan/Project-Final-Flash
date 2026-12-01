@@ -384,6 +384,37 @@ window.FF = window.FF || {};
       const real = ((f && f.anims) || {})[nome] || nome;
       return s.anim(c.tipo === 'anim' ? FF.Linha.trecho(s, real, c.de, c.ate) : real);
     },
+    // ✂ cortar animações pelas bordas da trilha (de/ate = primeiro/último quadro do trecho)
+    cortavel(c) { return c.tipo === 'anim'; },
+    animCheia(c, tr) {
+      if (c.sprite && FF.Assets.sprites[c.sprite]) return FF.Assets.sprites[c.sprite].anim(c.anim);
+      const s = this.spriteDe(tr.quem), f = this.formaDe(tr.quem); if (!s) return null;
+      return s.anim(((f && f.anims) || {})[c.anim] || c.anim);
+    },
+    // tempo (s) em que cada quadro começa, da animação inteira
+    inicios(a, c) { let f = c.fps || a.fps; if (!f) f = 10; const r = [0]; a.frames.forEach(q => r.push(r[r.length - 1] + (q[7] || 1) / f)); return r; },
+    cortarInicio(c, tr, s0, tn) {
+      const a = this.animCheia(c, tr); if (!a || !a.frames.length) return;
+      const ini = this.inicios(a, c), de0 = s0.de || 0, ult = s0.ate != null ? Math.min(s0.ate, a.frames.length - 1) : a.frames.length - 1;
+      // quadro cujo começo fica mais perto do ponto arrastado (sem passar do último quadro do trecho)
+      let k = de0, best = Infinity;
+      for (let i = 0; i <= ult; i++) { const t = s0.t + ini[i] - ini[de0]; if (t < 0) continue; const dd = Math.abs(t - tn); if (dd < best) { best = dd; k = i; } }
+      const t = Math.round((s0.t + ini[k] - ini[de0]) * 1000) / 1000;
+      if (k > 0) c.de = k; else delete c.de;
+      c.t = Math.max(0, t);
+      if (s0.d != null) c.d = Math.max(0.02, Math.round((s0.d - (c.t - s0.t)) * 1000) / 1000);
+    },
+    cortarFim(c, tr, s0, fimT) {
+      const a = this.animCheia(c, tr);
+      if (!a || !a.frames.length) { c.d = Math.max(0.02, Math.round((fimT - c.t) * 1000) / 1000); return; }
+      const ini = this.inicios(a, c), de = c.de || 0, n = a.frames.length, len = fimT - c.t, inteira = ini[n] - ini[de];
+      if (len > inteira + 0.004) { delete c.ate; c.d = Math.round(len * 1000) / 1000; return; }   // passou do fim: repete (como antes)
+      // até o quadro cujo fim fica mais perto
+      let k = n - 1, best = Infinity;
+      for (let i = de; i < n; i++) { const dd = Math.abs(ini[i + 1] - ini[de] - len); if (dd < best) { best = dd; k = i; } }
+      delete c.d;
+      if (k < n - 1) c.ate = k; else delete c.ate;
+    },
     // 〰 Caminho novo: dois pontos à frente do lutador (um no ar e outro no chão), para arrastar no palco
     novoCaminho(tr) {
       const b = this.palco && this.palco._b, f = b && FF.Linha.lutadorDe(b, b.atk, b.alvo, tr.quem);

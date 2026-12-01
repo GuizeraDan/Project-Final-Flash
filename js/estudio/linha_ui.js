@@ -71,7 +71,7 @@ FF.EstudioLinha = class {
     b.appendChild(E.el('span', 'sep'));
     this.info = E.el('span', 'es-tl-info');
     b.appendChild(this.info);
-    b.appendChild(E.el('span', 'es-dica', 'Duplo clique numa trilha: novo clipe · arraste para mover · duplo clique no clipe: trocar efeito/som/animação · arraste no vazio: caixa de seleção · Shift+clique: seleciona vários (arrastam juntos) · borda direita: esticar · Del apaga · Ctrl+D duplica'));
+    b.appendChild(E.el('span', 'es-dica', 'Duplo clique numa trilha: novo clipe · arraste para mover · duplo clique no clipe: trocar efeito/som/animação · arraste no vazio: caixa de seleção · Shift+clique: seleciona vários (arrastam juntos) · borda direita: esticar · animação: bordas esquerda/direita cortam o começo/fim (✂) · Del apaga · Ctrl+D duplica'));
   }
 
   zoom(f, tAncora, xTela) {
@@ -397,6 +397,13 @@ FF.EstudioLinha = class {
       ctx.fillText(this.rotulo(c), x + (d * pxs > 40 ? 4 : 14), y + (LH - 7) / 2);
       ctx.restore();
       if (d > 0 && this.host.redimensionavel(c)) { ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.fillRect(x + w - 3, y + 4, 2, LH - 15); }
+      if (this.host.cortavel && this.host.cortavel(c) && w >= 20) {
+        ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.fillRect(x + 1, y + 4, 2, LH - 15);
+        // ✂ cortada: dentes na borda que foi cortada
+        ctx.fillStyle = '#ffd84a';
+        if (c.de > 0) for (let k = 0; k < 3; k++) ctx.fillRect(x, y + 3 + k * 5, 3, 2);
+        if (c.ate != null) for (let k = 0; k < 3; k++) ctx.fillRect(x + w - 3, y + 3 + k * 5, 3, 2);
+      }
       ctx.globalAlpha = 1;
     }
     // explosões que fazem parte de outro clipe (projétil, acerto): marca clarinha na trilha Efeitos; clicar abre o clipe dono
@@ -488,9 +495,14 @@ FF.EstudioLinha = class {
     for (const c of tr.clipes) {
       if ((this.lay.lane.get(c) || 0) !== camada) continue;
       const x = c.t * this.pxs, w = Math.max(this.host.dur(c, tr) * this.pxs, 12);
-      if (p.x >= x - 2 && p.x <= x + w + 2) { if (!melhor || c.t > melhor.c.t) melhor = { c, borda: this.host.dur(c, tr) > 0 && this.host.redimensionavel(c) && p.x >= x + w - 7 }; }
+      if (p.x >= x - 2 && p.x <= x + w + 2) {
+        if (!melhor || c.t > melhor.c.t) {
+          const corta = this.host.cortavel && this.host.cortavel(c) && w >= 20;
+          melhor = { c, borda: this.host.dur(c, tr) > 0 && this.host.redimensionavel(c) && p.x >= x + w - 7, bordaEsq: corta && p.x <= x + 4 };
+        }
+      }
     }
-    return { tr, i, c: melhor && melhor.c, borda: melhor && melhor.borda };
+    return { tr, i, c: melhor && melhor.c, borda: melhor && melhor.borda, bordaEsq: melhor && melhor.bordaEsq };
   }
 
   // pontos de encaixe
@@ -570,7 +582,8 @@ FF.EstudioLinha = class {
         this.host.selecionar(h.c.id, h.tr.id, true);
         const grupo = multi.size > 1 ? [...multi].map(id => this.host.achar(id)).filter(Boolean).map(a => ({ c: a.c, t0: a.c.t })) : null;
         this._ignorar = grupo ? new Set(grupo.map(g => g.c)) : null;
-        arr = { modo: h.borda && !grupo ? 'esticar' : 'mover', c: h.c, tr: h.tr, x0: p.x, t0: h.c.t, d0: this.host.dur(h.c, h.tr), mexeu: false, grupo };
+        arr = { modo: h.borda && !grupo ? 'esticar' : h.bordaEsq && !grupo ? 'cortarIni' : 'mover', c: h.c, tr: h.tr, x0: p.x, t0: h.c.t, d0: this.host.dur(h.c, h.tr), mexeu: false, grupo,
+          foto: { t: h.c.t, de: h.c.de, ate: h.c.ate, d: h.c.d } };
       } else {
         // espaço vazio: arrastar desenha uma caixa e seleciona todos os clipes dentro dela (Shift = soma à seleção);
         // só clicar (sem arrastar) continua levando o cursor até ali
@@ -582,7 +595,7 @@ FF.EstudioLinha = class {
       const p = this.pos(e);
       if (!arr) {
         const h = p.y >= this.RG ? this.achar(p) : {};
-        this.cv.style.cursor = h.borda ? 'ew-resize' : h.c ? 'grab' : p.y < this.RG ? 'col-resize' : 'default';
+        this.cv.style.cursor = h.borda || h.bordaEsq ? 'ew-resize' : h.c ? 'grab' : p.y < this.RG ? 'col-resize' : 'default';
         return;
       }
       const t = Math.max(0, p.x / this.pxs);
@@ -616,12 +629,16 @@ FF.EstudioLinha = class {
           arr.c.t = Math.round((arr.t0 + desl) * 1000) / 1000;
           arr.grupo.forEach(g => { g.c.t = Math.max(0, Math.round((g.t0 + desl) * 1000) / 1000); });
         }
+      } else if (arr.modo === 'cortarIni') {   // ✂ borda esquerda de uma animação: corta o começo (o fim fica onde está)
+        this.host.cortarInicio(arr.c, arr.tr, arr.foto, this.encaixar(arr.t0 + dt, arr.c, e.altKey));
+      } else if (this.host.cortarFim && this.host.cortavel && this.host.cortavel(arr.c)) {   // ✂ borda direita: corta o fim (ou repete, se passar do fim)
+        this.host.cortarFim(arr.c, arr.tr, arr.foto, this.encaixar(arr.t0 + arr.d0 + dt, arr.c, e.altKey));
       } else {
         const fim = this.encaixar(arr.t0 + arr.d0 + dt, arr.c, e.altKey);
         arr.c.d = Math.max(0.02, Math.round((fim - arr.c.t) * 1000) / 1000);
       }
       this.guias = this.alinhamentos(arr.c, arr.tr);
-      this.host.mudou(arr.modo === 'mover' ? (arr.grupo ? 'Mover clipes' : 'Mover clipe') : 'Esticar clipe', true, true);
+      this.host.mudou(arr.modo === 'mover' ? (arr.grupo ? 'Mover clipes' : 'Mover clipe') : arr.modo === 'cortarIni' ? 'Cortar o começo' : 'Esticar clipe', true, true);
     });
     const fim = () => {
       if (arr && arr.modo === 'caixa') {
@@ -636,7 +653,7 @@ FF.EstudioLinha = class {
         this.render();
         return;
       }
-      if (arr && arr.mexeu) this.host.mudou(arr.modo === 'mover' ? 'Mover clipe' : 'Esticar clipe', true);
+      if (arr && arr.mexeu) this.host.mudou(arr.modo === 'mover' ? 'Mover clipe' : arr.modo === 'cortarIni' ? 'Cortar o começo' : 'Esticar clipe', true);
       if (arr && arr.modo === 'cursor') this.host.irPara(this.host.t, false);
       if (arr && arr.modo === 'loop') this.host.aoMudarLoop && this.host.aoMudarLoop();
       arr = null;
