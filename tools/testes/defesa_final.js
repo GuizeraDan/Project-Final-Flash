@@ -38,6 +38,20 @@ const { chromium } = require('playwright');
   await p.waitForFunction(() => FF.Estudio.Golpes.palco._fimBatalha, null, { timeout: 30000 });
   const d = await p.evaluate(() => _d.clipes);
   ok(!d.includes('dA') && !d.includes('dE') && d.includes('dT'), 'na luta (IA defendeu): queda do alvo não tocou');
+  // golpe cujo último dano vem de um projétil (Rajada de Ki do Raditz): defendido = o lançado do alvo não toca
+  await p.goto('file://' + require('path').resolve(__dirname, '..', '..') + '/estudio.html?aba=golpes&personagem=raditz&golpe=rajada');
+  await p.waitForFunction(() => FF.Estudio.pronto && FF.Estudio.Golpes && FF.Estudio.Golpes.doc && FF.Estudio.Golpes.palco._b, null, { timeout: 30000 });
+  const proj = await p.evaluate(() => {
+    const G = FF.Estudio.Golpes, L = G.doc.linha;
+    const pr = L.trilhas.find(t => t.tipo === 'projeteis').clipes; if (!pr.length) return null;
+    const tUlt = Math.max(...pr.map(c => c.t || 0));
+    L.trilhas.find(t => t.tipo === 'lutador' && t.quem === 'alvo').clipes.push({ id: 'pL', tipo: 'anim', t: tUlt + 0.3, d: 1, anim: 'lancado' });
+    L.duracao = Math.max(L.duracao, tUlt + 1.6);
+    const anims = (def) => { G.ckDefendido.checked = def; G.ckDefendido.onchange(); const r = []; for (let t = tUlt; t < tUlt + 1.5; t += 0.1) { G.irPara(t); r.push(G.palco._b.alvo.anim.name); } return r.join(','); };
+    return { normal: anims(false), defendido: anims(true) };
+  });
+  const fimDe = (x) => x.split(',').slice(-6).join(',');   // depois que o último projétil chega
+  ok(proj && /Lancado/.test(fimDe(proj.normal)) && !/Lancado/.test(fimDe(proj.defendido)) && /Defesa/.test(proj.defendido), 'último dano de projétil defendido: alvo na guarda, sem lançado ' + JSON.stringify(proj));
   ok(!erros.length, 'sem erros' + (erros.length ? ': ' + erros.join(' | ') : ''));
   await b.close();
 })();

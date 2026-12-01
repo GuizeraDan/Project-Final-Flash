@@ -1626,7 +1626,7 @@ FF.Battle = class {
   //  disparo (efeito na mão ao soltar), rastro (padrão: sim), crescer (padrão: sim),
   //  curva (altura do arco em px), ondular (amplitude em px), girar (graus/s),
   //  atravessar (depois de acertar, segue até sair da tela), deCima (cai do alto).
-  spawnProjectile(att, def, move, spec) {
+  spawnProjectile(att, def, move, spec, aoAcertar) {   // aoAcertar: depois do dano (regra da defesa no último acerto, linha.js)
     const peito = def.peito();
     const to = { x: peito.x, y: peito.y };
     // alvoDx/alvoDy e deDx/deDy: ajuste da chegada e da saída (Estúdio); dx positivo = para a frente de quem solta
@@ -1668,6 +1668,7 @@ FF.Battle = class {
       if (spec.somImpacto) this.audio.play(spec.somImpacto, null, FF.Audio.pct(spec.volImpacto));
       if (spec.tremerImpacto) this.shake(spec.tremerImpacto);
       if (!spec.semAcerto) this.applyHit(att, def, move, spec.acerto || { fracao: 0.3, forca: 'energia' }, qte);
+      if (aoAcertar) aoAcertar();
       res();
     };
     // perspectiva: o projétil reto aponta para o alvo (fileiras em alturas diferentes)

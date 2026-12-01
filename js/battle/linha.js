@@ -164,12 +164,20 @@ FF.Linha = {
       // animações que começam no 0 seguram o 1º quadro durante o atraso do anel
       const t0 = c.t <= 0 && c.tipo === 'anim' ? -atraso : c.t;
       // acertos antes dos outros clipes do mesmo instante (a regra da defesa precisa saber se o último foi defendido)
-      eventos.push({ t: t0, ordem: c.tipo === 'acerto' ? -0.5 : 0, fn: () => { if (this.pularPorDefesa(viva, c)) return; this.disparar(b, viva, c, c.t <= 0 && c.tipo === 'anim' ? atraso : 0, guardar); if (c === viva.ultAcerto) this.conferirDefesa(b, viva); } });
+      eventos.push({ t: t0, ordem: c.tipo === 'acerto' ? -0.5 : 0, fn: () => {
+        if (this.pularPorDefesa(viva, c)) return;
+        const n0 = viva.ativos.length;
+        this.disparar(b, viva, c, c.t <= 0 && c.tipo === 'anim' ? atraso : 0, guardar);
+        for (let k = n0; k < viva.ativos.length; k++) viva.ativos[k]._clipe = c;   // para a defesa poder cortar o que já começou
+        if (c === viva.ultAcerto && c.tipo === 'acerto') this.conferirDefesa(b, viva);   // projétil: confere quando chega (disparar)
+      } });
     });
     eventos.sort((a, c) => a.t - c.t || a.ordem - c.ordem);
     viva.eventos = eventos;
     // 🛡 último acerto (ou o único): se for defendido, a queda/lançado/bater na parede do alvo não toca (pularPorDefesa)
-    viva.ultAcerto = acertos.length ? acertos[acertos.length - 1] : null;
+    // projéteis com dano também contam (Rajada de Ki etc.): o último que causa dano decide; a defesa é conferida quando ele chega
+    const fontes = lista.filter(c => c.tipo === 'acerto' || (c.tipo === 'projetil' && !c.semAcerto));
+    viva.ultAcerto = fontes.length ? fontes[fontes.length - 1] : null;
 
     // lutadores com animação na linha ficam "ocupados" (na frente, sem reação automática), menos o alvo
     lista.filter(c => c._tr.tipo === 'lutador' && c._tr.quem !== 'alvo' && !ehKO).forEach(c => {
@@ -218,6 +226,9 @@ FF.Linha = {
     viva.defendido = true;
     const t0 = viva.ultAcerto.t || 0;
     viva.cena.camadas = viva.cena.camadas.filter(k => !((k.inicio || 0) >= t0 && this.pulaSeDefender(k)));
+    // o que já tinha começado depois dele (ex.: o lançado agendado antes de o projétil chegar) para aqui
+    viva.ativos = viva.ativos.filter(a => !(a._clipe && a._clipe !== viva.ultAcerto && (a._clipe.t || 0) >= t0 && this.pulaSeDefender(a._clipe)));
+    this.devolverSprite(alvo); alvo.offY = 0; alvo.escExtra = 1; alvo.flipExtra = false; alvo.rotExtra = 0; alvo.y = alvo.groundY;
     // o alvo segura a guarda, recua um pouco (sem voar) e volta para o lugar no fim do golpe
     alvo.react = null; alvo.semReagirAte = 0;
     alvo.vx = -alvo.dir * 220; alvo.voando = false;
@@ -411,7 +422,7 @@ FF.Linha = {
         if (e && c.seguir && f) e.segue = { f, x0: f.x, y0: f.y, ex: e.x, ey: e.y };
         return;
       }
-      case 'projetil': if (target && actor) b.spawnProjectile(actor, target, move, c); return;
+      case 'projetil': if (target && actor) b.spawnProjectile(actor, target, move, c, c === viva.ultAcerto ? () => this.conferirDefesa(b, viva) : null); return;
       case 'som': (b.audio || FF.Audio).play(FF.Script.pick(c.som), null, FF.Audio.pct(c.vol)); return;
       case 'voz': {
         // vozTipo: a voz do próprio personagem (dano, lancado, ...) de quem está na trilha "quem"
