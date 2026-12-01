@@ -1104,8 +1104,11 @@ FF.Battle = class {
       const tipo = FF.Battle.tipoGolpe(move);
       if (tipo && def.fraquezas.includes(tipo)) {
         dmg *= 1.15;
-        if (!this._escudoMarcado || !this._escudoMarcado.has(def)) {
-          if (this._escudoMarcado) this._escudoMarcado.add(def);
+        // 1 escudo por golpe e por alvo. Fora do execute() (palco do Estúdio) o conjunto não existia e CADA acerto tirava
+        // um escudo — uma rajada de 10 hits zerava os escudos e soltava a Quebra de Guarda no palco
+        if (!this._escudoMarcado) this._escudoMarcado = new Set();
+        if (!this._escudoMarcado.has(def)) {
+          this._escudoMarcado.add(def);
           def.fraqVistas.add(tipo);
           if (!def.quebrado && guardaRes !== 'perfeito') {   // 🛡 guarda perfeita protege o escudo também (precedência: defesa antes da quebra)
             const tira = 1 + (att.boost || 0) + (move.supremo ? 1 : 0);
