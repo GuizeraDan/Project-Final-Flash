@@ -48,7 +48,7 @@
     if (!st.sel.size && n) st.sel.add(st.i);
     if (st.anim && st.anim.repeatTo >= n) st.anim.repeatTo = Math.max(0, n - 1);
   }
-  function limpa(a) { return { fps: a.fps || 0, loop: !!a.loop, repeatTo: a.repeatTo || 0, pingpong: false, frames: copia(a.frames || []) }; }
+  function limpa(a) { const o = { fps: a.fps || 0, loop: !!a.loop, repeatTo: a.repeatTo || 0, pingpong: false, frames: copia(a.frames || []) }; ['tags', 'cor', 'corModo', 'corForca', 'corLuz', 'corSat', 'corSolido'].forEach(k => { if (a[k] != null && !(Array.isArray(a[k]) && !a[k].length)) o[k] = copia(a[k]); }); return o; }
   // versão salva (a que o jogo usa agora) da animação aberta
   function salva() {
     if (st.novo || !st.set) return null;
@@ -532,14 +532,12 @@
   }
 
   // dá para renomear o que é seu (sprite importado ou animação criada por você); as originais do jogo, não
-  function podeRenomear(nome) {
-    const ns = (FF.Edicoes.dados().spritesNovos || {})[st.id];
-    return !!((ns && ns.anims && ns.anims[nome]) || FF.Mods.criada(st.id, nome));
-  }
+  // 077: qualquer animação pode ser renomeada — o nome antigo vira apelido (edicoes.aliasAnim) e as referências são trocadas
+  function podeRenomear(nome) { return !!(st.set && st.set.def.anims[nome]); }
   async function renomearAnim(nome) {
     if (!podeRenomear(nome)) return E.aviso('Animações originais do jogo não podem ser renomeadas (os golpes usam o nome). Use “Salvar como nova…”.', 'erro');
     if (sujo() && !(await podeTrocar())) return;
-    let n = await E.perguntar('Aa Renomear animação', 'Novo nome para "' + nome + '" (golpes que usam o nome antigo precisam ser ajustados):', nome);
+    let n = await E.perguntar('Aa Renomear animação', 'Novo nome para "' + nome + '" (golpes, poses e cenas que usam o nome antigo são atualizados, e o nome antigo continua valendo como apelido):', nome);
     if (n == null) return;
     n = n.trim().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9_]+/g, '_').replace(/^_+|_+$/g, '');
     if (!n || n === nome) return;
@@ -552,10 +550,25 @@
       if (FF.Mods.alterada(st.id, nome)) FF.Edicoes.set(['sprites', st.id, nome], null);
       E.salvarNoJogo(['spritesNovos', st.id], def, 'Aa "' + nome + '" agora é "' + n + '".');
     } else {
+      const criada = FF.Mods.criada(st.id, nome);
       FF.Mods.salvar(st.id, n, limpa(st.set.def.anims[nome]));
-      FF.Mods.restaurar(st.id, nome);
+      if (criada) FF.Mods.restaurar(st.id, nome); else FF.Mods.apagar(st.id, nome);   // original do jogo: o antigo sai e vira apelido
       E.aviso('Aa "' + nome + '" agora é "' + n + '".', 'ok');
       E.renderSync();
+    }
+    // 077: apelido (o nome antigo continua achando a animação) e referências atualizadas para o nome novo
+    {
+      const al = Object.assign({}, (FF.Edicoes.dados().aliasAnim || {})[st.id] || {});
+      Object.keys(al).forEach(k => { if (al[k] === nome) al[k] = n; });
+      al[nome] = n; delete al[n];
+      FF.Edicoes.set(['aliasAnim', st.id], al);
+      if (FF.EstudioUsos) {
+        try {
+          const refs = await FF.EstudioUsos.buscar(st.id, nome);
+          const nRef = refs.length ? await FF.EstudioUsos.trocar(refs.filter(r => !r.aproximado), st.id, nome, st.id, n) : 0;
+          if (nRef) E.aviso('Aa "' + nome + '" → "' + n + '": ' + nRef + ' referência(s) atualizada(s); o nome antigo continua valendo como apelido.', 'ok');
+        } catch (e) { /* as referências seguem pelo apelido */ }
+      }
     }
     E.rascunho.gravar(RASC, null);
     FF.Assets.descarregarSprite(st.id);
@@ -639,6 +652,11 @@
       if (st.anim.loop && (st.anim.repeatTo || 0) === k && k > 0) { const t = el('span', 'ess-q-rep', '↩'); t.title = 'Repete a partir daqui'; c.appendChild(t); }
       ui.tira.appendChild(c);
     });
+    // 060: trechos nomeados (🖌 Pixels → Trechos): clicar marca os quadros do trecho
+    (st.anim.tags || []).forEach(t => {
+      const b = E.botao('🏷 ' + t.nome + ' ' + (t.de + 1) + '–' + (t.ate + 1), () => { st.sel = new Set(); for (let k = t.de; k <= Math.min(t.ate, fr.length - 1); k++) st.sel.add(k); st.i = t.de; renderTira(); renderProps(); }, 'Marca os quadros do trecho "' + t.nome + '"', 'ess-tag');
+      ui.tira.appendChild(b);
+    });
     ui.tira.appendChild(ui.marca);
   }
   function marcarAtualNaTira() {
@@ -662,6 +680,8 @@
     gA.appendChild(E.campo('numero', 'fps', a.fps, (v, vivo) => { a.fps = Math.max(0, Math.min(120, v || 0)); mudou('Mudar fps', true, vivo); }, { passo: 1, min: 0, max: 120, dica: 'Quadros por segundo' }));
     gA.appendChild(E.campo('check', 'Repetir (loop)', a.loop, (v) => { a.loop = v; mudou(v ? 'Ligar loop' : 'Desligar loop'); renderProps(); }, { dica: 'No jogo, a animação recomeça ao terminar' }));
     if (a.loop) gA.appendChild(E.campo('numero', 'Repetir do quadro', (a.repeatTo || 0) + 1, (v, vivo) => { a.repeatTo = limitar(Math.round(v || 1) - 1, 0, Math.max(0, fr.length - 1)); mudou('Repetir a partir do quadro', true, vivo); }, { passo: 1, min: 1, max: fr.length, dica: 'Ao repetir, volta para este quadro (1 = começo)' }));
+    // 039: conferir o loop logo ao lado de fps/loop (toca repetindo desde o quadro de volta)
+    gA.appendChild(E.botao('🔁 Conferir o loop', () => { st.repetir = true; if (a.loop && a.repeatTo) st.i = a.repeatTo; if (!st.tocando) alternar(); renderCtr(); }, 'Toca a animação repetindo (do quadro de volta), para ver a emenda do loop'));
     p.appendChild(gA);
 
     // quadro(s)
@@ -672,6 +692,10 @@
       const ref = [f[5], f[6]];
       gQ.appendChild(E.campo('numero', 'Origem X', f[5], (v, vivo) => { const d = Math.round(v || 0) - ref[0]; ref[0] += d; esc.forEach(k => { fr[k][5] += d; }); mudou('Mover origem', true, vivo); }, { passo: 1, dica: 'Origem (pés) dentro do quadro' + (multi ? ' — a diferença vale para todos os escolhidos' : '') }));
       gQ.appendChild(E.campo('numero', 'Origem Y', f[6], (v, vivo) => { const d = Math.round(v || 0) - ref[1]; ref[1] += d; esc.forEach(k => { fr[k][6] += d; }); mudou('Mover origem', true, vivo); }, { passo: 1 }));
+      p.appendChild(gQ);
+      // 039: recorte, atlas, folha e mesclar num grupo próprio (fechado): o caminho comum é animação → quadro → loop
+      const gR = E.grupo('🧱 Recorte, atlas e montagem', st.modo === 'caixa');
+      { const gQ = gR;
       const sub = el('div', 'es-dica', 'Recorte no atlas' + (multi ? ' (quadro ' + (st.i + 1) + ')' : '') + ':');
       gQ.appendChild(sub);
       const img = st.set.images[f[0]];
@@ -702,8 +726,7 @@
         bm.append(E.botao('🧩 Mesclar quadros', (ev, b) => mesclar(mz, b), 'Cria o quadro novo (dá para desfazer; salve para valer no jogo)', 'es-bt-ouro'));
         gQ.appendChild(bm);
       }
-      p.appendChild(gQ);
-
+      }
       // disparo
       const gD = E.grupo('🎯 Ponto de disparo', !!(f[8] && f[8][0]) || st.modo === 'disparo');
       const pt = f[8] && f[8][0];
@@ -718,6 +741,7 @@
       if (pt && fr.length > 1) bd.append(E.botao('Copiar p/ escolhidos', () => { esc.forEach(k => { if (k !== st.i) { fr[k][8] = fr[k][8] || []; fr[k][8][0] = pt.slice(); } }); mudou('Copiar ponto de disparo'); renderTira(); }, 'Usa este ponto em todos os quadros escolhidos'));
       gD.appendChild(bd);
       p.appendChild(gD);
+      p.appendChild(gR);
     }
 
     p.appendChild(grupoSprite());
@@ -943,6 +967,7 @@
         pausar();
         if (set) st.set = set;
         st.anim.frames = a.frames; st.anim.fps = a.fps; st.anim.loop = a.loop; st.anim.repeatTo = a.repeatTo;
+        if (a.tags && a.tags.length) st.anim.tags = a.tags; else delete st.anim.tags;
         corrigirSel();
         mudou('Trazer de volta (' + a.frames.length + ' quadros)');
         enquadrar(); tudo();
@@ -1021,7 +1046,7 @@
     const orig = ('_escalaOrig' in def) ? def._escalaOrig : def.escala;
     const info = (FF.Edicoes.dados().spritesInfo || {})[st.id] || {};
     const imp = importado();
-    const gS = E.grupo('📐 Tamanho e sprite “' + st.id + '”', true);
+    const gS = E.grupo('📐 Tamanho e sprite “' + st.id + '”', !st.anim);   // 039: fechado quando há animação aberta
     gS.appendChild(el('div', 'es-dica', '<b>Escala no jogo</b> (não mexe nos pixels): <b>' + String(escalaSprite()).replace('.', ',') + '×</b>' + (info.escala ? ' (sua; original ' + String(orig || 1).replace('.', ',') + '×)' : ' (original)') + '. Vale para todas as animações deste sprite.'));
     let novaEsc = escalaSprite();
     gS.appendChild(E.campo('numero', 'Escala', novaEsc, (v) => { novaEsc = v; }, { passo: 0.05, min: 0.1, max: 10 }));
@@ -1947,6 +1972,6 @@
   };
   E.registrarAba(aba);
   // para os testes e outras abas
-  E.Sprites = { st, ctxIO, apagarVarias, marcarAnim, aplicarCorte, cortarQuadro, abrirSprite, abrirAnim: (n) => abrirAnim(n, { forcar: true }), salvar, sujo, clicarQuadro, moverPara, apagar, duplicar, inverter,
+  E.Sprites = { st, ctxIO, renomearAnim, apagarVarias, marcarAnim, aplicarCorte, cortarQuadro, abrirSprite, abrirAnim: (n) => abrirAnim(n, { forcar: true }), salvar, sujo, clicarQuadro, moverPara, apagar, duplicar, inverter,
     redimensionar, mesclar, editorLivre, compactar, apagarSprite, novaAnimacao, renomearAnim };
 })();

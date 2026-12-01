@@ -370,7 +370,7 @@ FF.Estudio = {
     topo.innerHTML = '<b></b>';
     topo.querySelector('b').textContent = titulo;
     const antes = document.activeElement;   // 050: o foco volta para onde estava ao fechar
-    const fechar = () => { m.remove(); opts.aoFechar && opts.aoFechar(); if (antes && antes.isConnected && antes.focus) try { antes.focus({ preventScroll: true }); } catch (e) { /* nada */ } };
+    const fechar = () => { m.remove(); opts.aoFechar && opts.aoFechar(); if (antes && antes.isConnected && antes.focus) setTimeout(() => { try { if (antes.isConnected && (!document.activeElement || document.activeElement === document.body)) antes.focus({ preventScroll: true }); } catch (e) { /* nada */ } }, 0); };   // depois da tecla que fechou (senão o Enter apertava o botão de trás)
     m._fechar = fechar;
     topo.appendChild(this.botao('✕', fechar, 'Fechar (Esc)'));
     cx.append(topo, conteudo);
@@ -638,8 +638,22 @@ FF.Estudio = {
       }
       if (cat) l = l.filter(x => catDe(x) === cat);
       lista.innerHTML = '';
-      info.textContent = l.length + ' som(ns)' + (l.length > 400 ? ' · mostrando 400, use o filtro' : '');
-      l.slice(0, 400).forEach(x => {
+      info.textContent = l.length + ' som(ns)';
+      // 073: as linhas entram conforme a lista rola (antes parava em 400 e pedia filtro): 120 de cada vez
+      const LOTE = 120;
+      let feitos = 0;
+      if (this._obsSom) this._obsSom.disconnect();
+      const fimLista = this.el('div', 'es-som-fim');
+      const maisUm = () => {
+        const ate = Math.min(l.length, feitos + LOTE);
+        const frag = document.createDocumentFragment();
+        for (; feitos < ate; feitos++) frag.appendChild(linha(l[feitos]));
+        fimLista.before(frag);
+        if (feitos >= l.length) { this._obsSom.disconnect(); fimLista.remove(); }
+      };
+      lista.appendChild(fimLista);
+      this._obsSom = new IntersectionObserver((ents) => { if (ents.some(e => e.isIntersecting)) maisUm(); }, { root: lista, rootMargin: '400px' });
+      const linha = (x) => {
         const r = this.el('div', 'es-som' + (x.id === atual ? ' sel' : '') + (marcados.has(x.id) ? ' marcado' : ''));
         if (!lix) {
           const chk = document.createElement('input'); chk.type = 'checkbox'; chk.className = 'es-som-chk'; chk.checked = marcados.has(x.id);
@@ -675,8 +689,10 @@ FF.Estudio = {
           ? this.botao('↺ Restaurar', () => { SU.apagar(x.id, false); carregarListas(); remontarLado(); render(); }, 'Voltar para a lista')
           : this.botao('🗑', () => { SU.apagar(x.id, true); carregarListas(); remontarLado(); render(); this.aviso('🗑 "' + nomeDe(x) + '" foi para a Lixeira (dá para restaurar lá).'); }, 'Excluir da lista (vai para a Lixeira; golpes que já usam continuam tocando)', 'es-bt-perigo'));
         if (!lix) r.appendChild(this.botao('Usar', () => { aoEscolher(x.id); m.fechar(); }, null, 'es-bt-ouro'));
-        lista.appendChild(r);
-      });
+        return r;
+      };
+      maisUm();
+      if (feitos < l.length) this._obsSom.observe(fimLista);
       if (!l.length) lista.innerHTML = '<p class="es-vazio">Nada encontrado.</p>';
     };
     busca.oninput = render;

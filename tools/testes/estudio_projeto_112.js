@@ -54,7 +54,7 @@ const ok = (c, m) => { console.log((c ? 'OK   ' : 'FALHA ') + m); if (!c) proces
     const b = FF.Estudio.botao('✕', () => {}, 'Fechar (Esc)');
     const alvo = document.createElement('button'); document.body.appendChild(alvo); alvo.focus();
     const m = FF.Estudio.modal('Teste', document.createElement('div')); await new Promise(r => setTimeout(r, 20));
-    const dentro = m.el.contains(document.activeElement); m.fechar();
+    const dentro = m.el.contains(document.activeElement); m.fechar(); await new Promise(r => setTimeout(r, 20));
     return { aria: b.getAttribute('aria-label'), voltou: document.activeElement === alvo, dentro, role: m.el.getAttribute('role') };
   });
   ok(r5.aria === 'Fechar' && r5.role === 'dialog', '050: botão de ícone com nome acessível e janela com role=dialog');

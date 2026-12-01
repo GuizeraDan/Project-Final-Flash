@@ -7,8 +7,9 @@ FF.SpriteSet = class {
     this.def = def;
     this.images = images;
   }
-  anim(name) { return this.def.anims[name]; }
-  has(name) { return !!this.def.anims[name]; }
+  // 077: nome antigo de uma animação renomeada no Estúdio continua achando a animação (edicoes.aliasAnim[sprite])
+  anim(name) { return this.def.anims[name] || (this.def.alias && this.def.alias[name] && this.def.anims[this.def.alias[name]]); }
+  has(name) { return !!this.anim(name); }
 };
 
 FF.Animator = class {

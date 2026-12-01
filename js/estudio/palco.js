@@ -57,10 +57,8 @@ FF.EstudioPalco = class {
     const def = { id: 'estudio', titulo: 'Estúdio', cenario: 'campo', escala: herois.length === 1 && inimigos.length === 1 ? 2.5 : 2.2,
       posicoes: { herois: pos[herois.length], inimigos: posI[inimigos.length] }, herois, inimigos };
     const ui = { chooseMove: () => new Promise(() => {}), chooseTarget: (f) => Promise.resolve(f[0]), showEnd: () => {} };
-    const listeners = FF.Input.listeners.slice();
-    const b = new FF.Battle(def, this.stage, ui);
+    const b = new FF.Battle(def, this.stage, ui, this.servicos());
     b.semSparking = true;   // "Na batalha" do palco: sem a cena de entrada no Sparking depois do golpe
-    FF.Input.listeners = listeners;          // a batalha do palco não escuta o teclado sozinha
     herois.forEach((id, i) => b.addFighter(this.defs[id], 'heroi', i));
     inimigos.forEach((id, i) => b.addFighter(this.defs[id], 'inimigo', i));
     const atk = heroiAtaca ? b.heroes[0] : b.enemies[0];
@@ -80,17 +78,23 @@ FF.EstudioPalco = class {
 
   // relógio limpo e sorteios previsíveis
   zerarRelogio() { Object.assign(FF.Clock, { t: 0, waits: [], freeze: 0, scale: 1, velocidade: 1, pausado: false }); this.semente = 12345; }
-  comSorteio(fn) {
-    const orig = Math.random;
-    let s = this.semente;
-    Math.random = () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-    try { return fn(); } finally { this.semente = s; Math.random = orig; }
+  // 067: o palco entrega os serviços à batalha (sem trocar Math.random nem FF.Audio do jogo inteiro):
+  //   rndVisual = sorteio visual com semente do palco (re-simular dá o mesmo desenho), audio = toca ou fica mudo,
+  //   entrada: false = a batalha do palco não escuta o teclado sozinha
+  servicos() {
+    if (!this._serv) {
+      const self = this;
+      const tocar = (k) => (...a) => (self._mudo ? null : FF.Audio[k](...a));
+      this._serv = {
+        audio: { play: tocar('play'), voice: tocar('voice'), music: () => null },
+        rndVisual: () => { let s = self.semente = (self.semente + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; },
+        entrada: false,
+      };
+    }
+    return this._serv;
   }
-  semSom(fn) {
-    const p = FF.Audio.play, v = FF.Audio.voice;
-    FF.Audio.play = () => null; FF.Audio.voice = () => null;
-    try { return fn(); } finally { FF.Audio.play = p; FF.Audio.voice = v; }
-  }
+  comSorteio(fn) { return fn(); }   // o sorteio visual já vem do serviço rndVisual (semente do palco)
+  semSom(fn) { const m = this._mudo; this._mudo = true; try { return fn(); } finally { this._mudo = m; } }
 
   // começa o golpe (linha) do zero
   comecar(golpe, linha) {

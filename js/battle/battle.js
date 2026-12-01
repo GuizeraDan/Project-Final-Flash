@@ -68,8 +68,14 @@ if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded
 FF.H = 720;
 
 FF.Battle = class {
-  constructor(def, stage, ui) {
+  constructor(def, stage, ui, servicos) {
     this.def = def;
+    // 067: serviços que a simulação usa, passados por quem cria a batalha (jogo, palco do Estúdio, testes):
+    //   audio (play/voice/music), rndVisual (sorteio do que é só visual), entrada (false = não escuta o botão de ação).
+    // O sorteio do combate é sempre b.rnd (semente própria). O tempo segue em FF.Clock (docs/TEMPO.md).
+    servicos = servicos || {};
+    this.audio = servicos.audio || FF.Audio;
+    this.rndVisual = servicos.rndVisual || Math.random;
     this.stage = stage;
     this.ui = ui;
     // campo de visão (não vale no palco do Estúdio, que monta os golpes no tamanho original)
@@ -89,7 +95,7 @@ FF.Battle = class {
     this.flashAmt = 0;
     // 068: sorteio do COMBATE (dano, IA, alvo, guarda da CPU) separado do visual (tremor, partículas, vozes):
     // semente registrada → a mesma rodada dá o mesmo resultado com efeitos ligados ou desligados (replays)
-    this.semente = (this.def && this.def.semente != null) ? (this.def.semente >>> 0) : ((Math.random() * 4294967296) >>> 0);
+    this.semente = (this.def && this.def.semente != null) ? (this.def.semente >>> 0) : ((this.rndVisual() * 4294967296) >>> 0);
     { let s = this.semente; this.rnd = () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
     this.bannerTxt = null;
     this.over = false;
@@ -100,7 +106,7 @@ FF.Battle = class {
     this.objs = {};
     this.paralelos = [];                             // sub-roteiros de parceiros (Sparking Combo)                                  // objetos persistentes de golpes (ex.: Genki Dama crescendo)
     this.stageSprite = FF.Assets.sprites[stage.sprite];
-    this._tirarInput = FF.Input.onAction((e) => this.onPress(e));
+    if (servicos.entrada !== false) this._tirarInput = FF.Input.onAction((e) => this.onPress(e));
   }
 
   get all() { return this.heroes.concat(this.enemies); }
@@ -132,6 +138,7 @@ FF.Battle = class {
     const caps = lado === 'heroi' && FF.Capsulas ? FF.Capsulas.equipadas(charDef.id) : [];
     if (caps.includes('peso')) charDef = Object.assign({}, charDef, { atributos: Object.assign({}, charDef.atributos, { velocidade: Math.round((charDef.atributos.velocidade || 10) * 0.9) }) });
     const f = new FF.Fighter(charDef, lado, (pos[idx] != null ? pos[idx] : pos[0]) + offX, this.groundY, this.scale);
+    f.audio = this.audio;   // 067: vozes pelo serviço de áudio da batalha
     const lista = lado === 'heroi' ? this.heroes : this.enemies;
     // forma escolhida na seleção (Batalha Livre / Treino): def.formas = {herois: [..], inimigos: [..]}
     const fEsc = ((this.def.formas || {})[lado === 'heroi' ? 'herois' : 'inimigos'] || [])[lista.length];
@@ -296,7 +303,7 @@ FF.Battle = class {
     this.stats = { maiorCombo: 0, danoRecebido: 0, guardasPerfeitas: 0, criticos: 0, quebras: 0, contra: 0, embates: 0, supremoFinal: false, ataqueZ: false, rodadas: 0 };
     // Radar do Dragão: revela as fraquezas de todos os inimigos
     if (this.heroes.some(h => (h.capsulas || []).includes('radar'))) this.enemies.forEach(e => e.fraquezas && e.fraquezas.forEach(t => e.fraqVistas.add(t)));
-    FF.Audio.music(this.def.musica);
+    this.audio.music(this.def.musica);
     await this.intro();
     while (!this.over) {
       // ordem de turno pela velocidade (empate: heróis primeiro)
@@ -520,12 +527,12 @@ FF.Battle = class {
     this.banner(this.def.titulo, 2.2);
     for (const fala of (this.def.intro || [])) {
       const f = this.all.find(x => x.id === fala.quem);
-      if (fala.voz) FF.Audio.voice(fala.voz);
+      if (fala.voz) this.audio.voice(fala.voz);
       if (f && fala.anim) f.play(fala.anim, { loop: true });
       await FF.Clock.wait(fala.esperar || 1.5);
       if (f) f.idle();
     }
-    FF.Audio.play('battlecall_fight01', 1);
+    this.audio.play('battlecall_fight01', 1);
     this.banner('LUTE!', 1.0);
     await FF.Clock.wait(1.0);
   }
@@ -580,7 +587,7 @@ FF.Battle = class {
     if (move.supremo) {
       actor.rage = 0;
       this.flash(0.5);
-      FF.Audio.play('sprkngbrst_expl', 0.8);
+      this.audio.play('sprkngbrst_expl', 0.8);
     }
     actor.busy = true;
     this.acaoAtual = { actor, target };
@@ -617,7 +624,7 @@ FF.Battle = class {
     if (n) {   // Impulso: explosão de ki antes do golpe (mais forte a cada nível)
       // (a explosão azul que saía aqui foi tirada: a aura do Impulso já mostra a força)
       this.popup(actor, 'IMPULSO ×' + (n + 1) + '!', '#ffcf3a', -50);
-      FF.Audio.play('carregamentodeki_start', 0.8);
+      this.audio.play('carregamentodeki_start', 0.8);
       this.shake(2 + 2 * n);
       this.flash(0.12 * n);
       await FF.Clock.wait(0.35);
@@ -788,11 +795,11 @@ FF.Battle = class {
       const apertou = () => {
         if (d.fim) return;
         const t = FF.Clock.t - d.t0;
-        if (tipo === 'apertar') { d.valor = Math.min(1, d.valor + 0.085); FF.Audio.play('tap_sound', 0.35); }
+        if (tipo === 'apertar') { d.valor = Math.min(1, d.valor + 0.085); this.audio.play('tap_sound', 0.35); }
         else if (tipo === 'aneis') {
           const alvoT = 0.55 + d.anel * 0.55, dif = Math.abs(t - alvoT);
-          if (dif <= 0.13 && !d['ok' + d.anel]) { d['ok' + d.anel] = true; d.acertos++; this.popup(actor, 'BOA!', '#ffd84a', -60); FF.Audio.play('hit_small-a', 0.6); }
-        } else if (tipo === 'segurar' && !d.segurando) { d.segurando = true; d.tSeg = FF.Clock.t; FF.Audio.play('carregamentodeki_start', 0.5); }
+          if (dif <= 0.13 && !d['ok' + d.anel]) { d['ok' + d.anel] = true; d.acertos++; this.popup(actor, 'BOA!', '#ffd84a', -60); this.audio.play('hit_small-a', 0.6); }
+        } else if (tipo === 'segurar' && !d.segurando) { d.segurando = true; d.tSeg = FF.Clock.t; this.audio.play('carregamentodeki_start', 0.5); }
       };
       const soltou = () => {
         if (d.fim || tipo !== 'segurar' || !d.segurando) return;
@@ -816,7 +823,7 @@ FF.Battle = class {
         d.fim = FF.Clock.t; d.mult = m;
         d.txt = m >= 1.4 ? 'PERFEITO!' : m >= 1.1 ? 'BOM!' : 'FRACO...';
         this.popup(actor, d.txt + ' ×' + m.toFixed(2).replace('.', ','), m >= 1.4 ? '#ffd84a' : m >= 1.1 ? '#a0e0ff' : '#bbbbbb', -70);
-        if (m >= 1.4) { this.flash(0.2); FF.Audio.play('decide_charasel', 0.6); }
+        if (m >= 1.4) { this.flash(0.2); this.audio.play('decide_charasel', 0.6); }
         window.removeEventListener('keydown', kd, true); window.removeEventListener('keyup', ku, true);
         tela.removeEventListener('pointerdown', pd); window.removeEventListener('pointerup', pu);
         FF.Clock.wait(0.45).then(() => { this.desafioAtual = null; res(m); });
@@ -871,7 +878,7 @@ FF.Battle = class {
       f._usouSenzu = true; f.hp = f.hpMax; f.addKi(50);
       this.popup(f, '🌱 SEMENTE DOS DEUSES!', '#7dff9a', -60);
       this.spawnFx('genkidama_efeito', f.peito().x, f.peito().y, false, 2);
-      FF.Audio.play('decide_charasel', 0.7);
+      this.audio.play('decide_charasel', 0.7);
       await FF.Clock.wait(0.8);
     }
     if (!f._impulsou && !f.ko) f.impulso = Math.min(5, (f.impulso || 0) + 1);
@@ -926,10 +933,10 @@ FF.Battle = class {
     this.turnLabel = '';
     await FF.Clock.wait(1.2);
     const winners = win ? this.heroes : this.enemies;
-    FF.Audio.play('battlefinish', 1);
+    this.audio.play('battlefinish', 1);
     this.banner(win ? 'VITÓRIA!' : 'DERROTA...', 3);
-    if (win) FF.Audio.music('results_victory_theme');
-    else FF.Audio.music(null);
+    if (win) this.audio.music('results_victory_theme');
+    else this.audio.music(null);
     for (const w of winners.filter(x => !x.ko)) {
       w.busy = true;
       w.x = w.homeX;
@@ -1101,7 +1108,7 @@ FF.Battle = class {
     const p = def.peito();
     if (guard) {
       this.spawnFx('guarda', p.x + def.dir * 10, p.y, def.dir < 0, 0.3);
-      FF.Audio.play(forca === 'forte' || forca === 'energia' ? 'guard_large' : ['guard_small-a', 'guard_small-b']);
+      this.audio.play(forca === 'forte' || forca === 'energia' ? 'guard_large' : ['guard_small-a', 'guard_small-b']);
       def.reagir('guarda', 0.25);
       // a defesa não salva quem já está sem vida: cai mesmo defendendo
       if (def.hp <= 0) { def.ko = true; FF.Clock.hitstop(0.35); (this.cenasKO = this.cenasKO || []).push(FF.KO.tocar(this, att, def, move)); }
@@ -1111,7 +1118,7 @@ FF.Battle = class {
       const ex = p.x + (spec.dx || 0) * att.dir, ey = p.y + (spec.dy || 0);
       this.spawnFx(fxName, ex, ey, att.dir < 0, spec.fxEscala || (forca === 'forte' ? 0.5 : 1), spec.sprite ? { sprite: spec.sprite } : undefined);
       // som do acerto: o escolhido no Estúdio ("som" do acerto) ou o automático pela força
-      FF.Audio.play(spec.som ? FF.Script.pick(spec.som) : { leve: ['hit_small-a', 'hit_small-b'], media: 'hit_midle-a', forte: 'hit_large-a', energia: 'hit_kidan' }[forca], null, FF.Audio.pct(spec.volSom));
+      this.audio.play(spec.som ? FF.Script.pick(spec.som) : { leve: ['hit_small-a', 'hit_small-b'], media: 'hit_midle-a', forte: 'hit_large-a', energia: 'hit_kidan' }[forca], null, FF.Audio.pct(spec.volSom));
       if (spec.lanca || def.hp <= 0) {
         // golpe final: impacto extra (corpo a corpo) ou explosão no alvo (energia)
         if (forca === 'forte') this.spawnFx('Extreme', ex, ey, att.dir < 0, 0.7);
@@ -1127,7 +1134,7 @@ FF.Battle = class {
         def.voz('lancado');
       } else {
         def.reagir('dano', 0.24);
-        if (Math.random() < 0.4 || forca === 'forte') def.voz('dano');
+        if (this.rndVisual() < 0.4 || forca === 'forte') def.voz('dano');
         if (spec.empurrao) def.vx = -def.dir * spec.empurrao;
       }
     }
@@ -1144,7 +1151,7 @@ FF.Battle = class {
     const foes = () => this.enemies.filter(f => !f.ko);
     this.banner('ATAQUE Z!', 1.4);
     this.flash(0.6); this.shake(8);
-    FF.Audio.play('sprkngbrst_expl', 0.8);
+    this.audio.play('sprkngbrst_expl', 0.8);
     herois.forEach(h => h.voz && h.voz('ataque'));
     await FF.Clock.wait(0.6);
     const anims = ['Attack_Light_1', 'Attack_Light_2', 'Attack_Light_3', 'Attack_Medium', 'Attack_Heavy'];
@@ -1160,7 +1167,7 @@ FF.Battle = class {
         await FF.Clock.wait(0.12);
         const p = alvo.peito();
         this.spawnFx(r ? 'hit_grande' : 'hit3', p.x, p.y, h.dir < 0, r ? 0.5 : 1);
-        FF.Audio.play(['hit_small-a', 'hit_midle-a', 'hit_large-a'][r + (Math.random() < 0.5 ? 0 : 1)]);
+        this.audio.play(['hit_small-a', 'hit_midle-a', 'hit_large-a'][r + (this.rndVisual() < 0.5 ? 0 : 1)]);
         alvo.reagir('dano', 0.2);
         this.contarHit(h, 0);
         this.shake(4);
@@ -1175,7 +1182,7 @@ FF.Battle = class {
       const cx = al.reduce((s, f) => s + f.x, 0) / al.length, cy = al.reduce((s, f) => s + f.peito().y, 0) / al.length;
       this.spawnFx('Explosao15', cx, cy, false, 1.1);
       this.flash(0.7); this.shake(14);
-      FF.Audio.play('goku_s_gnkdm_expl', 0.9);
+      this.audio.play('goku_s_gnkdm_expl', 0.9);
       await FF.Clock.wait(0.25);
       this.cenasKO = [];
       for (const f of al) for (const h of herois) if (!h.ko && !f.ko) this.applyHit(h, f, { nome: 'Ataque Z', tipo: 'suporte', poder: 1.3 }, { fracao: 1, forca: 'forte', lanca: h === herois[herois.length - 1] }, null);
@@ -1196,13 +1203,13 @@ FF.Battle = class {
       const pose = (f) => { const a = ['Special_Kamehameha_Chao_Frente', 'Special_GalickGun_Final', 'Special_Final', 'Special'].find(n => f.sprite.has(n)); if (a) f.anim.play(a, { hold: 99 }); };
       pose(h); pose(e);
       this.banner('EMBATE DE RAIOS!', 1.2);
-      FF.Audio.play('kamehameha_charge', 0.8);
+      this.audio.play('kamehameha_charge', 0.8);
       const forca = (f) => f.stat('ataque') * ((f === h ? mh : me).poder || 1);
       const ritmoInimigo = 0.55 * forca(e) / Math.max(1, forca(h));   // quanto o inimigo empurra por segundo
       const em = { h, e, k: 0, t0: FF.Clock.t, dur: 3.2, fim: false };
       this.embateAtual = em;
       const tela = document.getElementById('tela') || window;
-      const apertou = () => { if (em.fim) return; em.k = Math.min(1, em.k + 0.075); FF.Audio.play('tap_sound', 0.3); this.shake(2); };
+      const apertou = () => { if (em.fim) return; em.k = Math.min(1, em.k + 0.075); this.audio.play('tap_sound', 0.3); this.shake(2); };
       const kd = (ev) => { if (ev.repeat) return; if (['Space', 'KeyZ', 'KeyJ', 'Enter'].includes(ev.code)) { ev.preventDefault(); apertou(); } };
       const pd = (ev) => { ev.preventDefault(); apertou(); };
       window.addEventListener('keydown', kd, true); tela.addEventListener('pointerdown', pd);
@@ -1221,7 +1228,7 @@ FF.Battle = class {
         this.flash(0.6); this.shake(14);
         const pp = p.peito();
         this.spawnFx('Explosao15', pp.x, pp.y, false, 0.8);
-        FF.Audio.play('goku_s_gnkdm_expl', 0.8);
+        this.audio.play('goku_s_gnkdm_expl', 0.8);
         await FF.Clock.wait(0.15);
         this.cenasKO = [];
         this.applyHit(v, p, Object.assign({}, mv, { poder: (mv.poder || 1) * 1.4 }), { fracao: 1, forca: 'energia', lanca: true, empurrao: 600 }, null);
@@ -1369,7 +1376,7 @@ FF.Battle = class {
     this.spawnFx('Explosao14', p.x, p.y, false, 0.9);
     this.popup(def, 'QUEBRA!', '#ff6a3a', -80);
     this.banner('QUEBRA DE GUARDA!', 1.0);
-    FF.Audio.play('guard_large'); FF.Audio.play('hit_large-a', 0.7);
+    this.audio.play('guard_large'); this.audio.play('hit_large-a', 0.7);
     this.flash(0.35); this.shake(10);
   }
 
@@ -1423,7 +1430,7 @@ FF.Battle = class {
     const guarda = lut.map(f => ({ f, x: f.x, y: f.y, busy: f.busy, offY: f.offY || 0 }));
     lut.forEach(f => { f.busy = true; });
     this.percep = { t0: FF.Clock.t, dur: 2.4, ondas: [] };
-    FF.Audio.play('sprkngbrst_expl', 0.7);
+    this.audio.play('sprkngbrst_expl', 0.7);
     this.flash(0.6); this.shake(6);
     this.cam = this.cam || { zoom: 1, x: 0, y: 0 };
     const mx = (heroi.x + inimigo.x) / 2, my = (heroi.groundY + inimigo.groundY) / 2 - 60;
@@ -1434,10 +1441,10 @@ FF.Battle = class {
     for (let i = 0; i < 5; i++) {
       // somem...
       lut.forEach(f => { f.alpha = 0; });
-      FF.Audio.play('movimento_basa', 0.4);
+      this.audio.play('movimento_basa', 0.4);
       await FF.Clock.wait(0.07);
       // ...e reaparecem num ponto qualquer, um de frente para o outro (no ar)
-      const px = mx + (Math.random() * 2 - 1) * 150, alto = 30 + Math.random() * 70, gap = 34 * heroi.scale;
+      const px = mx + (this.rndVisual() * 2 - 1) * 150, alto = 30 + this.rndVisual() * 70, gap = 34 * heroi.scale;
       const quemBate = i % 2 ? inimigo : heroi, quemDefende = quemBate === heroi ? inimigo : heroi;
       heroi.x = px - gap; inimigo.x = px + gap;
       lut.forEach(f => { f.alpha = 1; f.offY = -alto; });
@@ -1449,7 +1456,7 @@ FF.Battle = class {
       this.spawnFx('guarda', pc.x, pc.y, quemBate.dir < 0, 0.45);
       this.spawnFx(i === 4 ? 'hit_grande' : 'hit3', pc.x, pc.y, quemBate.dir < 0, i === 4 ? 0.5 : 0.8);
       this.percep.ondas.push({ x: pc.x, y: pc.y, t0: FF.Clock.t });
-      FF.Audio.play(i === 4 ? 'guard_large' : ['guard_small-a', 'guard_small-b']);
+      this.audio.play(i === 4 ? 'guard_large' : ['guard_small-a', 'guard_small-b']);
       this.shake(i === 4 ? 10 : 5); this.flash(i === 4 ? 0.35 : 0.12);
       FF.Clock.hitstop(0.05);
       await FF.Clock.wait(i === 4 ? 0.4 : 0.26);
@@ -1529,7 +1536,7 @@ FF.Battle = class {
     const dur = opts && opts.duracao;   // anima em loop por "duracao" s (efeitos curtos que repetem)
     a.play(name, { loop: !!dur, fps: opts && opts.fps });
     const e = { a, set, x, y, flip, scale: (scale || 1) * this.scale * (set.def.escala || 1), alpha: opts && opts.alpha, ate: dur ? FF.Clock.t + dur : null, atras: !!(opts && opts.atras), ordem: (opts && opts.ordem) || '', prof: (opts && opts.prof) || null,
-      pint: FF.Pintura.de(opts, set.def.anims && set.def.anims[name]) };   // 🎨 cor do clipe ou a padrão da animação
+      pint: FF.Pintura.de(opts, set.anim(name)) };   // 🎨 cor do clipe ou a padrão da animação
     this.fxList.push(e);
     return e;
   }
@@ -1555,14 +1562,14 @@ FF.Battle = class {
     const travel = o.tempo || 1;
     const qteMode = this.qteMode(att, def);
     const qte = qteMode && !def.ko ? this.addQte(qteMode, def, travel) : null;
-    if (o.som) FF.Audio.play(o.som, null, FF.Audio.pct(o.volSom));
+    if (o.som) this.audio.play(o.som, null, FF.Audio.pct(o.volSom));
     let res;
     const sc = ob.s1 * this.scale;
     const p = { a: ob.a, set: ob.set, scale: sc, x: ob.x, y: ob.y, vx: (to.x - ob.x) / travel, vy: (to.y + (o.alvoDy || 0) - ob.y) / travel,
       flip: ob.flip, left: travel, done: new Promise(r => (res = r)) };
     p.hit = async () => {
       for (const ef of (o.impacto || [])) this.spawnFx(ef.fx, to.x + (ef.dx || 0), (ef.chao ? def.groundY : to.y) + (ef.dy || 0), false, ef.escala || 1, ef);
-      for (const s of [].concat(o.somImpacto || [])) FF.Audio.play(s);
+      for (const s of [].concat(o.somImpacto || [])) this.audio.play(s);
       this.flash(o.flash || 0.8);
       this.shake(o.tremer || 16);
       const hits = o.acertos || [{ fracao: 1, forca: 'energia', lanca: true }];
@@ -1587,7 +1594,7 @@ FF.Battle = class {
     if (spec.alvoDx || spec.alvoDy) { to.x += (spec.alvoDx || 0) * att.dir; to.y += spec.alvoDy || 0; }
     // deAlvo: a saída (deDx/deDy) conta a partir do peito do alvo, não da mão (ex.: chuva que nasce no céu acima dele)
     const from = spec.deCima
-      ? { x: to.x - att.dir * (20 + Math.random() * 110) * this.scale, y: to.y - (230 + Math.random() * 60) * this.scale }
+      ? { x: to.x - att.dir * (20 + this.rndVisual() * 110) * this.scale, y: to.y - (230 + this.rndVisual() * 60) * this.scale }
       : spec.deAlvo ? { x: peito.x, y: peito.y } : att.pontoDisparo();
     if (spec.deDx || spec.deDy) { from.x += (spec.deDx || 0) * att.dir; from.y += spec.deDy || 0; }
     const vel = spec.velocidade || 650;
@@ -1603,7 +1610,7 @@ FF.Battle = class {
     const set = this.fxSet(fxName, spec.sprite) || this.fx;
     const a = new FF.Animator(set);
     a.play(fxName, { loop: true });
-    if (spec.som) FF.Audio.play(spec.som, null, FF.Audio.pct(spec.vol));
+    if (spec.som) this.audio.play(spec.som, null, FF.Audio.pct(spec.vol));
     if (spec.disparo) this.spawnFx(spec.disparo, from.x, from.y, att.dir < 0, spec.disparoEscala || 0.6, spec.disparoSprite ? { sprite: spec.disparoSprite } : undefined);
     let res;
     const p = {
@@ -1614,12 +1621,12 @@ FF.Battle = class {
       crescer: spec.crescer !== false, curva: spec.curva || 0, ondular: spec.ondular || 0,
       girar: spec.girar || 0, ang: 0, atravessar: !!spec.atravessar, acertou: false,
       atras: !!spec.atras, ordem: spec.ordem || '', prof: !spec.atras && spec.prof ? (spec.prof === 'alvo' ? def : att) : null, centro: !!spec.centro, ajX: (spec.spriteDx || 0) * att.dir, ajY: spec.spriteDy || 0, clipe: spec.id,
-      rot: spec.rot ? spec.rot * att.dir * Math.PI / 180 : 0, pint: FF.Pintura.de(spec, set.def.anims && set.def.anims[fxName]),
+      rot: spec.rot ? spec.rot * att.dir * Math.PI / 180 : 0, pint: FF.Pintura.de(spec, set.anim(fxName)),
       done: new Promise(r => (res = r)),
     };
     p.hit = () => {
       if (spec.impacto) this.spawnFx(spec.impacto, to.x + (spec.impactoDx || 0) * att.dir, to.y + (spec.impactoDy || 0), att.dir < 0, spec.impactoEscala || 1, spec.impactoSprite ? { sprite: spec.impactoSprite } : undefined);
-      if (spec.somImpacto) FF.Audio.play(spec.somImpacto, null, FF.Audio.pct(spec.volImpacto));
+      if (spec.somImpacto) this.audio.play(spec.somImpacto, null, FF.Audio.pct(spec.volImpacto));
       if (spec.tremerImpacto) this.shake(spec.tremerImpacto);
       if (!spec.semAcerto) this.applyHit(att, def, move, spec.acerto || { fracao: 0.3, forca: 'energia' }, qte);
       res();
@@ -1862,14 +1869,14 @@ FF.Battle = class {
 
   popup(f, text, color, dy) {
     const p = f.peito();
-    this.texts.push({ text, color: color || '#fff', x: p.x + (Math.random() * 16 - 8), y: p.y - 40 + (dy || 0), t: 0, life: 1.0 });
+    this.texts.push({ text, color: color || '#fff', x: p.x + (this.rndVisual() * 16 - 8), y: p.y - 40 + (dy || 0), t: 0, life: 1.0 });
   }
   textoGolpe(f, move) { if (move && move._cenaDoc) return move.nomeFaixa || 'Nome do golpe'; const n = (f && f.boost) || 0; return ((move && move.nome) || '') + (n ? '  ×' + (n + 1) : ''); }
   // 🪪 mostra o cartão de ataque. o: {lado: 'esquerda'|'direita', y, estilo: 'deslizar'|'zoom'} (clipe da entrada)
   cartao(f, move, texto, dur, o) {
     o = o || {};
     if (!dur) dur = move && move.tempoCartao > 0 ? move.tempoCartao : (move && move.supremo ? 2.0 : 1.3);
-    if (move && move.somCartao) FF.Audio.play(FF.Script.pick(move.somCartao), null, FF.Audio.pct(move.volSomCartao));
+    if (move && move.somCartao) this.audio.play(FF.Script.pick(move.somCartao), null, FF.Audio.pct(move.volSomCartao));
     const esp = o.lado === 'direita' ? true : o.lado === 'esquerda' ? false : !f.isHero;
     this.cartaoAtk = { f, mv: (move && move._origem) || move, def: f.def, formId: f.formId, arte: FF.Cartao.arte(f.def, f.formId, move), texto, start: FF.Clock.t, until: FF.Clock.t + dur, esp, y: o.y != null ? o.y : 250, estilo: o.estilo || 'deslizar' };
   }
@@ -1904,7 +1911,7 @@ FF.Battle = class {
         ob.pt -= dt;
         if (ob.pt <= 0) {
           ob.pt = 0.12;
-          const ang = Math.random() * Math.PI * 2, r = 120 + Math.random() * 160;
+          const ang = this.rndVisual() * Math.PI * 2, r = 120 + this.rndVisual() * 160;
           this.spawnFx(ob.particulas, ob.x + Math.cos(ang) * r, ob.y + Math.sin(ang) * r * 0.6, false, 0.5);
         }
       }
@@ -1950,7 +1957,7 @@ FF.Battle = class {
   draw(ctx) {
     ctx.save();
     const vista = this.vista || {};   // Estúdio (038): partes da cena isoladas
-    if (this.shakeAmt > 0.3 && !vista.semCamera) ctx.translate((Math.random() - 0.5) * this.shakeAmt * 2, (Math.random() - 0.5) * this.shakeAmt * 2);
+    if (this.shakeAmt > 0.3 && !vista.semCamera) ctx.translate((this.rndVisual() - 0.5) * this.shakeAmt * 2, (this.rndVisual() - 0.5) * this.shakeAmt * 2);
     const cam = vista.semCamera ? null : this.cam;
     if (cam && (cam.zoom !== 1 || cam.x || cam.y)) {   // zoom/foco da câmera (padrão: sem efeito)
       // a câmera não sai do cenário (com zoom perto da borda sobrava um pedaço da tela sem desenho = "fantasma")

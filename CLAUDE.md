@@ -106,6 +106,7 @@ Jogo de Dragon Ball por turnos (projeto pessoal, não distribuído), inspirado n
 - Linha do tempo: `linha.fases [{nome,a,b}]` (🏷), ⚖ Regras (`Golpes.simularRegras/irCausa`, eventos `anel`/`escudo` em `b.registrar`), ⚖ A/B (`Golpes.compararAB`), grupo (`grupoSel/colarGrupo`), ⛶ Animar (`.es-animar`), vistas `palco.opts.semCenario/semCamera/semEfeitos/semAudio` → `b.vista`. Teste `estudio_linha_112.js`.
 - Tempo e sorteio: `docs/TEMPO.md`; `FF.Clock.agora(event.timeStamp)`; `b.rnd`/`b.semente` (`def.semente` fixa). Replays: `node tools/testes/replay.js` (`--gravar` só quando a regra muda de propósito; suba `VERSAO_REGRAS`). Rodada: `node tools/testes/rodada.js`.
 - Jogo: `FF.Battle.previaTatica/textoPrevia`, `FF.UI.revisarPlano` (2+ heróis; testes trocam por `async () => 'ok'`), `def.rascunho` (treino aberto pelo Estúdio com o golpe não salvo). Teste `jogo_112.js`.
+- Parciais fechadas: `anim.tags` (trechos, 🖌 Pixels → Trechos), `edicoes.aliasAnim` (renomear = apelido + 🔎 Trocar; `SpriteSet.anim` acha o nome antigo), Battle com serviços `{audio, rndVisual, entrada}` (palco: `EstudioPalco.servicos()`), golpe com `velocidade` explícita (Estúdio "Iniciativa"). Teste `parciais_112.js`.
 - Estúdio geral: `E.Perf` (📊), `E.Recentes`, `FF.Edicoes.estadoDetalhado/FORMATO/migrar`, Projeto `validar/diferencas/revisar/aplicar` (com volta), 🧹 imagens sem uso. Teste `estudio_projeto_112.js`, `estudio_medidas.js`.
 
 ## Onde está o quê

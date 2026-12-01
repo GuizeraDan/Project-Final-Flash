@@ -8,6 +8,7 @@ FF.Mods = {
 
   // aplica no conjunto já carregado (guarda o original para poder restaurar)
   aplicar(id, set) {
+    if (set) { const al = ((FF.Edicoes.dados().aliasAnim || {})[id]); if (al) set.def.alias = Object.assign({}, al); }   // 077: nomes antigos
     const m = this.ler()[id];
     if (!m || !set) return;
     set.def._orig = set.def._orig || {};
@@ -20,6 +21,8 @@ FF.Mods = {
 
   salvar(id, nome, anim) {
     const limpo = { fps: anim.fps || 0, loop: !!anim.loop, repeatTo: anim.repeatTo || 0, pingpong: false, frames: anim.frames };
+    // trechos nomeados (060) e cor padrão da animação vão junto (antes o salvar os perdia)
+    ['tags', 'cor', 'corModo', 'corForca', 'corLuz', 'corSat', 'corSolido'].forEach(k => { if (anim[k] != null && !(Array.isArray(anim[k]) && !anim[k].length)) limpo[k] = JSON.parse(JSON.stringify(anim[k])); });
     FF.Edicoes.set(['sprites', id, nome], limpo);
     const set = FF.Assets.sprites[id];
     if (set) this.aplicar(id, set);

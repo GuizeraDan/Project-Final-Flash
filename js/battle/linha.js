@@ -412,11 +412,11 @@ FF.Linha = {
         return;
       }
       case 'projetil': if (target && actor) b.spawnProjectile(actor, target, move, c); return;
-      case 'som': FF.Audio.play(FF.Script.pick(c.som), null, FF.Audio.pct(c.vol)); return;
+      case 'som': (b.audio || FF.Audio).play(FF.Script.pick(c.som), null, FF.Audio.pct(c.vol)); return;
       case 'voz': {
         // vozTipo: a voz do próprio personagem (dano, lancado, ...) de quem está na trilha "quem"
         if (c.vozTipo) { const f = this.lutadorDe(b, actor, target, c.quem); if (f) f.voz(c.vozTipo, FF.Audio.pct(c.vol)); return; }
-        FF.Audio.voice(FF.Script.pick(c.voz), FF.Audio.pct(c.vol)); return;
+        (b.audio || FF.Audio).voice(FF.Script.pick(c.voz), FF.Audio.pct(c.vol)); return;
       }
       case 'acerto': if (target && actor) b.applyHit(actor, target, move, c, c._g && c._g.qte); return;
       // abertura do Supremo (e qualquer golpe): tela escura com quem solta aceso, linhas de velocidade, faixa com texto
@@ -776,7 +776,7 @@ FF.Raio = {
     const set = b.fxSet(nome, p.sprite);
     if (!set || !set.has(nome)) return null;
     const a = set.anim(nome);
-    return a && a.frames && a.frames.length ? { set, a, fps: a.fps || 10, def: set.def.anims && set.def.anims[nome] } : null;
+    return a && a.frames && a.frames.length ? { set, a, fps: a.fps || 10, def: set.anim(nome) } : null;
   },
   quadro(pc, t) { const n = pc.a.frames.length; return pc.a.frames[Math.floor(t * pc.fps) % n]; },
   // pontos (na tela) de saída e de chegada neste instante

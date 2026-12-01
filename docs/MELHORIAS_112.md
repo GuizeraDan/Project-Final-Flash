@@ -2,9 +2,9 @@
 
 Lista enviada em 30/11/2026. Legenda: ✅ feito e testado · 🟡 parcial · ⏳ pendente (dá para fazer em código) · 📝 registrado (precisa de arte, playtest ou decisão de design).
 
-**Resumo:** ✅ 77 · 🟡 9 · ⏳ 0 · 📝 26
+**Resumo:** ✅ 85 · 🟡 1 · 📝 26
 
-Testes: `melhorias_112.js`, `menu_treino.js`, `estudio_pixel.js`, `estudio_linha_112.js`, `estudio_projeto_112.js`, `estudio_medidas.js`, `jogo_112.js`, `replay.js` (regras) e `rodada.js` (rodada completa), todos em `tools/testes/`.
+Testes: `melhorias_112.js`, `menu_treino.js`, `estudio_pixel.js`, `estudio_linha_112.js`, `estudio_projeto_112.js`, `estudio_medidas.js`, `jogo_112.js`, `parciais_112.js`, `replay.js` (regras) e `rodada.js` (rodada completa), todos em `tools/testes/`.
 
 | # | Item | Situação | O que foi feito / falta |
 |---|---|---|---|
@@ -28,7 +28,7 @@ Testes: `melhorias_112.js`, `menu_treino.js`, `estudio_pixel.js`, `estudio_linha
 | 018 | (A02) — Definir regras visuais para incorporar assets ao acervo. | 📝 | Arte/processo |
 | 019 | (A03) — Aprovar as poses de um golpe olhando só a silhueta. | 📝 | Arte |
 | 020 | (A04) — Usar duração dos desenhos para comunicar força e intenção. | 📝 | Arte |
-| 021 | (A05) — Conferir pivô, pé de apoio, mão e ponto de disparo. | 🟡 | 🖌 Pixels mostra origem e disparo, papel vegetal e espelhar com o ponto junto; palco com ✚ referências. Traçar o caminho dos pontos entre quadros ainda não |
+| 021 | (A05) — Conferir pivô, pé de apoio, mão e ponto de disparo. | ✅ | 🖌 Pixels: 〰 trajetória do pé (verde) e do disparo (rosa) em todos os quadros; 🔍 Conferir acusa pé deslizando e disparo longe do desenho; prévia espelhada e em escala do jogo |
 | 022 | (A06) — Definir uma linguagem visual para perigo, defesa e crítico. | 📝 | Arte/linguagem visual |
 | 023 | (A07) — Enquadrar a informação relevante para o input. | 📝 | Direção de câmera por golpe |
 | 024 | (A08) — Verificar estabilidade dos pixels em movimento. | 📝 | Arte |
@@ -46,10 +46,10 @@ Testes: `melhorias_112.js`, `menu_treino.js`, `estudio_pixel.js`, `estudio_linha
 | 036 | (E08) — Priorizar os campos mais usados no inspetor. | ✅ | Afinidade e ficha no topo; unidades nos rótulos (s, px/s, quadros de arte/s); "quem manda na chegada" do projétil |
 | 037 | (E09) — Abrir o Treinamento com o contexto exato da edição. | ✅ | 🎮 abre o Treinamento com o golpe do rascunho (sem publicar), forma, alvo e lado; a aba do Estúdio fica no mesmo clipe |
 | 038 | (E10) — Permitir inspecionar os componentes da cena isoladamente. | ✅ | Palco: 🏞 cenário, 🎥 câmera/tremor, ✺ efeitos, 🔊 som — só visualização (preferência do autor) |
-| 039 | (E11) — Organizar Sprites pelo percurso de edição mais frequente. | 🟡 | Botões novos agrupados na barra (🔎 🖌 ⬇ ⬆); reorganização completa da aba ainda não |
+| 039 | (E11) — Organizar Sprites pelo percurso de edição mais frequente. | ✅ | Aba Sprites: animação → quadro → 🔁 Conferir o loop juntos; recorte/atlas/folha/mesclar em "🧱 Recorte, atlas e montagem" e tamanho em grupo próprio (fechados); nomes em 2 linhas na coluna estreita |
 | 040 | (E12) — Fazer a tira de quadros mostrar tempo e reutilização. | ✅ | Tira mostra o tempo real em ms e bolinha nos quadros que repetem o mesmo desenho; ⧉ Repetir alonga pose sem copiar pixels |
 | 041 | (E13) — Adicionar prévia em 1× independente do canvas ampliado. | ✅ | Prévia 1× / 2,5× jogo / cenário sempre à vista na aba Sprites; e no 🖌 Pixels com a duração real de cada quadro |
-| 042 | (E14) — Dar contexto visual à origem, à escala e ao disparo. | 🟡 | Pontos sobre o sprite no 🖌 Pixels e na aba Sprites; sobrepor OUTRO personagem como referência ainda não |
+| 042 | (E14) — Dar contexto visual à origem, à escala e ao disparo. | ✅ | 🖌 Pixels → Referência: o original do quadro (antes/depois) ou um quadro de qualquer sprite por baixo, alinhado na origem, com espelho e opacidade |
 | 043 | (E15) — Corrigir o estado vazio de Organizar acervo. | ✅ | Organizar: "✔ Os N sprites já estão em pastas" + botão "Mostrar os N" |
 | 044 | (E16) — Tornar movimentações em lote visíveis e reversíveis. | ✅ | Mover em lote mostra de quantos lugares veio; ↶ Desfazer movimentação devolve cada um à pasta de origem |
 | 045 | (E17) — Abrir Favoritos com os itens que o autor quer reencontrar. | ✅ | 🕘 Usados por último (sprites e sons) e capas que só carregam quando aparecem |
@@ -67,29 +67,29 @@ Testes: `melhorias_112.js`, `menu_treino.js`, `estudio_pixel.js`, `estudio_linha
 | 057 | (P06) — Deixar explícito o alcance da edição dos pixels. | ✅ | Alcance: o desenho (todas as exposições) ou só este quadro; aviso de outras animações que usam o desenho (não mudam) |
 | 058 | (P07) — Aplicar o retoque no rascunho da cena imediatamente. | ✅ | ✔ Aplicar / 💾 Aplicar e salvar: o golpe já usa os quadros; teste pinta, desfaz, refaz, salva e reabre |
 | 059 | (P08) — Adicionar camadas depois de estabilizar quadros e histórico. | 📝 | Camadas no editor: registrado para depois que quadros e histórico estabilizarem (como o item pede) |
-| 060 | (P09) — Nomear trechos e criar variantes sem duplicação excessiva. | 🟡 | ＋ Variante (animação nova) e 🔁 repetir só os marcados na prévia; tags de trecho guardadas ainda não |
+| 060 | (P09) — Nomear trechos e criar variantes sem duplicação excessiva. | ✅ | Trechos nomeados guardados na animação (anim.tags), na tira da aba Sprites e no ⬇/⬆; clique repete só o trecho; ＋ Variante |
 | 061 | (P10) — Dar prévia às transformações que mexem nos pontos. | ✅ | Espelhar, virar, 90°, ×2, ½ em volta da origem, com origem e disparo à vista e indo junto |
 | 062 | (P11) — Garantir a ida e volta com editores externos. | ✅ | ⬆ Trazer de volta mantém um último quadro transparente de propósito (usa a contagem do anim.json/tEXt) |
 | 063 | (P12) — Exportar de acordo com o uso do arquivo. | ✅ | ⬇ Baixar mostra quadros, célula, origem, fps e duração total, e para que serve cada formato |
 | 064 | (P13) — Priorizar ferramentas avançadas por custo real de produção. | 📝 | Priorização |
 | 065 | (M01) — Definir um contrato de tempo para o motor. | ✅ | docs/TEMPO.md: tempo real, de jogo, passo do palco e duração do desenho; o que congela e o que escala |
 | 066 | (M02) — Registrar o input quando ele chega. | ✅ | FF.Clock.agora(event.timeStamp): toque medido quando chega; decisão da janela em tempo de jogo documentada |
-| 067 | (M03) — Passar as dependências da simulação explicitamente. | 🟡 | Sorteio da batalha agora é da própria batalha (b.rnd), sem trocar Math.random global; relógio/áudio do palco ainda trocados |
+| 067 | (M03) — Passar as dependências da simulação explicitamente. | ✅ | Battle recebe serviços (audio, rndVisual, entrada); o palco não troca mais Math.random nem FF.Audio do jogo inteiro e continua determinístico; tempo segue em FF.Clock (docs/TEMPO.md) |
 | 068 | (M04) — Separar aleatoriedade visual de aleatoriedade de combate. | ✅ | b.rnd com semente (b.semente/def.semente) para dano, IA, alvo e guarda da CPU; visual com Math.random |
 | 069 | (M05) — Criar replays pequenos para pegar regressões. | ✅ | tools/testes/replay.js: 5 cenários gravados; mostra o primeiro evento diferente |
 | 070 | (M06) — Criar um registro de eventos compartilhado. | ✅ | Battle.registrar: eventos ia, acao, contato, quebra, input, substituicao, voltar (b.eventos, b.aoEvento) |
 | 071 | (M07) — Tornar o salto no tempo correto e responsivo. | ✅ | Arrastar o cursor simula uma vez por quadro; cenas de até 150 s (teste de 5, 30 e 90 s) |
 | 072 | (M08) — Evitar trabalho de desenho quando nada mudou. | ✅ | Palco parado não redesenha sem mudança (55 de 57 quadros evitados por segundo no teste) |
-| 073 | (M09) — Carregar o que o autor já consegue usar primeiro. | 🟡 | Prévias leves e capas por visibilidade (Favoritos, seletor, Organizar); virtualização de listas grandes ainda não |
+| 073 | (M09) — Carregar o que o autor já consegue usar primeiro. | ✅ | Lista de sons entra ao rolar (sem o limite de 400), grade do Organizar carrega o próximo lote sozinha, capas por visibilidade |
 | 074 | (M10) — Medir antes de trocar a tecnologia de renderização. | ✅ | E.Perf (média, p95, pior, memória) e Projeto → 📊 Medidas; tools/testes/estudio_medidas.js |
 | 075 | (M11) — Dar ciclo de vida aos listeners de entrada. | ✅ | FF.Input.onAction devolve um remover; a batalha tira o seu ouvinte ao acabar |
 | 076 | (M12) — Corrigir a política de fallback da IA. | ✅ | IA sem regra válida usa uma reserva válida (grátis de preferência) ou espera |
-| 077 | (M13) — Usar IDs estáveis e versionar o formato de dados. | 🟡 | Formato das edições versionado com migração (FF.Edicoes.FORMATO); renomear com 🔎 Trocar; ids separados de nomes de animação ainda não |
+| 077 | (M13) — Usar IDs estáveis e versionar o formato de dados. | ✅ | Renomear qualquer animação: o nome antigo vira apelido (edicoes.aliasAnim, sprite.anim() acha) e as referências são trocadas pelo 🔎; formato das edições versionado |
 | 078 | (M14) — Aplicar importação de projeto de forma recuperável. | ✅ | Importação valida o pacote inteiro, aplica com volta (falha no meio = aparelho como antes); aplicar × publicar |
 | 079 | (M15) — Comprovar que um backup restaura um projeto utilizável. | ✅ | Teste exporta/importa com mídia boa e com defeito; diferenças criar/substituir conferidas |
 | 080 | (M16) — Resolver conflitos por revisão do documento e da mídia. | ✅ | V2 gravada durante o envio da V1 continua pendente e é enviada na sequência (imagens e documento) |
 | 081 | (M17) — Controlar o crescimento de atlas e caches. | ✅ | Projeto → 🧹 Imagens sem uso: atlas que nenhuma edição usa, com tirar do aparelho |
-| 082 | (M18) — Separar arte, composição de cena e resolução de combate. | 🟡 | Afinidade explícita separada da coreografia (ver 097) |
+| 082 | (M18) — Separar arte, composição de cena e resolução de combate. | ✅ | Regras de combate explícitas e separadas da coreografia: Afinidade e Iniciativa fixáveis no golpe (automáticas só sem valor) |
 | 083 | (T01) — Repetir a última ação em condições idênticas. | ✅ | Treinamento: botão "🔁 Repetir: <golpe> (R)" com o mesmo Impulso |
 | 084 | (T02) — Fixar um golpe da CPU. | ✅ | Treinamento: "Golpe fixo da CPU" na pausa |
 | 085 | (T03) — Mostrar a última tentativa com evidência temporal. | ✅ | Ver 010 |

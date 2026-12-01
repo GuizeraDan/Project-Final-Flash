@@ -497,7 +497,13 @@
         grade.appendChild(v);
       }
       lista.slice(0, st.limite).forEach(id => grade.appendChild(cartao(id)));
-      if (lista.length > st.limite) grade.appendChild(E.botao('Mostrar mais ' + Math.min(LIMITE, lista.length - st.limite), () => { st.limite += LIMITE; renderGrade(); }, null, 'es-org-mais'));
+      if (lista.length > st.limite) {
+        // 073: o próximo lote entra sozinho quando o fim da grade aparece (o botão continua para teclado/toque)
+        const mais = E.botao('Mostrar mais ' + Math.min(LIMITE, lista.length - st.limite), () => { st.limite += LIMITE; renderGrade(); }, null, 'es-org-mais');
+        grade.appendChild(mais);
+        const io = new IntersectionObserver((ents) => { if (ents.some(e => e.isIntersecting)) { io.disconnect(); const y = grade.scrollTop; st.limite += LIMITE; renderGrade(); grade.scrollTop = y; } }, { root: grade, rootMargin: '300px' });
+        io.observe(mais);
+      }
       pintar();
     }
     function renderSug() {

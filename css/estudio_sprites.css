@@ -4,7 +4,7 @@
 .ess-sprites { max-height: 32%; overflow: auto; padding: 0 6px 4px; flex: none; border-bottom: 1px solid var(--linha); }
 .ess-sprites .es-item { padding: 2px 6px; }
 .ess-anims .ess-anim { padding: 2px 4px; }
-.ess-anim-nome { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
+.ess-anim-nome { flex: 1; min-width: 0; overflow: hidden; font-size: 12px; white-space: normal; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.25; }   /* 039: nomes parecidos continuam diferentes na coluna estreita (2 linhas em vez de cortar o fim) */
 .ess-anims .es-item small { margin-left: 0; }
 
 .ess-barra { flex-wrap: nowrap; overflow-x: auto; }
@@ -353,3 +353,5 @@
 .ess-prev1 { image-rendering: pixelated; border: 1px solid #2e2650; border-radius: 4px; margin-left: auto; cursor: pointer; height: 46px; width: auto; }
 .ess-q { position: relative; }
 .ess-q-lig { position: absolute; right: 3px; bottom: 16px; width: 8px; height: 8px; border-radius: 50%; box-shadow: 0 0 0 1px #000; }
+.px-tags .px-linha button:first-child { flex: 1; text-align: left; }
+.ess-tag { align-self: center; font-size: 11px; padding: 2px 6px; white-space: nowrap; }

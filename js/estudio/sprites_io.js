@@ -40,6 +40,7 @@
       final_flash_anim: 1, sprite: ctx.id, anim: ctx.nome, fps: fpsDe(a), loop: !!a.loop, repeatTo: a.repeatTo || 0,
       celula: [g.W, g.H], ancora: [g.ax, g.ay], n: a.frames.length,
       quadros: a.frames.map(f => { const q = { dur: f[7] || 1 }; if (f[8] && f[8].length) q.pontos = f[8]; return q; }),
+      tags: a.tags || undefined,   // 060: trechos nomeados vão e voltam no anim.json/tEXt
     }, extra || {});
   }
 
@@ -255,7 +256,7 @@
       if (it.pontos && it.pontos.length) q.push(JSON.parse(JSON.stringify(it.pontos)));
       return q;
     });
-    const anim = { fps, loop: m ? !!m.loop : !!base.loop, repeatTo: Math.min((m ? m.repeatTo : base.repeatTo) || 0, Math.max(0, frames.length - 1)), pingpong: false, frames };
+    const anim = { tags: m && Array.isArray(m.tags) ? m.tags : (base.tags || undefined), fps, loop: m ? !!m.loop : !!base.loop, repeatTo: Math.min((m ? m.repeatTo : base.repeatTo) || 0, Math.max(0, frames.length - 1)), pingpong: false, frames };
     return { anim, set: res.set };
   }
 

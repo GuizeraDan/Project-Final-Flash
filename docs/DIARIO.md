@@ -814,3 +814,11 @@ Cache do app: `finalflash-v47`.
 - **Motor:** `docs/TEMPO.md`, `FF.Clock.agora`, `b.rnd`/`b.semente`, replays (`tools/testes/replay.js`, `tools/replays/`), rodada completa (`tools/testes/rodada.js` — achou o substituto escolhendo golpe escondido; corrigido em `causaInvalida`), formato versionado.
 - **Jogo:** prévia tática no menu e no alvo, revisão do plano em times de 2+, Ataque Z com custo à vista, treino com o rascunho do Estúdio e espera até o 1º contato.
 - Pendências conhecidas: `estudio_organizar.js` falha no `zl3_cooler` (já falhava: todos os sprites do ZL3 estão em pastas). Ainda à espera do usuário: conserto do recorte do Construct 3 (Mini Champion, Super Pixel Warriors, Ultimate Heroes) e BJUS de Deadpool em diante.
+
+## 30/11/2026 (madrugada) — parciais das 112
+- Fechadas 021, 039, 042, 060, 067, 073, 077, 082 (a 094 fica para o balanceamento jogando). Situação: ✅ 85 · 🟡 1 · 📝 26.
+- 🖌 Pixels: trajetória e conferência (pé/disparo), referência sobreposta (original ou outro sprite), trechos nomeados (`anim.tags`, também preservados por FF.Mods, sprites_arq e ⬇/⬆; cor padrão da animação também não se perde mais ao salvar).
+- Renomear animação: apelido `edicoes.aliasAnim[sprite][velho] = novo` (SpriteSet.anim/has acham), referências trocadas pelo 🔎. Agora vale para animações do jogo também.
+- Battle com serviços (`new FF.Battle(def, stage, ui, {audio, rndVisual, entrada})`); palco usa `servicos()` e não mexe mais em Math.random/FF.Audio.
+- Bug achado e corrigido: fechar uma janela com Enter devolvia o foco na hora e o mesmo Enter apertava o botão de trás (reabria o editor/pergunta). O foco agora volta depois da tecla.
+- Teste: `tools/testes/parciais_112.js`.

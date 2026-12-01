@@ -62,7 +62,7 @@ FF.Cena = {
     // perspectiva diagonal: camadas presas em quem solta / na tela acompanham a linha até o alvo (FF.Linha.mapaPersp)
     if (b && c.ancora !== 'alvo' && FF.Linha && !(c.ancora === 'tela' && py - FF.legado().y < 140)) ({ x: px, y: py } = FF.Linha.mapaPersp(b, actor, target, px, py, c.ancora === 'tela'));
     return { set, f, x: px, y: py, escala: e.escala * sc * (set.def.escala || 1), alpha: Math.max(0, Math.min(1, e.alpha)), rot: (e.rot || 0) * an.dir, flip,
-      pint: FF.Pintura.de(c, set.def.anims && set.def.anims[c.anim]) };   // 🎨
+      pint: FF.Pintura.de(c, set.anim && set.anim(c.anim)) };   // 🎨
   },
 
   desenharCamada(ctx, p) {
@@ -101,7 +101,7 @@ FF.Cena = {
     const dur = cena.duracao || 1;
     const viva = { cena, actor, target, t: 0 };
     const pend = [
-      ...(cena.sons || []).map(s => ({ t: s.t || 0, fn: () => FF.Audio.play(s.som, s.voz ? FF.Audio.volVoz : undefined) })),
+      ...(cena.sons || []).map(s => ({ t: s.t || 0, fn: () => (b.audio || FF.Audio).play(s.som, s.voz ? FF.Audio.volVoz : undefined) })),
       ...(cena.tremores || []).map(s => ({ t: s.t || 0, fn: () => b.shake(s.forca || 6) })),
       ...(cena.flashes || []).map(s => ({ t: s.t || 0, fn: () => b.flash(s.forca || 0.5) })),
     ];

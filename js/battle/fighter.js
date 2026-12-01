@@ -162,7 +162,7 @@ FF.Fighter = class {
 
   voz(tipo, mult) {
     const v = (this.form.vozes || {})[tipo] || (this.def.vozes || {})[tipo];
-    if (v) FF.Audio.voice(v, mult);
+    if (v) (this.audio || FF.Audio).voice(v, mult);
   }
 
   addKi(n) { this.ki = Math.max(0, Math.min(this.kiMax, this.ki + n)); }

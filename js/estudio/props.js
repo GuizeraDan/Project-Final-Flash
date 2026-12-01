@@ -515,6 +515,14 @@ FF.EstudioProps = {
         'Decide fraqueza e escudo (e o ícone do menu). "Automática" é inferida do roteiro: projétil/raio = Energia, avanço = Corpo. Fixe aqui para que mexer na coreografia não mude a regra de combate.', ''));
     }
     a.appendChild(num(g, 'custoKi', 'Custo de ki', null, { min: 0, passo: 1 }));
+    {
+      // 082: iniciativa explícita (regra de combate) — sem valor, a automática (supremo, transformação, carregar, corpo)
+      const auto = FF.Battle.velGolpe(Object.assign({}, g, { velocidade: undefined, roteiro: [{ linha: host.doc.linha }] }));
+      const v = typeof g.velocidade === 'number' ? String(g.velocidade) : (g.velocidade || '');
+      a.appendChild(E.campo('select', 'Iniciativa', v, (x) => { if (x === '') delete g.velocidade; else if (x === 'rapido' || x === 'lento') g.velocidade = x; else g.velocidade = +x; host.mudou('Iniciativa'); host.renderProps(); },
+        { lista: [['', 'Automática — agora ' + (auto > 0 ? '+' : '') + auto], ['rapido', '▲ Rápido (+25)'], ['10', '▲ Um pouco (+10)'], ['0', 'Neutra (0)'], ['-15', '▼ Um pouco (−15)'], ['lento', '▼ Lento (−25)'], ['-40', '▼ Muito (−40)']],
+          dica: 'Quanto o golpe adianta ou atrasa quem o usou na PRÓXIMA rodada. "Automática" vem do tipo do golpe; fixe aqui para que mudar a coreografia ou o nome não mude a regra.' }));
+    }
     a.appendChild(num(g, 'poder', 'Poder', 'Multiplicador de dano (ex.: 1.7 sequência, 3 Kamehameha)', { passo: 0.1, min: 0 }));
     a.appendChild(chk(g, 'supremo', 'Supremo (Fúria cheia)'));
     {
