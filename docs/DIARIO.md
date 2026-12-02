@@ -857,3 +857,6 @@ Cache do app: `finalflash-v47`.
 - ◐ "Detalhes internos" no 🎨 Cor: o modo Brilho deixava o efeito liso (só usava a transparência); agora dá para devolver o claro/escuro original por cima da cor.
 - Teste novo `tools/testes/contorno.js`.
 
+## 02/12 — Defendido no Testar na batalha
+- O "Último acerto defendido" (menu Simular) só valia no palco; no "Testar na batalha" o alvo sempre levava o dano cheio. Agora a batalha de teste liga `forcarDefesa`: o último anel (ou o projétil, se ele for o último dano) sai como GUARDA (popup, dano × 0,4, sem crítico) e a trilha do Alvo depois dele é cortada. Teste `tools/testes/defesa_batalha_estudio.js`.
+

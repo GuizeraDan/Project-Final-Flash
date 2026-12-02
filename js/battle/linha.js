@@ -251,6 +251,7 @@ FF.Linha = {
     // projéteis com dano também contam (Rajada de Ki etc.): o último que causa dano decide; a defesa é conferida quando ele chega
     const fontes = lista.filter(c => c.tipo === 'acerto' || (c.tipo === 'projetil' && !c.semAcerto));
     viva.ultAcerto = fontes.length ? fontes[fontes.length - 1] : null;
+    if (viva.ultAcerto && viva.ultAcerto.tipo === 'projetil') viva.ultAcerto._defFinal = true;   // 🛡 Defendido do Estúdio vale também quando o último dano é um projétil
 
     // lutadores com animação na linha ficam "ocupados" (na frente, sem reação automática), menos o alvo
     lista.filter(c => c._tr.tipo === 'lutador' && c._tr.quem !== 'alvo' && !ehKO).forEach(c => {

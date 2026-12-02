@@ -208,6 +208,7 @@ FF.EstudioPalco = class {
     this._b = b;
     const mv = Object.assign({}, golpe, { roteiro: [{ linha }] });
     b.atk.ki = b.atk.kiMax; b.atk.rage = 100;
+    b.forcarDefesa = !!this.opts.defendido;   // 🛡 "Último acerto defendido" vale também no Testar na batalha
     this._fimBatalha = false;
     try { await b.execute(b.atk, b.alvo, mv); }
     catch (e) { console.error(e); FF.Estudio.aviso('Erro ao rodar o golpe: ' + e.message, 'erro'); }

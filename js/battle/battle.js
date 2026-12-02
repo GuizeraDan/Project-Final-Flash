@@ -639,7 +639,7 @@ FF.Battle = class {
     this._guardaIA = new Map();        // inimigo decide se defende uma vez por golpe (vale para todos os acertos)
     this.posGolpe = [];                // contra-ataques / Percepção que acontecem depois do golpe
     this._contraFeito = false;
-    this._furou = false; this._guardaIAVista = new Set();
+    this._furou = false; this._guardaIAVista = new Set(); this._defForcadaVista = new Set();
     const n = actor.boost || 0;
     // 🪪 cartão de ataque (arte de quem ataca + nome do golpe) em todo golpe que acerta alguém; o resto ganha a faixa
     // (o clipe 🪪 Cartão da entrada da cena já pode ter mostrado o cartão; sem ele, aparece aqui)
@@ -1057,8 +1057,12 @@ FF.Battle = class {
     if (FF.Exp && FF.Exp.ligado('passivas') && def.quebrado && /raditz|nappa/.test(att.id || '')) dmg *= 1.10;   // 🧪 013: saiyajins brutos
 
     let guardaRes = null;   // resultado da defesa de quem leva o golpe (herói pelo botão, inimigo pela IA)
-    if (this.forcarDefesa && spec && spec._defFinal) { guard = true; guardaRes = 'bom'; dmg *= 0.4; }   // palco 🛡 Defendido
-    if (mode === 'guarda' && res) {
+    const forcada = !!(this.forcarDefesa && spec && spec._defFinal);
+    if (forcada) {   // Estúdio 🛡 "Último acerto defendido" (palco e Testar na batalha)
+      guard = true; guardaRes = 'bom'; dmg *= 0.4;
+      if (!this._defForcadaVista || !this._defForcadaVista.has(def)) { (this._defForcadaVista = this._defForcadaVista || new Set()).add(def); this.popup(def, 'GUARDA!', '#a0e0ff', -46); }
+    }
+    if (mode === 'guarda' && res && !forcada) {
       guard = true; guardaRes = res;
       dmg *= res === 'perfeito' ? 0 : 0.4;
       // guarda perfeita contra golpe de corpo a corpo: contra-ataque (uma vez por golpe). Se o inimigo também defender
@@ -1072,7 +1076,7 @@ FF.Battle = class {
         if (res === 'perfeito' && FF.Exp && FF.Exp.ligado('passivas') && /^goku/.test(def.id || '') && !qte._passiva) { qte._passiva = true; def.impulso = Math.min(5, (def.impulso || 0) + 1); this.popup(def, '+1 IMPULSO', '#9fd8ff', -70); }   // 🧪 013 Goku
       }
     }
-    if (mode === 'critico' && res) {
+    if (mode === 'critico' && res && !forcada) {
       dmg *= res === 'perfeito' ? 1.8 : 1.4;
       if (!qte._shown) { this.popup(def, res === 'perfeito' ? 'CRÍTICO!!' : 'CRÍTICO!', '#ffd84a', -46); qte._shown = true;
         if (res === 'perfeito' && FF.Exp && FF.Exp.ligado('passivas') && /^vegeta/.test(att.id || '')) { att.rage = Math.min(100, (att.rage || 0) + 6); }   // 🧪 013 Vegeta
