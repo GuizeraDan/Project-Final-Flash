@@ -894,7 +894,7 @@ FF.Estudio = {
   // ⚡ prévia leve (seletor de sprites): desenha o quadro do meio de uma animação baixando SÓ a imagem onde ele está
   // (não o sprite inteiro, que no acervo pode ter várias imagens grandes) e guarda a prévia pronta no aparelho
   // (IndexedDB) — da próxima vez aparece na hora, sem baixar nada. def = definição do sprite (sem imagens).
-  VER_PREVIA: 2,
+  VER_PREVIA: 3,
   _dbPrevias: null,
   dbPrevias() {
     if (this._dbPrevias) return this._dbPrevias;

@@ -37,9 +37,11 @@ for arq in sorted(glob.glob(os.path.join(RAIZ, 'data/acervo', a.prefixo + '_*.js
     for nome, an in d['anims'].items():
         o = oan.get(nome)
         if not o: continue
-        ofr = [f for f in o[7] if isinstance(f, list) and isinstance(f[0], str) and os.path.exists(os.path.join(a.www, f[0]))]
+        # todas as folhas existiam na extração: a lista não filtra por arquivo (dá para rodar só com as folhas dos girados)
+        ofr = [f for f in o[7] if isinstance(f, list) and isinstance(f[0], str)]
         for i, f in enumerate(an['frames']):
             if i >= len(ofr) or ofr[i][6] is not True: continue
+            if not os.path.exists(os.path.join(a.www, ofr[i][0])): print('folha faltando:', ofr[i][0]); continue
             of = ofr[i]; x, y, w, h = of[2], of[3], of[4], of[5]
             if (f[3], f[4]) != (w, h): print('tamanho diferente, pulado', d['id'], nome, i); continue
             chave = (f[0], f[1], f[2])

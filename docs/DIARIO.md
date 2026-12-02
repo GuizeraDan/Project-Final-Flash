@@ -863,5 +863,4 @@ Cache do app: `finalflash-v47`.
 ## 02/12 — Mini Champion: quadros com pedaço do vizinho
 - Causa: o Construct 3 guarda parte dos quadros deitados na folha (7º campo do quadro = true; 13.171 de 44.129 no Mini Champions). O extrator recortava w × h sem desvirar → quadro de lado, cortado, com pedaço do vizinho.
 - `tools/desvirar_construct3.py`: regrava no lugar (o quadro desvirado tem o mesmo tamanho) — 12.626 quadros em 529 atlas, sem mudar posições (pastas, golpes, edições e Separados continuam). Conferido: 42.220 quadros iguais ao original. Imagens no Final-Flash-Acervo. `extrair_jogos.py` já desvira. `sw.js` tira as cópias velhas `mc_*` do cache; `VER_PREVIA` = 2.
-- Falta: Super Pixel Warriors e Ultimate Heroes (precisam dos originais).
-
+- Depois, no mesmo dia: Ultimate Heroes (10.619 quadros, 1.073 atlas; 49.167 quadros conferidos) e Super Pixel Warriors (4.932, 464; 24.862 conferidos) consertados igual. Super Warriors Z (GDevelop, `T:\Dragon Ball\super-z-warriors-1-0-3`) conferido sem diferença. `sw.js` limpa `mc_/uh_/spw_`; `VER_PREVIA` = 3.
