@@ -185,8 +185,18 @@ def fazer_construct3(a):
         if p not in cache:
             if len(cache) > 30:
                 cache.clear()
-            cache[p] = Image.open(os.path.join(www, p)).convert('RGBA')
+            if p.endswith('#rot'):   # folha virada 90° anti-horário: os quadros girados ficam em pé (veja abaixo)
+                cache[p] = Image.open(os.path.join(www, p[:-4])).convert('RGBA').transpose(Image.ROTATE_90)
+            else:
+                cache[p] = Image.open(os.path.join(www, p)).convert('RGBA')
         return cache[p]
+
+    larguras = {}
+
+    def largura(p):
+        if p not in larguras:
+            larguras[p] = Image.open(os.path.join(www, p)).size[0]
+        return larguras[p]
 
     objs = []
     for t in proj[3]:
@@ -203,7 +213,12 @@ def fazer_construct3(a):
                 x, y, w, h, dur, hx, hy = f[2], f[3], f[4], f[5], f[7], f[8], f[9]
                 ox, oy = round(hx * w), round(hy * h)
                 pts = [[round(p[1] * w) - ox, round(p[2] * h) - oy] for p in (f[10] or []) if isinstance(p, list) and len(p) >= 3]
-                fr.append(dict(img=f[0], x=x, y=y, w=w, h=h, ox=ox, oy=oy, dur=dur, pts=pts))
+                img = f[0]
+                if f[6] is True:
+                    # quadro GIRADO na folha (7º campo): ocupa h × w a partir de (x, y), deitado no sentido horário.
+                    # Na folha virada 90° anti-horário (largura W) ele fica em pé em (y, W − x − h), tamanho w × h.
+                    img, x, y = f[0] + '#rot', y, largura(f[0]) - x - h
+                fr.append(dict(img=img, x=x, y=y, w=w, h=h, ox=ox, oy=oy, dur=dur, pts=pts))
             anims.append((an[0], dict(fps=an[1], loop=an[2], repeatTo=an[4], pingpong=an[5], frames=fr)))
         objs.append((t[0], anims))
     fonte = AC.Fonte(a.out, a.chave, a.nome, folha)

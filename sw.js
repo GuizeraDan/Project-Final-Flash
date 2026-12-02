@@ -2,9 +2,10 @@
 // - Código e dados (html, js, css, json): rede primeiro → sempre a versão mais nova quando há internet;
 //   sem internet, usa a cópia guardada.
 // - Imagens e sons: cache primeiro (rápido) e atualiza a cópia em segundo plano.
-const CACHE = 'finalflash-v51';
+const CACHE = 'finalflash-v52';
 const CACHE_ACERVO = 'finalflash-acervo';   // imagens/sons do acervo (outro repositório): guardadas ao usar, com limite
 const MAX_ACERVO = 900;
+const LIMPAR_ACERVO = /\/assets\/img\/acervo\/mc_/;   // troque quando regravar imagens do acervo sem mudar o nome
 const ESSENCIAIS = [
   './', 'index.html', 'estudio.html', 'manifest.webmanifest', 'versao.json',
   'css/style.css', 'css/estudio.css', 'css/estudio_sprites.css', 'css/estudio_personagens.css', 'data/bundle.js', 'data/acervo/indice.js',
@@ -34,6 +35,8 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil((async () => {
     for (const k of await caches.keys()) if (k !== CACHE && k !== CACHE_ACERVO) await caches.delete(k);
+    // imagens do acervo regravadas no lugar (02/12: quadros girados do Mini Champion desvirados) — tira as cópias velhas
+    try { const c = await caches.open(CACHE_ACERVO); for (const r of await c.keys()) if (LIMPAR_ACERVO.test(new URL(r.url).pathname)) await c.delete(r); } catch (err) { /* segue */ }
     await self.clients.claim();
   })());
 });

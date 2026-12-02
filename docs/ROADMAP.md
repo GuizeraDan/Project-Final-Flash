@@ -3,7 +3,8 @@
 Prioridade de cima para baixo. Marque `[x]` ao concluir e anote detalhes no DIARIO.
 
 ## 🔧 Acervo — consertar (pedido em 30/11)
-- [ ] **Mini Champion**, **Super Pixel Warriors** e **Ultimate Heroes** (os três de Construct 3; o usuário confirmou o problema nos três, `tools/extrair_jogos.py fazer_construct3`): quadros recortados com retângulo maior que o certo — pedaço do quadro vizinho da folha aparece dentro (ex.: cópia do personagem cortada na borda; disputa, chute, especial continuação). Precisa dos originais (`T:\Project Final Flash Sprites`): comparar data.json × folhas, achar a causa, refazer as três fontes **mantendo os mesmos ids de sprite e nomes de animação** (pastas, favoritos e golpes continuam valendo) e mostrar antes/depois ao usuário.
+- [x] **Mini Champion** (02/12): era o quadro GIRADO na folha (7º campo = true) recortado sem desvirar; consertado no lugar por `tools/desvirar_construct3.py` (12.626 quadros, 529 atlas, mesmas posições) e o extrator já desvira.
+- [ ] **Super Pixel Warriors** e **Ultimate Heroes** — mesma causa provável: rodar `python3 -I tools/desvirar_construct3.py <www> spw|uh --copia <clone do acervo>` com os originais. Antes era: **Mini Champion**, **Super Pixel Warriors** e **Ultimate Heroes** (os três de Construct 3; o usuário confirmou o problema nos três, `tools/extrair_jogos.py fazer_construct3`): quadros recortados com retângulo maior que o certo — pedaço do quadro vizinho da folha aparece dentro (ex.: cópia do personagem cortada na borda; disputa, chute, especial continuação). Precisa dos originais (`T:\Project Final Flash Sprites`): comparar data.json × folhas, achar a causa, refazer as três fontes **mantendo os mesmos ids de sprite e nomes de animação** (pastas, favoritos e golpes continuam valendo) e mostrar antes/depois ao usuário.
 - [ ] Beyond Jump: continuar os efeitos de Deadpool até Hyoga (lista pronta em `tools/bjus_lista.json`), depois I–Z.
 
 ## Bloco 1 — Sistemas de combate do Goku

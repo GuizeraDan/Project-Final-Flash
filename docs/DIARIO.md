@@ -860,3 +860,8 @@ Cache do app: `finalflash-v47`.
 ## 02/12 — Defendido no Testar na batalha
 - O "Último acerto defendido" (menu Simular) só valia no palco; no "Testar na batalha" o alvo sempre levava o dano cheio. Agora a batalha de teste liga `forcarDefesa`: o último anel (ou o projétil, se ele for o último dano) sai como GUARDA (popup, dano × 0,4, sem crítico) e a trilha do Alvo depois dele é cortada. Teste `tools/testes/defesa_batalha_estudio.js`.
 
+## 02/12 — Mini Champion: quadros com pedaço do vizinho
+- Causa: o Construct 3 guarda parte dos quadros deitados na folha (7º campo do quadro = true; 13.171 de 44.129 no Mini Champions). O extrator recortava w × h sem desvirar → quadro de lado, cortado, com pedaço do vizinho.
+- `tools/desvirar_construct3.py`: regrava no lugar (o quadro desvirado tem o mesmo tamanho) — 12.626 quadros em 529 atlas, sem mudar posições (pastas, golpes, edições e Separados continuam). Conferido: 42.220 quadros iguais ao original. Imagens no Final-Flash-Acervo. `extrair_jogos.py` já desvira. `sw.js` tira as cópias velhas `mc_*` do cache; `VER_PREVIA` = 2.
+- Falta: Super Pixel Warriors e Ultimate Heroes (precisam dos originais).
+
