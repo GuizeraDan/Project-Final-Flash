@@ -864,3 +864,10 @@ Cache do app: `finalflash-v47`.
 - Causa: o Construct 3 guarda parte dos quadros deitados na folha (7º campo do quadro = true; 13.171 de 44.129 no Mini Champions). O extrator recortava w × h sem desvirar → quadro de lado, cortado, com pedaço do vizinho.
 - `tools/desvirar_construct3.py`: regrava no lugar (o quadro desvirado tem o mesmo tamanho) — 12.626 quadros em 529 atlas, sem mudar posições (pastas, golpes, edições e Separados continuam). Conferido: 42.220 quadros iguais ao original. Imagens no Final-Flash-Acervo. `extrair_jogos.py` já desvira. `sw.js` tira as cópias velhas `mc_*` do cache; `VER_PREVIA` = 2.
 - Depois, no mesmo dia: Ultimate Heroes (10.619 quadros, 1.073 atlas; 49.167 quadros conferidos) e Super Pixel Warriors (4.932, 464; 24.862 conferidos) consertados igual. Super Warriors Z (GDevelop, `T:\Dragon Ball\super-z-warriors-1-0-3`) conferido sem diferença. `sw.js` limpa `mc_/uh_/spw_`; `VER_PREVIA` = 3.
+
+## 02/12 — Otimização dos menus, do acervo e do Estúdio
+- Medida nova `tools/testes/estudio_menus_tempo.js` (tempo de CPU por ação, CPU 4×, `--http` para medir como no site, `--perfil`).
+- Listas por versão das edições (listaSprites, ocultos, sprite→pasta, itensPasta), coluna com listas-base guardadas, linhas em levas e botões montados ao passar o mouse, miniaturas só quando aparecem, prévias decodificadas fora da thread principal no site (Blob + createImageBitmap), buscas com espera de 140 ms, ordenação com Collator.
+- Ganhos (CPU 4×): aba Sprites 925→419 ms, abrir grupo 303→116, busca 737→414, Organizar bjus 1094→216, trocar pasta no seletor ~300→~160.
+- Testes que já falhavam antes (dependem da organização atual do acervo ou de botões que mudaram de lugar): estudio_sprites ("Salvar como nova" foi para o menu Arquivo), estudio_juntar, estudio_separar, estudio_organizar (zl3_cooler), estudio_seletor, estudio_melhorias.
+

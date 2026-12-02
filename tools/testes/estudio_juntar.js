@@ -14,6 +14,7 @@ const ok = (c, m) => { console.log((c ? 'OK   ' : 'FALHA ') + m); if (!c) proces
   await p.waitForFunction(() => FF.Estudio && FF.Estudio.pronto && FF.Estudio.Sprites.st.set, null, { timeout: 20000 });
   ok(await p.evaluate(() => FF.EstudioJuntar.prefixo(['ground_smash_fx_00', 'ground_smash_fx_09']) === 'ground_smash_fx' && FF.EstudioJuntar.prefixo(['e_6 (1)', 'e_6 (12)']) === 'e_6'), 'nome da série sai do prefixo comum');
   await p.fill('.ess-busca >> nth=0', 'ground_smash_fx');
+  await p.waitForTimeout(400);   // a busca espera uma pausa na digitação
   await p.waitForSelector('.es-nav-chk[data-id="dw_ground_smash_fx_00"]', { timeout: 15000 });
   await p.click('.es-nav-chk[data-id="dw_ground_smash_fx_00"]');
   ok(await p.isHidden('.es-nav-juntar'), '🎞 Juntar escondido com 1 marcado');

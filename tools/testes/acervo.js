@@ -99,7 +99,8 @@ const ok = (c, m) => { console.log((c ? 'OK   ' : 'FALHA ') + m); if (!c) proces
 
   // busca em tudo (inclui animações de sprites ainda não baixados)
   await p.fill('.es-seletor input[type=search]', 'porunga');
-  await p.waitForFunction(() => document.querySelectorAll('.es-seletor .es-cartao').length > 0, null, { timeout: 15000 });
+  // a busca espera uma pausa na digitação (140 ms): espera a grade trocar
+  await p.waitForFunction(() => [...document.querySelectorAll('.es-seletor .es-cartao')].some(k => /porunga/i.test(k.title)), null, { timeout: 15000 }).catch(() => {});
   s = await p.evaluate(() => [...document.querySelectorAll('.es-seletor .es-cartao')].map(k => k.title));
   ok(s.some(t => /zl3_cenario_namek · porunga/.test(t)), 'busca "porunga" acha o cenário de Namek (' + s.length + ')');
   await p.fill('.es-seletor input[type=search]', 'Telekinesis_Acertou');
@@ -146,6 +147,7 @@ const ok = (c, m) => { console.log((c ? 'OK   ' : 'FALHA ') + m); if (!c) proces
   await p.screenshot({ path: OUT + '/3_aba_sprites.png' });
   // (fechar categoria e Lixeira da coluna: cobertos pelos testes do navegador — estudio_sprites.js / estudio_organizar.js)
   await p.fill('.ess-busca', 'goku');
+  await p.waitForTimeout(400);   // a busca espera uma pausa na digitação
   s = await p.evaluate(() => [...document.querySelectorAll('.ess-sprites .es-item')].map(i => i.dataset.sprite));
   ok(s.includes('gokubase') && s.includes('bjus_goku_efeitos'), 'busca "goku" acha do jogo e do acervo (' + s.length + ')');
   await p.close();

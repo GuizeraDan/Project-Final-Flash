@@ -92,7 +92,7 @@
     esq.appendChild(tS);
     ui.buscaSprite = document.createElement('input');
     ui.buscaSprite.type = 'search'; ui.buscaSprite.placeholder = 'Buscar sprite…'; ui.buscaSprite.className = 'ess-busca';
-    ui.buscaSprite.oninput = () => { st.buscaSprite = ui.buscaSprite.value; renderSprites(); };
+    let tBusca = 0; ui.buscaSprite.oninput = () => { st.buscaSprite = ui.buscaSprite.value; clearTimeout(tBusca); tBusca = setTimeout(renderSprites, 140); };   // ⚡ uma busca por pausa na digitação
     ui.sprites = el('div', 'es-lista ess-sprites');
     FF.autoRolarArraste(ui.sprites);
     // ↕ ordenar a lista de sprites e a de animações (lembrado no aparelho)

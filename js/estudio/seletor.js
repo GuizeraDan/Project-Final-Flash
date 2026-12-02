@@ -47,6 +47,7 @@ window.FF = window.FF || {};
     const acervoTodos = Object.keys(FF.Assets.acervo()).filter(id => !FF.Assets.spriteOculto(id));   // já vem em ordem de categoria/nome; sem os excluídos
     const NOME_CAT = FF.Assets.categoriasAcervo();
     const ids = jogoTodos.concat(acervoTodos);
+    let _idsSet = null; const idsSet = () => _idsSet || (_idsSet = new Set(ids));
     const NM = nomes();
     // listas da coluna da esquerda: sprites movidos para uma pasta (📂) saem do lugar original e moram só na pasta
     let jogo, acervo, porCat, cats;
@@ -63,7 +64,7 @@ window.FF = window.FF || {};
     const ordenarIds = (l) => E.ordenar(l, ordemLado, (id) => NM[id] || id, (id) => E.qtdAnimsSprite(id));
 
     let fonte = o.inicio || (o.atual && o.atual.sprite) || E.rascunho.ler('seletor_fonte') || 'efeitos';
-    if (fonte !== 'efeitos' && fonte !== 'todos' && !/^(cat|fav|pasta)(:|$)/.test(fonte) && fonte !== 'lixeira' && !ids.includes(fonte)) fonte = 'efeitos';
+    if (fonte !== 'efeitos' && fonte !== 'todos' && !/^(cat|fav|pasta)(:|$)/.test(fonte) && fonte !== 'lixeira' && !idsSet().has(fonte)) fonte = 'efeitos';
 
     const c = E.el('div', 'es-seletor');
     const lado = E.el('div', 'es-seletor-fontes');
@@ -307,14 +308,15 @@ window.FF = window.FF || {};
       let lista, favs = null;
       favsAtual = null;
       if (/^(fav|pasta)(:|$)/.test(fonte) && !f) {   // favoritos / pasta: sprites inteiros + animações marcadas
-        favs = (/^pasta:/.test(fonte) ? FF.Favoritos.itensPasta(fonte.slice(6), true) : FF.Favoritos.lista(fonte.slice(4) || null)).filter(x => ids.includes(x.sprite));
+        const temId = idsSet();
+        favs = (/^pasta:/.test(fonte) ? FF.Favoritos.itensPasta(fonte.slice(6), true) : FF.Favoritos.lista(fonte.slice(4) || null)).filter(x => temId.has(x.sprite));
         lista = [...new Set(favs.map(x => x.sprite))];
         if (/^pasta:/.test(fonte)) favsAtual = favs;
       } else if (fonte === 'todos' || f) lista = ids;                       // buscar procura em tudo
       else if (fonte === 'efeitos') {
         lista = jogo.concat(acervo.filter(id => FF.Assets.tipoSprite(id) === 'efeitos'));
         // + animações do acervo que o usuário favoritou como efeito (de sprites de outro tipo)
-        if (FF.Favoritos) FF.Favoritos.lista('efeitos').concat(FF.Favoritos.lista('explosoes')).forEach(v => { if (v.anim && FF.Assets.doAcervo(v.sprite) && !lista.includes(v.sprite)) lista.push(v.sprite); });
+        if (FF.Favoritos) { const ja = new Set(lista); FF.Favoritos.lista('efeitos').concat(FF.Favoritos.lista('explosoes')).forEach(v => { if (v.anim && FF.Assets.doAcervo(v.sprite) && !ja.has(v.sprite)) { ja.add(v.sprite); lista.push(v.sprite); } }); }
       }
       else if (/^cat:/.test(fonte)) { const [cc, tp] = fonte.slice(4).split(':'); lista = (porCat[cc] || []).filter(id => !tp || (tp[0] === '@' ? (FF.Assets.serieSprite(id) || '-') === tp.slice(1) : FF.Assets.tipoSprite(id) === tp)); }   // cat:<c>:@<série>
       else if (fonte === 'jogo') lista = jogo;
@@ -334,10 +336,20 @@ window.FF = window.FF || {};
         // pasta com o sprite inteiro: as animações que foram MOVIDAS para outra pasta (fora desta e das subpastas)
         // não aparecem aqui (🗂 Organizar → mover animações; opção A combinada com o usuário)
         const dentro = /^pasta:/.test(fonte) ? new Set([fonte.slice(6)].concat(FF.Favoritos.descendentes(fonte.slice(6)))) : null;
-        itens = itens.filter(x => favs.some(v => v.sprite === x.id && v.anim === x.a) ||
-          (favs.some(v => v.sprite === x.id && !v.anim) && !(dentro && FF.Favoritos.pastasDe(x.id, x.a).some(pn => !dentro.has(pn)))));
+        const comAnim = new Set(favs.filter(v => v.anim).map(v => v.sprite + '#' + v.anim)), inteiros = new Set(favs.filter(v => !v.anim).map(v => v.sprite));
+        itens = itens.filter(x => comAnim.has(x.id + '#' + x.a) ||
+          (inteiros.has(x.id) && !(dentro && FF.Favoritos.pastasDe(x.id, x.a).some(pn => !dentro.has(pn)))));
       }
-      if (fonte === 'efeitos' && !f && FF.Favoritos) itens = itens.filter(x => !FF.Assets.doAcervo(x.id) || FF.Assets.tipoSprite(x.id) === 'efeitos' ? ['efeitos', 'explosoes'].includes(FF.Favoritos.de(x.id, x.a) || 'efeitos') : ['efeitos', 'explosoes'].includes(FF.Favoritos.de(x.id, x.a)));
+      if (fonte === 'efeitos' && !f && FF.Favoritos) {
+        const T = FF.Favoritos.todos(), ef = (t) => t === 'efeitos' || t === 'explosoes';   // ⚡ olha a tabela direto (sem montar a chave em função para cada item)
+        const deEfeito = new Map();   // ⚡ por sprite, uma vez (antes: para cada animação)
+        const comFavAnim = new Set(); for (const k in T) { const i = k.indexOf('#'); if (i > 0) comFavAnim.add(k.slice(0, i)); }
+        itens = itens.filter(x => {
+          let d = deEfeito.get(x.id);
+          if (d === undefined) deEfeito.set(x.id, d = !FF.Assets.doAcervo(x.id) || FF.Assets.tipoSprite(x.id) === 'efeitos');
+          const t = comFavAnim.has(x.id) ? (T[x.id + '#' + x.a] || null) : null; return d ? ef(t || 'efeitos') : ef(t);
+        });
+      }
       if (f) itens = itens.filter(x => (x.a + ' ' + x.id + ' ' + (NM[x.id] || '') + ' ' + FF.Assets.nomeAnim(x.id, x.a) + ' ' + FF.Assets.nomeSprite(x.id)).toLowerCase().includes(f));
       let escondidas = 0;
       if (esconderPastas && !favs && FF.Favoritos) {
@@ -429,7 +441,7 @@ window.FF = window.FF || {};
           const av = E.el('div', 'es-grade-lixo');
           av.appendChild(E.el('span', null, '🗑 ' + nItens + ' ' + (nItens === 1 ? 'item desta pasta é' : 'itens desta pasta são') + ' de ' + (naLix.length === 1 ? 'um sprite que está' : naLix.length + ' sprites que estão') + ' na Lixeira (' + naLix.map(id => FF.Assets.nomeSprite(id)).join(', ') + ').'));
           av.appendChild(E.botao('♻ Restaurar', () => {
-            naLix.forEach(id => { E.mudarInfoSprite(id, { oculto: null }); if (!acervoTodos.includes(id)) acervoTodos.push(id); if (!ids.includes(id)) ids.push(id); });
+            naLix.forEach(id => { E.mudarInfoSprite(id, { oculto: null }); if (!acervoTodos.includes(id)) acervoTodos.push(id); if (!ids.includes(id)) { ids.push(id); _idsSet = null; } });
             E.aviso('♻ ' + (naLix.length === 1 ? 'Sprite restaurado.' : naLix.length + ' sprites restaurados.')); montarLado(); render();
           }, 'Tirar da Lixeira (voltam para as listas e para esta pasta)', 'es-bt-ouro'));
           grade.insertBefore(av, grade.firstChild);
@@ -471,7 +483,8 @@ window.FF = window.FF || {};
       if ((x.s ? x.s.def : x.def || {}).tipo === 'efeito') return true;
       return !POSES.test(x.a) && /_/.test(x.a) && !/^(parado|dano|guarda|lancado|caido|avancar|recuar|teleporte)/i.test(x.a);
     }
-    busca.oninput = () => render();
+    // ⚡ digitação seguida vira uma busca só (cada letra redesenhava coluna e grade)
+    let tBusca = 0; busca.oninput = () => { clearTimeout(tBusca); tBusca = setTimeout(() => render(), 140); };
     render();
     setTimeout(() => busca.focus(), 30);
     return m;

@@ -30,7 +30,9 @@ FF.Assets = {
     if (this._imgs[path]) return this._imgs[path];
     const umaVez = (src) => new Promise((ok, fail) => {
       const img = new Image();
-      img.onload = () => ok(img);
+      // ⚡ decodifica fora da thread principal antes de entregar (senão o 1º desenho de cada atlas grande travava
+      // tudo enquanto a imagem inteira era decodificada — miniaturas da coluna, do Organizar e do seletor)
+      img.onload = () => { if (img.decode) img.decode().then(() => ok(img), () => ok(img)); else ok(img); };
       img.onerror = () => fail(new Error('Falha ao carregar ' + path));
       img.src = src;
     });
@@ -52,11 +54,18 @@ FF.Assets = {
   },
 
   // listas para as ferramentas e a Batalha Livre (inclui o que foi criado no Estúdio e o acervo do ZL3)
+  // ⚡ guardada por versão (edições, índice do acervo, bundle): o Estúdio pedia a lista inteira (~17 mil ids) várias
+  // vezes a cada redesenho de coluna/seletor. Devolve uma cópia (quem chama pode ordenar/filtrar à vontade).
   listaSprites(comOcultos) {
-    const l = ((window.FF_BUNDLE && FF_BUNDLE._indice) || {}).sprites || [];
-    const novos = FF.Edicoes ? Object.keys(FF.Edicoes.dados().spritesNovos || {}) : [];
-    const t = [...new Set(l.concat(novos, Object.keys(this.acervo())))];
-    return comOcultos ? t : t.filter(id => !this.spriteOculto(id));   // excluídos no Estúdio somem das listas (o jogo ainda abre se algum golpe usar)
+    const ind = (window.FF_BUNDLE && FF_BUNDLE._indice) || {}, dad = FF.Edicoes ? FF.Edicoes.dados() : null, ac = this.acervo();
+    const c = this._lista;
+    if (!c || c.ind !== ind || c.dad !== dad || c.ac !== ac) {
+      const l = ind.sprites || [];
+      const novos = dad ? Object.keys(dad.spritesNovos || {}) : [];
+      const t = [...new Set(l.concat(novos, Object.keys(ac)))];
+      this._lista = { ind, dad, ac, todos: t, visiveis: t.filter(id => !this.spriteOculto(id)) };   // excluídos no Estúdio somem das listas (o jogo ainda abre se algum golpe usar)
+    }
+    return (comOcultos ? this._lista.todos : this._lista.visiveis).slice();
   },
 
   // ---- acervo do Z Legends 3 (tools/extrair_acervo.py): data/acervo/<id>.js, fora do bundle,
@@ -68,14 +77,23 @@ FF.Assets = {
   categoriaSprite(id) { const a = this.acervo()[id]; return a ? a[0] : 'jogo'; },
   infoSprite(id) { return (FF.Edicoes && (FF.Edicoes.dados().spritesInfo || {})[id]) || {}; },
   nomeSprite(id) { const n = this.infoSprite(id).nome; if (n) return n; const a = this.acervo()[id]; return a ? a[1] : id; },
-  spriteOculto(id) { return !!this.infoSprite(id).oculto; },
+  // ⚡ conjunto dos ocultos (Lixeira) por versão das edições: as listas perguntavam sprite por sprite (~17 mil por desenho)
+  spriteOculto(id) {
+    const info = FF.Edicoes && FF.Edicoes.dados().spritesInfo;
+    if (!info) return false;
+    if (!this._ocu || this._ocu.info !== info) { const set = new Set(); for (const k in info) if (info[k] && info[k].oculto) set.add(k); this._ocu = { info, set }; }
+    return this._ocu.set.has(id);
+  },
   // nome de exibição de uma animação (renomeada no Estúdio; o nome de verdade continua o mesmo nos golpes)
   nomeAnim(id, anim) { const m = this.infoSprite(id).nomesAnims; return (m && m[anim]) || anim; },
   // tipo do conteúdo (vale para todas as fontes): 'personagens' | 'efeitos' | 'cenarios' | 'interface' | 'cutscenes'; 'jogo' fora do acervo
   tipoSprite(id) {
-    const fav = FF.Favoritos && FF.Favoritos.de(id);   // o usuário disse o que é (⭐ no Estúdio)
-    if (fav && this.doAcervo(id)) return fav === 'explosoes' ? 'efeitos' : fav;
-    const a = this.acervo()[id]; return a ? (a[3] || a[0]) : 'jogo';
+    const ac = this.acervo(), a = ac[id];
+    if (!a) return 'jogo';
+    const favs = FF.Favoritos ? FF.Favoritos.todos() : null;   // o usuário disse o que é (⭐ no Estúdio)
+    const fav = favs && favs[id];
+    if (fav) return fav === 'explosoes' ? 'efeitos' : fav;
+    return a[3] || a[0];
   },
   fonteSprite(id) { const a = this.acervo()[id]; return a ? (a[4] || '') : ''; },
   // série do personagem (Beyond Jump: Naruto, One Piece…): subgrupo da categoria na coluna do Estúdio

@@ -149,7 +149,7 @@
     const chkSem = E.campo('check', 'Só sem pasta', st.semPasta, (v) => { st.semPasta = v; E.rascunho.gravar('org_sem_pasta', v); st.limite = LIMITE; tudo(); grade.scrollTop = 0; }, { dica: 'Esconde os sprites que você já colocou numa pasta' });
     const busca = document.createElement('input');
     busca.type = 'search'; busca.placeholder = 'Filtrar (nome do sprite)…';
-    busca.oninput = () => { st.busca = busca.value; st.limite = LIMITE; renderGrade(); grade.scrollTop = 0; };
+    let tBusca = 0; busca.oninput = () => { st.busca = busca.value; st.limite = LIMITE; clearTimeout(tBusca); tBusca = setTimeout(() => { renderGrade(); grade.scrollTop = 0; }, 140); };   // ⚡ uma busca por pausa na digitação
     const btTodos = E.botao('Marcar todos', () => { lista.slice(0, st.limite).forEach(id => marcados.add(id)); pintar(); }, 'Marca todos os cartões que estão aparecendo');
     const btLimpar = E.botao('Limpar', () => { marcados.clear(); pintar(); }, 'Desmarcar todos');
     let ultimoMov = null;

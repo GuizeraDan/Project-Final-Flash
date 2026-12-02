@@ -45,7 +45,7 @@ window.FF = window.FF || {};
     const abertos = new Set(E.rascunho.ler('nav_abertos') || ['jogo', 'pastas', 'fav']);
     const gravarAbertos = () => E.rascunho.gravar('nav_abertos', [...abertos]);
     const marcados = new Set();
-    let ultimo = null, NM = null;
+    let ultimo = null, NM = null, base = null;
 
     // ---- miniaturas preguiçosas (só baixa o sprite quando a linha aparece)
     const pend = new Map();
@@ -53,15 +53,43 @@ window.FF = window.FF || {};
       if (!en.isIntersecting) return;
       const p = pend.get(en.target); if (!p) return;
       pend.delete(en.target); obs.unobserve(en.target);
-      E.previa(en.target, p.id).catch(() => {});   // ⚡ leve: só a imagem do quadro (e guardada no aparelho)
+      const s = FF.Assets.sprites[p.id];
+      if (s) E.miniatura(en.target, s, Object.keys(s.def.anims)[0], 0);
+      else E.previa(en.target, p.id).catch(() => {});   // ⚡ leve: só a imagem do quadro (e guardada no aparelho)
     }), { root: caixa, rootMargin: '120px' });
+    // ⚡ toda miniatura espera a linha aparecer (antes as dos sprites já carregados eram desenhadas na hora,
+    // centenas de uma vez quando a busca abria os grupos)
     const mini = (id) => {
       const cv = document.createElement('canvas'); cv.width = 24; cv.height = 24; cv.className = 'es-nav-mini';
-      const s = FF.Assets.sprites[id];
-      if (s) requestAnimationFrame(() => E.miniatura(cv, s, Object.keys(s.def.anims)[0], 0));
-      else { pend.set(cv, { id }); obs.observe(cv); }
+      pend.set(cv, { id }); obs.observe(cv);
       return cv;
     };
+    // ⚡ grupos grandes: as linhas entram aos poucos, conforme a coluna rola (sentinela no fim); quantas já estão
+    // à vista fica guardado por grupo, para o redesenho (ex.: favoritar) não voltar ao começo
+    const LEVA = 120, mostrados = new Map();
+    let buscaMostrados = null;
+    const sentinelas = new Map();
+    const obsMais = new IntersectionObserver((ents) => ents.forEach(en => {
+      if (!en.isIntersecting) return;
+      const f = sentinelas.get(en.target); if (f) f();
+    }), { root: caixa, rootMargin: '400px' });
+    function linhas(pai, chave, itens, criar) {
+      let n = 0;
+      const ate = Math.max(LEVA, mostrados.get(chave) || 0);
+      const por = (fim) => { fim = Math.min(itens.length, fim); for (; n < fim; n++) criar(itens[n]); };
+      por(ate);
+      if (n >= itens.length) return;
+      const sent = E.el('div', 'es-nav-mais', '… mais ' + (itens.length - n));
+      sent.title = 'Role para ver mais (ou clique)';
+      const mais = () => {
+        obsMais.unobserve(sent); sentinelas.delete(sent); sent.remove();
+        por(n + LEVA * 2); mostrados.set(chave, n);
+        if (n < itens.length) { sent.textContent = '… mais ' + (itens.length - n); pai.appendChild(sent); sentinelas.set(sent, mais); obsMais.observe(sent); }
+        pintarMarcas();
+      };
+      sent.onclick = (e) => { e.stopPropagation(); mais(); };
+      pai.appendChild(sent); sentinelas.set(sent, mais); obsMais.observe(sent);
+    }
 
     // ---- barra dos sprites marcados (grudada no pé da coluna)
     const barra = E.el('div', 'es-nav-sel');
@@ -146,6 +174,8 @@ window.FF = window.FF || {};
       const nAn = ac ? (FF.Assets.acervo()[id] || [])[2] : (FF.Assets.sprites[id] ? Object.keys(FF.Assets.sprites[id].def.anims).length : '');
       b.appendChild(E.el('small', 'es-nav-n', String(nAn || '')));
       const acoes = E.el('span', 'es-nav-acoes es-seletor-acoes');
+      // ⚡ os botões (✏ 📂 ⭐ 🗑) só aparecem ao passar o mouse: são montados na 1ª vez que isso acontece
+      const montarAcoes = () => {
       if (naLix) acoes.appendChild(E.botao('♻', (e) => { e.stopPropagation(); E.mudarInfoSprite(id, { oculto: null }); E.aviso('♻ "' + FF.Assets.nomeSprite(id) + '" restaurado.'); depois(); }, 'Tirar da Lixeira (volta para as listas)', 'es-fav-bt ess-lixo ess-restaurar'));
       else {
         acoes.appendChild(E.botao('✏', (e) => { e.stopPropagation(); E.editarNoLugar(nome, FF.Assets.nomeSprite(id), (v) => E.mudarInfoSprite(id, { nome: v.trim() && v.trim() !== (FF.Assets.acervo()[id] || [])[1] ? v.trim() : null })); }, 'Renomear este sprite (só o nome que aparece)'));
@@ -158,6 +188,15 @@ window.FF = window.FF || {};
           if (!(await E.confirmar('🗑 Mandar para a Lixeira', 'Mandar "' + FF.Assets.nomeSprite(id) + '" para a Lixeira? Ele some das listas e das pastas; dá para restaurar em "🗑 Lixeira".', '🗑 Mandar para a Lixeira', true))) return;
           E.mudarInfoSprite(id, { oculto: true }); E.aviso('🗑 Sprite mandado para a Lixeira.'); depois();
         }, 'Mandar para a Lixeira (pergunta antes)', 'es-fav-bt ess-lixo es-lixo-sep es-bt-perigo'));
+      }
+      };
+      let acoesProntas = false;
+      const garantirAcoes = () => { if (!acoesProntas) { acoesProntas = true; montarAcoes(); } };
+      b.addEventListener('pointerenter', garantirAcoes);
+      b.addEventListener('focusin', garantirAcoes);
+      b._acoes = garantirAcoes;
+      if (F && (F.de(id) || F.pastaDoSprite(id))) garantirAcoes();   // favoritado / movido: o ⭐ ou 📂 aceso fica à vista
+      if (!naLix) {
         b.draggable = true;
         b.addEventListener('dragstart', (e) => { e.dataTransfer.setData(FF.TIPO_ARRASTO_SPRITES, JSON.stringify(marcados.has(id) ? [...marcados] : [id])); e.dataTransfer.effectAllowed = 'move'; });
       }
@@ -248,7 +287,7 @@ window.FF = window.FF || {};
         // aba Sprites: o conteúdo da pasta aparece aqui (no seletor ele vai para a grade)
         if (!seletor) {
           const spr = ordenar([...new Set(visiveis.filter(v => !v.anim).map(v => v.sprite))]);
-          spr.forEach(id => linhaSprite(gp.corpo, id, p.nivel + 2));
+          linhas(gp.corpo, 'p:' + p.nome, spr, id => linhaSprite(gp.corpo, id, p.nivel + 2));
           visiveis.filter(v => v.anim).forEach(v => linhaAnim(gp.corpo, v, p.nivel + 1));
         }
       });
@@ -280,16 +319,38 @@ window.FF = window.FF || {};
       pend.forEach((_, el) => obs.unobserve(el)); pend.clear();
       NM = NM || nomes();
       const f = buscaTxt();
+      sentinelas.forEach((_, el) => obsMais.unobserve(el)); sentinelas.clear();
+      if (buscaMostrados !== f) { mostrados.clear(); buscaMostrados = f; }   // busca nova: cada grupo recomeça com a 1ª leva
       const movido = (id) => F && F.pastaDoSprite(id);
-      const bateSpr = (id) => !f || id.toLowerCase().includes(f) || FF.Assets.nomeSprite(id).toLowerCase().includes(f) || (NM[id] || '').toLowerCase().includes(f)
-        || E.animsDoSprite(id).some(a => a.toLowerCase().includes(f) || FF.Assets.nomeAnim(id, a).toLowerCase().includes(f));
+      const memo = new Map();   // ⚡ cada sprite é testado uma vez por desenho (aparecia em vários grupos/filtros)
+      const bateSpr = (id) => {
+        if (!f) return true;
+        let r = memo.get(id);
+        if (r === undefined) {
+          r = id.toLowerCase().includes(f) || FF.Assets.nomeSprite(id).toLowerCase().includes(f) || (NM[id] || '').toLowerCase().includes(f)
+            || E.animsDoSprite(id).some(a => a.toLowerCase().includes(f) || FF.Assets.nomeAnim(id, a).toLowerCase().includes(f));
+          memo.set(id, r);
+        }
+        return r;
+      };
       const bate = f ? (id, anim) => anim ? (anim.toLowerCase().includes(f) || FF.Assets.nomeAnim(id, anim).toLowerCase().includes(f) || bateSpr(id)) : bateSpr(id) : null;
-      const todos = FF.Assets.listaSprites();
-      const jogo = ordenar(todos.filter(id => !FF.Assets.doAcervo(id) && !movido(id) && bateSpr(id)).sort((a, b) => {
-        const pa = a === 'fx' ? 0 : a === 'fx_extra' ? 1 : UTIL.includes(a) ? 3 : 2, pb = b === 'fx' ? 0 : b === 'fx_extra' ? 1 : UTIL.includes(b) ? 3 : 2;
-        return pa - pb || a.localeCompare(b);
-      }));
-      const acervo = Object.keys(FF.Assets.acervo()).filter(id => !FF.Assets.spriteOculto(id) && !movido(id) && bateSpr(id));
+      // ⚡ listas-base (do jogo em ordem, do acervo sem os ocultos e sem os movidos para pastas) guardadas por versão
+      // das edições e do índice; cada desenho só aplica a busca
+      const D = FF.Edicoes.dados(), AC = FF.Assets.acervo();
+      if (!base || base.D !== D || base.AC !== AC) {
+        const todos = FF.Assets.listaSprites();
+        base = {
+          D, AC,
+          jogo: todos.filter(id => !FF.Assets.doAcervo(id) && !movido(id)).sort((a, b) => {
+            const pa = a === 'fx' ? 0 : a === 'fx_extra' ? 1 : UTIL.includes(a) ? 3 : 2, pb = b === 'fx' ? 0 : b === 'fx_extra' ? 1 : UTIL.includes(b) ? 3 : 2;
+            return pa - pb || a.localeCompare(b);
+          }),
+          acervo: Object.keys(AC).filter(id => !FF.Assets.spriteOculto(id) && !movido(id)),
+          lixo: FF.Assets.listaSprites(true).filter(id => FF.Assets.spriteOculto(id)),
+        };
+      }
+      const jogo = ordenar(f ? base.jogo.filter(bateSpr) : base.jogo);
+      const acervo = f ? base.acervo.filter(bateSpr) : base.acervo;
 
       // Mostrar (só no seletor: fontes especiais da grade)
       if (seletor) {
@@ -316,42 +377,46 @@ window.FF = window.FF || {};
       // 🎮 Do jogo
       if (jogo.length) {
         const g = grupo(raiz, 'jogo', '🎮 Do jogo', jogo.length, 0, { fonte: seletor ? 'jogo' : null, forcarAberto: !!f });
-        if (g.aberto) jogo.forEach(id => linhaSprite(g.corpo, id, 1));
+        if (g.aberto) linhas(g.corpo, 'jogo', jogo, id => linhaSprite(g.corpo, id, 1));
       }
       // 📦 Acervo: categoria → (tipo) → sprites
       if (acervo.length) {
         raiz.appendChild(E.el('div', 'es-sub es-nav-rotulo', 'Acervo (' + acervo.length + ')'));
         const NOME_CAT = FF.Assets.categoriasAcervo(), porCat = {};
-        acervo.forEach(id => { (porCat[FF.Assets.categoriaSprite(id)] = porCat[FF.Assets.categoriaSprite(id)] || []).push(id); });
+        acervo.forEach(id => { const c = FF.Assets.categoriaSprite(id); (porCat[c] || (porCat[c] = [])).push(id); });
         const cats = ORDEM_CAT.filter(c => porCat[c]).concat(Object.keys(porCat).filter(c => !ORDEM_CAT.includes(c)));
         cats.forEach(c => {
           const ids = porCat[c];
           const g = grupo(raiz, 'cat:' + c, (ICONE[c] || '🎮') + ' ' + (NOME_CAT[c] || c), ids.length, 0, { fonte: seletor ? 'cat:' + c : null, forcarAberto: !!f });
           botaoLixoGrupo(g.cab, ids, NOME_CAT[c] || c);
           if (!g.aberto) return;
-          const tipos = TIPOS.filter(t => ids.some(id => FF.Assets.tipoSprite(id) === t));
+          // ⚡ tipo e série de cada sprite calculados uma vez por categoria (antes: uma volta na lista por tipo)
+          const porTipo = {}, serieDe = new Map();
+          ids.forEach(id => { const t = FF.Assets.tipoSprite(id); (porTipo[t] || (porTipo[t] = [])).push(id); serieDe.set(id, FF.Assets.serieSprite(id) || ''); });
+          const tipos = TIPOS.filter(t => porTipo[t]);
           // categoria com séries (Beyond Jump): subgrupo por série (Dragon Ball, Naruto…), em ordem alfabética
-          const series = [...new Set(ids.map(id => FF.Assets.serieSprite(id)).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt'));
+          const series = [...new Set([...serieDe.values()].filter(Boolean))].sort(FF.compararNomes);
           if (tipos.length < 2 && series.length > 1) {
-            series.concat(ids.some(id => !FF.Assets.serieSprite(id)) ? [''] : []).forEach(sr => {
-              const it = ids.filter(id => FF.Assets.serieSprite(id) === sr), ch = 'cat:' + c + ':@' + (sr || '-');
+            const porSerie = new Map(); ids.forEach(id => { const sr = serieDe.get(id); let a = porSerie.get(sr); if (!a) porSerie.set(sr, a = []); a.push(id); });
+            series.concat(porSerie.has('') ? [''] : []).forEach(sr => {
+              const it = porSerie.get(sr) || [], ch = 'cat:' + c + ':@' + (sr || '-');
               const gs = grupo(g.corpo, ch, '📚 ' + (sr || 'Outros'), it.length, 1, { fonte: seletor ? ch : null, forcarAberto: !!f });
               gs.cab.classList.add('es-seletor-subcat');
-              if (gs.aberto) ordenar(it).forEach(id => linhaSprite(gs.corpo, id, 2));
+              if (gs.aberto) linhas(gs.corpo, ch, ordenar(it), id => linhaSprite(gs.corpo, id, 2));
             });
             return;
           }
-          if (tipos.length < 2) { ordenar(ids).forEach(id => linhaSprite(g.corpo, id, 1)); return; }
+          if (tipos.length < 2) { linhas(g.corpo, 'cat:' + c, ordenar(ids), id => linhaSprite(g.corpo, id, 1)); return; }
           tipos.forEach(t => {
-            const it = ids.filter(id => FF.Assets.tipoSprite(id) === t);
+            const it = porTipo[t];
             const gt = grupo(g.corpo, 'cat:' + c + ':' + t, ICONE[t] + ' ' + NOME_TIPO[t], it.length, 1, { fonte: seletor ? 'cat:' + c + ':' + t : null, forcarAberto: !!f });
             gt.cab.classList.add('es-seletor-subcat');
-            if (gt.aberto) ordenar(it).forEach(id => linhaSprite(gt.corpo, id, 2));
+            if (gt.aberto) linhas(gt.corpo, 'cat:' + c + ':' + t, ordenar(it), id => linhaSprite(gt.corpo, id, 2));
           });
         });
       }
       // 🗑 Lixeira
-      const lix = FF.Assets.listaSprites(true).filter(id => FF.Assets.spriteOculto(id) && bateSpr(id));
+      const lix = f ? base.lixo.filter(bateSpr) : base.lixo;
       if (lix.length || seletor) {
         const g = grupo(raiz, 'lixeira', '🗑 Lixeira', lix.length, 0, { fonte: seletor ? 'lixeira' : null, semFilhos: !lix.length });
         if (lix.length) g.cab.appendChild(E.botao('♻ Restaurar todos', async (e) => {
@@ -359,7 +424,7 @@ window.FF = window.FF || {};
           if (!(await E.confirmar('♻ Restaurar', 'Tirar os ' + lix.length + ' sprites da Lixeira?', '♻ Restaurar', false))) return;
           lix.forEach(id => E.mudarInfoSprite(id, { oculto: null })); E.aviso('♻ ' + lix.length + ' sprites restaurados.'); depois();
         }, 'Tirar todos da Lixeira', 'ess-cat-bt es-nav-bt'));
-        if (g.aberto) lix.forEach(id => linhaSprite(g.corpo, id, 1, { naLixeira: true }));
+        if (g.aberto) linhas(g.corpo, 'lixeira', lix, id => linhaSprite(g.corpo, id, 1, { naLixeira: true }));
       }
       raiz.appendChild(barra); pintarMarcas();
       caixa.scrollTop = rol;
@@ -396,7 +461,7 @@ window.FF = window.FF || {};
     return {
       el: raiz, render, marcados,
       abrir(chave) { abertos.add(chave); gravarAbertos(); },
-      destruir() { parar(); clearInterval(pendente); obs.disconnect(); raiz.remove(); },
+      destruir() { parar(); clearInterval(pendente); obs.disconnect(); obsMais.disconnect(); raiz.remove(); },
     };
   }
 

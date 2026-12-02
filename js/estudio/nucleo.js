@@ -212,7 +212,10 @@ FF.Estudio = {
   },
   ordenar(lista, modo, nome, qtd) {
     if (!modo || modo === 'padrao') return lista;
-    const l = lista.slice(), cmp = (a, b) => String(nome(a)).localeCompare(String(nome(b)), 'pt', { numeric: true, sensitivity: 'base' });
+    // ⚡ Collator (bem mais rápido que localeCompare a cada comparação) e cada nome calculado uma vez
+    const col = this._colOrdem || (this._colOrdem = new Intl.Collator('pt', { numeric: true, sensitivity: 'base' }));
+    const nomes = new Map(), nm = (x) => { let v = nomes.get(x); if (v === undefined) nomes.set(x, v = String(nome(x))); return v; };
+    const l = lista.slice(), cmp = (a, b) => col.compare(nm(a), nm(b));
     if (modo === 'az') l.sort(cmp);
     else if (modo === 'za') l.sort((a, b) => cmp(b, a));
     else if (modo === 'mais') l.sort((a, b) => (qtd(b) || 0) - (qtd(a) || 0) || cmp(a, b));
@@ -948,16 +951,41 @@ FF.Estudio = {
     if (guardada) {
       try { const bm = await createImageBitmap(guardada); ctx.clearRect(0, 0, cv.width, cv.height); ctx.drawImage(bm, 0, 0); return true; } catch (e) { /* refaz abaixo */ }
     }
-    const img = await FF.Assets.loadImage(FF.urlAcervo ? FF.urlAcervo(atlas) : atlas);
+    const url = FF.urlAcervo ? FF.urlAcervo(atlas) : atlas;
+    // ⚡ no site: o arquivo vem como Blob e o pedaço do quadro é decodificado em segundo plano (createImageBitmap de
+    // um Blob não usa a thread principal; de um <img> usa, e um atlas grande travava centenas de ms)
+    const recorte = await this.recorteAtlas(url, f);
+    const img = recorte ? null : await FF.Assets.loadImage(url);
     let maxW = 1, maxH = 1;
     a.frames.forEach(q => { maxW = Math.max(maxW, q[3]); maxH = Math.max(maxH, q[4]); });
     const sc = Math.min((cv.width - 4) / maxW, (cv.height - 4) / maxH, 4);
+    // ⚡ só o pedaço do quadro, decodificado em segundo plano (createImageBitmap): desenhar direto do atlas fazia
+    // o Chrome decodificar a imagem inteira na thread principal — centenas de ms por atlas grande (Beyond Jump, KODAIKA)
+    let fonte = img, fq = f, idQ = id;
+    if (recorte) { fonte = recorte; fq = [f[0], 0, 0].concat(f.slice(3)); idQ = id + '@' + f[1] + ',' + f[2]; }   // id próprio: o cache da cor não confunde quadros
     ctx.imageSmoothingEnabled = false;
     ctx.clearRect(0, 0, cv.width, cv.height);
-    const [src, sx, sy] = this.fonteQuadro({ def: { id }, images: { [f[0]]: img } }, f, a);
+    const [src, sx, sy] = this.fonteQuadro({ def: { id: idQ }, images: { [f[0]]: fonte } }, fq, a);
     ctx.drawImage(src, sx, sy, f[3], f[4], (cv.width - f[3] * sc) / 2, (cv.height - f[4] * sc) / 2, f[3] * sc, f[4] * sc);
     this.filaPrevia(cv, chave);
     return true;
+  },
+
+  // pedaço de um atlas como ImageBitmap decodificado fora da thread principal (null por file:// ou se falhar).
+  // Os arquivos ficam guardados (comprimidos) para os vários quadros do mesmo atlas.
+  _blobs: new Map(),
+  async recorteAtlas(url, f) {
+    if (location.protocol === 'file:' || !window.createImageBitmap || !window.fetch || !(f[3] > 0 && f[4] > 0)) return null;
+    try {
+      let p = this._blobs.get(url);
+      if (!p) {
+        p = fetch(url).then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); });
+        this._blobs.set(url, p);
+        if (this._blobs.size > 60) this._blobs.delete(this._blobs.keys().next().value);
+        p.catch(() => this._blobs.delete(url));
+      }
+      return await createImageBitmap(await p, f[1], f[2], f[3], f[4]);
+    } catch (e) { return null; }
   },
 
   // prévia de um sprite/animação em qualquer lugar (coluna, Organizar): leve quando dá, senão o sprite inteiro

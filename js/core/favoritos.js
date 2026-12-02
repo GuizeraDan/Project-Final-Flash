@@ -60,7 +60,18 @@ FF.criarFavoritos = (secao, TIPOS, plural) => ({
     andar('');
     return out;
   },
+  // ⚡ guardado por versão das edições (pastas, favoritos, sprites movidos): a coluna pedia a lista de cada pasta,
+  // com e sem subpastas, a cada redesenho. Devolve uma cópia da lista (os itens são os mesmos objetos: só leitura).
   itensPasta(nome, comSub) {
+    const D = FF.Edicoes ? FF.Edicoes.dados() : null;   // versão das edições (pastas, favoritos e sprites movidos)
+    let c = this._ip;
+    if (!c || c.D !== D || !D) c = this._ip = { D, m: new Map() };
+    const k = (comSub ? '1' : '0') + nome;
+    let l = c.m.get(k);
+    if (!l) { l = this._itensPasta(nome, comSub); c.m.set(k, l); }
+    return l.slice();
+  },
+  _itensPasta(nome, comSub) {
     const nomes = comSub ? [nome].concat(this.descendentes(nome)) : [nome];
     const l = [], vistos = new Set(), P = this.pastas(), T = this.todos();   // ⚡ Set no lugar de procurar na lista a cada item
     nomes.forEach(pn => {
@@ -85,8 +96,14 @@ FF.criarFavoritos = (secao, TIPOS, plural) => ({
   // pasta onde o sprite mora (só se a pasta ainda existe); null = no lugar original
   pastaDoSprite(id) {
     if (this.secao !== 'favoritos') return null;
-    const p = FF.Assets && FF.Assets.infoSprite(id).pasta;
-    return p && this.pastas()[p] ? p : null;
+    // ⚡ tabela sprite → pasta por versão das edições (a coluna pergunta isso para cada um dos ~17 mil sprites)
+    const D = FF.Edicoes ? FF.Edicoes.dados() : null;   // o objeto das edições muda a cada edição: é a versão
+    if (!this._pds || this._pds.D !== D) {
+      const info = (D && D.spritesInfo) || {}, P = this.pastas(), m = new Map();
+      for (const k in info) { const v = info[k]; if (v && v.pasta && P[v.pasta]) m.set(k, v.pasta); }
+      this._pds = { D, m };
+    }
+    return this._pds.m.get(id) || null;
   },
   moverSprites(ids, nome) {   // nome null = volta para o lugar original
     ids.forEach(id => {
