@@ -675,11 +675,16 @@ FF.Battle = class {
     // desafio de botão do golpe (só heróis): apertar rápido / 3 anéis / segurar e soltar → multiplica o dano
     actor.desafioMult = 1;
     if (actor.isHero && move.desafio && target && target !== actor && !this.semDesafios) actor.desafioMult = await this.desafio(actor, move.desafio);
-    await FF.Script.run(this, actor, target, move);
-    await Promise.all(this.paralelos);
-    this.paralelos = [];
-    for (const fn of (this.posGolpe || []).splice(0)) { if (!actor.ko && !target.ko) await fn(); }
-    await Promise.all(this.projectiles.map(p => p.done));
+    // 💀 quem zerar a vida durante o golpe só cai no fim dele (derrubar → resolverKOs)
+    this._adiarKO = (this._adiarKO || 0) + 1;
+    try {
+      await FF.Script.run(this, actor, target, move);
+      await Promise.all(this.paralelos);
+      this.paralelos = [];
+      for (const fn of (this.posGolpe || []).splice(0)) { if (!actor.ko && !target.ko && !actor.koPendente && !target.koPendente) await fn(); }
+      await Promise.all(this.projectiles.map(p => p.done));
+    } finally { this._adiarKO--; }
+    this.resolverKOs();
     await Promise.all(this.cenasKO || []);   // espera a cena de KO de quem caiu terminar
     this.cenasKO = [];
     // 🎬 saída da cena (editável como a entrada): o "corte" volta para a formação
@@ -1045,6 +1050,30 @@ FF.Battle = class {
     } else reg('atrasada', left);
   }
 
+  // 💀 vida zerou. Fora de um golpe: cai na hora (cena de KO). No meio de um golpe (execute liga _adiarKO): a vida fica
+  // zerada mas o alvo continua apanhando a animação do golpe até o fim; a queda (cena de KO) vem depois (resolverKOs).
+  derrubar(att, def, move) {
+    if (def.ko) return;
+    if (this._adiarKO) {
+      if (!def.koPendente) { def.koPendente = { att, move }; FF.Clock.hitstop(0.18); }
+      return;
+    }
+    def.ko = true;
+    def.koPendente = null;
+    FF.Clock.hitstop(0.35);
+    // cena de KO (js/battle/ko.js; editável no Estúdio): animação, efeitos, sons, tela
+    (this.cenasKO = this.cenasKO || []).push(FF.KO.tocar(this, att, def, move));
+  }
+  // fim do golpe: quem ficou sem vida no meio dele cai agora
+  resolverKOs() {
+    this.all.forEach(f => {
+      if (f.ko || !(f.koPendente || f.hp <= 0)) return;
+      const p = f.koPendente || {}; f.koPendente = null;
+      f.ko = true;
+      (this.cenasKO = this.cenasKO || []).push(FF.KO.tocar(this, p.att || f, f, p.move || {}));
+    });
+  }
+
   applyHit(att, def, move, spec, qte) {
     if (def.ko) return 0;
     const res = this.resolveQte(qte);
@@ -1074,7 +1103,7 @@ FF.Battle = class {
       dmg *= res === 'perfeito' ? 0 : 0.4;
       // guarda perfeita contra golpe de corpo a corpo: contra-ataque (uma vez por golpe). Se o inimigo também defender
       // perfeito o contra-ataque, os dois "se percebem": PERCEPÇÃO (depois do golpe dele)
-      if (res === 'perfeito' && !this._contraFeito && FF.Battle.tipoGolpe(move) === 'corpo' && !att.ko) {
+      if (res === 'perfeito' && !this._contraFeito && FF.Battle.tipoGolpe(move) === 'corpo' && !att.ko && !def.koPendente) {
         this._contraFeito = true;
         if (this.iaDefendePerfeito(att)) (this.posGolpe = this.posGolpe || []).push(() => this.percepcao(def, att));
         else this.paralelos.push(this.contraAtaque(def, att));
@@ -1103,7 +1132,7 @@ FF.Battle = class {
           this.popup(def, g === 'perfeito' ? 'GUARDA PERFEITA!' : 'GUARDA!', g === 'perfeito' ? '#7dffb0' : '#a0e0ff', -46);
           if (this.stats) this.stats.guardasIA = (this.stats.guardasIA || 0) + 1;
         }
-        if (g === 'perfeito' && !this._contraFeito && FF.Battle.tipoGolpe(move) === 'corpo' && !att.ko) {
+        if (g === 'perfeito' && !this._contraFeito && FF.Battle.tipoGolpe(move) === 'corpo' && !att.ko && !def.koPendente) {
           this._contraFeito = true;
           (this.posGolpe = this.posGolpe || []).push(() => this.contraIA(def, att));
         }
@@ -1165,7 +1194,7 @@ FF.Battle = class {
       if (!spec.semFx) this.audio.play(forca === 'forte' || forca === 'energia' ? 'guard_large' : ['guard_small-a', 'guard_small-b']);
       def.reagir('guarda', 0.25);
       // a defesa não salva quem já está sem vida: cai mesmo defendendo
-      if (def.hp <= 0) { def.ko = true; FF.Clock.hitstop(0.35); (this.cenasKO = this.cenasKO || []).push(FF.KO.tocar(this, att, def, move)); }
+      if (def.hp <= 0) this.derrubar(att, def, move);
     } else {
       const fxName = spec.fx || { leve: 'hit1', media: 'hit3', forte: 'hit_grande', energia: 'kiblast_hit' }[forca] || 'hit1';
       // posição da explosão do acerto: dx/dy a partir do peito do alvo (dx positivo = para longe de quem bateu)
@@ -1179,14 +1208,15 @@ FF.Battle = class {
         if (forca === 'forte') this.spawnFx('Extreme', ex, ey, att.dir < 0, 0.7);
         if (forca === 'energia') this.spawnFx('Explosao4', ex, ey, att.dir < 0, 0.8);
       }
-      if (def.hp <= 0) {
-        def.ko = true;
-        FF.Clock.hitstop(0.35);
-        // cena de KO (js/battle/ko.js; editável no Estúdio): animação, efeitos, sons, tela
-        (this.cenasKO = this.cenasKO || []).push(FF.KO.tocar(this, att, def, move));
-      } else if (spec.lanca) {
+      if (def.hp <= 0 && !this._adiarKO) this.derrubar(att, def, move);
+      else if (spec.lanca) {
+        if (def.hp <= 0) this.derrubar(att, def, move);   // vida zerou no meio do golpe: apanha até o fim, cai depois
         def.lancar(spec.empurrao || 520);
         def.voz('lancado');
+      } else if (def.hp <= 0) {
+        this.derrubar(att, def, move);
+        def.reagir('dano', 0.24);
+        if (spec.empurrao) def.vx = -def.dir * spec.empurrao;
       } else {
         def.reagir('dano', 0.24);
         if (this.rndVisual() < 0.4 || forca === 'forte') def.voz('dano');
