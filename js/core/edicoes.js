@@ -30,7 +30,7 @@ FF.Edicoes = {
   TOKEN: 'ff_github_token',
 
   ULT: 'ff_edicoes_ultimo',
-  SECOES: ['golpes', 'habilidades', 'sprites', 'personagens', 'spritesNovos', 'spritesInfo', 'ko', 'entrada', 'saida', 'sparking', 'artes', 'favoritos', 'favSons', 'sons', 'favoritosPastas', 'favSonsPastas', 'aliasAnim'],
+  SECOES: ['estadoGolpes', 'golpes', 'habilidades', 'sprites', 'personagens', 'spritesNovos', 'spritesInfo', 'ko', 'entrada', 'saida', 'sparking', 'artes', 'favoritos', 'favSons', 'sons', 'favoritosPastas', 'favSonsPastas', 'aliasAnim'],
   // publicado no site, ou a versão que este aparelho acabou de enviar (o site leva ~1 min para publicar):
   // vale a de "rev" mais nova
   base() {
@@ -95,6 +95,9 @@ FF.Edicoes = {
     if (!this._cache) this._cache = this.aplicarLista(JSON.parse(JSON.stringify(this.base())), this.pendentes());
     return this._cache;
   },
+
+  estadoGolpe(caminho) { return this.dados().estadoGolpes[JSON.stringify(caminho)]; },
+  mudarEstadoGolpe(caminho, estado) { return this.set(['estadoGolpes', JSON.stringify(caminho)], estado); },
 
   // registra uma mudança (vale na hora aqui) e tenta enviar ao GitHub
   set(caminho, valor) {

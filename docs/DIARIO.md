@@ -919,3 +919,6 @@ O buff Kaioken ativa a energia vermelha do Impulso em torno da silhueta do quadr
 
 ## Biblioteca nas animações básicas
 Cada animação básica e reação ganha um botão de biblioteca. A animação escolhida pode vir de outro sprite e vale para a prévia e a batalha. A ficha preserva a pose local para o caso de o recurso da biblioteca ficar indisponível.
+
+## Ações na lista de golpes e cenas
+Menu por item com Lixeira para habilidades e cenas próprias, desativação de itens padrão e restauração da versão original. O Estúdio informa o buff ou a transformação que o golpe ativa antes da confirmação.

@@ -156,6 +156,16 @@ window.FF = window.FF || {};
       t2.appendChild(E.botao('＋ Novo', () => this.novo(), 'Criar uma habilidade nova do zero', 'es-bt-ouro es-mais'));
       L.appendChild(t2);
       const lista = E.el('div', 'es-rolar es-lista');
+      const lixeira = [];
+      const gerir = (it, caminho, nome, { propria = false, editada = false, golpe } = {}) => {
+        const estado = FF.Edicoes.estadoGolpe(caminho);
+        const row = E.el('div', 'es-item-gerenciavel');
+        if (estado) it.appendChild(E.el('span', 'tag', estado === 'lixeira' ? 'na lixeira' : 'desativado'));
+        const menu = E.botao('⋯', () => this.acoesItem(caminho, nome, { propria, editada, golpe }), 'Ações de ' + nome);
+        menu.setAttribute('aria-label', 'Ações de ' + nome);
+        row.append(it, menu);
+        if (estado === 'lixeira') lixeira.push(row); else lista.appendChild(row);
+      };
       const formaDe = (gid) => (Object.entries(def.formas).find(([, f]) => (f.golpes || []).includes(gid)) || [])[0];
       const golpes = Object.keys(def.golpes).filter(k => !k.startsWith('hab_'));
       golpes.sort((a, b) => (formaDe(a) === cfg.forma ? 0 : 1) - (formaDe(b) === cfg.forma ? 0 : 1));
@@ -171,9 +181,9 @@ window.FF = window.FF || {};
         if (g.supremo) it.appendChild(E.el('span', 'tag', 'supremo'));
         const sm = E.el('small'); sm.textContent = g.supremo ? 'fúria' : g.custoKi ? g.custoKi + ' ki' : g.tipo === 'suporte' || /carregar/i.test(gid) ? '' : 'grátis'; it.appendChild(sm);
         it.onclick = () => this.confirmarTroca(() => this.abrirGolpe(cfg.atacante, gid));
-        lista.appendChild(it);
+        gerir(it, ['golpes', cfg.atacante, gid], g.nome, { editada: FF.Edicoes.golpeAlterado(cfg.atacante, gid), golpe: g });
       });
-      const habs = FF.Habilidades.listar(cfg.atacante);
+      const habs = Object.values(FF.Habilidades.ler()).filter(h => h.personagem === cfg.atacante);
       lista.appendChild(E.el('div', 'es-sub', '⭐ Habilidades (' + habs.length + ')'));
       habs.forEach(h => {
         const it = E.el('button', 'es-item' + (this.doc && this.doc.origem.tipo === 'habilidade' && this.doc.origem.id === h.id ? ' sel' : ''));
@@ -181,7 +191,7 @@ window.FF = window.FF || {};
         if (!h.equipada) it.appendChild(E.el('span', 'tag', 'desligada'));
         const sm = E.el('small'); sm.textContent = (h.golpe.custoKi || 0) + ' ki'; it.appendChild(sm);
         it.onclick = () => this.confirmarTroca(() => this.abrirHabilidade(h.id));
-        lista.appendChild(it);
+        gerir(it, ['habilidades', h.id], h.nome, { propria: true, golpe: h.golpe });
       });
       // cena de KO: o que acontece quando alguém é derrotado (padrão de todos + própria do alvo do palco)
       lista.appendChild(E.el('div', 'es-sub', '💀 Cena de KO'));
@@ -191,7 +201,9 @@ window.FF = window.FF || {};
         if (tag) it.appendChild(E.el('span', 'tag' + (tag === '✎' ? ' alt' : ''), tag));
         it.title = dica;
         it.onclick = () => this.confirmarTroca(() => this.abrirKO(id));
-        lista.appendChild(it);
+        const propria = id !== 'padrao' && id !== 'supremo';
+        if (!propria || koSalvo[id]) gerir(it, ['ko', id], nome, { propria, editada: !!koSalvo[id] });
+        else lista.appendChild(it);
       };
       const koSalvo = FF.Edicoes.dados().ko || {};
       itemKO('padrao', '💀 Padrão (todos)', koSalvo.padrao ? '✎' : '', 'Vale para todo personagem que não tem cena de KO própria');
@@ -210,18 +222,24 @@ window.FF = window.FF || {};
           if (FF.CenaGolpe.temSalva(qual, tipo, 'padrao')) it.appendChild(E.el('span', 'tag alt', '✎'));
           it.title = (qual === 'saida' ? 'Saída' : 'Entrada') + ' padrão da cena dos golpes ' + nm;
           it.onclick = () => this.confirmarTroca(() => this.abrirCena(qual, tipo, 'padrao'));
-          lista.appendChild(it);
+          gerir(it, [qual, tipo, 'padrao'], nm + ' · ' + titulo, { editada: FF.CenaGolpe.temSalva(qual, tipo, 'padrao') });
         });
         const it = E.el('div', 'es-item es-item-cenas');
         const n = E.el('span'); n.textContent = 'Quando ' + nAtk + ' solta:'; it.appendChild(n);
         TIPOS.forEach(([tipo, ic, nm]) => {
-          const prop = FF.CenaGolpe.temPropria(qual, tipo, cfg.atacante);
-          const bt = E.botao(ic + (prop ? '✎' : ''), (ev) => { ev.stopPropagation(); this.confirmarTroca(() => this.abrirCena(qual, tipo, cfg.atacante)); },
-            nm + ' do ' + nAtk + (prop ? ' (própria)' : ' (usa a padrão)') + ' — troque "Quem solta" para editar a de outro');
+          if (FF.CenaGolpe.temPropria(qual, tipo, cfg.atacante)) return;
+          const bt = E.botao(ic, (ev) => { ev.stopPropagation(); this.confirmarTroca(() => this.abrirCena(qual, tipo, cfg.atacante)); },
+            nm + ' do ' + nAtk + ' (usa a padrão)' + ' — troque "Quem solta" para editar a de outro');
           if (ehDoc({ tipo: 'cena', qual, tipoCena: tipo, id: cfg.atacante })) bt.classList.add('es-bt-ouro');
           it.appendChild(bt);
         });
         lista.appendChild(it);
+        TIPOS.forEach(([tipo, ic, nm]) => {
+          if (!FF.CenaGolpe.temPropria(qual, tipo, cfg.atacante)) return;
+          const nome = ic + ' ' + nm + ' · ' + nAtk;
+          const abrir = E.botao(nome, () => this.confirmarTroca(() => this.abrirCena(qual, tipo, cfg.atacante)), null, 'es-item');
+          gerir(abrir, [qual, tipo, cfg.atacante], nome, { propria: true });
+        });
       };
       secaoCena('entrada', '🎬 Entrada da cena');
       secaoCena('saida', '🎬 Saída da cena');
@@ -232,10 +250,13 @@ window.FF = window.FF || {};
         if (tag) it.appendChild(E.el('span', 'tag' + (tag === '✎' ? ' alt' : ''), tag));
         it.title = dica;
         it.onclick = () => this.confirmarTroca(() => this.abrirSparking(id));
-        lista.appendChild(it);
+        const propria = id !== 'padrao';
+        if (!propria || FF.Sparking.temSalva(id)) gerir(it, ['sparking', 'entrada', id], nome, { propria, editada: FF.Sparking.temSalva(id) });
+        else lista.appendChild(it);
       };
       itemSp('padrao', '⚡ Padrão (todos)', FF.Sparking.temSalva('padrao') ? '✎' : '', 'Toca quando a Fúria de quem não tem cena própria enche');
       itemSp(cfg.atacante, '⚡ Quando ' + nAtk + ' entra', FF.Sparking.temPropria(cfg.atacante) ? '✎' : 'usa a padrão', 'Cena própria do ' + nAtk + ' (troque "Quem solta" para editar a de outro)');
+      if (lixeira.length) lista.append(E.el('div', 'es-sub', '🗑 Lixeira de golpes e cenas'), ...lixeira);
       const busca = document.createElement('input');
       busca.type = 'search'; busca.className = 'es-busca-golpes'; busca.placeholder = 'Filtrar golpes e cenas';
       busca.setAttribute('aria-label', busca.placeholder);
@@ -348,7 +369,7 @@ window.FF = window.FF || {};
     async abrirKO(id) {
       if (id !== 'padrao' && id !== 'supremo' && id !== this.cfg.alvo) await this.aplicarCfg(Object.assign({}, this.cfg, { alvo: id, alvoForma: null }));
       const nome = id === 'padrao' ? 'Cena de KO (padrão)' : id === 'supremo' ? 'KO por Supremo (vaporizado)' : 'KO de ' + ((this.defs[id] || {}).nome || id);
-      this.abrirDoc({ origem: { tipo: 'ko', id, personagem: this.cfg.atacante, forma: this.cfg.forma }, golpe: { nome }, linha: FF.KO.linhaDe(id) });
+      this.abrirDoc({ origem: { tipo: 'ko', id, personagem: this.cfg.atacante, forma: this.cfg.forma }, golpe: { nome }, linha: FF.KO.linhaDe(id, true) });
       if (id !== 'padrao' && id !== 'supremo' && !FF.KO.temPropria(id)) E.aviso('💀 ' + nome + ': começa pela cena padrão. Ao salvar, vira a cena própria dele.');
     },
     nomeSupremo() { const d = this.defs[this.cfg.atacante] || {}; const sup = Object.values(d.golpes || {}).find(g => g.supremo); return sup ? sup.nome : 'Golpe Supremo'; },
@@ -356,7 +377,7 @@ window.FF = window.FF || {};
       const d = this.defs[this.cfg.atacante] || {};
       const nomesT = { normal: 'Normal', rush: 'Rush', supremo: 'Supremo' };
       const nome = (qual === 'saida' ? 'Saída' : 'Entrada') + ' da cena · ' + nomesT[tipo] + (id === 'padrao' ? ' (padrão)' : ' · ' + (d.nome || id));
-      const linha = FF.CenaGolpe.linhaDe(qual, tipo, id);
+      const linha = FF.CenaGolpe.linhaDe(qual, tipo, id, true);
       // entradas salvas antes do clipe 🪪 Cartão: o cartão aparecia depois da entrada — mostra o clipe no fim
       if (qual === 'entrada' && !linha.semCartao && !linha.trilhas.some(tr => (tr.clipes || []).some(c => c.tipo === 'cartao'))) {
         const tela = linha.trilhas.find(tr => tr.tipo === 'tela');
@@ -370,7 +391,7 @@ window.FF = window.FF || {};
     abrirSparking(id) {
       const d = this.defs[this.cfg.atacante] || {};
       const nome = 'Entrada no Sparking' + (id === 'padrao' ? ' (padrão)' : ' · ' + (d.nome || id));
-      this.abrirDoc({ origem: { tipo: 'sparking', id, personagem: this.cfg.atacante, forma: this.cfg.forma }, golpe: { nome, nomeFaixa: 'SPARKING!' }, linha: FF.Sparking.linhaDe(id) });
+      this.abrirDoc({ origem: { tipo: 'sparking', id, personagem: this.cfg.atacante, forma: this.cfg.forma }, golpe: { nome, nomeFaixa: 'SPARKING!' }, linha: FF.Sparking.linhaDe(id, true) });
       if (id !== 'padrao' && !FF.Sparking.temPropria(id)) E.aviso('⚡ ' + nome + ': começa pela padrão. Ao salvar, vira a própria dele.');
     },
     meta(g) { const m = E.copia(g); delete m.roteiro; delete m.habId; return m; },
@@ -1088,7 +1109,7 @@ window.FF = window.FF || {};
       if (o.tipo === 'cena' && FF.CenaGolpe.temSalva(o.qual, o.tipoCena, o.id)) r.appendChild(E.botao('↺ Original', () => this.original(), 'Volta à original (padrão) / apaga a própria'));
       if (o.tipo === 'sparking' && FF.Sparking.temSalva(o.id)) r.appendChild(E.botao('↺ Original', () => this.original(), 'Volta à original (padrão) / apaga a própria'));
       if (!['ko', 'cena', 'sparking'].includes(o.tipo)) r.appendChild(E.botao('⧉', () => this.duplicarGolpe(), 'Duplicar como habilidade nova'));
-      if (o.tipo === 'habilidade') r.appendChild(E.botao('🗑', () => this.apagarHab(), 'Apagar esta habilidade', 'es-bt-perigo'));
+      if (o.tipo === 'habilidade') r.appendChild(E.botao('🗑', () => this.apagarHab(), 'Gerenciar esta habilidade', 'es-bt-perigo'));
       r.appendChild(E.botao('⚖ A/B', () => this.compararAB(), 'Compara a versão salva (A) com o rascunho (B): eventos de regra lado a lado e o que mudou nas regras de combate'));
       r.appendChild(E.botao('🎮', () => this.testarNoJogo(), 'Treinar este golpe agora (com o rascunho, sem publicar): mesma forma, alvo e lado'));
       r.appendChild(E.botao('{ }', () => this.verJson(), 'Ver/colar o JSON do golpe'));
@@ -1145,25 +1166,68 @@ window.FF = window.FF || {};
       this.montarLado();
       this.renderRodape();
     },
-    async original() {
-      const o = this.doc.origem;
-      if (o.tipo === 'cena' || o.tipo === 'sparking') {
-        const txt = o.id === 'padrao' ? 'Voltar a padrão à original do jogo?' : 'Apagar a versão própria? Ele volta a usar a padrão.';
-        if (!(await E.confirmar('Voltar ao original', txt + ' (em todos os aparelhos)', '↺ Voltar', true))) return;
-        E.salvarNoJogo(o.tipo === 'cena' ? [o.qual, o.tipoCena, o.id] : ['sparking', 'entrada', o.id], null, '↺ Voltou ao original.');
+    caminhoItem(o) {
+      if (!o) return null;
+      if (o.tipo === 'habilidade') return ['habilidades', o.id];
+      if (o.tipo === 'golpe') return ['golpes', o.personagem, o.id];
+      if (o.tipo === 'ko') return ['ko', o.id];
+      if (o.tipo === 'sparking') return ['sparking', 'entrada', o.id];
+      if (o.tipo === 'cena') return [o.qual, o.tipoCena, o.id];
+      return null;
+    },
+    async acoesItem(caminho, nome, { propria = false, editada = false, golpe } = {}) {
+      const estado = FF.Edicoes.estadoGolpe(caminho);
+      const acao = estado ? (estado === 'lixeira' ? 'Restaurar da Lixeira' : 'Reativar') : (propria ? 'Mover para a Lixeira' : 'Desativar');
+      const roteiro = JSON.stringify(golpe?.roteiro || []);
+      const buffs = [...new Set([...roteiro.matchAll(/"aplicar":"([^"]+)"/g)].map(m => m[1]))];
+      const forma = FF.Battle.formaDestino(golpe);
+      const vinculos = [forma && 'transformação para ' + forma, buffs.length && 'ativa ' + buffs.join(', ')].filter(Boolean);
+      const texto = nome + (vinculos.length ? ' · Vínculos: ' + vinculos.join(' · ') : '');
+      const opcoes = [{ txt: acao, valor: 'estado', cls: estado ? 'es-bt-ouro' : 'es-bt-perigo' }];
+      if (editada && !propria) opcoes.push({ txt: 'Restaurar original', valor: 'original' });
+      const anterior = FF.Edicoes.estadoGolpe(['edicaoAnterior', ...caminho]);
+      if (!editada && anterior) opcoes.push({ txt: 'Recuperar edição anterior', valor: 'recuperar' });
+      opcoes.push({ txt: 'Cancelar', valor: null, foco: true });
+      const escolha = await E.escolha('Ações do item', texto, opcoes);
+      if (!escolha) return;
+      if (escolha === 'original') return this.restaurarItem(caminho, nome);
+      if (escolha === 'recuperar') return this.restaurarItem(caminho, nome, anterior);
+      if (!estado && !(await E.confirmar(acao, texto, acao, true))) return;
+      FF.Edicoes.mudarEstadoGolpe(caminho, estado ? null : (propria ? 'lixeira' : 'desativado'));
+      E.renderSync();
+      this.montarLado();
+    },
+    async restaurarItem(caminho, nome, anterior) {
+      const confirmar = async () => {
+        const acao = anterior ? 'Recuperar edição anterior' : 'Restaurar original';
+        if (!(await E.confirmar(acao, acao + ' de ' + nome + '?', acao, true))) return;
+        if (!anterior) {
+          const atual = caminho.reduce((o, k) => o?.[k], FF.Edicoes.dados());
+          if (atual) {
+            FF.Edicoes.setDepois(['estadoGolpes', JSON.stringify(['edicaoAnterior', ...caminho])], atual);
+            if (FF.Edicoes.cheio) return E.aviso('Sem espaço para guardar a edição anterior.', 'erro');
+          }
+        }
+        E.salvarNoJogo(caminho, anterior || null, '↺ ' + acao + '.');
+        const origem = this.doc?.origem;
+        if (JSON.stringify(this.caminhoItem(origem)) !== JSON.stringify(caminho)) {
+          await this.carregarDefs();
+          this.montarLado();
+          return;
+        }
         this.sujo = false;
-        return o.tipo === 'cena' ? this.abrirCena(o.qual, o.tipoCena, o.id) : this.abrirSparking(o.id);
-      }
-      if (o.tipo === 'ko') {
-        const txt = o.id === 'padrao' ? 'Voltar a cena de KO padrão à original do jogo?' : 'Apagar a cena de KO própria? Ele volta a usar a padrão.';
-        if (!(await E.confirmar('Voltar ao original', txt + ' (em todos os aparelhos)', '↺ Voltar', true))) return;
-        E.salvarNoJogo(['ko', o.id], null, '↺ Cena de KO voltou ao original.');
-        this.sujo = false;
-        return this.abrirKO(o.id);
-      }
-      if (!(await E.confirmar('Voltar ao original', 'Voltar "' + this.doc.golpe.nome + '" ao original do jogo? Sua versão será apagada (em todos os aparelhos).', '↺ Voltar ao original', true))) return;
-      E.salvarNoJogo(['golpes', o.personagem, o.id], null, '↺ Golpe voltou ao original.');
-      this.carregarDefs().then(() => this.abrirGolpe(o.personagem, o.id));
+        if (origem.tipo === 'golpe') { await this.carregarDefs(); return this.abrirGolpe(origem.personagem, origem.id); }
+        if (origem.tipo === 'ko') return this.abrirKO(origem.id);
+        if (origem.tipo === 'cena') return this.abrirCena(origem.qual, origem.tipoCena, origem.id);
+        if (origem.tipo === 'sparking') return this.abrirSparking(origem.id);
+      };
+      return this.confirmarTroca(confirmar);
+    },
+    original() {
+      const origem = this.doc.origem;
+      const caminho = this.caminhoItem(origem);
+      const propria = ['ko', 'cena', 'sparking'].includes(origem.tipo) && origem.id !== 'padrao' && origem.id !== 'supremo';
+      return propria ? this.acoesItem(caminho, this.doc.golpe.nome, { propria }) : this.restaurarItem(caminho, this.doc.golpe.nome);
     },
     duplicarGolpe() {
       const d = E.copia(this.doc);
@@ -1173,13 +1237,8 @@ window.FF = window.FF || {};
       this.sujo = true; this.renderRodape();
       E.aviso('⧉ Cópia criada: ajuste e salve (vira uma ⭐ habilidade nova).');
     },
-    async apagarHab() {
-      if (!(await E.confirmar('Apagar habilidade', 'Apagar a habilidade "' + this.doc.golpe.nome + '"? (em todos os aparelhos)', '🗑 Apagar', true))) return;
-      FF.Habilidades.apagar(this.doc.origem.id);
-      E.aviso('🗑 Habilidade apagada.');
-      E.rascunho.gravar('golpe_doc', null);
-      this.sujo = false;
-      this.abrirGolpe(this.cfg.atacante, Object.keys(this.defs[this.cfg.atacante].golpes)[0]);
+    apagarHab() {
+      return this.acoesItem(this.caminhoItem(this.doc.origem), this.doc.golpe.nome, { propria: true, golpe: this.montarGolpe() });
     },
     async testarNoJogo() {
       // 037: o Treinamento abre com o golpe do RASCUNHO (sem publicar), a forma, o alvo e o lado do palco;

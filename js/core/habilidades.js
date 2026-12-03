@@ -7,7 +7,7 @@ window.FF = window.FF || {};
 FF.Habilidades = {
   ler() { return FF.Edicoes.dados().habilidades || {}; },
   listar(personagem) {
-    return Object.values(this.ler()).filter(h => !personagem || h.personagem === personagem)
+    return Object.values(this.ler()).filter(h => (!personagem || h.personagem === personagem) && !FF.Edicoes.estadoGolpe(['habilidades', h.id]))
       .sort((a, b) => (a.personagem + a.nome).localeCompare(b.personagem + b.nome));
   },
 
@@ -24,7 +24,7 @@ FF.Habilidades = {
     FF.Edicoes.set(['habilidades', id], h);
     return h;
   },
-  apagar(id) { FF.Edicoes.set(['habilidades', id], null); },
+  apagar(id) { return FF.Edicoes.mudarEstadoGolpe(['habilidades', id], 'lixeira'); },
   equipar(id, sim) { const h = this.ler()[id]; if (h) FF.Edicoes.set(['habilidades', id], Object.assign({}, h, { equipada: !!sim })); },
 
   // coloca/tira as habilidades equipadas no personagem (idempotente)

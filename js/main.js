@@ -44,6 +44,10 @@ FF.UI = {
   },
 
   chooseMove(hero, battle, opts = {}) {
+    if (!opts.ataqueZ && !hero.form.golpes.some(id => {
+      const g = hero.def.golpes[id];
+      return this.visivel(hero, g) && !this.motivo(hero, g) && (!g.requer || this.meets(hero, g.requer));
+    })) return Promise.resolve(null);
     if (FF.MenuGolpes && FF.MenuGolpes.estilo() !== 'lista') return FF.MenuGolpes.escolher(hero, battle, opts);
     return new Promise(resolve => {
       const box = document.getElementById('menu');
@@ -187,6 +191,9 @@ FF.UI = {
   },
   // golpes que só aparecem em certa situação: "mostrar": {"buff": "kaioken"} / "esconder": {"buff": "kaioken"}
   visivel(hero, m) {
+    if (!m) return false;
+    const id = Object.keys(hero.def.golpes).find(k => hero.def.golpes[k] === m);
+    if (id && FF.Edicoes.estadoGolpe(['golpes', hero.def.id, id])) return false;
     const tem = (c) => (!c.buff || hero.buffs[c.buff]) && (!c.forma || hero.formId === c.forma);
     if (m.mostrar && !tem(m.mostrar)) return false;
     if (m.esconder && tem(m.esconder)) return false;

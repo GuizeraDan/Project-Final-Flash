@@ -540,3 +540,7 @@ body.estudio {
 .ep-item.ep-var { margin-left: 10px; }
 .ep-per { background: #3a2a6a; color: #e8dcff; }
 .ep-busca-lista { width: calc(100% - 8px); margin: 4px; }
+
+.es-item-gerenciavel { display: flex; gap: 4px; }
+.es-item-gerenciavel[hidden] { display: none; }
+.es-aba-golpes .es-lista .es-item-gerenciavel > .es-item { flex: 1; min-width: 0; text-align: left; white-space: normal; }

@@ -60,17 +60,20 @@ FF.KO = {
   },
 
   // linha salva para o personagem (ou a padrão); 'padrao' devolve só a padrão
-  linhaSalva(id) {
+  linhaSalva(id, editor) {
     const ko = (FF.Edicoes && FF.Edicoes.dados().ko) || {};
-    if (id === 'supremo') return ko.supremo || null;
-    return (id && id !== 'padrao' && ko[id]) || ko.padrao || null;
+    const padrao = id === 'supremo' ? id : 'padrao';
+    if (id && id !== padrao && ko[id] && (editor || !FF.Edicoes.estadoGolpe(['ko', id]))) return ko[id];
+    if (!editor && FF.Edicoes?.estadoGolpe(['ko', padrao])) return { desligada: true, trilhas: [] };
+    return ko[padrao] || null;
   },
   temPropria(id) { const ko = (FF.Edicoes && FF.Edicoes.dados().ko) || {}; return !!(id && ko[id]); },
-  linhaDe(id) { return JSON.parse(JSON.stringify(this.linhaSalva(id) || (id === 'supremo' ? this.SUPREMO : this.PADRAO))); },
+  linhaDe(id, editor) { return JSON.parse(JSON.stringify(this.linhaSalva(id, editor) || (id === 'supremo' ? this.SUPREMO : this.PADRAO))); },
 
   // toca a cena (não bloqueia o golpe); devolve uma promessa que termina com a cena
   tocar(b, att, def, move) {
     const linha = move && move.supremo ? this.linhaDe('supremo') : this.linhaDe(def.def && def.def.id || def.id);
+    if (linha.desligada) { def.react = null; if (def.ko) def.idle(); return Promise.resolve(); }
     const comecar = () => {
       const viva = FF.Linha.iniciar(b, att, def, { nome: '' }, linha, { ko: true });
       return viva.fim.then(() => { def.react = null; if (def.ko) def.idle(); });
@@ -133,14 +136,15 @@ FF.CenaGolpe = {
     l.duracao = Math.max(fim + 0.35, l.duracao || 0);
     return l;
   },
-  salva(qual, tipo, id) {
+  salva(qual, tipo, id, editor) {
     const ed = (FF.Edicoes && FF.Edicoes.dados()) || {}, s = (ed[qual] || {})[tipo] || {};
-    if (id && id !== 'padrao' && s[id]) return s[id];
+    if (id && id !== 'padrao' && s[id] && (editor || !FF.Edicoes.estadoGolpe([qual, tipo, id]))) return s[id];
+    if (!editor && FF.Edicoes?.estadoGolpe([qual, tipo, 'padrao'])) return { desligada: true, trilhas: [] };
     return s.padrao || null;
   },
   temPropria(qual, tipo, id) { const ed = (FF.Edicoes && FF.Edicoes.dados()) || {}; return !!(id && ((ed[qual] || {})[tipo] || {})[id]); },
   temSalva(qual, tipo, id) { const ed = (FF.Edicoes && FF.Edicoes.dados()) || {}; return !!((ed[qual] || {})[tipo] || {})[id]; },
-  linhaDe(qual, tipo, id) { return JSON.parse(JSON.stringify(this.salva(qual, tipo, id) || this.padrao(qual, tipo))); },
+  linhaDe(qual, tipo, id, editor) { return JSON.parse(JSON.stringify(this.salva(qual, tipo, id, editor) || this.padrao(qual, tipo))); },
   // toca e espera; aoCortar roda no clipe "corte" (ou no fim, se a linha não tiver um)
   // a entrada acaba quando o último clipe que não é o 🪪 cartão acaba (o cartão segue sozinho e o "⏳ esperar o
   // cartão" do golpe decide se o golpe espera) — a linha guardada continua longa para a prévia do palco
@@ -194,10 +198,15 @@ FF.Sparking = {
     ],
   },
   ed() { return ((FF.Edicoes && FF.Edicoes.dados()) || {}).sparking || {}; },
-  linhaSalva(id) { const e = this.ed().entrada || {}; return (id && id !== 'padrao' && e[id]) || e.padrao || null; },
+  linhaSalva(id, editor) {
+    const e = this.ed().entrada || {};
+    if (id && id !== 'padrao' && e[id] && (editor || !FF.Edicoes.estadoGolpe(['sparking', 'entrada', id]))) return e[id];
+    if (!editor && FF.Edicoes?.estadoGolpe(['sparking', 'entrada', 'padrao'])) return { desligada: true, trilhas: [] };
+    return e.padrao || null;
+  },
   temPropria(id) { return !!(id && (this.ed().entrada || {})[id]); },
   temSalva(id) { return !!(this.ed().entrada || {})[id]; },
-  linhaDe(id) { return JSON.parse(JSON.stringify(this.linhaSalva(id) || this.PADRAO)); },
+  linhaDe(id, editor) { return JSON.parse(JSON.stringify(this.linhaSalva(id, editor) || this.PADRAO)); },
   visual(id) { return (this.ed().visual || {})[id] || null; },
   async tocar(b, f, alvo) {
     const linha = this.linhaDe(f.def && f.def.id || f.id);

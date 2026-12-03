@@ -102,9 +102,9 @@ FF.EstudioTransf = (function () {
       const bts = E().el('div', 'ep-linha');
       bts.appendChild(E().botao('🎬 Editar a cena', () => abrirCena(P, t), 'Abre a linha do tempo desta transformação na aba Golpes'));
       if (t.hab) bts.appendChild(E().botao('🗑', async () => {
-        if (!(await E().confirmar('Apagar transformação', 'Apagar "' + (t.g.nome || t.id) + '"?', '🗑 Apagar', true))) return;
+        if (!(await E().confirmar('Mover transformação para a Lixeira', 'Mover "' + (t.g.nome || t.id) + '"? A forma de destino perde este caminho enquanto a habilidade estiver na Lixeira.', '🗑 Mover para a Lixeira', true))) return;
         FF.Habilidades.apagar(t.hab); P.renderPainel();
-      }, 'Apagar esta transformação', 'es-bt-perigo'));
+      }, 'Mover esta transformação para a Lixeira de golpes e cenas', 'es-bt-perigo'));
       box.appendChild(bts);
       g.appendChild(box);
     });

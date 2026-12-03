@@ -419,6 +419,7 @@ FF.Battle = class {
         if (editando === i) { editando = -1; i = herois.length; continue; }
         i++; continue;
       }
+      if (!moveId) { i = editando === i ? herois.length : i + 1; continue; }
       const mv = h.def.golpes[moveId];
       let alvo = foes[0];
       this.golpeEscolhido = { ator: h, move: mv, boost: h.impulsoPlan || 0 };
@@ -475,12 +476,13 @@ FF.Battle = class {
     const t = this.treino, acao = t ? t.cpuAcao : 'normal';
     if (acao === 'parado') return null;
     // 🥋 golpe fixo da CPU (084): sempre o mesmo, se der para usar agora (senão a escolha normal)
-    if (t && t.cpuGolpe && e.def.golpes[t.cpuGolpe] && (e.form.golpes || []).includes(t.cpuGolpe) && !FF.Battle.causaInvalida(e, t.cpuGolpe, e.def.golpes[t.cpuGolpe])) return t.cpuGolpe;
+    const visivel = id => FF.UI.visivel(e, e.def.golpes[id]);
+    if (t && t.cpuGolpe && visivel(t.cpuGolpe) && (e.form.golpes || []).includes(t.cpuGolpe) && !FF.Battle.causaInvalida(e, t.cpuGolpe, e.def.golpes[t.cpuGolpe])) return t.cpuGolpe;
     if (acao === 'carregar') {
-      const c = (e.form.golpes || []).find(id => /carregar/i.test(id) && e.def.golpes[id]);
+      const c = (e.form.golpes || []).find(id => /carregar/i.test(id) && visivel(id));
       if (c) return c;
     }
-    const sup = e.rageCheia && e.form.golpes.find(id => (e.def.golpes[id] || {}).supremo);
+    const sup = e.rageCheia && e.form.golpes.find(id => visivel(id) && e.def.golpes[id].supremo);
     if (sup && acao !== 'carregar') return sup;
     let mid = FF.AI.choose(e, alvo, this);
     if (acao === 'agressivo') for (let i = 0; i < 10 && !FF.Battle.ofensivo(e.def.golpes[mid] || {}); i++) mid = FF.AI.choose(e, alvo, this);
@@ -607,6 +609,7 @@ FF.Battle = class {
       if (!moveId) { this.atual = null; await this.endTurn(actor); return; }   // treino: CPU parada
     }
     const move = actor.def.golpes[moveId];
+    if (!move) { this.atual = null; await this.endTurn(actor); return; }
     await this.execute(actor, target, move);
     this.atual = null;
     if (this.checkEnd()) return;

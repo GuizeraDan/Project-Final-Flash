@@ -147,3 +147,5 @@ O aviso es-falha-rascunho permite repetir a gravação local de um golpe ou pers
 Aura corporal dos buffs: FF.Fighter.auraCorporal usa o campo auraCorporal, ativo por padrão no Kaioken. Batalha e prévia de Personagens compartilham desenharEnergia e o cache do Impulso.
 
 Animações básicas da forma podem apontar para a biblioteca pelo campo `animsBiblioteca` (`ação: {sprite, anim}`). O motor e as prévias montam um conjunto por forma e mantêm `anims` como alternativa se o sprite escolhido estiver indisponível.
+
+A lista de Golpes e cenas usa `estadoGolpes` para guardar desativações e a Lixeira. Habilidades arquivadas saem do menu e da IA. Cenas próprias arquivadas voltam a usar a padrão, e cenas padrão desativadas pulam a reprodução.
