@@ -111,6 +111,12 @@ FF.Battle = class {
     this.paralelos = [];                             // sub-roteiros de parceiros (Sparking Combo)                                  // objetos persistentes de golpes (ex.: Genki Dama crescendo)
     this.stageSprite = FF.Assets.sprites[stage.sprite];
     if (servicos.entrada !== false) this._tirarInput = FF.Input.onAction((e) => this.onPress(e));
+    // 🔊 sons prontos antes de tocar (no site: baixados e decodificados uma vez — tocam na hora certa)
+    try {
+      FF.Audio.preload(FF.Audio.BASICOS);
+      const ed = FF.Edicoes && FF.Edicoes.dados ? FF.Edicoes.dados() : {};
+      FF.Audio.preloadDe({ e: ed.entrada, s: ed.saida, k: ed.ko, sp: ed.sparking && ed.sparking.entrada });
+    } catch (e) { /* sem som */ }
   }
 
   get all() { return this.heroes.concat(this.enemies); }
@@ -121,6 +127,7 @@ FF.Battle = class {
   }
 
   addFighter(charDef, lado, idx) {
+    try { FF.Audio.preloadDe(charDef); } catch (e) { /* sem som */ }   // vozes e sons dos golpes dele
     if (FF.Cartao) FF.Cartao.preparar(charDef);   // 🪪 artes do cartão de ataque já carregando
     const pos = lado === 'heroi' ? this.def.posicoes.herois : this.def.posicoes.inimigos;
     // ajustes por batalha (ex.: Raditz com mais vida contra 3 heróis)
