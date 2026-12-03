@@ -154,7 +154,9 @@
     const btLimpar = E.botao('Limpar', () => { marcados.clear(); pintar(); }, 'Desmarcar todos');
     let ultimoMov = null;
     const btDesfMov = E.botao('↶ Desfazer movimentação', () => desfazerMov(), 'Devolve os sprites da última movimentação, cada um para a pasta de onde veio'); btDesfMov.hidden = true;
-    filtros.append(selCat, selTipo, chkSem, busca, btTodos, btLimpar, btDesfMov);
+    // 🔁 animações repetidas: na pasta aberta (ou em todas, sem pasta aberta)
+    const btRep = E.botao('🔁 Repetidas', () => FF.EstudioRepetidas.abrir(st.pasta || null, () => setTimeout(tudo, 0)), 'Procura animações repetidas (a mesma ou cópias em outro sprite/tamanho) na pasta aberta, ou em todas as pastas');
+    filtros.append(selCat, selTipo, chkSem, busca, btTodos, btLimpar, btDesfMov, btRep);
     const barraDentro = E.el('div', 'es-org-filtros es-org-dentro');
     const info = E.el('div', 'es-org-info');
     const grade = E.el('div', 'es-org-grade');
@@ -282,9 +284,13 @@
       const partes = nome.split('/');
       for (let i = 1; i <= partes.length; i++) { const n = partes.slice(0, i).join('/'); if (!F.pastas()[n]) F.criarPasta(n); }
     }
-    function mover(ids, nome) {
+    async function mover(ids, nome) {
       ids = ids.filter(Boolean);
       if (!ids.length || !nome) return;
+      const ok = await F.filtrarRepetidas(ids.map(id => ({ sprite: id, anim: null })), nome);   // 🔁
+      if (!ok) return;
+      ids = ok.map(v => v.sprite);
+      if (!ids.length) return;
       garantirPasta(nome);
       // 044: guarda de onde cada um veio (pastas diferentes) para o ↶ Desfazer devolver cada um ao seu lugar
       const origem = ids.map(id => [id, (FF.Assets.infoSprite(id) || {}).pasta || null]);
@@ -299,9 +305,13 @@
 
     // mover animações (opção A): entram na pasta escolhida e saem das outras pastas em que estavam soltas;
     // na pasta onde está o sprite inteiro elas deixam de aparecer (seletor.js filtra)
-    function moverAnims(chaves, nome) {
+    async function moverAnims(chaves, nome) {
       chaves = chaves.filter(Boolean);
       if (!chaves.length || !nome) return;
+      const ok = await F.filtrarRepetidas(chaves.map(k => { const i = k.indexOf('#'); return { sprite: k.slice(0, i), anim: k.slice(i + 1) }; }), nome);   // 🔁
+      if (!ok) return;
+      chaves = ok.map(v => v.sprite + '#' + v.anim);
+      if (!chaves.length) return;
       garantirPasta(nome);
       chaves.forEach(k => {
         const i = k.indexOf('#'), id = k.slice(0, i), a = k.slice(i + 1);
@@ -318,6 +328,10 @@
     async function separarPara(chaves, nome) {
       chaves = chaves.filter(Boolean);
       if (!chaves.length || !nome) return;
+      const ok = await F.filtrarRepetidas(chaves.map(k => { const i = k.indexOf('#'); return { sprite: k.slice(0, i), anim: k.slice(i + 1) }; }), nome);   // 🔁
+      if (!ok) return;
+      chaves = ok.map(v => v.sprite + '#' + v.anim);
+      if (!chaves.length) return;
       garantirPasta(nome);
       const ordem = [...grade.querySelectorAll('.es-org-anim')].map(x => x.dataset.k);
       chaves.sort((a, b) => ordem.indexOf(a) - ordem.indexOf(b));

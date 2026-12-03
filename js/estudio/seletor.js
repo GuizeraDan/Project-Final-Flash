@@ -133,8 +133,11 @@ window.FF = window.FF || {};
       if (!marcados.size || !FF.Favoritos) return;
       const l = [...marcados.values()].map(v => { const o = origemDe(v.id, v.a); return Object.assign({ sprite: v.id, anim: v.a }, o ? { origem: o.pasta, inteiro: o.inteiro, movido: o.movido } : {}); });
       const dePasta = l.some(v => v.origem);
-      FF.Favoritos.menuEscolherPasta(btMovSel, (dePasta ? '📂 Mover ' : '📁 Pôr ') + l.length + ' para a pasta:', (dest) => {
-        const n = FF.Favoritos.moverItens(l, dest, false);
+      FF.Favoritos.menuEscolherPasta(btMovSel, (dePasta ? '📂 Mover ' : '📁 Pôr ') + l.length + ' para a pasta:', async (dest) => {
+        const ok = await FF.Favoritos.filtrarRepetidas(l.filter(v => v.origem !== dest).map(v => Object.assign({}, v, { anim: v.inteiro ? null : v.anim })), dest);   // 🔁
+        if (!ok) return;
+        const vai = new Set(ok.map(v => v.sprite + '#' + (v.anim || '')));
+        const n = FF.Favoritos.moverItens(l.filter(v => v.origem === dest || vai.has(v.sprite + '#' + ((v.inteiro ? null : v.anim) || ''))), dest, false);
         E.aviso('📁 ' + n + (n === 1 ? ' item ' : ' itens ') + (dePasta ? 'movido(s) para' : 'em') + ' "' + FF.Favoritos.folha(dest) + '"');
         marcados.clear(); montarLado(); render();
       });

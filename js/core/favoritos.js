@@ -112,6 +112,12 @@ FF.criarFavoritos = (secao, TIPOS, plural) => ({
       FF.Edicoes.setDepois(['spritesInfo', id], FF.Edicoes.infoGravar(id, v));
     });
   },
+  // 🔁 antes de pôr itens numa pasta: avisa das animações repetidas (FF.EstudioRepetidas, só no Estúdio).
+  // itens [{sprite, anim|null}] → os que vão (ou null = cancelou)
+  async filtrarRepetidas(itens, pasta) {
+    if (this.secao !== 'favoritos' || !FF.EstudioRepetidas) return itens;
+    try { return await FF.EstudioRepetidas.filtrar(itens, pasta); } catch (e) { return itens; }
+  },
   naPasta(nome, sprite, anim) { return (this.pastas()[nome] || []).includes(this.chave(sprite, anim)); },
   pastasDe(sprite, anim) { return (this._cacheP().idx.get(this.chave(sprite, anim)) || []).slice(); },
   alternarPasta(nome, sprite, anim) {
@@ -220,7 +226,13 @@ FF.criarFavoritos = (secao, TIPOS, plural) => ({
     const tit = document.createElement('div'); tit.className = 'es-fav-tit';
     tit.textContent = '📂 Mover ' + (ids.length === 1 ? '"' + FF.Assets.nomeSprite(ids[0]) + '"' : ids.length + ' sprites') + ' para a pasta:';
     m.appendChild(tit);
-    const fim = (nome) => { this.moverSprites(ids, nome); m.remove(); aoMudar && aoMudar(nome); };
+    const fim = async (nome) => {
+      m.remove();
+      const ok = await this.filtrarRepetidas(ids.map(id => ({ sprite: id, anim: null })), nome);
+      if (!ok) return;
+      if (ok.length) this.moverSprites(ok.map(v => v.sprite), nome);
+      aoMudar && aoMudar(nome);
+    };
     const atual = ids.length === 1 ? this.pastaDoSprite(ids[0]) : null;
     this.botoesArvore(m, (nome) => ({ texto: '📁 ' + this.folha(nome) + (nome === atual ? '  ✓' : ''), on: nome === atual }), (nome) => fim(nome));
     const nova = document.createElement('button'); nova.className = 'nova'; nova.textContent = '＋ Nova pasta…';
@@ -285,7 +297,10 @@ FF.criarFavoritos = (secao, TIPOS, plural) => ({
     const pintarPastas = () => {
       caixa.innerHTML = '';
       this.botoesArvore(caixa, (nome) => { const dentro = this.naPasta(nome, sprite, anim); return { texto: (dentro ? '☑ ' : '☐ ') + this.folha(nome), on: dentro }; },
-        (nome) => { this.alternarPasta(nome, sprite, anim); pintarPastas(); aoMudar && aoMudar(this.de(sprite, anim)); });
+        async (nome) => {
+          if (!this.naPasta(nome, sprite, anim)) { const ok = await this.filtrarRepetidas([{ sprite, anim: anim || null }], nome); if (!ok || !ok.length) return; }
+          this.alternarPasta(nome, sprite, anim); pintarPastas(); aoMudar && aoMudar(this.de(sprite, anim));
+        });
       const nova = document.createElement('button'); nova.className = 'nova'; nova.textContent = '＋ Nova pasta…';
       nova.onclick = (e) => {
         e.stopPropagation();
@@ -337,12 +352,15 @@ FF.criarFavoritos = (secao, TIPOS, plural) => ({
     m.appendChild(tp);
     const caixa = document.createElement('div'); caixa.className = 'es-fav-pastas';
     m.appendChild(caixa);
-    const colocar = (nome) => { itens.forEach(v => { if (!this.naPasta(nome, v.sprite, v.anim)) this.alternarPasta(nome, v.sprite, v.anim); }); };
+    const colocar = async (nome) => {
+      const ok = await this.filtrarRepetidas(itens.filter(v => !this.naPasta(nome, v.sprite, v.anim)), nome);
+      (ok || []).forEach(v => { if (!this.naPasta(nome, v.sprite, v.anim)) this.alternarPasta(nome, v.sprite, v.anim); });
+    };
     const tirar = (nome) => { itens.forEach(v => { if (this.naPasta(nome, v.sprite, v.anim)) this.alternarPasta(nome, v.sprite, v.anim); }); };
     const pintar = () => {
       caixa.innerHTML = '';
       this.botoesArvore(caixa, (nome) => { const todos = itens.every(v => this.naPasta(nome, v.sprite, v.anim)); return { texto: (todos ? '☑ ' : '☐ ') + this.folha(nome), on: todos, title: todos ? 'Tirar todos desta pasta' : 'Colocar todos nesta pasta' }; },
-        (nome) => { if (itens.every(v => this.naPasta(nome, v.sprite, v.anim))) tirar(nome); else colocar(nome); pintar(); aoMudar && aoMudar(); });
+        async (nome) => { if (itens.every(v => this.naPasta(nome, v.sprite, v.anim))) tirar(nome); else await colocar(nome); pintar(); aoMudar && aoMudar(); });
       const nova = document.createElement('button'); nova.className = 'nova'; nova.textContent = '＋ Nova pasta…';
       nova.onclick = (e) => {
         e.stopPropagation();
@@ -517,7 +535,7 @@ FF.alvoDePasta = (F, el, nome, aoMudar) => {
   const aceita = (e) => tipos(e).some(t => t === FF.TIPO_ARRASTO_PASTA || (nome && F.secao === 'favoritos' && (t === FF.TIPO_ARRASTO_SPRITES || t === FF.TIPO_ARRASTO_ANIMS)));
   el.addEventListener('dragover', (e) => { if (!aceita(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = e.ctrlKey || e.metaKey ? 'copy' : 'move'; el.classList.add('es-pasta-alvo'); });
   el.addEventListener('dragleave', () => el.classList.remove('es-pasta-alvo'));
-  el.addEventListener('drop', (e) => {
+  el.addEventListener('drop', async (e) => {
     el.classList.remove('es-pasta-alvo');
     if (!aceita(e)) return;
     e.preventDefault(); e.stopPropagation();
@@ -529,14 +547,24 @@ FF.alvoDePasta = (F, el, nome, aoMudar) => {
       return;
     }
     if (!nome) return;
+    // os dados do arrasto só valem durante o evento: lê tudo antes da pergunta das repetidas
+    let spr, an;
+    try { spr = e.dataTransfer.getData(FF.TIPO_ARRASTO_SPRITES); an = e.dataTransfer.getData(FF.TIPO_ARRASTO_ANIMS); } catch (err) { return; }
+    const copia = e.ctrlKey || e.metaKey;
     try {
-      const spr = e.dataTransfer.getData(FF.TIPO_ARRASTO_SPRITES), an = e.dataTransfer.getData(FF.TIPO_ARRASTO_ANIMS);
-      if (spr) { const ids = JSON.parse(spr); F.moverSprites(ids, nome); n = ids.length; }
-      else if (an) {
+      if (spr) {
+        const ok = await F.filtrarRepetidas(JSON.parse(spr).map(id => ({ sprite: id, anim: null })), nome);
+        if (!ok) return;
+        const ids = ok.map(v => v.sprite); if (ids.length) F.moverSprites(ids, nome); n = ids.length;
+      } else if (an) {
         // [id, anim, origem?, inteiro?, movido?] — vindo de dentro de uma pasta = MOVE (Ctrl = copia)
-        const l = JSON.parse(an).map(([sprite, anim, origem, inteiro, movido]) => ({ sprite, anim, origem, inteiro, movido }));
-        copiou = e.ctrlKey || e.metaKey || !l.some(v => v.origem);
-        n = F.moverItens(l, nome, e.ctrlKey || e.metaKey);
+        let l = JSON.parse(an).map(([sprite, anim, origem, inteiro, movido]) => ({ sprite, anim, origem, inteiro, movido }));
+        copiou = copia || !l.some(v => v.origem);
+        const ok = await F.filtrarRepetidas(l.filter(v => v.origem !== nome).map(v => Object.assign({}, v, { anim: v.inteiro ? null : v.anim })), nome);
+        if (!ok) return;
+        const vai = new Set(ok.map(v => v.sprite + '#' + (v.anim || '')));
+        l = l.filter(v => v.origem === nome || vai.has(v.sprite + '#' + ((v.inteiro ? null : v.anim) || '')));
+        n = F.moverItens(l, nome, copia);
       }
     } catch (err) { return; }
     if (n && FF.Estudio && FF.Estudio.aviso) FF.Estudio.aviso('📁 ' + n + (n === 1 ? ' item ' : ' itens ') + (copiou ? 'em' : 'movido(s) para') + ' "' + F.folha(nome) + '"');

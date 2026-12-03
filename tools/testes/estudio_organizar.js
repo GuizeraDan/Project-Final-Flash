@@ -16,6 +16,8 @@ const { chromium } = require('playwright');
   try {
     await p.goto('file://' + require('path').resolve(__dirname, '..', '..') + '/estudio.html?aba=sprites');
     await p.waitForFunction(() => FF.Estudio.pronto && FF.Estudio.Sprites, null, { timeout: 30000 });
+    // 🔁 o aviso de repetidas tem teste próprio (repetidas.js); aqui os sprites do jogo se repetem no acervo e a pergunta pararia o arrasto
+    await p.evaluate(() => { if (FF.EstudioRepetidas) FF.EstudioRepetidas.filtrar = async (itens) => itens; });
     await p.click('button.ess-organizar');
     await p.waitForSelector('.es-org-grade', { timeout: 10000 }); console.log('abriu: ' + await p.textContent('.es-org-info'));
     // ZL3 · Personagens, só sem pasta desligado para ter cartões conhecidos

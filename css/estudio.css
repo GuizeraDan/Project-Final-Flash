@@ -510,3 +510,12 @@ body.estudio {
   .es-aba > .es-coluna-compacta.es-coluna-atual { display: flex !important; flex: 1; width: 100% !important; min-height: 0; }
   .es-coluna-compacta :is(.es-lado-alca,.es-lado-bt) { display: none; }
 }
+
+/* 🔁 Animações repetidas (js/estudio/repetidas.js) */
+.es-rep { max-height: 70vh; overflow: auto; min-width: min(900px, 90vw); }
+.es-rep-pasta h4 { margin: 14px 0 6px; }
+.es-rep-grupo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 6px; border-bottom: 1px solid #ffffff14; }
+.es-rep-item { display: flex; flex-direction: column; align-items: center; width: 96px; font-size: 11px; text-align: center; word-break: break-all; }
+.es-rep-item canvas { width: 72px; height: 72px; background: #0c0c1a; border-radius: 6px; }
+.es-rep-copia canvas { outline: 2px solid #e0a03080; }
+.es-escolha p { white-space: pre-line; }

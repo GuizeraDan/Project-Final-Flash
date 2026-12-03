@@ -4,3 +4,4 @@ __pycache__/
 Thumbs.db
 assets/img/acervo/
 assets/audio/acervo/
+tools/.cache/

@@ -880,3 +880,9 @@ Cache do app: `finalflash-v47`.
 - **Seletor de efeito** (`escolherEfeito` → `efeitosPrimeiro`): no sprite do lutador, os efeitos com o nome dele (`Bills_…`) vêm primeiro, depois os outros efeitos, depois as poses (a regex de poses agora pega `Pose_*`).
 
 **Testes que dependiam da organização do acervo do usuário** (pastas, separados, golpes editados): agora isolados com `addInitScript` que tira do `FF_EDICOES`/`FF_EDICOES_BASE` só os ids/seções que o teste usa (estudio_juntar, estudio_organizar, estudio_melhorias). Botões que mudaram de lugar nos menus (Arquivo, Juntar imagens, menu da batalha `.mg-golpe`) atualizados; contas de posição usam `FF.Linha.mapaPersp` (perspectiva diagonal) e a folha da linha do tempo.
+
+## 02/12/2026 (noite) — 🔁 animações repetidas
+- Pedido: as pastas tinham dezenas de animações repetidas (ex.: `Acao_7000` e `Acao_1426` em dois tamanhos). Feito sem validação (usuário foi dormir).
+- `tools/anims_repetidas.py` varre acervo + sprites do jogo + importados (12.900 imagens, 115 mil animações): impressão 8×8 + grade de cor da parte desenhada de cada quadro; ~18,6 mil grupos. Conferido em folhas de contato (as duas do print caem nos grupos certos; clarões lisos e quadros vazios ficam de fora; sem corrente entre parecidos).
+- `js/estudio/repetidas.js`: aviso ao pôr em pasta (todos os caminhos) e janela 🔁 Repetidas no Organizar com "Tirar as cópias". Nas pastas atuais do usuário: 62 pastas com repetidas (Efeitos de Aura 138 grupos, Interfaces 123, Cenários 64…). Nada foi tirado — fica para ele decidir na janela.
+- Falta/ideias: marcar 🔁 nos cartões das pastas na coluna; conferir no navegador animações editadas depois da varredura (hoje usa só o índice).
