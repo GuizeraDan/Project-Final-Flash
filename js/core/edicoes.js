@@ -36,7 +36,8 @@ FF.Edicoes = {
   base() {
     let e = window.FF_EDICOES || {};
     try {
-      const u = JSON.parse(localStorage.getItem(this.ULT) || 'null');
+      let u = JSON.parse(localStorage.getItem(this.ULT) || 'null');
+      if (u && (u._links || u.git_url)) { localStorage.removeItem(this.ULT); u = null; }   // cópia estragada pela leitura errada de 03/12
       if (u && (u.rev || 0) > (e.rev || 0)) e = u;
       else if (u) localStorage.removeItem(this.ULT);     // o site já tem esta (ou uma mais nova)
     } catch (x) { /* sem armazenamento */ }
@@ -131,23 +132,34 @@ FF.Edicoes = {
     return j;
   },
   // lê um arquivo do repositório (texto + sha). Acima de 1 MB a API de contents não manda o conteúdo junto
-  // ("content" vazio, encoding "none"): aí busca o arquivo cru (Accept: raw, até 100 MB). Sem isso o envio quebrava
-  // com "Unexpected end of JSON input" quando o data/edicoes.js passou de 1 MB.
+  // ("content" vazio, encoding "none"): aí lê pelo blob do git (/git/blobs/<sha>, base64, até 100 MB).
+  // ⚠ 03/12: antes pedia "Accept: application/vnd.github.raw", que o GitHub não reconhece — ele devolvia de novo a
+  // ficha do arquivo (name, sha, _links…) e o Estúdio gravou essa ficha no lugar das edições (pastas sumiram).
+  // Por isso o texto lido é conferido: tamanho em bytes igual ao do GitHub e sem cara de ficha da API.
   async lerRemoto(caminho) {
     const atual = await this.api('/contents/' + caminho + '?ref=main', { headers: { Accept: 'application/vnd.github.object' } }).catch(e => { if (e.status === 404) return null; throw e; });
     if (!atual) return null;
     let texto;
     if (atual.content && atual.encoding === 'base64') texto = this.de64(atual.content);
     else {
-      const r = await fetch('https://api.github.com/repos/' + this.REPO + '/contents/' + caminho + '?ref=main', {
-        headers: { Authorization: 'Bearer ' + this.token(), Accept: 'application/vnd.github.raw' }, cache: 'no-store',
-      });
-      if (!r.ok) { const e = new Error('GitHub respondeu ' + r.status + ' ao ler ' + caminho); e.status = r.status; throw e; }
-      texto = await r.text();
+      const blob = await this.api('/git/blobs/' + atual.sha);
+      if (!blob || blob.encoding !== 'base64' || !blob.content) throw new Error('Não consegui ler ' + caminho + ' do GitHub. Nada foi gravado; tento de novo depois.');
+      texto = this.de64(blob.content);
     }
-    if (!texto || texto.indexOf('{') < 0) throw new Error('Não consegui ler ' + caminho + ' do GitHub (veio vazio). Nada foi gravado; tento de novo depois.');
+    this.conferirLido(texto, atual, caminho);
     return { sha: atual.sha, texto };
   },
+  // o texto lido é mesmo o arquivo? (nunca gravar por cima com outra coisa)
+  conferirLido(texto, atual, caminho) {
+    const erro = (m) => { const e = new Error('Leitura de ' + caminho + ' do GitHub não confere (' + m + '). Nada foi gravado; tento de novo depois.'); e.leitura = true; throw e; };
+    if (!texto || texto.indexOf('{') < 0) erro('veio vazio');
+    let bytes = texto.length;
+    try { bytes = new TextEncoder().encode(texto).length; } catch (e) { /* sem TextEncoder */ }
+    if (atual && typeof atual.size === 'number' && bytes !== atual.size) erro(bytes + ' bytes, o GitHub diz ' + atual.size);
+    if (/"_links"\s*:\s*\{\s*"self"\s*:\s*"https:\/\/api\.github\.com/.test(texto.slice(0, 2000)) || /^\s*\{\s*"name"\s*:/.test(texto)) erro('veio a ficha da API, não o arquivo');
+  },
+  // o objeto das edições não pode ter campos da ficha da API (se tiver, alguém gravou errado: limpa ao ler)
+  CAMPOS_API: ['name', 'path', 'sha', 'size', 'url', 'html_url', 'git_url', 'download_url', 'type', 'content', 'encoding', '_links'],
   async conectar(token) {
     const ant = this.token();
     try { localStorage.setItem(this.TOKEN, token.trim()); } catch (e) { throw new Error('Este navegador não deixa guardar a chave.'); }
@@ -171,7 +183,7 @@ FF.Edicoes = {
   // ⚠ nome próprio: havia outro migrar() (o do localStorage antigo) mais abaixo, que tomava o lugar deste — ler() devolvia
   // undefined e nenhum envio ao GitHub funcionava desde 30/11
   migrarFormato(o) { o = o || {}; let v = o.formato || 1; while (v < this.FORMATO) { o = (this.MIGRACOES[v] || ((x) => x))(o); v++; } o.formato = this.FORMATO; return o; },
-  ler(txt) { const i = txt.indexOf('{'), f = txt.lastIndexOf('}'); return this.migrarFormato(JSON.parse(txt.slice(i, f + 1))); },
+  ler(txt) { const i = txt.indexOf('{'), f = txt.lastIndexOf('}'); const o = JSON.parse(txt.slice(i, f + 1)); this.CAMPOS_API.forEach(k => { if (k in o) delete o[k]; }); return this.migrarFormato(o); },
   escrever(obj) {
     return '// Edições feitas no Estúdio (golpes, habilidades, sprites, personagens).\n' +
       '// Arquivo gravado pelo próprio Estúdio via GitHub (botão ☁). Não edite à mão sem necessidade.\n' +

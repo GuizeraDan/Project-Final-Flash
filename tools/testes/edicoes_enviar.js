@@ -1,16 +1,22 @@
 // ☁ Envio ao GitHub (01/12): com a API do GitHub simulada, enviar() lê o arquivo publicado, junta as pendentes e grava
 // sem perder nada (um migrar() duplicado em FF.Edicoes fazia ler() devolver undefined e todo envio falhar).
+// 03/12: a simulação imita o GitHub de verdade — arquivo acima de 1 MB: a API de contents devolve só a ficha (content
+// vazio, encoding "none") e IGNORA "Accept: raw"; o conteúdo vem do blob (/git/blobs/<sha>). O Estúdio gravava a ficha no
+// lugar das edições (as pastas sumiram). Confere também: leitura que não confere (tamanho errado) não grava nada.
 // Também confere que o cabeçalho do Estúdio continua em cima (o botão ⬆ Topo usava a mesma classe .es-topo).
 const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
 (async () => {
   const raiz = path.resolve(__dirname, '..', '..');
   const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--allow-file-access-from-files'] });
   const ctx = await b.newContext({ viewport: { width: 1280, height: 800 } });
-  const txt = fs.readFileSync(raiz + '/data/edicoes.js', 'utf8'); let gravado = null;
+  const txt = fs.readFileSync(raiz + '/data/edicoes.js', 'utf8'); let gravado = null, blobQuebrado = false;
+  const tam = Buffer.byteLength(txt), grande = tam > 1024 * 1024;
+  const ficha = JSON.stringify({ name: 'edicoes.js', path: 'data/edicoes.js', sha: 'abc', size: tam, type: 'file', content: grande ? '' : Buffer.from(txt).toString('base64'), encoding: grande ? 'none' : 'base64', _links: { self: 'https://api.github.com/repos/x/y/contents/data/edicoes.js', git: 'g', html: 'h' } });
   await ctx.route('https://api.github.com/**', async r => {
     const u = r.request().url(), m = r.request().method(), h = r.request().headers();
     if (m === 'PUT') { gravado = JSON.parse(r.request().postData()); return r.fulfill({ status: 200, contentType: 'application/json', body: '{"content":{"sha":"x"}}' }); }
-    if (/contents\/data\/edicoes\.js/.test(u)) { if ((h.accept || '').includes('raw')) return r.fulfill({ status: 200, body: txt }); return r.fulfill({ status: 200, contentType: 'application/json', body: '{"sha":"abc","content":"","encoding":"none"}' }); }
+    if (/contents\/data\/edicoes\.js/.test(u)) return r.fulfill({ status: 200, contentType: 'application/json', body: ficha });   // qualquer Accept: a ficha
+    if (/git\/blobs\/abc/.test(u)) return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ sha: 'abc', size: tam, encoding: 'base64', content: Buffer.from(blobQuebrado ? txt.slice(0, 1000) : txt).toString('base64') }) });
     return r.fulfill({ status: 200, contentType: 'application/json', body: '{"permissions":{"push":true}}' });
   });
   const p = await ctx.newPage(); const erros = []; p.on('pageerror', e => erros.push(e.message));
@@ -32,6 +38,11 @@ const { chromium } = require('playwright'); const fs = require('fs'); const path
     ok(o.favoritos && o.favoritos.teste_envio, 'a mudança pendente foi junto');
     ok(Object.keys(velho.golpes || {}).every(k => o.golpes[k]), 'nada do que já estava publicado se perdeu (golpes: ' + Object.keys(o.golpes || {}).length + ')');
   } else ok(false, 'nada foi gravado');
+  ok(grande, 'o arquivo de teste passa de 1 MB (' + tam + ' bytes) — o caso que quebrou');
+  // leitura que não confere (blob cortado): não grava
+  gravado = null; blobQuebrado = true;
+  const r2 = await p.evaluate(async () => { const E = FF.Edicoes; E.gravarPendentes([{ c: ['favoritos', 'teste_envio2'], v: { a: 2 }, t: 2 }]); E._cache = null; await E.enviar(); return { erro: E.erro, pend: E.pendentes().length }; });
+  ok(!gravado && r2.pend === 1 && /não confere/.test(r2.erro || ''), 'leitura errada não grava e guarda a pendente (' + JSON.stringify(r2) + ')');
   ok(!erros.length, 'sem erros de página' + (erros.length ? ': ' + erros.join(' | ') : ''));
   await b.close(); process.exit(falhas ? 1 : 0);
 })();
