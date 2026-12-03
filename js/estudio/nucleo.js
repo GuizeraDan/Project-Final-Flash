@@ -276,7 +276,36 @@ FF.Estudio = {
   rascunho: {
     P: 'ff_estudio_',
     ler(k) { try { const v = localStorage.getItem(this.P + k); return v ? JSON.parse(v) : null; } catch (e) { return null; } },
-    gravar(k, v) { try { if (v == null) localStorage.removeItem(this.P + k); else localStorage.setItem(this.P + k, JSON.stringify(v)); return true; } catch (e) { return false; } },
+    pendentes: new Map(),
+    gravar(k, v) {
+      try {
+        if (v == null) localStorage.removeItem(this.P + k);
+        else localStorage.setItem(this.P + k, JSON.stringify(v));
+        if (this.pendentes.delete(k)) this.mostrarFalhas();
+        return true;
+      } catch (erro) {
+        if (k === 'golpe_doc' || k.startsWith('pers_') && v && v.formas) {
+          this.pendentes.set(k, v);
+          this.mostrarFalhas();
+        }
+        return false;
+      }
+    },
+    mostrarFalhas() {
+      const box = document.getElementById('es-falha-rascunho');
+      box.replaceChildren();
+      box.hidden = !this.pendentes.size;
+      for (const [chave, valor] of this.pendentes) {
+        const linha = document.createElement('div');
+        const nome = valor?.doc?.golpe?.nome || valor?.nome || chave;
+        linha.append('Rascunho não salvo neste aparelho — ' + nome + '. ',
+          FF.Estudio.botao('Tentar novamente', () => this.gravar(chave, valor)),
+          FF.Estudio.botao('Baixar cópia', () => FF.Codecs.baixar(
+            new Blob([JSON.stringify({ chave, valor }, null, 2)], { type: 'application/json' }),
+            'final_flash_rascunho_' + chave + '.json')));
+        box.appendChild(linha);
+      }
+    },
   },
 
   // salva no jogo (todas as telas e todos os aparelhos)

@@ -63,6 +63,8 @@ FF.Fighter = class {
     // Saibaman): procura a chave equivalente (lancado) nos lutadores da luta e usa a deste lutador
     const outros = (FF.battle && FF.battle.all) || [];
     for (const f of outros) for (const fm of Object.values((f.def && f.def.formas) || {})) for (const [k, v] of Object.entries(fm.anims || {})) if (v === key && a[k]) return a[k];
+    const reacao = FF.Fighter.reacoes[key];
+    if (reacao && this.sprite.has(a[reacao])) return a[reacao];
     return key;
   }
 
@@ -315,4 +317,11 @@ FF.Fighter = class {
     }
     return { x: x + 22 * sc * this.dir, y: y - 26 * sc };
   }
+};
+
+// Reações específicas podem usar a pose equivalente da forma do alvo.
+FF.Fighter.reacoes = {
+  Dano_Aereo3: 'dano1',
+  SendoLancado_BATENDO_NA_PAREDE: 'lancado',
+  SendoLancado_GIRANDO: 'lancado',
 };

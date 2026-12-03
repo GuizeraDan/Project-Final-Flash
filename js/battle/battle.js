@@ -686,6 +686,18 @@ FF.Battle = class {
       await Promise.all(this.projectiles.map(p => p.done));
     } finally { this._adiarKO--; }
     this.resolverKOs();
+    if (this.def.tutorial && this.anelParaRepetir) {
+      const perdido = this.anelParaRepetir;
+      this.anelParaRepetir = null;
+      if (!actor.ko && !perdido.alvo.ko && target && !target.ko) {
+        this.banner('Pratique o anel mais uma vez', 1.2);
+        const pratica = this.addQte(perdido.mode, perdido.alvo, 1.2);
+        await FF.Clock.wait(1.2);
+        const acertou = this.resolveQte(pratica);
+        this.popup(pratica.alvo, acertou ? 'Tempo certo!' : 'Tente no próximo golpe', '#ffd84a', -60);
+        this.anelParaRepetir = null;
+      }
+    }
     await Promise.all(this.cenasKO || []);   // espera a cena de KO de quem caiu terminar
     this.cenasKO = [];
     // 🎬 saída da cena (editável como a entrada): o "corte" volta para a formação
@@ -1022,6 +1034,7 @@ FF.Battle = class {
     if (q.result === undefined) {
       q.result = !q.press ? null : (q.at - q.press <= this.janelaPerf(q) ? 'perfeito' : 'bom');
       q.doneAt = FF.Clock.t;
+      if (this.def.tutorial && !q.result) this.anelParaRepetir = q;
       if (!q.result && q.mode === 'guarda') this.popup(q.alvo, 'Sem guarda', '#bbbbbb', -40);
     }
     return q.result;
@@ -1626,7 +1639,11 @@ FF.Battle = class {
   }
 
   spawnFx(name, x, y, flip, scale, opts) {
-    const set = this.fxSet(name, opts && opts.sprite);
+    let set = this.fxSet(name, opts && opts.sprite);
+    if (!set && opts && opts.sprite) {
+      name = 'hit3';
+      set = this.fxSet(name);
+    }
     if (!set) { console.log('[FF] efeito inexistente:', name); return null; }
     const a = new FF.Animator(set);
     const dur = opts && opts.duracao;   // anima em loop por "duracao" s (efeitos curtos que repetem)

@@ -10,7 +10,7 @@ FF.Tutorial = {
     { t: 'Bem-vindo, guerreiro!', ic: '🐉', ilu: 'time', h: `
       <p>No <b>Project Final Flash</b> você comanda um time de até <b>3 heróis</b> em lutas por turnos, no estilo de <i>Dragon Ball Z: Attack of the Saiyans</i>.</p>
       <p>O objetivo é simples: <b>derrubar todos os inimigos</b> antes que eles derrubem o seu time. Mas cada turno tem truques: tempo certo nos botões, escudos para quebrar, energia para guardar e golpes finais espetaculares.</p>
-      <p class="tut-dica">Use as setas ← → (ou os botões) para passar as páginas. No fim dá para fazer uma <b>luta de treino</b> guiada.</p>` },
+      <div class="tut-bts-fim"><button data-tut="treino">▶ Começar luta guiada</button><button data-tut="prox">Consultar manual</button></div>` },
 
     { t: 'A rodada: planeje e depois AÇÃO!', ic: '🗺️', ilu: 'linha', h: `
       <p>Cada rodada tem duas partes:</p>
@@ -173,7 +173,7 @@ FF.Tutorial = {
     el.querySelector('.tut-ic').textContent = p.ic;
     el.querySelector('.tut-txt').innerHTML = p.h;
     el.querySelector('[data-tut="ant"]').disabled = n === 0;
-    el.querySelector('[data-tut="prox"]').disabled = n === P.length - 1;
+    el.querySelector('.tut-nav [data-tut="prox"]').disabled = n === P.length - 1;
     el.querySelector('.tut-pontos').innerHTML = P.map((_, i) => '<i data-tut="p' + i + '" class="' + (i === n ? 'sel' : '') + '"></i>').join('');
     const ilu = el.querySelector('.tut-ilu');
     ilu.innerHTML = '';
@@ -460,9 +460,9 @@ FF.Tutorial = {
     const menu = document.querySelector('#menu.open');
     if (menu) {
       if (h && h.rageCheia) return 'SPARKING! A Fúria encheu: o Supremo (💥 Genki Dama) está em ATAQUES.';
-      if (h && h.impulso >= 2 && !b._dicaImp) return 'Você tem ' + h.impulso + ' Pontos de Impulso: aperte E (ou +) antes de escolher para um golpe ×2, ×3…';
+      if (h && h.impulso >= 2 && !b._dicaImp) return 'Você tem ' + h.impulso + ' Pontos de Impulso: aperte E (ou +) antes de escolher para +25% de dano e +1 escudo na fraqueza por ponto.';
       if ((b.rodada || 1) >= 2 && e && e.escudos > 0) return 'O escudo azul sobre o inimigo conta quantos golpes da fraqueza faltam para a QUEBRA (👊 = corpo a corpo).';
-      return 'Passe o mouse na esfera ATAQUES e clique num golpe (ou use as setas e Enter). O ícone sobre o inimigo mostra o que ele vai fazer.';
+      return 'Escolha Ataques → Sequência de Golpes. Acerte o anel dourado e depois defenda no anel azul.';
     }
     return null;
   },

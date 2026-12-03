@@ -139,3 +139,7 @@ Jogo de Dragon Ball por turnos (projeto pessoal, não distribuído), inspirado n
 - **Favoritos** (`js/core/favoritos.js`): `FF.Favoritos` (sprites: explosões, efeitos, personagens, cenários, interface; `edicoes.favoritos`) e `FF.FavSons` (sons; `edicoes.favSons`). Aba ⭐ Favoritos no Estúdio (`js/estudio/favoritos.js`).
 - Sprites já extraídos: gokubase, gokussj, raditz, piccolo, krillin, nappa, vegeta_saiyajin, tienshinhan, saibaman, fx, fx_extra (explosões, impactos, poeira, rochas, Genki Dama, makankosappo, kienzan…), hud_zl3 (barras de vida/ki originais, faces 3v3, textos KO/vitória), stage_campo.
 - Prefixos de voz (dublagem): vgkn Goku · vgks Goku SSJ · vpcn Piccolo · vkrn Kuririn · vnpn Nappa · vvgn Vegeta · vtnn Tenshinhan · raditz_*. Números: 0xx dano/lançado, 1xx golpes, 2xx especiais, 4xx intro/vitória (confirme pelo contexto).
+
+## Carregamento, tutorial e rascunhos
+O início da luta separa os sprites essenciais dos efeitos emprestados e prepara as habilidades equipadas dos participantes. O tutorial oferece luta guiada e manual na primeira página. As reações específicas em FF.Fighter.reacoes usam a pose equivalente da forma quando necessário e podem ser configuradas na ficha do personagem.
+O aviso es-falha-rascunho permite repetir a gravação local de um golpe ou personagem e baixar uma cópia da edição em memória.

@@ -339,7 +339,6 @@ FF.start = async function (escolhida) {
   FF.ajustarTela();
   const ctx = canvas.getContext('2d');
   ctx.imageSmoothingEnabled = false;
-  FF.Input.init(canvas);
 
   const params = new URLSearchParams(location.search);
   FF.Audio.prepararLocais();   // sons importados no Estúdio que ainda não subiram (cópia deste aparelho)
@@ -353,16 +352,20 @@ FF.start = async function (escolhida) {
   const foeDefs = await Promise.all(def.inimigos.map(id => FF.Assets.loadCharacter(id)));
   const spriteIds = new Set(['fx', 'fx_extra', 'retratos', stage.sprite]);
   heroDefs.concat(foeDefs).forEach(c => Object.values(c.formas).forEach(f => spriteIds.add(f.sprite)));
+  const essenciais = new Set(spriteIds);
+  const fichas = [...new Set([...heroDefs, ...foeDefs])];
+  if (FF.Habilidades) fichas.forEach(d => FF.Habilidades.sincronizar(d));
+  const carregar = id => essenciais.has(id) ? FF.Assets.loadSprite(id) : FF.Assets.loadSprite(id).catch(() => null);
   // sprites de outros personagens usados em golpes (efeitos/animações emprestadas no Estúdio)
   heroDefs.concat(foeDefs).forEach(c => Object.values(c.golpes || {}).forEach(g => {
     (g.spritesUsados || []).forEach(id => spriteIds.add(id));
     const j = JSON.stringify(g.roteiro || []);
     (j.match(/"sprite":"[^"]+"/g) || []).forEach(m => spriteIds.add(m.slice(10, -1)));
   }));
-  if (FF.Habilidades) FF.Habilidades.listar().forEach(h => (h.golpe.spritesUsados || []).forEach(id => spriteIds.add(id)));
+
   // rostos recortados do elenco (acervo) usados no HUD
   const imgsRet = new Set(); heroDefs.concat(foeDefs).forEach(c => Object.values(c.formas).forEach(f => { if (f.retrato && f.retrato.img) imgsRet.add(f.retrato.img); }));
-  await Promise.all([...spriteIds].map(id => FF.Assets.loadSprite(id)).concat(FF.Assets.loadImage('assets/img/hud_moderno.png').catch(() => null), [...imgsRet].map(p => FF.Assets.loadImage(p).catch(() => null))));   // HUD novo (arte do usuário)
+  await Promise.all([...spriteIds].map(carregar).concat(FF.Assets.loadImage('assets/img/hud_moderno.png').catch(() => null), [...imgsRet].map(p => FF.Assets.loadImage(p).catch(() => null))));   // HUD novo (arte do usuário)
   // animações derivadas: sprites incompletos (ex.: Saibaman só tem ataques) ganham parado/dano/caído
   // montados a partir de quadros de outras animações ({"Parado": {"de": "Ataque_1", "quadros": [0, 1], "fps": 4, "loop": true}})
   heroDefs.concat(foeDefs).forEach(c => Object.values(c.formas).forEach(f => {
@@ -383,18 +386,18 @@ FF.start = async function (escolhida) {
       const f = alvo.formas[r.forma] || alvo.formas[alvo.formaInicial] || Object.values(alvo.formas)[0];
       if (f && !(f.golpes || []).includes(r.gid)) f.golpes = (f.golpes || []).concat(r.gid);
       (r.golpe.spritesUsados || []).forEach(id => spriteIds.add(id));
-      await Promise.all([...spriteIds].map(id => FF.Assets.loadSprite(id)));
+      await Promise.all([...spriteIds].map(carregar));
     }
   }
   // habilidades criadas pelo usuário no Estúdio (equipadas) entram no menu de golpes
   if (FF.Habilidades) {
-    new Set(heroDefs.concat(foeDefs)).forEach(c => FF.Habilidades.sincronizar(c));
     await FF.Habilidades.preparar(heroDefs.concat(foeDefs)).catch(() => null);
   }
 
   const battle = new FF.Battle(def, stage, FF.UI);
   heroDefs.forEach((c, i) => battle.addFighter(c, 'heroi', i));
   foeDefs.forEach((c, i) => battle.addFighter(c, 'inimigo', i));
+  FF.Input.init(canvas);
   FF.battle = battle;
 
   let last = performance.now();
@@ -424,7 +427,7 @@ FF.Save = {
 // ---------- Novo Jogo: escolha do capítulo (os já liberados) ----------
 FF.NovoJogo = {
   // sagas do modo história (só a Saiyajin existe por enquanto; as outras aparecem como "Em produção")
-  SAGAS: [{ id: 'saiyajin', nome: 'Saga Saiyajin', arquivo: 'data/historia.json' }, null, null, null],
+  SAGAS: [{ id: 'saiyajin', nome: 'Saga Saiyajin', arquivo: 'data/historia.json' }],
 
   // 1º passo: escolher a saga
   async abrir(mostrar, ir) {
@@ -434,7 +437,7 @@ FF.NovoJogo = {
     const box = document.getElementById('capitulos');
     const dica = document.querySelector('#novojogo .sub-dica');
     box.innerHTML = '';
-    dica.textContent = 'Escolha a saga';
+    dica.textContent = 'Escolha a saga · Outras sagas em produção';
     for (const sg of this.SAGAS) {
       const b = document.createElement('button');
       b.className = 'cap-bt' + (sg ? '' : ' em-producao');
@@ -839,6 +842,19 @@ window.addEventListener('load', () => {
   document.querySelectorAll('#fim button').forEach(bt => { if (!bt.querySelector('span')) { const sp = document.createElement('span'); sp.textContent = bt.textContent; bt.textContent = ''; bt.appendChild(sp); } });
   document.getElementById('proximo').onclick = () => ir('?historia=' + (FF.modoHistoria.cap.id + 1));
 
+  const mostrarFalha = (err, tentar) => {
+    intro.className = '';
+    msg.textContent = 'Não foi possível carregar a batalha. ' + err.message;
+    const acoes = document.getElementById('falha-batalha');
+    acoes.hidden = false;
+    const botao = acoes.querySelector('button');
+    botao.onclick = e => {
+      e.stopPropagation();
+      acoes.hidden = true;
+      tentar();
+    };
+    botao.focus();
+  };
   const batalhaLivre = async (id) => {
     intro.className = '';
     msg.textContent = 'Carregando...';
@@ -848,7 +864,7 @@ window.addEventListener('load', () => {
       battle.run(); FF.Pausa.mostrarBotao(); FF.Voltar.armar();
     } catch (err) {
       console.error(err);
-      msg.textContent = 'Erro: ' + err.message;
+      mostrarFalha(err, () => batalhaLivre(id));
     }
   };
 
@@ -865,7 +881,7 @@ window.addEventListener('load', () => {
     return;
   }
   if (params.get('historia')) {
-    FF.jogarCapitulo(+params.get('historia')).catch(err => { console.error(err); intro.classList.remove('hide'); msg.textContent = 'Erro: ' + err.message; });
+    FF.jogarCapitulo(+params.get('historia')).catch(err => { console.error(err); mostrarFalha(err, () => location.reload()); });
     return;
   }
   // Batalha Livre montada na seleção: guarda a definição e recarrega com ?livre=1 (assim "Lutar de novo" funciona)
@@ -910,6 +926,7 @@ window.addEventListener('load', () => {
     const save = FF.Save.get();
     const cont = intro.querySelector('[data-acao="continuar"]');
     cont.disabled = !save.capitulo;
+    intro.querySelector('#titulo-menu [data-acao="personalizar"]').hidden = !save.capitulo;
     if (save.capitulo) (cont.querySelector('span') || cont).textContent = 'Continuar (Cap. ' + save.capitulo + ')';
     mostrar('menu');
   };
@@ -926,6 +943,12 @@ window.addEventListener('load', () => {
   window.addEventListener('keydown', (e) => {
     if (!intro.className || intro.classList.contains('hide')) return;
     const grade = intro.className === 'menu';   // menu principal em 2 colunas: ←→ trocam de coluna, ↑↓ de linha
+    if (e.key === 'Escape' && intro.className === 'opcoes') {
+      e.preventDefault();
+      mostrar('menu');
+      intro.querySelector('[data-acao="opcoes"]').focus();
+      return;
+    }
     if (e.code !== 'ArrowDown' && e.code !== 'ArrowUp' && !(grade && (e.code === 'ArrowLeft' || e.code === 'ArrowRight'))) return;
     const vis = { menu: '#titulo-menu', livre: '#escolha', opcoes: '#opcoes', treino: '#treino', ferramentas: '#ferramentas', novojogo: '#novojogo' }[intro.className];
     if (!vis) return;
@@ -958,7 +981,7 @@ window.addEventListener('load', () => {
     if (ac === 'continuar') return ir('?historia=' + (FF.Save.get().capitulo || 1));
     if (ac === 'livre') { intro.className = 'selecao'; FF.Selecao.abrir(); FF.Voltar.armar(); return; }
     if (ac === 'treino') { intro.className = 'selecao'; FF.Selecao.abrir('treino'); FF.Voltar.armar(); return; }   // Treinamento: mesma tela da Batalha Livre
-    if (ac === 'personalizar') { FF._persDe = 'novojogo'; return mostrar('treino'); }   // personalização do modo história
+    if (ac === 'personalizar') { FF._persDe = intro.className; return mostrar('treino'); }   // personalização do modo história
     if (ac === 'voltar' && intro.className === 'treino' && FF._persDe === 'novojogo') { FF._persDe = null; return FF.NovoJogo.abrir(mostrar, ir); }
     if (ac === 'tutorial') { intro.className = 'tutorial-aberto'; return FF.Tutorial.abrir(); }
     if (ac === 'voltar' && intro.className === 'novojogo' && FF.NovoJogo.saga) return FF.NovoJogo.abrir(mostrar, ir);

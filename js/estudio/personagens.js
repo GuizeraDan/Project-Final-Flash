@@ -290,7 +290,7 @@
       const b = this.barra;
       b.innerHTML = '';
       const f = this.forma() || {};
-      const lAnim = ANIMS.map(a => [a[0], a[1]]).concat([['vitoria', 'Vitória']]);
+      const lAnim = ANIMS.map(a => [a[0], a[1]]).concat(Object.keys(FF.Fighter.reacoes).map(n => [n, n]), [['vitoria', 'Vitória']]);
       const sa = E().campo('select', 'Anim', this.animSel, (v) => { this.animSel = v; this._prev = null; }, { lista: lAnim });
       const fs = E().campo('select', 'Forma', this.formaSel, (v) => { this.formaSel = v; this._prev = null; if (this.sub === 'formas') this.renderPainel(); }, { lista: Object.entries(this.doc.formas || {}).map(([k, x]) => [k, x.nome || k]) });
       const bs = E().campo('select', 'Buff', this.buffPrev, (v) => { this.buffPrev = v; this._prev = null; }, { lista: [['', '(nenhum)']].concat(Object.entries(this.doc.buffs || {}).map(([k, x]) => [k, x.nome || k])) });
@@ -435,7 +435,8 @@
       const lista = [['', '(não tem)']].concat(this.animsDoSprite(f.sprite, f));
       const set = this.setDaForma(f);
       f.anims = f.anims || {};
-      ANIMS.forEach(([k, n]) => {
+      const reacoes = Object.keys(FF.Fighter.reacoes).map(nome => [nome, 'Reação · ' + nome]);
+      ANIMS.concat(reacoes).forEach(([k, n]) => {
         const c = E().campo('select', n, f.anims[k] || '', (v) => { if (v) f.anims[k] = v; else delete f.anims[k]; this.mudar('Animação ' + n); mini(); this.animSel = k; this._prev = null; this.renderBarra(); }, { lista });
         c._inp.dataset.anim = k;
         const cv = document.createElement('canvas'); cv.width = 34; cv.height = 34; cv.className = 'ep-minianim';
@@ -1093,6 +1094,7 @@
         seq = ps.map(x => x.a); sets = ps.map(x => x.set);
       } else {
         let n = (f.anims || {})[this.animSel];
+        if (!n && FF.Fighter.reacoes[this.animSel]) n = set.has(this.animSel) ? this.animSel : (f.anims || {})[FF.Fighter.reacoes[this.animSel]];
         if (this.animSel === 'parado' && b && b.parado && set.has(b.parado)) n = b.parado;
         seq = n && set.has(n) ? [n] : [];
       }

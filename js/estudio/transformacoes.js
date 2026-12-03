@@ -215,6 +215,25 @@ FF.EstudioTransf = (function () {
     fs.forEach(([fid, f]) => {
       const falta = basicas.filter(k => !(f.anims || {})[k]);
       ok(!falta.length, (f.nome || fid) + ': animações básicas' + (falta.length ? ' — falta ' + falta.join(', ') : ''));
+      const set = P.setDaForma(f);
+      if (set) {
+        for (const [origem, equivalente] of Object.entries(FF.Fighter.reacoes)) {
+          const atribuida = (f.anims || {})[origem];
+          if (set.has(atribuida || origem)) continue;
+          const reserva = (f.anims || {})[equivalente];
+          const ajuste = E().botao((f.nome || fid) + ' · ' + origem + ' → ' +
+            (set.has(reserva) ? reserva : 'escolher reação'), () => {
+              P.formaSel = fid;
+              P.sub = 'formas';
+              P.animSel = origem;
+              P._prev = null;
+              P.renderTudo();
+              const campo = P.painel.querySelector('[data-anim="' + origem + '"]');
+              if (campo) { campo.closest('details').open = true; campo.focus(); }
+            }, 'Escolher substituta e conferir na prévia');
+          g.appendChild(ajuste);
+        }
+      }
       ok((f.vitoria || []).length > 0, (f.nome || fid) + ': pose de vitória');
       ok((f.golpes || []).length >= 2, (f.nome || fid) + ': golpes no menu (' + (f.golpes || []).length + ')');
     });

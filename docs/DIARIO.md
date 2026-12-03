@@ -906,3 +906,10 @@ Cache do app: `finalflash-v47`.
 - Transformações (`js/estudio/transformacoes.js`): árvore 🧬 com cartões (liga/desliga `forma.desativada`), setas com custo e 🎬 (abre a cena na aba Golpes), ＋ Transformação (habilidade com cena padrão + volta), custo ki/Fúria (`custoFuria`), condição `requer.vidaAbaixo`/`requer.rodadaMin`, duração `forma.turnos`. Buffs: 🎬 Golpe que ativa. ✅ Ficha completa.
 - Períodos: campos `familia`/`periodo`/`custo`; ⧉ Criar variante (cópia + habilidades); lista agrupada com busca; seleção da Batalha Livre com um cartão por família e balão para escolher o período.
 - Motor: `FF.Battle.formaDestino(m)`, `FF.Fighter.formaInicial(def)`, `FF.UI.visivel` esconde transformação para forma desligada/atual. Teste `tools/testes/transformacoes.js`.
+
+## 03/12/2026 — Carregamento de batalhas, tutorial e Estúdio
+- Efeitos opcionais toleram falhas de carregamento. A tela de erro dos recursos essenciais permite tentar novamente ou voltar ao menu.
+- O tutorial abre com luta guiada e manual. Depois de um golpe, o tutorial oferece um novo anel de prática se o jogador perdeu a janela. O Impulso informa o bônus por ponto.
+- Seleção de saga simplificada, personalização acessível na tela inicial com campanha salva e retorno de Opções com Esc.
+- Rascunhos de golpes e personagens mostram aviso persistente com nova tentativa e download quando o navegador recusa a gravação.
+- Três reações de dano e lançamento admitem substitutas por forma. A ficha do personagem abre a escolha e a prévia; no celular, o navegador de sprites reúne comandos por linha em Ações.

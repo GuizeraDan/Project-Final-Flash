@@ -93,7 +93,7 @@ FF.MenuGolpes = {
         menos.onclick = () => mudarBoost(-1); mais.onclick = () => mudarBoost(1);
         const orbs = document.createElement('div'); orbs.className = 'mg-imp-orbs';
         for (let i = 0; i < 5; i++) { const o = document.createElement('i'); o.className = i < boost ? 'usar' : i < (hero.impulso || 0) ? 'tem' : ''; orbs.appendChild(o); }
-        const t = document.createElement('span'); t.className = 'mg-imp-txt'; t.textContent = boost ? 'IMPULSO ×' + (boost + 1) : 'IMPULSO';
+        const t = document.createElement('span'); t.className = 'mg-imp-txt'; t.textContent = boost ? 'IMPULSO +' + boost : 'IMPULSO';
         // efeito real (mesmas regras do motor: +25% de dano por nível, +1 escudo na fraqueza, efeitos maiores; não ganha Impulso no turno)
         t.title = boost ? '+' + (25 * boost) + '% de dano · tira ' + (1 + boost) + ' escudo(s) se acertar a fraqueza · efeitos maiores · não ganha Impulso neste turno'
           : 'Q/E: gaste Impulso para +25% de dano por nível e +1 escudo na fraqueza';

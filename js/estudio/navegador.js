@@ -200,7 +200,14 @@ window.FF = window.FF || {};
         b.draggable = true;
         b.addEventListener('dragstart', (e) => { e.dataTransfer.setData(FF.TIPO_ARRASTO_SPRITES, JSON.stringify(marcados.has(id) ? [...marcados] : [id])); e.dataTransfer.effectAllowed = 'move'; });
       }
-      b.appendChild(acoes);
+      const menu = E.botao('Ações', e => {
+        e.stopPropagation();
+        garantirAcoes();
+        const aberto = b.classList.toggle('acoes-abertas');
+        menu.setAttribute('aria-expanded', String(aberto));
+      }, 'Ações deste sprite', 'es-nav-menu-acoes');
+      menu.setAttribute('aria-expanded', 'false');
+      b.append(menu, acoes);
       b.onclick = () => o.escolher(id);
       pai.appendChild(b);
       return b;

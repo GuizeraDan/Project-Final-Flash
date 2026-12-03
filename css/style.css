@@ -780,3 +780,7 @@ button, select, input, label, [data-acao], [data-golpe], [data-p] { touch-action
 .sel-periodos { position: absolute; z-index: 30; display: flex; gap: 0.5cqw; padding: 0.5cqw; background: #120c24f2; border: 2px solid #ffcf3a; border-radius: 10px; box-shadow: 0 6px 24px #000a; }
 .sel-periodos .sel-per { min-width: 7cqw; }
 .sel-custo { display: block; font-size: 0.7cqw; color: #ffcf3a; }
+
+#titulo-menu > button[hidden] { display: none; }
+#falha-batalha button, #falha-batalha a { display: inline-block; padding: 0.6em 1em; color: white; background: #321c48; font: inherit; }
+#inicio:has(#falha-batalha:not([hidden])) #carregando { animation: none; }
