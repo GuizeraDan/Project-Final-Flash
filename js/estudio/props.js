@@ -791,7 +791,7 @@ FF.EstudioProps = {
     return () => {
       if (c.sprite && FF.Assets.sprites[c.sprite]) return { set: FF.Assets.sprites[c.sprite], anim: c.anim };
       const s = host.spriteDe(quem), f = host.formaDe && host.formaDe(quem);
-      const nome = c.anim && (((f && f.anims) || {})[c.anim] || c.anim);
+      const nome = c.anim && f && FF.Fighter.nomeAnimacao(f, s, c.anim);
       return { set: s, anim: nome };
     };
   },

@@ -916,3 +916,6 @@ Cache do app: `finalflash-v47`.
 
 ## Kaioken — aura corporal
 O buff Kaioken ativa a energia vermelha do Impulso em torno da silhueta do quadro atual. A opção em Personagens → Buffs permite ativá-la ou desligá-la por buff, inclusive em fichas antigas. A posição, o espelhamento e o giro acompanham o lutador.
+
+## Biblioteca nas animações básicas
+Cada animação básica e reação ganha um botão de biblioteca. A animação escolhida pode vir de outro sprite e vale para a prévia e a batalha. A ficha preserva a pose local para o caso de o recurso da biblioteca ficar indisponível.

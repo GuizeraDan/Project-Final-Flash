@@ -41,7 +41,7 @@ FF.Fighter = class {
     const keep = this.anim && this.anim.name;
     this.formId = id;
     this.turnosNaForma = 0;
-    this.sprite = FF.Assets.sprites[this.form.sprite];
+    this.sprite = FF.SpriteSet.daForma(this.form);
     this.anim = new FF.Animator(this.sprite);
     this.idle(keep && this.sprite.has(keep) ? keep : null);
   }
@@ -57,14 +57,22 @@ FF.Fighter = class {
   }
 
   animName(key) {
-    const a = this.form.anims || {};
-    if (a[key] || !this.sprite || this.sprite.has(key)) return a[key] || key;
+    return FF.Fighter.nomeAnimacao(this.form, this.sprite, key, FF.battle?.all);
+  }
+
+  static nomeAnimacao(forma, sprite, key, outros = []) {
+    const a = forma.anims || {};
+    const biblioteca = '@biblioteca:' + key;
+    if (sprite?.has(biblioteca)) return biblioteca;
+    if (a[key] || !sprite || sprite.has(key)) return a[key] || key;
     // nome de animação de OUTRO personagem (ex.: "SendoLancado_LADO" num golpe editado no Estúdio usado contra o
     // Saibaman): procura a chave equivalente (lancado) nos lutadores da luta e usa a deste lutador
-    const outros = (FF.battle && FF.battle.all) || [];
-    for (const f of outros) for (const fm of Object.values((f.def && f.def.formas) || {})) for (const [k, v] of Object.entries(fm.anims || {})) if (v === key && a[k]) return a[k];
+    for (const f of outros) for (const fm of Object.values((f.def && f.def.formas) || {})) for (const [k, v] of Object.entries(fm.anims || {})) if (v === key && a[k]) return sprite.has('@biblioteca:' + k) ? '@biblioteca:' + k : a[k];
     const reacao = FF.Fighter.reacoes[key];
-    if (reacao && this.sprite.has(a[reacao])) return a[reacao];
+    if (reacao) {
+      const nome = FF.Fighter.nomeAnimacao(forma, sprite, reacao);
+      if (sprite.has(nome)) return nome;
+    }
     return key;
   }
 
@@ -115,6 +123,7 @@ FF.Fighter = class {
 
   static desenharEnergia(ctx, frente, n, sprite, fr, x, y, sc, flip, alpha, t, giro = 0) {
     if (!fr) return;
+    const espelhado = flip !== sprite.espelhar(fr);
     const COR = [null, [80, 200, 255], [255, 205, 40], [255, 60, 40]][n];
     const CLARO = [null, [150, 230, 255], [255, 236, 120], [255, 110, 80]][n];
     const cor = (c, a) => 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a + ')';
@@ -124,15 +133,15 @@ FF.Fighter = class {
     const aura = (c, raio, borrao, dx, dy, a, esc) => {
       const A = FF.CacheQuadros.aura(sprite, fr, cor(c, 1), raio, borrao), e = sc * (esc || 1);
       const w = fr[3], h = fr[4], ox = fr[5], oy = fr[6];
-      const X = x + dx + (flip ? -(w - ox) * e : -ox * e) - A.pad * e, Y = y + dy - oy * e - A.pad * e;
+      const X = x + dx + (espelhado ? -(w - ox) * e : -ox * e) - A.pad * e, Y = y + dy - oy * e - A.pad * e;
       ctx.globalAlpha = a * alpha;
-      if (flip) { ctx.save(); ctx.translate(X + A.c.width * e, Y); ctx.scale(-1, 1); ctx.drawImage(A.c, 0, 0, A.c.width * e, A.c.height * e); ctx.restore(); }
+      if (espelhado) { ctx.save(); ctx.translate(X + A.c.width * e, Y); ctx.scale(-1, 1); ctx.drawImage(A.c, 0, 0, A.c.width * e, A.c.height * e); ctx.restore(); }
       else ctx.drawImage(A.c, X, Y, A.c.width * e, A.c.height * e);
       ctx.globalAlpha = 1;
     };
     ctx.save();
     if (giro) {
-      const cx = x + (flip ? -1 : 1) * (fr[3] / 2 - fr[5]) * sc;
+      const cx = x + (espelhado ? -1 : 1) * (fr[3] / 2 - fr[5]) * sc;
       const cy = y + (fr[4] / 2 - fr[6]) * sc;
       ctx.translate(cx, cy); ctx.rotate(giro * Math.PI / 180); ctx.translate(-cx, -cy);
     }
@@ -267,7 +276,7 @@ FF.Fighter = class {
     const x = this.x + (this.offX || 0), y = this.y + (this.offY || 0), sc = this.scale * (this.escExtra || 1), flip = (this.dir < 0) !== !!this.flipExtra;
     if (this.rotExtra) {   // giro (graus) em volta do meio do desenho do quadro atual — linha do tempo do Estúdio
       const fr = this.anim.frame();
-      const cx = fr ? (flip ? -1 : 1) * (fr[3] / 2 - fr[5]) * sc : 0, cy = fr ? (fr[4] / 2 - fr[6]) * sc : -30 * sc;
+      const cx = fr ? ((flip !== this.sprite.espelhar(fr)) ? -1 : 1) * (fr[3] / 2 - fr[5]) * sc : 0, cy = fr ? (fr[4] / 2 - fr[6]) * sc : -30 * sc;
       ctx.save(); ctx.translate(x + cx, y + cy); ctx.rotate(this.rotExtra * Math.PI / 180);
       FF.drawFrame(ctx, this.sprite, fr, -cx, -cy, sc, flip, { tint: this.tint(), alpha: this.alpha, recolor: this.recolor(), contorno: this.contornoExtra });
       ctx.restore();
@@ -287,7 +296,7 @@ FF.Fighter = class {
     const fr = this.anim.frame();
     const x = this.x + (this.offX || 0), y = this.y + (this.offY || 0), sc = this.scale * (this.escExtra || 1), flip = (this.dir < 0) !== !!this.flipExtra;
     const larg = fr ? fr[3] * sc : 60 * sc, alt = fr ? fr[4] * sc : 70 * sc;
-    const x0 = fr ? x - (flip ? fr[3] - fr[5] : fr[5]) * sc : x - larg / 2, y0 = fr ? y - fr[6] * sc : y - alt;
+    const x0 = fr ? x - ((flip !== this.sprite.espelhar(fr)) ? fr[3] - fr[5] : fr[5]) * sc : x - larg / 2, y0 = fr ? y - fr[6] * sc : y - alt;
     const yl = y0 + alt * p;   // linha de luz
     if (p < 1 && fr) {
       ctx.save();

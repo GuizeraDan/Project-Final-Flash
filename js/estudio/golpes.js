@@ -309,7 +309,24 @@ window.FF = window.FF || {};
 
     // ---------- abrir / criar ----------
     ctxConversao() {
-      return { spriteDe: (q) => this.spriteDe(q), animsDe: (q) => (this.formaDe(q) || {}).anims || {} };
+      const sprites = new Map();
+      const spriteDe = quem => {
+        if (!sprites.has(quem)) sprites.set(quem, this.spriteDe(quem));
+        return sprites.get(quem);
+      };
+      return {
+        spriteDe,
+        animsDe: quem => {
+          const forma = this.formaDe(quem);
+          if (!forma) return {};
+          const set = spriteDe(quem);
+          const mapa = { ...forma.anims };
+          for (const acao of Object.keys(forma.animsBiblioteca || {})) {
+            mapa[acao] = FF.Fighter.nomeAnimacao(forma, set, acao);
+          }
+          return mapa;
+        },
+      };
     },
     async abrirGolpe(pid, gid) {
       if (pid !== this.cfg.atacante) await this.aplicarCfg(Object.assign({}, this.cfg, { atacante: pid, forma: null }));
@@ -420,8 +437,8 @@ window.FF = window.FF || {};
       if (quem === 'alvo') { const d = this.defs[cfg.alvo]; return d && d.formas[cfg.alvoForma || d.formaInicial || Object.keys(d.formas)[0]]; }
       const d = this.defs[quem]; return d && d.formas[d.formaInicial || Object.keys(d.formas)[0]];
     },
-    spriteDe(quem) { const f = this.formaDe(quem); return f && FF.Assets.sprites[f.sprite]; },
-    animsDe(quem) { const s = this.spriteDe(quem); return s ? Object.keys(s.def.anims) : []; },
+    spriteDe(quem) { const f = this.formaDe(quem); return f && FF.SpriteSet.daForma(f); },
+    animsDe(quem) { const s = this.spriteDe(quem); return s ? Object.keys(s.def.anims).filter(n => !n.startsWith('@biblioteca:')) : []; },
     personagens() { return [...new Set([...(this.cfg.parceiros || []), ...(this.cfg.aliadosAlvo || [])])].filter(id => id !== this.cfg.atacante && id !== this.cfg.alvo); },
     prefixoVoz() { const d = this.defs[this.cfg.atacante]; const v = (d && d.vozes && d.vozes.dano) || []; const s = Array.isArray(v) ? v[0] : v; return s ? String(s).replace(/\d+$/, '').slice(0, 4) : ''; },
     animDoClipe(c, tr) {
@@ -429,7 +446,7 @@ window.FF = window.FF || {};
       const s = this.spriteDe(tr.quem), f = this.formaDe(tr.quem);
       if (!s) return null;
       const nome = c.tipo === 'teleporte' ? (c.animMov || 'teleporte') : c.anim;
-      const real = ((f && f.anims) || {})[nome] || nome;
+      const real = FF.Fighter.nomeAnimacao(f, s, nome);
       return s.anim(c.tipo === 'anim' ? FF.Linha.trecho(s, real, c.de, c.ate) : real);
     },
     // ✂ cortar animações pelas bordas da trilha (de/ate = primeiro/último quadro do trecho)
@@ -437,7 +454,7 @@ window.FF = window.FF || {};
     animCheia(c, tr) {
       if (c.sprite && FF.Assets.sprites[c.sprite]) return FF.Assets.sprites[c.sprite].anim(c.anim);
       const s = this.spriteDe(tr.quem), f = this.formaDe(tr.quem); if (!s) return null;
-      return s.anim(((f && f.anims) || {})[c.anim] || c.anim);
+      return s.anim(FF.Fighter.nomeAnimacao(f, s, c.anim));
     },
     // tempo (s) em que cada quadro começa, da animação inteira
     inicios(a, c) { let f = c.fps || a.fps; if (!f) f = 10; const r = [0]; a.frames.forEach(q => r.push(r[r.length - 1] + (q[7] || 1) / f)); return r; },
@@ -1093,7 +1110,7 @@ window.FF = window.FF || {};
       for (const nome of nomesFx) {
         if (FF.Assets.sprites.fx.has(nome) || (FF.Assets.sprites.fx_extra && FF.Assets.sprites.fx_extra.has(nome))) continue;
         const id = Object.keys(FF.Assets.sprites).find(k => !UTIL.includes(k) && FF.Assets.sprites[k] && FF.Assets.sprites[k].has && FF.Assets.sprites[k].has(nome));
-        if (id && FF.Assets.sprites[id] !== this.spriteDe('atacante')) usados.add(id);
+        if (id && id !== this.formaDe('atacante')?.sprite) usados.add(id);
       }
       if (usados.size) g.spritesUsados = [...usados]; else delete g.spritesUsados;
       return g;

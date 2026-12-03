@@ -353,6 +353,7 @@ FF.start = async function (escolhida) {
   const spriteIds = new Set(['fx', 'fx_extra', 'retratos', stage.sprite]);
   heroDefs.concat(foeDefs).forEach(c => Object.values(c.formas).forEach(f => spriteIds.add(f.sprite)));
   const essenciais = new Set(spriteIds);
+  heroDefs.concat(foeDefs).forEach(c => Object.values(c.formas).forEach(f => FF.SpriteSet.spritesDaForma(f).forEach(id => spriteIds.add(id))));
   const fichas = [...new Set([...heroDefs, ...foeDefs])];
   if (FF.Habilidades) fichas.forEach(d => FF.Habilidades.sincronizar(d));
   const carregar = id => essenciais.has(id) ? FF.Assets.loadSprite(id) : FF.Assets.loadSprite(id).catch(() => null);
@@ -366,18 +367,6 @@ FF.start = async function (escolhida) {
   // rostos recortados do elenco (acervo) usados no HUD
   const imgsRet = new Set(); heroDefs.concat(foeDefs).forEach(c => Object.values(c.formas).forEach(f => { if (f.retrato && f.retrato.img) imgsRet.add(f.retrato.img); }));
   await Promise.all([...spriteIds].map(carregar).concat(FF.Assets.loadImage('assets/img/hud_moderno.png').catch(() => null), [...imgsRet].map(p => FF.Assets.loadImage(p).catch(() => null))));   // HUD novo (arte do usuário)
-  // animações derivadas: sprites incompletos (ex.: Saibaman só tem ataques) ganham parado/dano/caído
-  // montados a partir de quadros de outras animações ({"Parado": {"de": "Ataque_1", "quadros": [0, 1], "fps": 4, "loop": true}})
-  heroDefs.concat(foeDefs).forEach(c => Object.values(c.formas).forEach(f => {
-    const set = FF.Assets.sprites[f.sprite];
-    for (const [nome, d] of Object.entries(f.animsDerivadas || {})) {
-      if (set.has(nome) || !set.has(d.de)) continue;
-      const src = set.anim(d.de);
-      set.def.anims[nome] = { fps: d.fps || 0, loop: !!d.loop, repeatTo: 0, pingpong: false,
-        frames: d.quadros.map(i => src.frames[Math.min(i, src.frames.length - 1)]) };
-    }
-  }));
-
   // 037: treino aberto pelo Estúdio com o golpe do rascunho (não publicado) e a forma escolhida no palco
   if (def.rascunho && def.rascunho.golpe) {
     const r = def.rascunho, alvo = heroDefs.concat(foeDefs).find(c => c.id === r.pid);

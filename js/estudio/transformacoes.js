@@ -47,7 +47,7 @@ FF.EstudioTransf = (function () {
     Object.entries(fs).forEach(([fid, f]) => {
       const c = E().el('div', 'ept-card' + (fid === P.formaSel ? ' sel' : '') + (f.desativada ? ' off' : ''));
       const cv = document.createElement('canvas'); cv.width = 56; cv.height = 64;
-      const set = P.setDaForma(f), pa = (f.anims || {}).parado;
+      const set = FF.SpriteSet.daForma(f), pa = (f.anims || {}).parado;
       if (set && pa && set.has(pa)) E().miniatura(cv, set, pa, 0, { max: 3 });
       const nome = txt('b', null, (fid === inicial ? '★ ' : '') + (f.nome || fid));
       const ck = document.createElement('input'); ck.type = 'checkbox'; ck.checked = !f.desativada; ck.title = 'Disponível neste personagem';
@@ -213,16 +213,16 @@ FF.EstudioTransf = (function () {
     const ok = (c, t) => itens.push([c, t]);
     const basicas = ['parado', 'dano1', 'guarda', 'lancado', 'caido', 'avancar'];
     fs.forEach(([fid, f]) => {
-      const falta = basicas.filter(k => !(f.anims || {})[k]);
+      const set = FF.SpriteSet.daForma(f);
+      const falta = basicas.filter(k => !set?.has(FF.Fighter.nomeAnimacao(f, set, k)));
       ok(!falta.length, (f.nome || fid) + ': animações básicas' + (falta.length ? ' — falta ' + falta.join(', ') : ''));
-      const set = P.setDaForma(f);
       if (set) {
         for (const [origem, equivalente] of Object.entries(FF.Fighter.reacoes)) {
           const atribuida = (f.anims || {})[origem];
-          if (set.has(atribuida || origem)) continue;
-          const reserva = (f.anims || {})[equivalente];
+          if (set.has('@biblioteca:' + origem) || set.has(atribuida || origem)) continue;
+          const reserva = FF.Fighter.nomeAnimacao(f, set, equivalente);
           const ajuste = E().botao((f.nome || fid) + ' · ' + origem + ' → ' +
-            (set.has(reserva) ? reserva : 'escolher reação'), () => {
+            (set.has(reserva) ? (f.animsBiblioteca?.[equivalente]?.anim || reserva) : 'escolher reação'), () => {
               P.formaSel = fid;
               P.sub = 'formas';
               P.animSel = origem;

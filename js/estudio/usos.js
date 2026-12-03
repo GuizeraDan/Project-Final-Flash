@@ -61,10 +61,16 @@
     for (const pid of pids) {
       let d; try { d = await FF.Assets.loadCharacter(pid); } catch (e) { continue; }
       if (!d) continue;
-      // poses das formas (anims da forma apontando para animações do sprite da forma)
+      // Poses da forma e escolhas da biblioteca.
       Object.entries(d.formas || {}).forEach(([fid, f]) => {
+        const biblioteca = f.animsBiblioteca || {};
+        for (const [papel, a] of Object.entries(biblioteca)) {
+          if (a.sprite === sprite && a.anim === anim) {
+            res.push({ onde: 'pose', rot: (d.nome || pid) + ' · ' + (f.nome || fid) + ' · pose "' + papel + '"', pid, forma: fid, papel });
+          }
+        }
         if (f.sprite !== sprite) return;
-        Object.entries(f.anims || {}).forEach(([papel, nome]) => { if (nome === anim) res.push({ onde: 'pose', rot: (d.nome || pid) + ' · forma ' + (f.nome || fid) + ' · pose "' + papel + '"', pid, forma: fid, papel }); });
+        Object.entries(f.anims || {}).forEach(([papel, nome]) => { if (!biblioteca[papel] && nome === anim) res.push({ onde: 'pose', rot: (d.nome || pid) + ' · forma ' + (f.nome || fid) + ' · pose "' + papel + '"', pid, forma: fid, papel }); });
       });
       Object.entries(d.golpes || {}).forEach(([gid, g]) => {
         if (gid.startsWith('hab_')) return;
@@ -92,8 +98,18 @@
       const r0 = lista[0];
       if (r0.onde === 'pose') {
         const d = await FF.Assets.loadCharacter(r0.pid), formas = copia(d.formas);
-        lista.forEach(r => { formas[r.forma].anims[r.papel] = novaAnim; n++; });
-        if (novoSprite !== sprite) { E.aviso('Poses só podem usar animações do sprite da forma (' + sprite + ').', 'erro'); continue; }
+        for (const r of lista) {
+          const f = formas[r.forma];
+          if (novoSprite === f.sprite) {
+            f.anims ||= {};
+            f.anims[r.papel] = novaAnim;
+            if (f.animsBiblioteca) delete f.animsBiblioteca[r.papel];
+          } else {
+            f.animsBiblioteca ||= {};
+            f.animsBiblioteca[r.papel] = { sprite: novoSprite, anim: novaAnim };
+          }
+          n++;
+        }
         FF.Edicoes.set(['personagens', r0.pid, 'formas'], formas);
         continue;
       }

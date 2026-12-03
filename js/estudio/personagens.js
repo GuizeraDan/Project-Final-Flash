@@ -182,7 +182,7 @@
     },
 
     async carregarSprites() {
-      const ids = new Set(Object.values(this.doc.formas || {}).map(f => f.sprite).filter(Boolean));
+      const ids = new Set(Object.values(this.doc.formas || {}).flatMap(FF.SpriteSet.spritesDaForma));
       await Promise.all([...ids].map(s => FF.Assets.loadSprite(s).catch(() => null)));
     },
 
@@ -220,20 +220,6 @@
       const l = s ? Object.keys(s.def.anims) : [];
       Object.keys((forma && forma.animsDerivadas) || {}).forEach(n => { if (!l.includes(n)) l.push(n); });
       return l;
-    },
-    // sprite com as animações derivadas da forma (sem mexer no sprite carregado)
-    setDaForma(f) {
-      const s = f && FF.Assets.sprites[f.sprite];
-      if (!s) return null;
-      const der = f.animsDerivadas || {};
-      if (!Object.keys(der).length) return s;
-      const anims = Object.assign({}, s.def.anims);
-      for (const [nome, d] of Object.entries(der)) {
-        if (anims[nome] || !d || !anims[d.de]) continue;
-        const src = anims[d.de];
-        anims[nome] = { fps: d.fps || 0, loop: !!d.loop, repeatTo: 0, pingpong: false, frames: (d.quadros || [0]).map(i => src.frames[Math.min(i, src.frames.length - 1)]) };
-      }
-      return new FF.SpriteSet(Object.assign({}, s.def, { anims }), s.images);
     },
     fxSet(nome) {
       for (const id of ['fx', 'fx_extra']) { const s = FF.Assets.sprites[id]; if (s && s.has(nome)) return s; }
@@ -433,28 +419,58 @@
       // animações básicas
       const ga = E().grupo('Animações básicas');
       const lista = [['', '(não tem)']].concat(this.animsDoSprite(f.sprite, f));
-      const set = this.setDaForma(f);
+      const set = FF.SpriteSet.daForma(f);
       f.anims = f.anims || {};
       const reacoes = Object.keys(FF.Fighter.reacoes).map(nome => [nome, 'Reação · ' + nome]);
       ANIMS.concat(reacoes).forEach(([k, n]) => {
-        const c = E().campo('select', n, f.anims[k] || '', (v) => { if (v) f.anims[k] = v; else delete f.anims[k]; this.mudar('Animação ' + n); mini(); this.animSel = k; this._prev = null; this.renderBarra(); }, { lista });
+        const escolhida = f.animsBiblioteca?.[k];
+        const atual = escolhida || { sprite: f.sprite, anim: f.anims[k] };
+        const valor = escolhida ? '@biblioteca:' + k : (atual.anim || '');
+        const opcoes = escolhida ? [[valor, atual.anim + ' · ' + FF.Assets.nomeSprite(atual.sprite)], ...lista] : lista;
+        const aplicar = (anim, sprite) => {
+          if (this.forma() !== f) return;
+          if (sprite === f.sprite) {
+            if (f.animsBiblioteca) delete f.animsBiblioteca[k];
+            if (anim) f.anims[k] = anim;
+            else delete f.anims[k];
+          } else {
+            f.animsBiblioteca ||= {};
+            f.animsBiblioteca[k] = { sprite, anim };
+          }
+          this.animSel = k;
+          this.mudar('Animação ' + n);
+          this.renderPainel();
+        };
+        const c = E().campo('select', n, valor, v => {
+          if (!escolhida || v !== valor) aplicar(v, f.sprite);
+        }, { lista: opcoes });
         c._inp.dataset.anim = k;
         const cv = document.createElement('canvas'); cv.width = 34; cv.height = 34; cv.className = 'ep-minianim';
-        const mini = () => E().miniatura(cv, set, f.anims[k], 0);
-        mini();
+        E().miniatura(cv, set, FF.Fighter.nomeAnimacao(f, set, k), 0);
         cv.title = 'Ver na prévia';
         cv.onclick = (e) => { e.preventDefault(); this.animSel = k; this._prev = null; this.renderBarra(); };
-        c.appendChild(cv);
-        // 047: ✂ abre o quadro na aba Sprites; 🔎 mostra onde a pose é usada (golpes e cenas)
-        if (f.anims[k]) {
-          const ed = E().botao('✂', (e) => { e.preventDefault(); E().editarSprite(f.sprite, f.anims[k]); }, 'Editar "' + f.anims[k] + '" (' + f.sprite + ') na aba Sprites');
-          const us = E().botao('🔎', (e) => { e.preventDefault(); FF.EstudioUsos && FF.EstudioUsos.abrir(f.sprite, f.anims[k]); }, 'Onde "' + f.anims[k] + '" é usada');
-          ed.classList.add('ep-mini-bt'); us.classList.add('ep-mini-bt');
+        const bib = E().botao('🎞', () => E().escolherSprite({
+          titulo: 'Biblioteca de animações · ' + n,
+          inicio: atual.sprite,
+          atual,
+          aoEscolher: (anim, sprite) => {
+            if (!FF.Assets.sprites[sprite]?.has(anim)) {
+              E().aviso('Não foi possível carregar a animação escolhida.', 'erro');
+              return;
+            }
+            aplicar(anim, sprite);
+          },
+        }), 'Escolher ' + n + ' na biblioteca', 'ep-mini-bt');
+        bib.dataset.animBiblioteca = k;
+        c.append(cv, bib);
+        if (atual.anim) {
+          const ed = E().botao('✂', () => E().editarSprite(atual.sprite, atual.anim), 'Editar animação na aba Sprites', 'ep-mini-bt');
+          const us = E().botao('🔎', () => FF.EstudioUsos?.abrir(atual.sprite, atual.anim), 'Ver usos da animação', 'ep-mini-bt');
           c.append(ed, us);
         }
         ga.appendChild(c);
       });
-      ga.appendChild(E().botao('✨ Mapear automaticamente', () => { f.anims = this.mapearAnims(f.sprite, f); this.mudar('Mapear animações'); this.renderPainel(); }, 'Escolhe pelas animações de nome parecido (parado/idle, dano/hit, defesa/block…)'));
+      ga.appendChild(E().botao('✨ Mapear automaticamente', () => { f.anims = this.mapearAnims(f.sprite, f); this.mudar('Mapear animações'); this.renderPainel(); }, 'Mapeia as animações do sprite da forma e mantém as escolhas da biblioteca'));
       this.painel.appendChild(ga);
 
       // pose de vitória (passos em sequência; o último com duração longa fica parado no fim da luta)
@@ -1089,7 +1105,7 @@
     mostrar() { this._prev = null; },
     novaPrevia() {
       const f = this.forma();
-      const set = this.setDaForma(f);
+      const set = FF.SpriteSet.daForma(f);
       if (!set) return null;
       const b = this.buffPrev && (this.doc.buffs || {})[this.buffPrev];
       let seq, sets = null;
@@ -1097,8 +1113,7 @@
         const ps = (f.vitoria || []).map(s => ({ a: s.anim, set: s.sprite && s.sprite !== f.sprite ? FF.Assets.sprites[s.sprite] : set })).filter(x => x.a && x.set && x.set.has(x.a));
         seq = ps.map(x => x.a); sets = ps.map(x => x.set);
       } else {
-        let n = (f.anims || {})[this.animSel];
-        if (!n && FF.Fighter.reacoes[this.animSel]) n = set.has(this.animSel) ? this.animSel : (f.anims || {})[FF.Fighter.reacoes[this.animSel]];
+        let n = FF.Fighter.nomeAnimacao(f, set, this.animSel);
         if (this.animSel === 'parado' && b && b.parado && set.has(b.parado)) n = b.parado;
         seq = n && set.has(n) ? [n] : [];
       }

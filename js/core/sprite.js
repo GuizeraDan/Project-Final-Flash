@@ -7,6 +7,55 @@ FF.SpriteSet = class {
     this.def = def;
     this.images = images;
   }
+  // Cada forma monta seu conjunto sem alterar os sprites compartilhados com outros lutadores.
+  static daForma(forma) {
+    const base = FF.Assets.sprites[forma.sprite];
+    if (!base) return null;
+    const derivadas = Object.entries(forma.animsDerivadas || {});
+    const biblioteca = Object.entries(forma.animsBiblioteca || {});
+    if (!derivadas.length && !biblioteca.length) return base;
+
+    const anims = { ...base.def.anims };
+    const set = new FF.SpriteSet({ ...base.def, anims }, base.images.slice());
+    for (const [nome, dados] of derivadas) {
+      const origem = dados && set.anim(dados.de);
+      if (set.has(nome) || !origem?.frames.length) continue;
+      anims[nome] = { fps: dados.fps || 0, loop: !!dados.loop, repeatTo: 0, pingpong: false,
+        frames: (dados.quadros || [0]).map(i => origem.frames[Math.min(i, origem.frames.length - 1)]) };
+    }
+    const indices = new Map();
+    set.atlasBiblioteca = {};
+    for (const [acao, escolha] of biblioteca) {
+      const origem = escolha && FF.Assets.sprites[escolha.sprite];
+      const anim = origem?.anim(escolha.anim);
+      if (!anim?.frames.length) continue;
+      const quadros = anim.frames.map(quadro => {
+        const chave = escolha.sprite + '|' + quadro[0];
+        if (!indices.has(chave)) {
+          indices.set(chave, set.images.length);
+          set.atlasBiblioteca[set.images.length] = { chave, espelhar: origem.espelhar(quadro) };
+          set.images.push(origem.images[quadro[0]]);
+        }
+        return [indices.get(chave), ...quadro.slice(1)];
+      });
+      anims['@biblioteca:' + acao] = { ...anim, frames: quadros };
+    }
+    return set;
+  }
+
+  static spritesDaForma(forma) {
+    return [forma.sprite, ...Object.values(forma.animsBiblioteca || {}).map(a => a?.sprite)].filter(Boolean);
+  }
+
+  espelhar(quadro) {
+    return this.atlasBiblioteca?.[quadro?.[0]]?.espelhar ?? !!this.def.espelhar;
+  }
+
+  chaveQuadro(quadro) {
+    const atlas = this.atlasBiblioteca?.[quadro[0]];
+    return atlas ? '@biblioteca:' + atlas.chave + '|' + quadro.slice(1, 5).join(',') :
+      this.def.id + '|' + quadro.slice(0, 5).join(',');
+  }
   // 077: nome antigo de uma animação renomeada no Estúdio continua achando a animação (edicoes.aliasAnim[sprite])
   anim(name) { return this.def.anims[name] || (this.def.alias && this.def.alias[name] && this.def.anims[this.def.alias[name]]); }
   has(name) { return !!this.anim(name); }
@@ -101,7 +150,7 @@ FF.Recolor = {
     verde: [[220, 255, 220], [40, 220, 80]],
   },
   quadro(set, f, cor) {
-    const chave = (set.def && set.def.id) + '|' + f.slice(0, 5).join(',') + '|' + cor;
+    const chave = set.chaveQuadro(f) + '|' + cor;
     let c = this.cache.get(chave);
     if (c) return c;
     const [ai, sx, sy, w, h] = f;
@@ -142,7 +191,7 @@ FF.CacheQuadros = {
   },
   // quadro com filtro CSS (hue-rotate etc.)
   filtrado(set, f, filtro) {
-    return this.obter('F|' + (set.def && set.def.id) + '|' + f.slice(0, 5).join(',') + '|' + filtro, () => {
+    return this.obter('F|' + set.chaveQuadro(f) + '|' + filtro, () => {
       const [ai, sx, sy, w, h] = f;
       const c = document.createElement('canvas'); c.width = w; c.height = h;
       const x = c.getContext('2d');
@@ -153,7 +202,7 @@ FF.CacheQuadros = {
   },
   // silhueta da cor pedida, borrada e engordada (aura do Impulso); devolve {c, pad}
   aura(set, f, cor, raio, borrao) {
-    return this.obter('A|' + (set.def && set.def.id) + '|' + f.slice(0, 5).join(',') + '|' + cor + '|' + raio + '|' + borrao, () => {
+    return this.obter('A|' + set.chaveQuadro(f) + '|' + cor + '|' + raio + '|' + borrao, () => {
       const [ai, sx, sy, w, h] = f, pad = Math.ceil(raio + borrao * 2 + 2);
       const sil = document.createElement('canvas'); sil.width = w; sil.height = h;
       const sx2 = sil.getContext('2d');
@@ -171,7 +220,7 @@ FF.CacheQuadros = {
   // (sem getImageData). modo "brilho": silhueta na cor + o próprio desenho clareando o miolo (energia: centro
   // branco, borda colorida); "tingir": multiplica pela cor (cinza → tons da cor).
   pintado(set, f, p) {
-    return this.obter('P|' + (set.def && set.def.id) + '|' + f.slice(0, 5).join(',') + '|' + p.h + '|' + p.modo + '|' + p.forca + '|' + p.luz + '|' + p.sat + '|' + p.solido + '|' + (p.det || 0), () => {
+    return this.obter('P|' + set.chaveQuadro(f) + '|' + p.h + '|' + p.modo + '|' + p.forca + '|' + p.luz + '|' + p.sat + '|' + p.solido + '|' + (p.det || 0), () => {
       const [ai, sx, sy, w, h] = f, img = set.images[ai];
       const c = document.createElement('canvas'); c.width = w; c.height = h;
       const x = c.getContext('2d'), cor = 'hsl(' + p.h + ',' + (p.sat != null ? p.sat : 100) + '%,' + (p.luz != null ? p.luz : (p.modo === 'tingir' ? 55 : 50)) + '%)';
@@ -217,7 +266,7 @@ FF.CacheQuadros = {
   // estilo "solido" = borda dura (pixel art), "brilho" = borda borrada, "duplo" = traço fino escuro + brilho por fora.
   // Espessura em pixels de arte. Só composição de canvas (sem getImageData).
   contorno(set, f, o) {
-    return this.obter('C|' + (set.def && set.def.id) + '|' + f.slice(0, 5).join(',') + '|' + o.estilo + '|' + o.cor + '|' + o.cor2 + '|' + o.esp, () => {
+    return this.obter('C|' + set.chaveQuadro(f) + '|' + o.estilo + '|' + o.cor + '|' + o.cor2 + '|' + o.esp, () => {
       const [ai, sx, sy, w, h] = f, img = set.images[ai], esp = Math.max(1, o.esp);
       const pad = o.estilo === 'solido' ? Math.ceil(esp) + 1 : Math.ceil(esp * 2.5) + 2;
       const W = w + pad * 2, H = h + pad * 2;
@@ -296,7 +345,7 @@ FF.drawFrame = (function () {
   const tctx = tmp.getContext('2d');
   return function (ctx, set, f, x, y, scale, flip, opts = {}) {
     if (!f) return;
-    if (set.def && set.def.espelhar) flip = !flip;   // sprite desenhado olhando para a esquerda (alguns pacotes do acervo)
+    if (set.espelhar(f)) flip = !flip;   // sprite desenhado olhando para a esquerda (alguns pacotes do acervo)
     const [ai, sx, sy, w, h, ox, oy] = f;
     let src = set.images[ai], srcX = sx, srcY = sy;
     if (opts.recolor) { src = FF.Recolor.quadro(set, f, opts.recolor); srcX = 0; srcY = 0; }

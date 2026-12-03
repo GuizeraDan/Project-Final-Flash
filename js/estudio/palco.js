@@ -23,22 +23,10 @@ FF.EstudioPalco = class {
     // ⚡ todos os personagens e formas carregam juntos (antes: um de cada vez)
     const carregados = await Promise.all([...new Set(ids)].map(async id => {
       const d = await FF.Assets.loadCharacter(id);
-      await Promise.all(Object.values(d.formas).map(f => FF.Assets.loadSprite(f.sprite).catch(() => null)));
+      await Promise.all(Object.values(d.formas).flatMap(FF.SpriteSet.spritesDaForma).map(id => FF.Assets.loadSprite(id).catch(() => null)));
       return [id, d];
     }));
-    for (const [id, d] of carregados) {
-      // animações derivadas (igual ao FF.start)
-      Object.values(d.formas).forEach(f => {
-        const set = FF.Assets.sprites[f.sprite];
-        if (!set) return;
-        for (const [nome, dv] of Object.entries(f.animsDerivadas || {})) {
-          if (set.has(nome) || !set.has(dv.de)) continue;
-          const src = set.anim(dv.de);
-          set.def.anims[nome] = { fps: dv.fps || 0, loop: !!dv.loop, repeatTo: 0, pingpong: false, frames: dv.quadros.map(i => src.frames[Math.min(i, src.frames.length - 1)]) };
-        }
-      });
-      defs[id] = d;
-    }
+    for (const [id, d] of carregados) defs[id] = d;
     const stage = await FF.Assets.loadJSON('data/stages/campo.json');
     await FF.Assets.loadSprite(stage.sprite);
     this.cfg = cfg; this.defs = defs; this.stage = stage;
