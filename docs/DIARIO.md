@@ -913,3 +913,6 @@ Cache do app: `finalflash-v47`.
 - Seleção de saga simplificada, personalização acessível na tela inicial com campanha salva e retorno de Opções com Esc.
 - Rascunhos de golpes e personagens mostram aviso persistente com nova tentativa e download quando o navegador recusa a gravação.
 - Três reações de dano e lançamento admitem substitutas por forma. A ficha do personagem abre a escolha e a prévia; no celular, o navegador de sprites reúne comandos por linha em Ações.
+
+## Kaioken — aura corporal
+O buff Kaioken ativa a energia vermelha do Impulso em torno da silhueta do quadro atual. A opção em Personagens → Buffs permite ativá-la ou desligá-la por buff, inclusive em fichas antigas. A posição, o espelhamento e o giro acompanham o lutador.

@@ -100,27 +100,42 @@ FF.Fighter = class {
   // enquanto o golpe está planejado (impulsoReservado) e durante o golpe (boost). 1 = azul, 2 = dourado, 3 = vermelho.
   desenharImpulso(ctx, frente) {
     const n = Math.min(3, this.busy ? (this.boost || 0) : Math.max(this.impulsoMostra || 0, this.impulsoReservado || 0));
-    if (!n || this.ko || !(this.alpha > 0.05)) return;
-    const fr = this.anim.frame();
+    if (this.ko || !(this.alpha > 0.05)) return;
+    const vermelho = Object.entries(this.buffs).some(([id, buff]) => FF.Fighter.auraCorporal(id, buff));
+    const nivel = vermelho ? 3 : n;
+    if (!nivel) return;
+    const sc = this.scale * (this.escExtra || 1), flip = (this.dir < 0) !== !!this.flipExtra;
+    FF.Fighter.desenharEnergia(ctx, frente, nivel, this.sprite, this.anim.frame(),
+      this.x + (this.offX || 0), this.y + (this.offY || 0), sc, flip, this.alpha, FF.Clock.t, this.rotExtra);
+  }
+
+  static auraCorporal(id, buff) {
+    return buff.auraCorporal ?? (id === 'kaioken');
+  }
+
+  static desenharEnergia(ctx, frente, n, sprite, fr, x, y, sc, flip, alpha, t, giro = 0) {
     if (!fr) return;
     const COR = [null, [80, 200, 255], [255, 205, 40], [255, 60, 40]][n];
     const CLARO = [null, [150, 230, 255], [255, 236, 120], [255, 110, 80]][n];
     const cor = (c, a) => 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a + ')';
-    const sc = this.scale * (this.escExtra || 1), flip = (this.dir < 0) !== !!this.flipExtra;
-    const x = this.x + (this.offX || 0), y = this.y + (this.offY || 0), t = FF.Clock.t;
     const pulso = 0.5 + 0.5 * Math.sin(t * 8);
-    const sil = (dx, dy, c, a, esc) => FF.drawFrame(ctx, this.sprite, fr, x + dx, y + dy, sc * (esc || 1), flip, { tint: cor(c, 1), alpha: a * this.alpha });
+    const sil = (dx, dy, c, a, esc) => FF.drawFrame(ctx, sprite, fr, x + dx, y + dy, sc * (esc || 1), flip, { tint: cor(c, 1), alpha: a * alpha });
     // silhueta borrada pronta (guardada por quadro): desenhada com o mesmo encaixe do quadro, só com a borda extra
     const aura = (c, raio, borrao, dx, dy, a, esc) => {
-      const A = FF.CacheQuadros.aura(this.sprite, fr, cor(c, 1), raio, borrao), e = sc * (esc || 1);
+      const A = FF.CacheQuadros.aura(sprite, fr, cor(c, 1), raio, borrao), e = sc * (esc || 1);
       const w = fr[3], h = fr[4], ox = fr[5], oy = fr[6];
       const X = x + dx + (flip ? -(w - ox) * e : -ox * e) - A.pad * e, Y = y + dy - oy * e - A.pad * e;
-      ctx.globalAlpha = a * this.alpha;
+      ctx.globalAlpha = a * alpha;
       if (flip) { ctx.save(); ctx.translate(X + A.c.width * e, Y); ctx.scale(-1, 1); ctx.drawImage(A.c, 0, 0, A.c.width * e, A.c.height * e); ctx.restore(); }
       else ctx.drawImage(A.c, X, Y, A.c.width * e, A.c.height * e);
       ctx.globalAlpha = 1;
     };
     ctx.save();
+    if (giro) {
+      const cx = x + (flip ? -1 : 1) * (fr[3] / 2 - fr[5]) * sc;
+      const cy = y + (fr[4] / 2 - fr[6]) * sc;
+      ctx.translate(cx, cy); ctx.rotate(giro * Math.PI / 180); ctx.translate(-cx, -cy);
+    }
     if (!frente) {
       ctx.globalCompositeOperation = 'lighter';
       // 1) névoa de energia: silhueta borrada e um pouco maior, pulsando (raio em pixels do sprite)
@@ -146,7 +161,7 @@ FF.Fighter = class {
         const f = (t * 1.6 + k * 0.618) % 1;
         const px = x + Math.sin(k * 2.39 + t * 3) * w * 0.6, py = y - h * (0.1 + f * 1.05);
         const tam = (1 - f) * (1 + 0.4 * n) * sc * 0.6 + 0.6;
-        ctx.globalAlpha = (1 - f) * this.alpha;
+        ctx.globalAlpha = (1 - f) * alpha;
         ctx.fillRect(px - tam / 2, py - tam * 1.5, tam, tam * 3);
       }
     }

@@ -663,6 +663,10 @@
 
       // aura
       const gu = E().grupo('Aura');
+      gu.appendChild(E().campo('check', 'Aura vermelha de Impulso (contorno do corpo)', FF.Fighter.auraCorporal(this.buffSel, b), v => {
+        b.auraCorporal = v;
+        this.mudar('Aura corporal'); this._prev = null;
+      }));
       const temAura = !!(b.aura && b.aura.fx);
       gu.appendChild(E().campo('check', 'Usar aura', temAura, (v) => { if (v) b.aura = Object.assign({ fx: 'Efeito3_Loop', escala: 1, frente: true }, b.aura || {}); else delete b.aura; this.mudar('Aura'); this._prev = null; this.renderPainel(); }));
       if (temAura) {
@@ -1140,6 +1144,9 @@
       if (sombra) FF.drawFrame(ctx, fx, sombra.frames[1], x, y + 2, esc, false, { alpha: 0.45 });
       const au = p.buff && p.buff.aura;
       const aura = (frente) => {
+        if (p.buff && FF.Fighter.auraCorporal(this.buffPrev, p.buff)) {
+          FF.Fighter.desenharEnergia(ctx, frente, 3, p.set, p.a.frame(), x, y, esc, false, 1, p.t);
+        }
         if (!p.aura || !!au.frente !== frente) return;
         const by = au.em === 'peito' ? y - 26 * esc : y;
         FF.drawFrame(ctx, p.aura.set, p.aura.a.frame(), x + (au.dx || 0), by + (au.dy || 0), esc * (au.escala || 1) * (p.aura.set.def.escala || 1), false, { alpha: au.alpha != null ? au.alpha : 1 });
