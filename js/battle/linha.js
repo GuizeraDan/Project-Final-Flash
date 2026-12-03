@@ -441,7 +441,8 @@ FF.Linha = {
         // o teleporte desfaz giro/tamanho que vieram de um movimento anterior: some e reaparece "em pé"
         // (Tamanho/Giro na chegada do próprio teleporte valem ao reaparecer)
         f.rotExtra = 0; f.escExtra = 1; f.offX = 0; f.offY = 0;
-        const chegar = () => { f.x = dest; f.y = f.groundY - altDest; if (c.escala != null) f.escExtra = c.escala; if (c.rot != null) f.rotExtra = c.rot * f.dir; if (c.flip != null) f.flipExtra = !!c.flip; };
+        let chegou = false;
+        const chegar = () => { if (chegou) return; chegou = true; f.x = dest; f.y = f.groundY - altDest; if (c.escala != null) f.escExtra = c.escala; if (c.rot != null) f.rotExtra = c.rot * f.dir; if (c.flip != null) f.flipExtra = !!c.flip; };
         if (!a) { chegar(); return; }
         const meio = Math.floor(a.frames.length / 2);
         // ao terminar, volta à pose parada (se nada mais trocou a animação nesse meio tempo)
@@ -449,7 +450,8 @@ FF.Linha = {
         f.anim.play(nome, { onFrame: (i) => { if (i === meio) chegar(); } });
         const animTp = f.anim;
         viva.ativos.push(() => {
-          if (f.anim !== animTp || f.anim.name !== nome) return false;   // outra animação já entrou
+          // outra animação entrou antes do meio do teleporte: chega na hora (antes o lutador ficava onde estava)
+          if (f.anim !== animTp || f.anim.name !== nome) { chegar(); return false; }
           if (f.anim.done) { if (!f.ko) f.idle(); return false; }
         });
         return;

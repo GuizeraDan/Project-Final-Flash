@@ -27,7 +27,7 @@ const { chromium } = require('playwright');
   // 🔍 Fora: palco encolhe; o canto do canvas fica fora da tela do jogo e o meio continua no meio
   const fo = await p.evaluate(() => { const P = FF.Estudio.Golpes.palco; P.opts.fora = true; FF.Estudio.Golpes.redesenhar(); const v = P.visivel(), m = P.deCanvas(FF.W / 2, FF.H / 2); P.opts.fora = false; FF.Estudio.Golpes.redesenhar(); return { v, m }; });
   ok(fo.v.x0 < -200 && fo.v.x1 > 1480 && Math.abs(fo.m.x - 640) < 1 && Math.abs(fo.m.y - 360) < 1, '🔍 Fora mostra além da tela: ' + JSON.stringify(fo));
-  ok(await p.locator('label:has-text("🔍 Fora")').count() === 1, 'botão 🔍 Fora na barra do palco');
+  ok(await p.locator('label:has-text("Área fora da tela")').count() === 1, 'opção Área fora da tela no menu Visualização');
   ok(!erros.length, 'sem erros' + (erros.length ? ': ' + erros.join(' | ') : ''));
   await b.close();
 })();

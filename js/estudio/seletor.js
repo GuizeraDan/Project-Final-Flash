@@ -332,6 +332,12 @@ window.FF = window.FF || {};
       doJogo.forEach(id => { for (const x of itensJogo(id)) itens.push(x); });   // ⚡ push (concat recopiava tudo a cada sprite)
       if (fonte === 'efeitos' && !f) itens = itens.filter(x => ehEfeito(x));
       doAcervo.forEach(id => { for (const x of itensAcervo(id, idx)) itens.push(x); });
+      // escolhendo efeito num sprite só (ex.: o do lutador): os efeitos dele (Bills_Esfera…) antes das poses
+      if (o.efeitosPrimeiro && lista.length === 1 && !f) {
+        const pre = lista[0].toLowerCase() + '_', dono = [], ef = [], resto = [];   // 1º os com o nome do personagem (Bills_…), depois os outros efeitos
+        itens.forEach(x => (x.a.toLowerCase().startsWith(pre) ? dono : ehEfeito(x) ? ef : resto).push(x));
+        itens = dono.concat(ef, resto);
+      }
       if (favs) {
         // pasta com o sprite inteiro: as animações que foram MOVIDAS para outra pasta (fora desta e das subpastas)
         // não aparecem aqui (🗂 Organizar → mover animações; opção A combinada com o usuário)
@@ -474,7 +480,7 @@ window.FF = window.FF || {};
     }
     // efeito = tudo do fx/fx_extra, sprites importados marcados como efeito e animações "soltas" de lutadores
     // (as que não são poses do personagem, ex.: Bills_Esfera). Do acervo, entra a categoria Efeitos inteira.
-    const POSES = /^(Special|Ultimate|UltimateAttack|Attack|Dano|SendoLancado|Caido|Parado|Movimento|Pulando|Agachado|CarregandoKi|Sparking|Defesa|Teletransporte|Dash|Dragon_Rush|Troca_De|Change|Vitoria|Pose_De|Intro|Destransformation|Transformation)/;
+    const POSES = /^(Special|Ultimate|UltimateAttack|Attack|Dano|SendoLancado|Caido|Parado|Movimento|Pulando|Agachado|CarregandoKi|Sparking|Defesa|Teletransporte|Dash|Dragon_Rush|Troca_De|Change|Vitoria|Pose|Intro|Destransformation|Transformation)/;
     function ehEfeito(x) {
       const fv = FF.Favoritos && (FF.Favoritos.de(x.id, x.a) || FF.Favoritos.de(x.id));   // o que o usuário disse vale mais
       if (fv) return fv === 'efeitos' || fv === 'explosoes';

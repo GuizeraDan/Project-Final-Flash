@@ -871,3 +871,12 @@ Cache do app: `finalflash-v47`.
 - Ganhos (CPU 4×): aba Sprites 925→419 ms, abrir grupo 303→116, busca 737→414, Organizar bjus 1094→216, trocar pasta no seletor ~300→~160.
 - Testes que já falhavam antes (dependem da organização atual do acervo ou de botões que mudaram de lugar): estudio_sprites ("Salvar como nova" foi para o menu Arquivo), estudio_juntar, estudio_separar, estudio_organizar (zl3_cooler), estudio_seletor, estudio_melhorias.
 
+
+## 02/12/2026 — testes consertados (falhas do conjunto inteiro)
+**Bugs de verdade achados pelos testes:**
+- **Teleporte interrompido** (`js/battle/linha.js`): se outra animação trocava a do teleporte antes do quadro do meio, o lutador nunca chegava ao destino. Agora chega na hora (`chegar()` uma vez só).
+- **Palco do Estúdio trocando personagens** (`js/estudio/palco.js` `montar`): zerava `this.defs` antes de carregar em paralelo; um redesenho no meio caía em `addFighter` com ficha vazia. Agora cfg + fichas + cenário trocam juntos no fim.
+- **Redimensionar/Juntar imagens** (`js/estudio/sprites.js`): reliam os quadros de antes do `await` (se a animação trocava no meio, gravava na errada). Agora releem `frames()` depois.
+- **Seletor de efeito** (`escolherEfeito` → `efeitosPrimeiro`): no sprite do lutador, os efeitos com o nome dele (`Bills_…`) vêm primeiro, depois os outros efeitos, depois as poses (a regex de poses agora pega `Pose_*`).
+
+**Testes que dependiam da organização do acervo do usuário** (pastas, separados, golpes editados): agora isolados com `addInitScript` que tira do `FF_EDICOES`/`FF_EDICOES_BASE` só os ids/seções que o teste usa (estudio_juntar, estudio_organizar, estudio_melhorias). Botões que mudaram de lugar nos menus (Arquivo, Juntar imagens, menu da batalha `.mg-golpe`) atualizados; contas de posição usam `FF.Linha.mapaPersp` (perspectiva diagonal) e a folha da linha do tempo.

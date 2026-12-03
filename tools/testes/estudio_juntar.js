@@ -10,6 +10,12 @@ const ok = (c, m) => { console.log((c ? 'OK   ' : 'FALHA ') + m); if (!c) proces
   const msgs = [];
   p.on('pageerror', e => msgs.push(e.message));
   await p.route('https://api.github.com/**', r => r.abort());
+  // a série do teste já foi juntada na organização do usuário: nesta página ela aparece como na extração
+  // (as edições/organização desses sprites são ignoradas aqui; os arquivos não mudam)
+  await p.addInitScript(() => {
+    const limpa = (v) => { if (!v) return v; ['spritesInfo', 'sprites'].forEach(k => { const o = v[k]; if (o) Object.keys(o).forEach(id => { if (/^dw_ground_smash_fx_/.test(id)) delete o[id]; }); }); return v; };
+    ['FF_EDICOES', 'FF_EDICOES_BASE'].forEach(n => { let val; Object.defineProperty(window, n, { configurable: true, get() { return val; }, set(v) { val = limpa(v); } }); });
+  });
   await p.goto('file://' + RAIZ + '/estudio.html?aba=sprites&sprite=bills&anim=Parado');
   await p.waitForFunction(() => FF.Estudio && FF.Estudio.pronto && FF.Estudio.Sprites.st.set, null, { timeout: 20000 });
   ok(await p.evaluate(() => FF.EstudioJuntar.prefixo(['ground_smash_fx_00', 'ground_smash_fx_09']) === 'ground_smash_fx' && FF.EstudioJuntar.prefixo(['e_6 (1)', 'e_6 (12)']) === 'e_6'), 'nome da série sai do prefixo comum');

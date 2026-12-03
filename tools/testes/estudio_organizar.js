@@ -4,6 +4,13 @@ const { chromium } = require('playwright');
   const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome' });
   const ctx = await b.newContext({ viewport: { width: 1500, height: 900 } });
   await ctx.route('https://api.github.com/**', r => r.abort());
+  // os sprites usados no teste aparecem como na extração (a organização do usuário — Lixeira, pastas — é ignorada só
+  // nesta página para eles; os arquivos não mudam)
+  await ctx.addInitScript(() => {
+    const IDS = /^(zl3_cooler|zl3_chaos|zl3_freeza|zl3_kefla|zl3_ginyu|zl3_gokubase|zl3_gokublackrose|zl3_gohanbeast)$/;
+    const limpa = (v) => { if (!v) return v; ['spritesInfo', 'sprites'].forEach(k => { const o = v[k]; if (o) Object.keys(o).forEach(id => { if (IDS.test(id)) delete o[id]; }); }); return v; };
+    ['FF_EDICOES', 'FF_EDICOES_BASE'].forEach(n => { let val; Object.defineProperty(window, n, { configurable: true, get() { return val; }, set(v) { val = limpa(v); } }); });
+  });
   const p = await ctx.newPage(); const erros = []; p.on('pageerror', e => erros.push(e.message)); p.on('console', m => { if (m.type() === 'error') erros.push(m.text()); });
   let falhas = 0; const ok = (c, m) => { if (!c) falhas++; console.log((c ? 'ok: ' : 'FALHOU: ') + m); };
   try {
@@ -54,7 +61,7 @@ const { chromium } = require('playwright');
     await p.waitForTimeout(200);
     ok((await p.locator('.es-org-tri').allTextContents()).join('>') === 'Minhas pastas>ZZ Teste Org', 'clicar sem marcados abre a pasta (trilha)');
     // arrastar um cartão para "Pôr aqui"
-    await p.dragAndDrop('.es-org-card[data-id="zl3_bills"]', '.es-org-aqui');
+    await p.dragAndDrop('.es-org-card[data-id="zl3_ginyu"]', '.es-org-aqui');
     await p.waitForTimeout(300);
     ok(await p.evaluate(() => FF.Favoritos.movidos('ZZ Teste Org').length === 4), 'arrastar o cartão até a pasta move');
     await p.waitForTimeout(300);
@@ -70,7 +77,7 @@ const { chromium } = require('playwright');
     await p.click('.es-org-voltar').catch(() => {});
     await p.evaluate(() => FF.Favoritos.criarPasta('ZZ Efeitos'));
     await p.waitForTimeout(200);
-    await p.dblclick('.es-org-card[data-id="zl3_bills"]');
+    await p.dblclick('.es-org-card[data-id="zl3_ginyu"]');
     await p.waitForSelector('.es-org-anim');
     const nA = await p.locator('.es-org-anim').count();
     ok(nA > 10, 'duplo clique abre as animações do sprite: ' + nA);
@@ -80,8 +87,11 @@ const { chromium } = require('playwright');
     await p.fill('.es-org-dir input[type="search"]', 'zz efeitos');
     await p.click('.es-org-pasta[data-pasta="ZZ Efeitos"]');
     await p.waitForTimeout(400);
-    const mv = await p.evaluate((ks) => ks.map(k => FF.Favoritos.pastasDe(k.split('#')[0], k.split('#')[1])), ks);
-    ok(mv.every(l => l.length === 1 && l[0] === 'ZZ Efeitos'), 'animações movidas para a pasta: ' + JSON.stringify(mv));
+    // desde 01/12: clicar na pasta com animações marcadas SEPARA cada uma num sprite próprio dentro da pasta
+    // (e tira do original) — antes virava atalho na pasta
+    await p.waitForFunction((ks) => ks.every(k => Object.values(FF.Edicoes.dados().spritesNovos || {}).some(d => d.separadoDe === k)), ks, { timeout: 10000 }).catch(() => {});
+    const mv = await p.evaluate((ks) => ks.map(k => { const N = FF.Edicoes.dados().spritesNovos || {}; const id = Object.keys(N).find(i => N[i].separadoDe === k); return id ? { id, pasta: FF.Assets.infoSprite(id).pasta, saiu: FF.Mods.apagadas(k.split('#')[0]).includes(k.split('#')[1]) } : null; }), ks);
+    ok(mv.every(r => r && r.pasta === 'ZZ Efeitos' && r.saiu), 'animações separadas em sprites próprios na pasta e tiradas do original: ' + JSON.stringify(mv));
     await p.screenshot({ path: require('os').tmpdir() + '/ff_org4.png' });
     await p.keyboard.press('Escape');
     await p.waitForTimeout(300);
@@ -89,10 +99,10 @@ const { chromium } = require('playwright');
       FF.Estudio.escolherSprite({ titulo: 't', inicio: 'pasta:ZZ Teste Org', aoEscolher: () => {} });
       await new Promise(r => setTimeout(r, 2500));
       const cards = [...document.querySelectorAll('.es-seletor .es-cartao[data-k]')].map(k => k.dataset.k);
-      const bills = cards.filter(k => k.startsWith('zl3_bills'));
+      const bills = cards.filter(k => k.startsWith('zl3_ginyu'));
       return { total: cards.length, bills: bills.length, temMovidas: ks.filter(k => cards.some(c => c === k || c === k.replace('#', '|'))) };
     }, ks);
-    ok(grade.bills > 10 && !grade.temMovidas.length, 'seletor: na pasta do sprite inteiro as animações movidas não aparecem (' + JSON.stringify(grade) + ')');
+    ok(grade.bills > 10 && !grade.temMovidas.length, 'seletor: na pasta do sprite inteiro as animações separadas não aparecem (' + JSON.stringify(grade) + ')');
     // ✏ renomear e 🗑 Lixeira nos cartões
     await p.evaluate(() => { document.querySelectorAll('.es-modal').forEach(m => m._fechar && m._fechar()); FF.EstudioOrganizar.abrir(); });
     await p.waitForSelector('.es-org-card');

@@ -1112,7 +1112,9 @@
         if (f[8] && f[8].length) q.push(f[8].map(pt => [Math.round(pt[0] * fator), Math.round(pt[1] * fator)]));
         return q;
       });
-      ks.forEach((k, j) => { fr[k] = novos[j]; });
+      // a animação pode ter sido reaberta durante o await (ex.: renomear terminando): grava na que está aberta agora
+      const alvo = frames();
+      ks.forEach((k, j) => { if (k < alvo.length) alvo[k] = novos[j]; });
       mudou('Redimensionar ' + Math.round(fator * 100) + '%');
       enquadrar();
       renderProps();
@@ -1362,9 +1364,9 @@
         const p = ps[jp], k = p.k || 1, oxj = pos[jp][0] + p.ox, oyj = pos[jp][1] + p.oy;
         novo.push(p.f[8].map(pt => [Math.round(oxj + pt[0] * k - ox), Math.round(oyj + pt[1] * k - oy)]));
       }
-      const ult = ks[ks.length - 1];
-      if (mz.manter) { fr.splice(ult + 1, 0, novo); st.i = ult + 1; }
-      else { for (let j = ks.length - 1; j >= 1; j--) fr.splice(ks[j], 1); fr[ks[0]] = novo; st.i = ks[0]; }
+      const ult = ks[ks.length - 1], fa = frames();   // a que está aberta agora (pode ter sido reaberta durante o await)
+      if (mz.manter) { fa.splice(ult + 1, 0, novo); st.i = ult + 1; }
+      else { for (let j = ks.length - 1; j >= 1; j--) fa.splice(ks[j], 1); fa[ks[0]] = novo; st.i = ks[0]; }
       st.sel = new Set([st.i]); st.ancora = st.i;
       mudou('Mesclar ' + ks.length + ' quadros');
       enquadrar();

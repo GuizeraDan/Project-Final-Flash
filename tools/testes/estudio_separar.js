@@ -58,27 +58,27 @@ const ok = (c, m) => { console.log((c ? 'OK   ' : 'FALHA ') + m); if (!c) proces
   await p.click('.es-separar .es-escolha-bts button:has-text("⇱ Separar")');
   await p.waitForFunction(() => FF.Estudio.Sprites.st.id.startsWith('sep_') && FF.Estudio.Sprites.st.id !== 'x', null, { timeout: 10000 });
   ok(await p.evaluate((n2) => FF.Estudio.Sprites.st.nome === n2 && Object.keys(FF.Estudio.Sprites.st.set.def.anims).length === 1, n2), 'separar pela barra das animações marcadas abre o sprite novo');
-  // Organizar: dentro do Bills (Twiss), marcar "bola" e separar para a pasta aberta à direita (sai do Bills)
+  // Organizar: dentro do Bills (Twiss), marcar "skill1" ("bola" já foi separada pelo usuário) e separar para a pasta aberta à direita (sai do Bills)
   await p.evaluate(() => { FF.Edicoes.set(['favoritosPastas', 'ZZ Assets'], []); FF.Estudio.rascunho.gravar('org_pasta', 'ZZ Assets'); FF.Estudio.rascunho.gravar('org_cat', 'twiss'); FF.EstudioOrganizar.abrir(); });
   await p.waitForSelector('.es-org-grade');
   const semP2 = p.locator('.es-org-filtros input[type="checkbox"]'); if (await semP2.isChecked()) await semP2.click();
   await p.dblclick('.es-org-card[data-id="twiss_beerus"]');
-  await p.waitForSelector('.es-org-anim[data-k="twiss_beerus#bola"]');
+  await p.waitForSelector('.es-org-anim[data-k="twiss_beerus#skill1"]');
   ok(await p.isHidden('.es-org-separar'), '⇱ Separar escondido sem animação marcada');
-  await p.click('.es-org-anim[data-k="twiss_beerus#bola"]');
+  await p.click('.es-org-anim[data-k="twiss_beerus#skill1"]');
   ok(/ZZ Assets/.test(await p.textContent('.es-org-separar')), 'botão mostra a pasta de destino: ' + await p.textContent('.es-org-separar'));
   await p.click('.es-org-separar');
   ok(await p.isChecked('.es-separar-ck input'), '"Tirar do sprite original" vem marcado (sprite do acervo)');
   await p.click('.es-separar .es-escolha-bts button:has-text("⇱ Separar")');
-  await p.waitForFunction(() => Object.values(FF.Edicoes.dados().spritesNovos || {}).some(d => d.separadoDe === 'twiss_beerus#bola'), null, { timeout: 10000 });
+  await p.waitForFunction(() => Object.values(FF.Edicoes.dados().spritesNovos || {}).some(d => d.separadoDe === 'twiss_beerus#skill1'), null, { timeout: 10000 });
   await p.waitForTimeout(400);
   const ro = await p.evaluate(() => {
-    const id = Object.keys(FF.Edicoes.dados().spritesNovos).find(k => FF.Edicoes.dados().spritesNovos[k].separadoDe === 'twiss_beerus#bola');
-    return { id, pasta: FF.Assets.infoSprite(id).pasta, apagada: FF.Mods.apagadas('twiss_beerus').includes('bola'), naGrade: !!document.querySelector('.es-org-anim[data-k="twiss_beerus#bola"]'),
-      noPainel: [...document.querySelectorAll('.es-org-item .es-org-nome')].some(e => e.textContent === 'bola') };
+    const id = Object.keys(FF.Edicoes.dados().spritesNovos).find(k => FF.Edicoes.dados().spritesNovos[k].separadoDe === 'twiss_beerus#skill1');
+    return { id, pasta: FF.Assets.infoSprite(id).pasta, apagada: FF.Mods.apagadas('twiss_beerus').includes('skill1'), naGrade: !!document.querySelector('.es-org-anim[data-k="twiss_beerus#skill1"]'),
+      noPainel: [...document.querySelectorAll('.es-org-item .es-org-nome')].some(e => e.textContent === 'skill1') };
   });
   ok(ro.pasta === 'ZZ Assets', 'sprite novo ' + ro.id + ' mora em "ZZ Assets"');
-  ok(ro.apagada && !ro.naGrade, '"bola" saiu do Bills (está em Apagadas dele)');
+  ok(ro.apagada && !ro.naGrade, '"skill1" saiu do Bills (está em Apagadas dele)');
   ok(ro.noPainel, 'aparece no painel "Dentro de ZZ Assets"');
   ok(!msgs.length, 'sem erros na página' + (msgs.length ? ': ' + msgs.join(' | ') : ''));
   await b.close();

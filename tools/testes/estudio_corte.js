@@ -9,7 +9,7 @@ const { chromium } = require('playwright');
   await p.goto('file://' + require('path').resolve(__dirname, '..', '..') + '/estudio.html?aba=sprites&sprite=nappa&anim=Ultimate_BreakCannon_Pt5');
   await p.waitForFunction(() => FF.Estudio.pronto && FF.Estudio.Sprites && FF.Estudio.Sprites.st.anim, null, { timeout: 20000 });
   await p.waitForTimeout(500);
-  await p.click('button:has-text("Todos")');
+  await p.getByRole('button', { name: 'Todos', exact: true }).first().click();
   await p.click('button:has-text("✂ Cortar")');
   await p.waitForTimeout(200);
   // arrasta no palco: do começo do raio (direita do Nappa) até o fim, na altura do raio

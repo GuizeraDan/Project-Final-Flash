@@ -103,6 +103,8 @@ const ok = (c, m) => { console.log((c ? 'OK   ' : 'FALHA ') + m); if (!c) proces
     await FF.EstudioArq.gravarSprite('teste_spr', { Parado: { fps: 8, loop: true, frames: [{ img: a, ox: 5, oy: 20, dur: 1 }] } }, { tipo: 'lutador' });
     await FF.Estudio.Sprites.abrirSprite('teste_spr', 'Parado', true);
   });
+  // fica no menu "Arquivo" da barra (01/12): abre o menu antes
+  await p.evaluate(() => { const m = [...document.querySelectorAll('.ess-barra details.es-menu')].find(d => /Arquivo/.test(d.querySelector('summary').textContent)); if (m) m.open = true; });
   await p.click('.ess-barra button:has-text("Salvar como nova")');
   await p.fill('.es-modal input', 'Parado2');
   await p.click('.es-modal .es-bt-ouro');
@@ -114,9 +116,13 @@ const ok = (c, m) => { console.log((c ? 'OK   ' : 'FALHA ') + m); if (!c) proces
   await p.click('.es-modal .es-bt-ouro');
   await p.waitForFunction(() => Object.keys(FF.Edicoes.dados().spritesNovos.teste_spr.anims).join() === 'Parado,Parado_Dois', null, { timeout: 5000 });
   ok(true, 'renomear (Parado,Parado_Dois)');
+  await p.waitForFunction(() => FF.Estudio.Sprites.st.nome === 'Parado_Dois', null, { timeout: 5000 }).catch(() => {});
+  await p.waitForTimeout(400);   // o renomear termina reabrindo o sprite
   s = await p.evaluate(async () => { await FF.Estudio.Sprites.redimensionar(3, true); FF.Estudio.Sprites.salvar(); return FF.Edicoes.dados().spritesNovos.teste_spr.atlases.length; });
   ok(s === 2, 'redimensionar num importado cria atlas extra');
-  await p.click('.ess-props button:has-text("Juntar imagens")');
+  // "Juntar imagens" fica no menu "Recorte e atlas"/"Tamanho e sprite" da barra (01/12): abre os menus antes
+  await p.evaluate(() => document.querySelectorAll('.ess-barra details.es-menu').forEach(d => { if ([...d.querySelectorAll('button')].some(b => /Juntar imagens/.test(b.textContent))) d.open = true; }));
+  await p.click('.ess-barra button:has-text("Juntar imagens")');
   await p.waitForFunction(() => FF.Edicoes.dados().spritesNovos.teste_spr.atlases.length === 1, null, { timeout: 10000 });
   s = await p.evaluate(() => FF.Edicoes.dados().spritesNovos.teste_spr.anims.Parado_Dois.frames[0].slice(0, 7));
   ok(s[0] === 0 && s[3] === 30 && s[4] === 60, 'juntar imagens mantém o tamanho (' + s + ')');

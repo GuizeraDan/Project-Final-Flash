@@ -97,6 +97,7 @@ Jogo de Dragon Ball por turnos (projeto pessoal, não distribuído), inspirado n
 - `FF.Assets.loadImage`: falha passageira tenta de novo 2 vezes (a última sem cache) e pedidos iguais dividem o carregamento; no seletor de sprites, cartão que falhou volta a tentar quando aparece na tela (antes ficava preto para sempre).
 - `FF.Qualidade` (main.js; Opções `#qualidade` e pausa `[data-p="qualidade"]`, `FF.Save` "qualidade"): auto | alta | leve. `FF.resolucao()` = densidade do canvas (até 2×, no máximo 9 milhões de pixels; leve = 1×); no auto, 3 janelas seguidas de 1 s com média abaixo de 45 fps rebaixam para 1× (`rebaixada`, `FF.aplicarResolucao()`). `FF.Qualidade.medir(real)` é chamado no laço.
 - CSS: botões/selects com `touch-action: manipulation` (sem a espera de 300 ms do toque duplo no celular).
+- 🧪 Testes do Estúdio não dependem das edições do usuário: quando um teste usa um sprite/golpe que o usuário pode ter mexido (pastas, ⇱ separados, golpes salvos), ele tira só esses ids de `window.FF_EDICOES`/`FF_EDICOES_BASE` com `addInitScript` (setter na janela; exemplos em `estudio_juntar.js`, `estudio_organizar.js`, `estudio_melhorias.js`). O palco do Estúdio troca cfg + fichas juntos no fim de `montar` (nunca deixa `defs` vazio no meio).
 - Testes de medida: `node tools/testes/desempenho.js` (fps, update/draw médio e p95 com CPU 1× e 4×, luta 3×3 parada e com golpe) e `node tools/testes/menus_tempo.js` (tempo de abrir menus/telas).
 
 ## Retratos e seleção

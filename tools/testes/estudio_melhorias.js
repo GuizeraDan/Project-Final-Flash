@@ -16,6 +16,12 @@ const ok = (c, m) => { console.log((c ? 'OK   ' : 'FALHA ') + m); if (!c) proces
   p.on('console', m => { if (['error', 'warning'].includes(m.type())) msgs.push(m.text()); });
   p.on('pageerror', e => msgs.push('pageerror: ' + e.message));
   await p.route('https://api.github.com/**', r => r.abort());
+  // os golpes usados aqui aparecem como no JSON original (as edições do usuário nesses golpes são ignoradas só nesta
+  // página; os arquivos não mudam)
+  await p.addInitScript(() => {
+    const limpa = (v) => { if (v) { v.golpes = {}; v.entrada = {}; v.saida = {}; } return v; };   // golpes (e entrada/saída da cena) como no JSON original
+    ['FF_EDICOES'].forEach(n => { let val; Object.defineProperty(window, n, { configurable: true, get() { return val; }, set(x) { val = limpa(x); } }); });
+  });
   const pronto = () => p.waitForFunction(() => FF.Estudio && FF.Estudio.pronto, null, { timeout: 20000 });
   const golpes = () => p.evaluate(() => { const g = FF.Estudio.abas.find(a => a.id === 'golpes'); return { nome: g.doc && g.doc.golpe.nome, tipo: g.doc && g.doc.origem.tipo, at: g.cfg.atacante, alvo: g.cfg.alvo }; });
 
@@ -123,7 +129,7 @@ const ok = (c, m) => { console.log((c ? 'OK   ' : 'FALHA ') + m); if (!c) proces
     const todos = g.tl.todos().filter(({ c, tr }) => g.tl.host.dur(c, tr) > 0.05);
     const a = todos[0], b = todos.find(x => x.tr !== a.tr);
     a.c.t = Math.round((b.c.t + 0.4) * 1000) / 1000; g.tl.render();   // longe do alvo
-    const r = g.tl.cv.getBoundingClientRect();
+    const r = (g.tl.folha || g.tl.cv).getBoundingClientRect();
     return { x: r.left + a.c.t * g.tl.pxs + 6, y: r.top + g.tl.yDe(a.c, a.tr) + 10, alvoX: r.left + b.c.t * g.tl.pxs + 6, idA: a.c.id, tB: b.c.t, tA: a.c.t, trA: a.tr.id, trB: b.tr.id, scroll: g.tl.area.scrollLeft, cvw: r.width, rl: r.left };
   });
   await p.mouse.move(s.x, s.y); await p.mouse.down();
@@ -139,13 +145,15 @@ const ok = (c, m) => { console.log((c ? 'OK   ' : 'FALHA ') + m); if (!c) proces
     const g = FF.Estudio.abas.find(a => a.id === 'golpes');
     const tr = g.doc.linha.trilhas.find(t => t.id === 'atacante');
     const c = { id: 'tpteste', tipo: 'teleporte', t: 0.05, para: 'x', x: 600, y: -120 };
-    tr.clipes.push(c); g.sel = c.id; g.mudou('teste'); g.irPara(0.6); g.renderProps();
+    tr.clipes.push(c); g.sel = c.id; g.mudou('teste'); g.irPara(Math.min(0.6, (g.doc.linha.duracao || 1) - 0.03)); g.renderProps();   // antes do fim do golpe (no fim todos voltam para casa)
     const f = g.palco._b.atk, al = g.alcas().find(h => h.k === 'destino');
-    const r = { x: Math.round(f.x - (FF.W - 1084) / 2), y: Math.round(f.y - f.groundY), alca: !!al, props: g.props.textContent };
+    // na diagonal (perspectiva) o x da tela vai para o ponto equivalente entre quem solta e o alvo (FF.Linha.mapaPersp)
+    const B = g.palco._b, esperado = Math.round(FF.Linha.mapaPersp(B, f, B.alvo, 600 + (FF.W - 1084) / 2, f.groundY, true).x - (FF.W - 1084) / 2);
+    const r = { x: Math.round(f.x - (FF.W - 1084) / 2), esperado, y: Math.round(f.y - f.groundY), alca: !!al, props: g.props.textContent };
     tr.clipes.splice(tr.clipes.indexOf(c), 1); g.sel = null; g.mudou('teste');
     return r;
   });
-  ok(s.x === 600 && s.y === -120 && s.alca && /Altura \(Y\)/.test(s.props), 'teleporte para qualquer ponto da tela: lutador em x=' + s.x + ' y=' + s.y + ', alça no palco ' + s.alca);
+  ok(Math.abs(s.x - s.esperado) <= 1 && s.y === -120 && s.alca && /Altura \(Y\)/.test(s.props), 'teleporte para qualquer ponto da tela: lutador em x=' + s.x + ' (esperado ' + s.esperado + ' na diagonal) y=' + s.y + ', alça no palco ' + s.alca);
 
   // ---- projétil: clicar e arrastar o desenho enquanto voa (spriteDx/spriteDy) + centralizar
   await p.goto(R + 'estudio.html?aba=golpes&personagem=bills&golpe=rajada_ki');
@@ -197,7 +205,7 @@ const ok = (c, m) => { console.log((c ? 'OK   ' : 'FALHA ') + m); if (!c) proces
   s = await p.evaluate(() => {
     const g = FF.Estudio.abas.find(a => a.id === 'golpes'); g.tl.render();
     const l = g.tl.todos().filter(({ c, tr }) => g.tl.host.dur(c, tr) > 0.05 && c.t > 0.05).slice(0, 3);
-    const r = g.tl.cv.getBoundingClientRect();
+    const r = (g.tl.folha || g.tl.cv).getBoundingClientRect();
     return { pts: l.map(({ c, tr }) => ({ id: c.id, t: c.t, x: r.left + c.t * g.tl.pxs + 6, y: r.top + g.tl.yDe(c, tr) + 10 })), k: g.tl.pxs };
   });
   await p.mouse.click(s.pts[0].x, s.pts[0].y);
@@ -216,7 +224,7 @@ const ok = (c, m) => { console.log((c ? 'OK   ' : 'FALHA ') + m); if (!c) proces
     g.sel = c.id; g.irPara(c.t + 0.05); g.redesenhar();
     const hs = g.alcas(), de = hs.find(h => h.k === 'de'), ate = hs.find(h => h.k === 'ate');
     const r = g.cv.getBoundingClientRect(), k = r.width / g.cv.width;
-    return { id: c.id, x: r.left + de.x * k, y: r.top + de.y * k, alvoY: r.top + (ate.y + 4) * k, k, ateY: ate.y };
+    return { id: c.id, x: r.left + de.x * k, y: r.top + de.y * k, alvoY: r.top + (ate.y + 1) * k, k, ateY: ate.y };   // bem perto da chegada (a mão, outro ponto de encaixe, pode estar a poucos px)
   });
   await p.mouse.move(s.x, s.y); await p.mouse.down(); await p.mouse.move(s.x + 5, s.y + 5, { steps: 2 }); await p.mouse.move(s.x + 30 * s.k, s.alvoY, { steps: 6 });
   const al = await p.evaluate(() => { const g = FF.Estudio.abas.find(a => a.id === 'golpes'); return { guias: (g.guiasPalco || []).map(x => x.eixo), deY: g.alcas().find(h => h.k === 'de').y }; });
@@ -255,10 +263,15 @@ const ok = (c, m) => { console.log((c ? 'OK   ' : 'FALHA ') + m); if (!c) proces
     const linhas = document.querySelectorAll('.es-sons .es-som').length;
     const chips = [...document.querySelectorAll('.es-sons-chips button')].map(b => b.textContent);
     const id = document.querySelector('.es-sons .es-som .es-som-nome').dataset.id;
-    FF.FavSons.marcar(id, null, 'explosao');
+    // o usuário já tem favoritos: conta quantas "Explosões" havia antes e confere que entrou mais uma
+    const nExpl = () => { const m2 = /Explosões \((\d+)\)/.exec(document.querySelector('.es-favs') ? document.querySelector('.es-favs').textContent : ''); return m2 ? +m2[1] : 0; };
     m.fechar();
     await FF.Estudio.abrir('favoritos'); FF.Estudio.Favoritos.modo = 'sons'; FF.Estudio.Favoritos.render();
-    const aba = document.querySelector('.es-favs').textContent;
+    const antes = FF.FavSons.lista('explosao').length;
+    FF.FavSons.marcar(id, null, 'explosao');
+    FF.Estudio.Favoritos.render();
+    const depois = nExpl();
+    const aba = 'Explosões (' + (depois === antes + 1 ? 1 : 'x') + ')';
     FF.FavSons.marcar(id, null, null);
     await FF.Estudio.abrir('golpes');
     return { fontes: fontes.length, linhas, chips: chips.length, id, aba: /Explosões \(1\)/.test(aba) };
@@ -339,7 +352,7 @@ const ok = (c, m) => { console.log((c ? 'OK   ' : 'FALHA ') + m); if (!c) proces
     if (!g.tl.todos().some(({ c }) => c.tipo === 'som')) { g.doc.linha.trilhas.find(t => t.tipo === 'sons').clipes.push({ id: 'somt', tipo: 'som', t: 0.3, som: 'hit_small-a' }); g.mudou('x'); g.tl.render(); }
     const som = g.tl.todos().find(({ c }) => c.tipo === 'som'), ef = g.tl.todos().find(({ c }) => c.tipo === 'efeito');
     g.tl.area.scrollTop = Math.max(0, g.tl.yDe(som.c, som.tr) - 40); g.tl.area.scrollLeft = 0;
-    const r = g.tl.cv.getBoundingClientRect();
+    const r = (g.tl.folha || g.tl.cv).getBoundingClientRect();
     const pt = (x) => ({ x: r.left + x.c.t * g.tl.pxs + 4, y: r.top + g.tl.yDe(x.c, x.tr) + 10, id: x.c.id });
     return { som: pt(som), ef: ef && pt(ef) };
   });
@@ -349,7 +362,7 @@ const ok = (c, m) => { console.log((c ? 'OK   ' : 'FALHA ') + m); if (!c) proces
   await p.evaluate(() => [...document.querySelectorAll('.es-sons .es-som')][0].querySelector('.es-bt-ouro').click());
   const somDepois = await p.evaluate((id) => FF.Estudio.abas.find(a => a.id === 'golpes').achar(id).c.som, dc.som.id);
   let efOk = true;
-  if (dc.ef) { const pe = await p.evaluate((id) => { const g = FF.Estudio.abas.find(a => a.id === 'golpes'); const x = g.achar(id); g.tl.area.scrollTop = Math.max(0, g.tl.yDe(x.c, x.tr) - 40); const r = g.tl.cv.getBoundingClientRect(); return { x: r.left + x.c.t * g.tl.pxs + 4, y: r.top + g.tl.yDe(x.c, x.tr) + 10 }; }, dc.ef.id); await p.mouse.dblclick(pe.x, pe.y); efOk = await p.waitForSelector('.es-seletor', { timeout: 5000 }).then(() => true).catch(() => false); await p.evaluate(() => document.querySelectorAll('.es-modal').forEach(m => m.remove())); }
+  if (dc.ef) { const pe = await p.evaluate((id) => { const g = FF.Estudio.abas.find(a => a.id === 'golpes'); const x = g.achar(id); g.tl.area.scrollTop = Math.max(0, g.tl.yDe(x.c, x.tr) - 40); const r = (g.tl.folha || g.tl.cv).getBoundingClientRect(); return { x: r.left + x.c.t * g.tl.pxs + 4, y: r.top + g.tl.yDe(x.c, x.tr) + 10 }; }, dc.ef.id); await p.mouse.dblclick(pe.x, pe.y); efOk = await p.waitForSelector('.es-seletor', { timeout: 5000 }).then(() => true).catch(() => false); await p.evaluate(() => document.querySelectorAll('.es-modal').forEach(m => m.remove())); }
   ok(/^acervo\/uh\//.test(somDepois) && efOk, 'duplo clique no clipe de som troca o som (' + somDepois + ') e no de efeito abre o seletor de efeito');
   await p.keyboard.press('Control+z');
 
@@ -361,7 +374,8 @@ const ok = (c, m) => { console.log((c ? 'OK   ' : 'FALHA ') + m); if (!c) proces
     const c = { id: 'arremesso', tipo: 'mover', t: 0.05, d: 0.6, para: 'x', x: 500, y: -300, arco: 150, girar: 1, animMov: 'lancado' };
     tr.clipes.push(c); g.sel = c.id; g.mudou('teste');
     g.irPara(0.35); const f = g.palco._b.alvo, meio = { y: Math.round(f.y - f.groundY), rot: Math.round(f.rotExtra) };
-    g.irPara(0.8); const f2 = g.palco._b.alvo, fim = { x: Math.round(f2.x - (FF.W - 1084) / 2), y: Math.round(f2.y - f2.groundY) };
+    g.irPara(0.8); const f2 = g.palco._b.alvo, B = g.palco._b, lx = (FF.W - 1084) / 2;
+    const fim = { x: Math.round(f2.x - lx), esperado: Math.round(FF.Linha.mapaPersp(B, B.atk, B.alvo, 500 + lx, f2.groundY, true).x - lx), y: Math.round(f2.y - f2.groundY) };   // x na diagonal (mapaPersp)
     g.redesenhar();
     tr.clipes.splice(tr.clipes.indexOf(c), 1); g.sel = null; g.mudou('teste');
     return { meio, fim };
@@ -376,7 +390,7 @@ const ok = (c, m) => { console.log((c ? 'OK   ' : 'FALHA ') + m); if (!c) proces
     return r;
   });
   ok(sm.ks.includes('destino') && sm.ks.includes('escala') && sm.ks.includes('giro') && sm.esc === 0.5 && Math.abs(sm.rot) === 45, 'alvo no movimento: alças de tamanho e giro na silhueta, aplicados na chegada ' + JSON.stringify(sm));
-  ok(s.fim.x === 500 && s.fim.y === -300 && s.meio.y < -300 && Math.abs(s.meio.rot) > 90, 'arremessar o alvo (mover com arco e giro): ' + JSON.stringify(s));
+  ok(Math.abs(s.fim.x - s.fim.esperado) <= 1 && s.fim.y === -300 && s.meio.y < -300 && Math.abs(s.meio.rot) > 90, 'arremessar o alvo (mover com arco e giro): ' + JSON.stringify(s));
 
   // ---- cena de KO: padrão + própria do alvo, editada e salva no Estúdio
   s = await p.evaluate(async () => {

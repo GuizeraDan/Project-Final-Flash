@@ -18,9 +18,8 @@ FF.EstudioPalco = class {
   // ---------- montagem ----------
   // cfg: { atacante, forma, alvo, alvoForma, lado: 'heroi'|'inimigo', parceiros: [ids], aliadosAlvo: [ids] } (até 3 por lado)
   async montar(cfg) {
-    this.cfg = cfg;
     const ids = [cfg.atacante, cfg.alvo, ...(cfg.parceiros || []), ...(cfg.aliadosAlvo || [])].filter(Boolean);
-    this.defs = {};
+    const defs = {};   // cfg e fichas trocam juntos no fim: enquanto carrega, o palco segue desenhando com os de antes
     // ⚡ todos os personagens e formas carregam juntos (antes: um de cada vez)
     const carregados = await Promise.all([...new Set(ids)].map(async id => {
       const d = await FF.Assets.loadCharacter(id);
@@ -38,10 +37,11 @@ FF.EstudioPalco = class {
           set.def.anims[nome] = { fps: dv.fps || 0, loop: !!dv.loop, repeatTo: 0, pingpong: false, frames: dv.quadros.map(i => src.frames[Math.min(i, src.frames.length - 1)]) };
         }
       });
-      this.defs[id] = d;
+      defs[id] = d;
     }
-    this.stage = await FF.Assets.loadJSON('data/stages/campo.json');
-    await FF.Assets.loadSprite(this.stage.sprite);
+    const stage = await FF.Assets.loadJSON('data/stages/campo.json');
+    await FF.Assets.loadSprite(stage.sprite);
+    this.cfg = cfg; this.defs = defs; this.stage = stage;
   }
 
   // cria uma batalha nova com os lutadores na posição inicial

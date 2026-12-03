@@ -821,7 +821,7 @@ FF.EstudioProps = {
   // varios (opcional): recebe [[anim, sprite|null], ...] quando o usuário marca vários e usa "Pôr na trilha"
   escolherEfeito(atual, cb, limpar, host, spriteAtual, varios) {
     const spr = (id) => (id === 'fx' || id === 'fx_extra' ? null : id);
-    FF.Estudio.escolherSprite({ titulo: '✺ Escolher efeito', atual: { anim: atual, sprite: spriteAtual }, inicio: spriteAtual || undefined,
+    FF.Estudio.escolherSprite({ titulo: '✺ Escolher efeito', atual: { anim: atual, sprite: spriteAtual }, inicio: spriteAtual || undefined, efeitosPrimeiro: true,
       aoEscolher: (a, id) => cb(a, spr(id)), limpar,
       aoEscolherVarios: varios ? (l) => varios(l.map(([a, id]) => [a, spr(id)])) : null });
   },

@@ -33,7 +33,8 @@ const { chromium } = require('playwright');
   await p.locator('.es-seletor .es-cartao').nth(2).dblclick();
   const an = await p.evaluate(() => FF.Estudio.Golpes.clipe());
   ok(an.sprite === 'bills', 'animação emprestada do Bills: ' + an.anim);
-  await p.evaluate(() => FF.Estudio.Golpes.irPara(0.2));
+  // durante a animação emprestada (ela é curta e, sendo o último clipe, volta ao normal quando acaba)
+  await p.evaluate(() => FF.Estudio.Golpes.irPara(0.03));
   ok(await p.evaluate(() => FF.Estudio.Golpes.palco._b.atk.sprite === FF.Assets.sprites.bills), 'no palco o Kuririn desenha com o sprite do Bills');
   await p.evaluate(() => FF.Estudio.Golpes.irPara(5));
   ok(await p.evaluate(() => FF.Estudio.Golpes.palco._b.atk.sprite === FF.Assets.sprites.krillin), 'no fim volta ao sprite dele');
@@ -48,10 +49,9 @@ const { chromium } = require('playwright');
   await g.goto('file://' + require('path').resolve(__dirname, '..', '..') + '/index.html?livre=1');
   await g.waitForFunction(() => document.querySelector('#menu').classList.contains('open'), null, { timeout: 40000 });
   ok(await g.evaluate(() => !!FF.Assets.sprites.bills), 'batalha carregou o sprite do Bills');
-  const nomes = await g.$$eval('#menu .cmd-golpes button .nome', l => l.map(x => x.textContent));
-  const i = nomes.findIndex(n => n.includes('Teste Bills'));
+  // menu de golpes novo (botões .mg-golpe por categoria)
   const hp0 = await g.evaluate(() => FF.battle.enemies[0].hp);
-  await g.click('#menu .cmd-golpes button >> nth=' + i);
+  await g.evaluate(() => [...document.querySelectorAll('#menu .mg-golpe')].find(b => /Teste Bills/.test(b.textContent)).click());   // o menu fica animando (o Playwright não acha "estável")
   await g.waitForTimeout(700);
   await g.screenshot({ path: require('os').tmpdir() + '/ff_sel5.png' });
   await g.waitForFunction(() => !FF.battle.heroes[0].busy, null, { timeout: 15000 });
