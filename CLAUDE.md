@@ -148,4 +148,4 @@ Aura corporal dos buffs: FF.Fighter.auraCorporal usa o campo auraCorporal, ativo
 
 Animações básicas da forma podem apontar para a biblioteca pelo campo `animsBiblioteca` (`ação: {sprite, anim}`). O motor e as prévias montam um conjunto por forma e mantêm `anims` como alternativa se o sprite escolhido estiver indisponível.
 
-A lista de Golpes e cenas usa `estadoGolpes` para guardar desativações e a Lixeira. Habilidades arquivadas saem do menu e da IA. Cenas próprias arquivadas voltam a usar a padrão, e cenas padrão desativadas pulam a reprodução.
+O menu Inativos de Golpes e cenas usa `estadoGolpes` para restaurar ou reativar itens fora da lista principal. Habilidades arquivadas saem do menu e da IA. Cenas próprias arquivadas voltam a usar a padrão, e cenas padrão desativadas pulam a reprodução.

@@ -544,3 +544,9 @@ body.estudio {
 .es-item-gerenciavel { display: flex; gap: 4px; }
 .es-item-gerenciavel[hidden] { display: none; }
 .es-aba-golpes .es-lista .es-item-gerenciavel > .es-item { flex: 1; min-width: 0; text-align: left; white-space: normal; }
+
+.es-golpes-inativos { padding: 8px 12px; max-height: 65vh; overflow: auto; }
+.es-golpes-inativos h3 { margin: 8px 0 4px; }
+.es-golpes-inativos .es-item { flex: 1; cursor: default; }
+.es-item-gerenciavel > .es-acoes-golpe { align-self: center; padding: 2px 6px; color: var(--apagado); border-color: transparent; background: transparent; }
+.es-item-gerenciavel > .es-acoes-golpe:is(:hover, :focus-visible) { color: var(--texto); border-color: var(--linha); }

@@ -153,18 +153,23 @@ window.FF = window.FF || {};
       if (buffs.length > 1) box.appendChild(E.campo('select', 'Buff ativo', cfg.buff || '', (v) => this.aplicarCfg(Object.assign({}, cfg, { buff: v || null }), true), { lista: buffs, dica: 'Para golpes que só aparecem com um buff (ex.: Kaioken)' }));
       L.appendChild(box);
       const t2 = E.el('div', 'es-titulo', 'Golpes');
+      const inativos = E.botao('Inativos', () => this.abrirInativos(recolhidos), 'Golpes e cenas arquivados ou desativados', 'es-inativos-btn');
+      t2.appendChild(inativos);
       t2.appendChild(E.botao('＋ Novo', () => this.novo(), 'Criar uma habilidade nova do zero', 'es-bt-ouro es-mais'));
       L.appendChild(t2);
       const lista = E.el('div', 'es-rolar es-lista');
-      const lixeira = [];
+      const recolhidos = [];
       const gerir = (it, caminho, nome, { propria = false, editada = false, golpe } = {}) => {
         const estado = FF.Edicoes.estadoGolpe(caminho);
+        if (estado) {
+          recolhidos.push({ caminho, nome, estado });
+          return;
+        }
         const row = E.el('div', 'es-item-gerenciavel');
-        if (estado) it.appendChild(E.el('span', 'tag', estado === 'lixeira' ? 'na lixeira' : 'desativado'));
-        const menu = E.botao('⋯', () => this.acoesItem(caminho, nome, { propria, editada, golpe }), 'Ações de ' + nome);
+        const menu = E.botao('⋯', () => this.acoesItem(caminho, nome, { propria, editada, golpe }), 'Ações de ' + nome, 'es-acoes-golpe');
         menu.setAttribute('aria-label', 'Ações de ' + nome);
         row.append(it, menu);
-        if (estado === 'lixeira') lixeira.push(row); else lista.appendChild(row);
+        lista.appendChild(row);
       };
       const formaDe = (gid) => (Object.entries(def.formas).find(([, f]) => (f.golpes || []).includes(gid)) || [])[0];
       const golpes = Object.keys(def.golpes).filter(k => !k.startsWith('hab_'));
@@ -184,7 +189,7 @@ window.FF = window.FF || {};
         gerir(it, ['golpes', cfg.atacante, gid], g.nome, { editada: FF.Edicoes.golpeAlterado(cfg.atacante, gid), golpe: g });
       });
       const habs = Object.values(FF.Habilidades.ler()).filter(h => h.personagem === cfg.atacante);
-      lista.appendChild(E.el('div', 'es-sub', '⭐ Habilidades (' + habs.length + ')'));
+      lista.appendChild(E.el('div', 'es-sub', '⭐ Habilidades (' + FF.Habilidades.listar(cfg.atacante).length + ')'));
       habs.forEach(h => {
         const it = E.el('button', 'es-item' + (this.doc && this.doc.origem.tipo === 'habilidade' && this.doc.origem.id === h.id ? ' sel' : ''));
         const n = E.el('span'); n.textContent = '⭐ ' + h.nome; it.appendChild(n);
@@ -256,7 +261,7 @@ window.FF = window.FF || {};
       };
       itemSp('padrao', '⚡ Padrão (todos)', FF.Sparking.temSalva('padrao') ? '✎' : '', 'Toca quando a Fúria de quem não tem cena própria enche');
       itemSp(cfg.atacante, '⚡ Quando ' + nAtk + ' entra', FF.Sparking.temPropria(cfg.atacante) ? '✎' : 'usa a padrão', 'Cena própria do ' + nAtk + ' (troque "Quem solta" para editar a de outro)');
-      if (lixeira.length) lista.append(E.el('div', 'es-sub', '🗑 Lixeira de golpes e cenas'), ...lixeira);
+      if (recolhidos.length) inativos.textContent += ' (' + recolhidos.length + ')';
       const busca = document.createElement('input');
       busca.type = 'search'; busca.className = 'es-busca-golpes'; busca.placeholder = 'Filtrar golpes e cenas';
       busca.setAttribute('aria-label', busca.placeholder);
@@ -1174,6 +1179,43 @@ window.FF = window.FF || {};
       if (o.tipo === 'sparking') return ['sparking', 'entrada', o.id];
       if (o.tipo === 'cena') return [o.qual, o.tipoCena, o.id];
       return null;
+    },
+    abrirInativos(itens) {
+      const corpo = E.el('div', 'es-golpes-inativos');
+      const render = () => {
+        corpo.replaceChildren();
+        for (const [estado, titulo, acao] of [
+          ['lixeira', 'Lixeira', 'Restaurar'],
+          ['desativado', 'Desativados', 'Reativar'],
+        ]) {
+          const grupo = itens.filter(item => item.estado === estado && FF.Edicoes.estadoGolpe(item.caminho) === estado);
+          if (!grupo.length) continue;
+          const secao = E.el('section');
+          const cab = E.el('h3');
+          cab.textContent = titulo;
+          secao.appendChild(cab);
+          for (const { caminho, nome } of grupo) {
+            const linha = E.el('div', 'es-item-gerenciavel');
+            const rotulo = E.el('span', 'es-item');
+            rotulo.textContent = nome;
+            const bt = E.botao(acao, () => {
+              FF.Edicoes.mudarEstadoGolpe(caminho, null);
+              if (FF.Edicoes.estadoGolpe(caminho)) return;
+              E.renderSync();
+              this.montarLado();
+              render();
+              (corpo.querySelector('button') || corpo.parentElement.querySelector('button'))?.focus();
+            });
+            bt.setAttribute('aria-label', acao + ' ' + nome);
+            linha.append(rotulo, bt);
+            secao.appendChild(linha);
+          }
+          corpo.appendChild(secao);
+        }
+        if (!corpo.children.length) corpo.appendChild(E.el('p', 'es-vazio', 'Nenhum item inativo para quem solta e para o alvo selecionados.'));
+      };
+      render();
+      E.modal('Golpes e cenas inativos', corpo, { aoFechar: () => this.el.querySelector('.es-inativos-btn')?.focus() });
     },
     async acoesItem(caminho, nome, { propria = false, editada = false, golpe } = {}) {
       const estado = FF.Edicoes.estadoGolpe(caminho);

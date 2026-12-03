@@ -922,3 +922,6 @@ Cada animação básica e reação ganha um botão de biblioteca. A animação e
 
 ## Ações na lista de golpes e cenas
 Menu por item com Lixeira para habilidades e cenas próprias, desativação de itens padrão e restauração da versão original. O Estúdio informa o buff ou a transformação que o golpe ativa antes da confirmação.
+
+## Menu Inativos
+Golpes e cenas arquivados ou desativados saem da lista de edição imediatamente. O botão Inativos abre a Lixeira e os Desativados em uma janela separada com as ações de recuperação.
