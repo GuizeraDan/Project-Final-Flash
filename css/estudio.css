@@ -519,3 +519,24 @@ body.estudio {
 .es-rep-item canvas { width: 72px; height: 72px; background: #0c0c1a; border-radius: 6px; }
 .es-rep-copia canvas { outline: 2px solid #e0a03080; }
 .es-escolha p { white-space: pre-line; }
+
+/* 🧬 Formas e transformações (js/estudio/transformacoes.js) + períodos na lista de personagens */
+.ept-cards { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.ept-card { width: 92px; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 5px; border: 1px solid #ffffff22; border-radius: 8px; background: #1a1430; cursor: pointer; font-size: 11px; text-align: center; }
+.ept-card.sel { border-color: #ffcf3a; box-shadow: 0 0 0 1px #ffcf3a inset; }
+.ept-card.off { opacity: 0.45; filter: grayscale(0.8); }
+.ept-card canvas { width: 56px; height: 64px; }
+.ept-ck { display: flex; align-items: center; gap: 3px; font-size: 10px; }
+.ept-arvore { display: flex; flex-direction: column; gap: 4px; }
+.ept-seta { display: flex; align-items: center; gap: 8px; padding: 4px 6px; border-radius: 6px; background: #ffffff0a; }
+.ept-seta span { flex: 1; font-weight: 600; }
+.ept-seta small { opacity: 0.75; }
+.ept-seta.off { opacity: 0.45; text-decoration: line-through; }
+.ept-transf { border: 1px solid #ffffff1a; border-radius: 8px; padding: 6px; margin: 6px 0; }
+.ept-check { font-size: 12px; padding: 1px 0; }
+.ept-check.ok { color: #8fe39a; }
+.ept-check.falta { color: #ffcf6b; }
+.ep-fam { padding: 5px 8px; margin-top: 4px; font-weight: 700; color: #ffcf3a; cursor: pointer; border-radius: 6px; background: #ffcf3a14; }
+.ep-item.ep-var { margin-left: 10px; }
+.ep-per { background: #3a2a6a; color: #e8dcff; }
+.ep-busca-lista { width: calc(100% - 8px); margin: 4px; }

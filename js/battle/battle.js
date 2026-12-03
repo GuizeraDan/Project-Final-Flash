@@ -618,6 +618,7 @@ FF.Battle = class {
     this.registrar('acao', { ator: actor, alvo: target, golpe: move.nome || '', custoKi: move.custoKi || 0, impulso: actor.boost || 0 });
     actor.addKi(-(move.custoKi || 0));
     if (move.custoKi) this.popup(actor, '-' + move.custoKi + ' KI', '#7fd0ff');
+    if (move.custoFuria) { actor.rage = Math.max(0, (actor.rage || 0) - move.custoFuria); this.popup(actor, '-' + move.custoFuria + '% FÚRIA', '#ff9a4a', -20); }
     const parc = move.requer && move.requer.parceiro;
     if (parc) {
       const pf = this.all.find(f => f.id === parc.id);
@@ -951,7 +952,14 @@ FF.Battle = class {
     // formas que gastam ki por turno (ex.: Super Saiyajin)
     const form = f.form;
     if (f.transformouAgora) { f.transformouAgora = false; }
-    else if (form.kiPorTurno) {
+    else if (form.turnos && f.formId !== (f.def.formaInicial || 'base') && ++f.turnosNaForma >= form.turnos) {
+      // 🧬 forma com duração em turnos: acabou o tempo, volta (roteiro "reverter" ou direto para a forma inicial)
+      f.busy = true;
+      if (form.reverter) await FF.Script.run(this, f, null, {}, form.reverter);
+      else { f.setForm(FF.Fighter && FF.Fighter.formaInicial ? FF.Fighter.formaInicial(f.def) : f.def.formaInicial); this.flash(0.4); this.banner((form.nome || 'Forma') + ' acabou', 1.0); await FF.Clock.wait(0.5); }
+      f.busy = false;
+      f.idle();
+    } else if (form.kiPorTurno) {
       f.addKi(-form.kiPorTurno);
       this.popup(f, '-' + form.kiPorTurno + ' KI', '#7fd0ff');
       if (f.ki <= 0 && form.reverter) {
@@ -986,6 +994,8 @@ FF.Battle = class {
       w.busy = true;
       w.x = w.homeX;
       const seq = w.form.vitoria || w.def.vitoria;
+      // passos com animação de outro sprite (escolhida no seletor do Estúdio): carrega antes
+      if (seq) for (const s of seq) if (s.sprite && !FF.Assets.sprites[s.sprite]) { try { await FF.Assets.loadSprite(s.sprite); } catch (e) { /* segue sem */ } }
       if (seq) FF.Script.run(this, w, null, { nome: '' }, seq.map(s => Object.assign({ final: true }, s)));
     }
     await FF.Clock.wait(2.5);
@@ -1767,8 +1777,18 @@ FF.Battle = class {
     if (FF.UI && FF.UI.visivel && !FF.UI.visivel(actor, m)) return { tipo: 'forma', curto: 'NÃO DÁ', texto: 'o golpe não aparece agora (forma/buff)' };
     if (m.supremo && !actor.rageCheia) return { tipo: 'furia', curto: 'SEM FÚRIA', texto: 'Fúria em ' + Math.round(actor.rage || 0) + '%' };
     if ((m.custoKi || 0) > actor.ki) return { tipo: 'ki', curto: 'SEM KI!', texto: 'faltam ' + Math.ceil((m.custoKi || 0) - actor.ki) + ' Ki' };
+    if ((m.custoFuria || 0) > (actor.rage || 0)) return { tipo: 'furia', curto: 'SEM FÚRIA', texto: 'Fúria em ' + Math.round(actor.rage || 0) + '%' };
     if (m.requer && FF.UI && FF.UI.meets && !FF.UI.meets(actor, m.requer)) return { tipo: 'requisito', curto: 'NÃO DÁ', texto: (FF.UI.motivo && FF.UI.motivo(actor, m)) || 'requisito não cumprido' };
     return null;
+  }
+  // 🧬 forma para onde o golpe transforma (passo {"transformar": id} no roteiro/linha/cena), ou null
+  static formaDestino(m) {
+    if (!m) return null;
+    if (m._destF === undefined) {
+      const r = /"transformar"\s*:\s*"([^"]+)"/.exec(JSON.stringify([m.roteiro || null, m.linha || null, m.cena || null]));
+      try { Object.defineProperty(m, '_destF', { value: r ? r[1] : null, configurable: true, writable: true }); } catch (e) { return r ? r[1] : null; }
+    }
+    return m._destF;
   }
   static filtroCor(cor, forca) {
     if (cor == null || cor === '') return null;

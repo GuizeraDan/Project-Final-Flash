@@ -25,7 +25,13 @@ FF.Fighter = class {
     this.react = null;     // reação temporária (dano, guarda, lançado)
     this.vx = 0;
     this.alpha = 1;
-    this.setForm(def.formaInicial || Object.keys(def.formas)[0]);
+    this.setForm(FF.Fighter.formaInicial(def));
+  }
+  // forma inicial que está ligada (🧬 forma desligada no Estúdio não vale; cai na 1ª ligada)
+  static formaInicial(def) {
+    const fs = def.formas || {}, ok = (k) => fs[k] && !fs[k].desativada;
+    if (ok(def.formaInicial)) return def.formaInicial;
+    return Object.keys(fs).find(ok) || def.formaInicial || Object.keys(fs)[0];
   }
 
   get form() { return this.def.formas[this.formId]; }
@@ -34,6 +40,7 @@ FF.Fighter = class {
   setForm(id) {
     const keep = this.anim && this.anim.name;
     this.formId = id;
+    this.turnosNaForma = 0;
     this.sprite = FF.Assets.sprites[this.form.sprite];
     this.anim = new FF.Animator(this.sprite);
     this.idle(keep && this.sprite.has(keep) ? keep : null);

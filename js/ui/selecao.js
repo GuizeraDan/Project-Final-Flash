@@ -94,10 +94,26 @@ FF.Selecao = {
     grade.innerHTML = '';
     grade.classList.toggle('sel-grade-muitos', pac !== 'ff');
     if (!ids.length) { grade.innerHTML = '<p class="sel-vazio">Nenhum lutador com esse nome.</p>'; return; }
+    // 🧬 períodos do mesmo personagem (campo "familia", Estúdio): um cartão por família; clicar escolhe o período
+    const fams = new Map();
+    if (pac === 'ff' && !q) for (const id of ids) { const d = this.defs[id] || {}; const k = d.familia || id; if (!fams.has(k)) fams.set(k, []); fams.get(k).push(id); }
+    if (fams.size && fams.size < ids.length) ids = [...fams.values()].map(l => l[0]);
     for (const id of ids) {
       const b = document.createElement('button');
       b.className = 'sel-card';
       b.dataset.id = id;
+      const varis = fams.size ? (fams.get((this.defs[id] || {}).familia || id) || []) : [];
+      if (varis.length > 1) {
+        const tag = document.createElement('small'); tag.className = 'sel-per-n'; tag.textContent = varis.length + ' períodos'; b.appendChild(tag);
+        const cv = document.createElement('canvas'); cv.width = 40; cv.height = 56; b.appendChild(cv);
+        const n = document.createElement('span'); n.textContent = String(nome(id)).replace(/\s*\(.*\)\s*$/, ''); b.appendChild(n);
+        b.onclick = () => this.escolherPeriodo(b, varis);
+        b.onmouseenter = () => this.info(id);
+        b.onfocus = () => this.info(id);
+        grade.appendChild(b);
+        const d = this.d(id); if (d) FF.Retrato.noCanvas(cv, d, d.formaInicial, 'retrato');
+        continue;
+      }
       const cv = document.createElement('canvas');
       cv.width = 40; cv.height = 56;
       b.appendChild(cv);
@@ -111,6 +127,29 @@ FF.Selecao = {
       const d = this.d(id);
       if (d) FF.Retrato.noCanvas(cv, d, d.formaInicial, 'retrato');
     }
+  },
+
+  // escolha do período (Goku (Início) / Goku (Mid)…) num balão em cima do cartão
+  escolherPeriodo(card, ids) {
+    document.querySelectorAll('.sel-periodos').forEach(x => x.remove());
+    FF.Audio.play('tap_sound', 0.5);
+    const box = document.createElement('div'); box.className = 'sel-periodos';
+    ids.forEach(id => {
+      const d = this.d(id) || {};
+      const b = document.createElement('button'); b.className = 'sel-card sel-per';
+      const cv = document.createElement('canvas'); cv.width = 40; cv.height = 56; b.appendChild(cv);
+      const n = document.createElement('span'); n.textContent = d.periodo || d.nome || id; b.appendChild(n);
+      if (d.custo) { const c = document.createElement('small'); c.className = 'sel-custo'; c.textContent = d.custo + ' pts'; b.appendChild(c); }
+      b.title = d.nome || id;
+      b.onclick = (e) => { e.stopPropagation(); box.remove(); this.adicionar(id); };
+      b.onmouseenter = () => this.info(id);
+      box.appendChild(b);
+      FF.Retrato.noCanvas(cv, d, d.formaInicial, 'retrato');
+    });
+    card.parentNode.appendChild(box);
+    const r = card.getBoundingClientRect(), pr = card.parentNode.getBoundingClientRect();
+    box.style.left = Math.max(0, r.left - pr.left + card.parentNode.scrollLeft) + 'px'; box.style.top = (r.bottom - pr.top + card.parentNode.scrollTop + 4) + 'px';
+    setTimeout(() => document.addEventListener('pointerdown', function fora(ev) { if (!box.contains(ev.target)) { box.remove(); document.removeEventListener('pointerdown', fora, true); } }, true), 0);
   },
 
   ligar(el) {

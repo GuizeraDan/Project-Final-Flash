@@ -140,7 +140,10 @@ FF.Script = {
   },
 
   async playAnim(b, actor, target, move, s) {
-    let name = actor.animName(s.anim);
+    // animação de outro sprite (ex.: pose de vitória escolhida no seletor do Estúdio): empresta o desenho
+    if (s.sprite && FF.Assets.sprites[s.sprite] && FF.Assets.sprites[s.sprite] !== actor.sprite && FF.Linha && FF.Linha.emprestar) { if (actor._emprestScript) FF.Linha.devolverSprite(actor); actor._emprestScript = FF.Linha.emprestar(actor, s.sprite); }
+    else if (!s.sprite && actor._emprestScript) { FF.Linha.devolverSprite(actor); actor._emprestScript = false; }
+    let name = s.sprite && actor._spriteOrig ? s.anim : actor.animName(s.anim);
     let anim = actor.sprite.anim(name);
     if (!anim) {
       // animação apagada pelo usuário no Estúdio (ex.: Pose_De_Vitoria do Raditz): pula sem aviso

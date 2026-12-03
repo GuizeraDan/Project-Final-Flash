@@ -15,6 +15,9 @@ FF.UI = {
   motivo(hero, m) {
     if (m.supremo && !hero.rageCheia) return 'A Barra de Fúria precisa estar cheia.';
     if ((m.custoKi || 0) > hero.ki) return 'Precisa de ' + m.custoKi + ' de ki (você tem ' + Math.floor(hero.ki) + ').';
+    if ((m.custoFuria || 0) > (hero.rage || 0)) return 'Precisa de ' + m.custoFuria + '% de Fúria (você tem ' + Math.floor(hero.rage || 0) + '%).';
+    if (m.requer && m.requer.vidaAbaixo && hero.hp > hero.hpMax * m.requer.vidaAbaixo / 100) return 'Só com a vida abaixo de ' + m.requer.vidaAbaixo + '%.';
+    if (m.requer && m.requer.rodadaMin && FF.battle && (FF.battle.rodada || 0) < m.requer.rodadaMin) return 'Só a partir da rodada ' + m.requer.rodadaMin + '.';
     if (m.requer && m.requer.parceiro) {
       const pf = FF.battle && FF.battle.all.find(f => f.id === m.requer.parceiro.id && !f.ko);
       if (!pf) return 'Precisa do parceiro de pé na batalha.';
@@ -187,6 +190,9 @@ FF.UI = {
     const tem = (c) => (!c.buff || hero.buffs[c.buff]) && (!c.forma || hero.formId === c.forma);
     if (m.mostrar && !tem(m.mostrar)) return false;
     if (m.esconder && tem(m.esconder)) return false;
+    // 🧬 transformação para uma forma desligada neste personagem (ou para a forma em que ele já está): some do menu
+    const dest = FF.Battle && FF.Battle.formaDestino ? FF.Battle.formaDestino(m) : null;
+    if (dest && (dest === hero.formId || !hero.def.formas[dest] || hero.def.formas[dest].desativada)) return false;
     // Sparking Combo só aparece se o parceiro está no mesmo time (caído ou sem ki = aparece bloqueado)
     if (m.requer && m.requer.parceiro && FF.battle && FF.battle.all) {
       const time = hero.side || hero.lado;
@@ -197,6 +203,8 @@ FF.UI = {
   meets(hero, req) {
     if (req.forma && hero.formId !== req.forma) return false;
     if (req.semBuff && hero.buffs[req.semBuff]) return false;
+    if (req.vidaAbaixo && hero.hp > hero.hpMax * req.vidaAbaixo / 100) return false;   // transformação "no desespero"
+    if (req.rodadaMin && FF.battle && (FF.battle.rodada || 0) < req.rodadaMin) return false;
     if (req.parceiro) {   // Sparking Combo: parceiro de pé e com ki suficiente
       const pf = FF.battle && FF.battle.all.find(f => f.id === req.parceiro.id && !f.ko);
       if (!pf || pf.ki < (req.parceiro.ki || 0)) return false;

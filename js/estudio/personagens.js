@@ -4,7 +4,7 @@
 // ou {novo: true, def} para personagem criado aqui). Os golpes em si são editados na aba Golpes.
 (function () {
   const E = () => FF.Estudio;
-  const CAMPOS = ['nome', 'formaInicial', 'atributos', 'vozes', 'formas', 'buffs', 'ia'];
+  const CAMPOS = ['nome', 'formaInicial', 'atributos', 'vozes', 'formas', 'buffs', 'ia', 'familia', 'periodo', 'custo'];
   const ATRIBUTOS = [['hp', 'Vida (HP)'], ['ataque', 'Ataque'], ['defesa', 'Defesa'], ['kiMax', 'Ki máximo'], ['kiInicial', 'Ki inicial'], ['kiPorTurno', 'Ki por turno'], ['velocidade', 'Velocidade']];
   const ANIMS = [['parado', 'Parado'], ['dano1', 'Dano 1'], ['dano2', 'Dano 2'], ['guarda', 'Guarda'], ['lancado', 'Lançado'], ['caido', 'Caído'], ['avancar', 'Avançar'], ['recuar', 'Recuar'], ['teleporte', 'Teleporte']];
   const MULTS = [['ataque', 'Ataque ×'], ['defesa', 'Defesa ×'], ['velocidade', 'Velocidade ×']];
@@ -38,7 +38,9 @@
       const tit = E().el('div', 'es-titulo', 'Personagens');
       tit.appendChild(E().botao('＋ Novo', () => this.dialogoNovo(), 'Criar personagem a partir de um sprite', 'es-mais es-bt-ouro'));
       this.lista = E().el('div', 'es-rolar es-lista ep-lista');
-      esq.append(tit, this.lista);
+      this.buscaLista = document.createElement('input'); this.buscaLista.type = 'search'; this.buscaLista.className = 'ep-busca ep-busca-lista'; this.buscaLista.placeholder = '🔎 Buscar personagem ou período';
+      this.buscaLista.oninput = () => { clearTimeout(this._tBusca); this._tBusca = setTimeout(() => this.renderLista(), 120); };
+      esq.append(tit, this.buscaLista, this.lista);
 
       const centro = E().el('div', 'es-centro');
       this.barra = E().el('div', 'es-barra ep-barra');
@@ -81,11 +83,35 @@
     edicao(id) { return (FF.Edicoes.dados().personagens || {})[id] || null; },
     ehNovo(id) { const e = this.edicao(id); return !!(e && e.novo); },
 
+    // família do personagem (períodos/variantes ficam juntos: Goku (Início), Goku (Mid)…)
+    familiaDe(id) { const d = id === this.pid && this.doc ? this.doc : this.defs[id] || {}; return d.familia || id; },
     renderLista() {
       this.lista.innerHTML = '';
+      const f = ((this.buscaLista && this.buscaLista.value) || '').trim().toLowerCase();
+      const fam = new Map();
       for (const id of this.ids) {
+        const d = id === this.pid && this.doc ? this.doc : this.defs[id] || {};
+        if (f && !((d.nome || '') + ' ' + id + ' ' + (d.periodo || '') + ' ' + (d.familia || '')).toLowerCase().includes(f)) continue;
+        const k = this.familiaDe(id); if (!fam.has(k)) fam.set(k, []); fam.get(k).push(id);
+      }
+      this._famAbertas = this._famAbertas || new Set(E().rascunho.ler('pers_fam_abertas') || []);
+      for (const [k, ids] of fam) {
+        if (ids.length > 1) {
+          const aberta = f || this._famAbertas.has(k) || ids.includes(this.pid);
+          const h = E().el('div', 'ep-fam' + (aberta ? ' aberta' : ''));
+          const chefe = this.defs[k] || this.defs[ids[0]] || {};
+          h.textContent = (aberta ? '▾ ' : '▸ ') + ((chefe.nome || k).replace(/\s*\(.*\)\s*$/, '')) + '  ·  ' + ids.length + ' períodos';
+          h.onclick = () => { if (this._famAbertas.has(k)) this._famAbertas.delete(k); else this._famAbertas.add(k); E().rascunho.gravar('pers_fam_abertas', [...this._famAbertas]); this.renderLista(); };
+          this.lista.appendChild(h);
+          if (!aberta) continue;
+        }
+        for (const id of ids) this.itemLista(id, ids.length > 1);
+      }
+    },
+    itemLista(id, naFamilia) {
+      {
         const d = this.defs[id];
-        const it = E().el('div', 'es-item ep-item' + (id === this.pid ? ' sel' : ''));
+        const it = E().el('div', 'es-item ep-item' + (id === this.pid ? ' sel' : '') + (naFamilia ? ' ep-var' : ''));
         it.dataset.id = id;
         const cv = document.createElement('canvas'); cv.width = 30; cv.height = 42;
         const n = E().el('span', 'ep-nome'); n.textContent = (id === this.pid && this.doc ? this.doc.nome : d.nome) || id;
@@ -97,6 +123,8 @@
         const s = E().el('small'); s.textContent = id; it.appendChild(s);
         it.title = ed && ed.novo ? 'Criado no Estúdio' : ed ? 'Alterado no Estúdio' : 'Original';
         it.onclick = () => this.selecionar(id);
+        const per = (id === this.pid && this.doc ? this.doc : d).periodo;
+        if (per) it.appendChild(E().el('span', 'tag ep-per', per.replace(/[<>&]/g, '')));
         this.lista.appendChild(it);
         const dd = id === this.pid && this.doc ? this.doc : d;
         FF.Retrato.noCanvas(cv, dd, dd.formaInicial, 'retrato').catch(() => null);
@@ -336,7 +364,13 @@
       g.appendChild(this.cp(d, 'nome', 'texto', 'Nome', { depois: () => this.renderLista() }));
       g.appendChild(E().campo('select', 'Forma inicial', d.formaInicial, (v) => { d.formaInicial = v; this.mudar('Forma inicial'); }, { lista: Object.entries(d.formas || {}).map(([k, f]) => [k, (f.nome || k) + ' (' + k + ')']) }));
       g.appendChild(E().el('p', 'es-dica', 'id: <b>' + this.pid + '</b>'));
+      // períodos (como Goku (Z - Early/Mid/End) em Sparking! Zero): mesma família = juntos na lista e na seleção
+      g.appendChild(this.cp(d, 'familia', 'texto', 'Família', { placeholder: this.pid, dica: 'Personagens com a mesma família ficam juntos (ex.: goku). Vazio = o próprio id.', depois: () => this.renderLista() }));
+      g.appendChild(this.cp(d, 'periodo', 'texto', 'Período', { placeholder: 'ex.: Início, Mid, Z, Super', depois: () => this.renderLista() }));
+      g.appendChild(this.cp(d, 'custo', 'numero', 'Custo no time', { passo: 1, min: 0, placeholder: 'sem custo', dica: 'Pontos para montar times equilibrados (como o DP de Sparking! Zero)' }));
+      g.appendChild(E().botao('⧉ Criar variante (outro período)', () => this.dialogoNovo(this.pid, { variante: true }), 'Copia o personagem inteiro (formas, golpes, transformações) como outro período da mesma família', 'es-bt-ouro'));
       this.painel.appendChild(g);
+      if (FF.EstudioTransf) this.painel.appendChild(FF.EstudioTransf.grupoChecklist(this));
       const a = E().grupo('Atributos');
       d.atributos = d.atributos || {};
       ATRIBUTOS.forEach(([k, n]) => {
@@ -374,6 +408,7 @@
         E().botao('⧉', () => this.novaForma(true), 'Duplicar forma'),
         E().botao('🗑', () => this.apagarForma(), 'Apagar forma', 'es-bt-perigo'));
       this.painel.appendChild(topo);
+      if (FF.EstudioTransf) this.painel.appendChild(FF.EstudioTransf.grupoArvore(this));
       const f = this.forma();
       if (!f) return;
       const fid = this.formaSel;
@@ -388,6 +423,8 @@
         this.mudar('Sprite da forma');
         this.renderPainel();
       }, { lista: sprites.map(s => [s, FF.Assets.doAcervo(s) ? FF.Assets.nomeSprite(s) + ' · ' + s : s]) }));
+      g.appendChild(E().botao('🎞 Escolher o sprite na biblioteca…', () => E().escolherSprite({ titulo: '🎞 Sprite da forma "' + (f.nome || fid) + '"', inicio: f.sprite, atual: { sprite: f.sprite, anim: (f.anims || {}).parado },
+        aoEscolher: async (a, sid) => { if (!sid) return; f.sprite = sid; await FF.Assets.loadSprite(sid).catch(() => null); if (!f.anims || !Object.keys(f.anims).length) f.anims = this.mapearAnims(sid, f); this.mudar('Sprite da forma'); this._prev = null; this.renderPainel(); } }), 'Qualquer sprite: acervo, pastas, favoritos'));
       g.appendChild(this.cp(f, 'kiPorTurno', 'numero', 'Ki por turno', { passo: 1, dica: 'Vazio = usa o do personagem' }));
       f.multiplicadores = f.multiplicadores || {};
       MULTS.forEach(([k, n]) => g.appendChild(this.cp(f.multiplicadores, k, 'numero', n, { passo: 0.05, min: 0, placeholder: '1', dica: 'Multiplica o atributo nesta forma. Vazio = 1' })));
@@ -426,7 +463,16 @@
       passos.forEach((p, i) => {
         const box = E().el('div', 'ep-vit');
         box.appendChild(E().el('div', 'es-dica', '<b>Passo ' + (i + 1) + '</b>'));
-        box.appendChild(E().campo('select', 'Animação', p.anim || '', (v) => { p.anim = v; this.mudar('Vitória: animação'); this.animSel = 'vitoria'; this._prev = null; this.renderBarra(); }, { lista }));
+        const fora = p.sprite && p.sprite !== f.sprite;
+        const ca = fora
+          ? E().campo('texto', 'Animação', p.anim + '  ·  ' + (FF.Assets.nomeSprite ? FF.Assets.nomeSprite(p.sprite) : p.sprite), () => {}, { dica: 'Animação de outro sprite (' + p.sprite + ')' })
+          : E().campo('select', 'Animação', p.anim || '', (v) => { p.anim = v; delete p.sprite; this.mudar('Vitória: animação'); this.animSel = 'vitoria'; this._prev = null; this.renderBarra(); }, { lista });
+        if (fora && ca._inp) ca._inp.readOnly = true;
+        const bt = E().botao('🎞', (e) => { e.preventDefault(); E().escolherSprite({ titulo: '🏆 Pose de vitória — passo ' + (i + 1), inicio: p.sprite || f.sprite, atual: { sprite: p.sprite || f.sprite, anim: p.anim },
+          aoEscolher: async (a, sid) => { p.anim = a; if (sid && sid !== f.sprite) { p.sprite = sid; await FF.Assets.loadSprite(sid).catch(() => null); } else delete p.sprite; this.mudar('Vitória: animação'); this.animSel = 'vitoria'; this._prev = null; this.renderBarra(); this.renderPainel(); } }); }, 'Escolher em qualquer sprite (biblioteca completa)');
+        bt.classList.add('ep-mini-bt'); bt.dataset.ep = 'vitsel'; ca.appendChild(bt);
+        if (p.anim) { const ed = E().botao('✂', (e) => { e.preventDefault(); E().editarSprite(p.sprite || f.sprite, p.anim); }, 'Editar na aba Sprites'); ed.classList.add('ep-mini-bt'); ca.appendChild(ed); }
+        box.appendChild(ca);
         box.appendChild(E().campo('numero', 'Duração (s)', p.duracao, (v, j) => { if (v > 0) p.duracao = v; else delete p.duracao; this.mudar('Vitória: duração', j); }, { passo: 0.1, min: 0, placeholder: 'uma vez', dica: 'Vazio = toca a animação uma vez. No último passo, use um tempo grande (ex.: 60) para ficar parado na pose.' }));
         const ev = (p.eventos || []).find(e => e.quadro === 0 && (e.voz || e.som)) || null;
         box.appendChild(E().campo('som', 'Voz/som', ev ? (ev.voz || ev.som) : '', (v) => {
@@ -474,6 +520,7 @@
       gr.appendChild(rr);
       this.painel.appendChild(gr);
 
+      if (FF.EstudioTransf) this.painel.appendChild(FF.EstudioTransf.grupoForma(this, fid));
       // golpes do menu
       const gg = E().grupo('Golpes no menu (ordem)');
       gg.appendChild(this.listaGolpes(f));
@@ -588,7 +635,7 @@
       const nv = E().botao('＋ Novo buff', () => this.novoBuff(), null, 'es-bt-ouro'); nv.dataset.ep = 'novobuff';
       topo.append(sel, nv, E().botao('🗑', () => this.apagarBuff(), 'Apagar buff', 'es-bt-perigo'));
       this.painel.appendChild(topo);
-      this.painel.appendChild(E().el('p', 'es-dica', 'Um buff é ativado por um golpe com {"buff": "id"} no roteiro (aba Golpes). A prévia mostra tinta e aura.'));
+      this.painel.appendChild(E().el('p', 'es-dica', 'Um buff é ativado por um golpe (🎬 Golpe que ativa, lá embaixo). A prévia mostra tinta e aura.'));
       const b = d.buffs[this.buffSel];
       if (!b) return;
       if (this.buffPrev !== this.buffSel) { this.buffPrev = this.buffSel; this._prev = null; this.renderBarra(); }
@@ -624,11 +671,14 @@
         const cfx = E().campo('select', 'Efeito', au.fx, (v) => { au.fx = v; this.mudar('Efeito da aura'); this._prev = null; mini(); }, { lista: efs });
         cfx._inp.dataset.ep = 'aurafx';
         const cv = document.createElement('canvas'); cv.width = 40; cv.height = 40; cv.className = 'ep-minianim';
-        const mini = () => E().miniatura(cv, this.fxSet(au.fx), au.fx, 0);
+        const mini = () => E().miniatura(cv, (au.sprite && FF.Assets.sprites[au.sprite]) || this.fxSet(au.fx), au.fx, 0);
         mini();
         cfx.appendChild(cv);
         gu.appendChild(cfx);
-        gu.appendChild(E().botao('🎞 Escolher na grade…', () => this.escolherEfeito(au.fx, (v) => { au.fx = v; this.mudar('Efeito da aura'); this._prev = null; this.renderPainel(); })));
+        if (au.sprite) gu.appendChild(E().el('p', 'es-dica', 'Do sprite <b>' + String(FF.Assets.nomeSprite ? FF.Assets.nomeSprite(au.sprite) : au.sprite).replace(/[<>&]/g, '') + '</b>'));
+        const bAura = E().botao('🎞 Escolher na biblioteca…', () => E().escolherSprite({ titulo: '⚡ Aura do buff "' + (b.nome || this.buffSel) + '"', inicio: au.sprite || 'efeitos', atual: { sprite: au.sprite, anim: au.fx }, efeitosPrimeiro: true,
+          aoEscolher: async (a, sid) => { au.fx = a; if (sid && !['fx', 'fx_extra'].includes(sid)) { au.sprite = sid; await FF.Assets.loadSprite(sid).catch(() => null); } else delete au.sprite; this.mudar('Efeito da aura'); this._prev = null; this.renderPainel(); } }), 'Qualquer efeito de qualquer sprite (acervo, pastas, favoritos)');
+        bAura.dataset.ep = 'aurabib'; gu.appendChild(bAura);
         const ch = (k, tipo, n, o) => gu.appendChild(this.cp(au, k, tipo, n, Object.assign({ depois: () => { this._prev = null; } }, o || {})));
         ch('escala', 'numero', 'Escala', { passo: 0.05, min: 0 });
         ch('dx', 'numero', 'Desloc. X', { passo: 1 });
@@ -639,6 +689,7 @@
         ch('fps', 'numero', 'FPS', { passo: 1, min: 0, placeholder: 'do efeito' });
       }
       this.painel.appendChild(gu);
+      if (FF.EstudioTransf) this.painel.appendChild(FF.EstudioTransf.grupoBuff(this, this.buffSel));
     },
     lerTinta(s) {
       const m = /rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*([^)]+))?\)/.exec(s || '');
@@ -925,13 +976,15 @@
       return g;
     },
 
-    dialogoNovo(duplicarDe) {
+    dialogoNovo(duplicarDe, opcoes) {
       const c = E().el('div', 'ep-novo');
       const src = duplicarDe ? this.defs[duplicarDe] : null;
+      const variante = !!(src && opcoes && opcoes.variante);
       const sprites = FF.Assets.listaSprites().filter(s => !NAO_LUTADOR.test(s) && ['jogo', 'personagens'].includes(FF.Assets.tipoSprite(s)));
       const usados = new Set(this.ids.flatMap(i => Object.values((this.defs[i] || {}).formas || {}).map(f => f.sprite)));
       const livre = sprites.find(s => !usados.has(s)) || sprites[0];
-      const st = { nome: src ? (this.doc.nome || src.nome) + ' 2' : '', id: '', sprite: livre, modelo: 'goku', copiar: true };
+      const baseNome = src ? String(this.doc.nome || src.nome).replace(/\s*\(.*\)\s*$/, '') : '';
+      const st = { nome: src ? (variante ? baseNome + ' (Mid)' : (this.doc.nome || src.nome) + ' 2') : '', id: '', sprite: livre, modelo: 'goku', copiar: true, periodo: variante ? 'Mid' : '' };
       const iNome = E().campo('texto', 'Nome', st.nome, (v) => { st.nome = v || ''; if (!idMexido) { st.id = E().idSeguro(st.nome); iId._inp.value = st.id; } });
       let idMexido = false;
       const iId = E().campo('texto', 'id', st.id, (v) => { st.id = E().idSeguro(v || ''); iId._inp.value = st.id; idMexido = true; }, { dica: 'Letras minúsculas, números e _' });
@@ -952,6 +1005,13 @@
         c.append(iS, iM, iC, prev,
           E().el('p', 'es-dica', 'As animações básicas são escolhidas pelo nome (parado/idle, dano/hit, defesa/block…). Sempre ganha "Carregar Ki" e uma "Sequência de Golpes" simples; ajuste depois nas abas.'));
         atualizarPrev();
+      } else if (variante) {
+        let nomeMexido = false;
+        const iP = E().campo('texto', 'Período', st.periodo, (v) => { st.periodo = v || ''; if (!nomeMexido) { st.nome = baseNome + (st.periodo ? ' (' + st.periodo + ')' : ''); iNome._inp.value = st.nome; iNome._inp.onchange(); } });
+        iNome._inp.addEventListener('input', () => { nomeMexido = true; });
+        iP._inp.oninput = () => iP._inp.onchange();
+        c.append(iP, E().el('p', 'es-dica', 'Cópia completa de ' + (this.doc.nome || duplicarDe) + ' (formas, buffs, IA, golpes e transformações ⭐) na mesma família. Depois desligue as formas que este período não tem (aba Formas → 🧬).'));
+        setTimeout(() => iNome._inp.onchange(), 0);
       } else {
         c.append(E().el('p', 'es-dica', 'Cria uma cópia completa de ' + (this.doc.nome || duplicarDe) + ' (formas, buffs, IA e golpes) como personagem novo.'));
       }
@@ -961,6 +1021,12 @@
         if (this.ids.includes(id) || FF.Assets.listaPersonagens().includes(id)) return E().aviso('Já existe um personagem com o id "' + id + '".', 'erro');
         try {
           const def = src ? await this.defDuplicada(duplicarDe, id, st.nome) : await this.defNova(id, st);
+          if (variante) {
+            def.familia = (this.doc.familia || duplicarDe); def.periodo = st.periodo || '';
+            if (!this.doc.familia) { this.doc.familia = duplicarDe; this.mudar('Família'); }
+            // transformações e outras habilidades ⭐ vão junto
+            if (FF.Habilidades) FF.Habilidades.listar(duplicarDe).forEach(h => FF.Habilidades.salvar({ nome: h.nome, personagem: id, forma: h.forma, golpe: h.golpe }));
+          }
           m.fechar();
           E().salvarNoJogo(['personagens', id], { novo: true, def }, '⭐ ' + st.nome + ' criado! Já aparece na Batalha Livre.');
           this.defs[id] = await FF.Assets.loadCharacter(id);
@@ -1021,17 +1087,20 @@
       const set = this.setDaForma(f);
       if (!set) return null;
       const b = this.buffPrev && (this.doc.buffs || {})[this.buffPrev];
-      let seq;
-      if (this.animSel === 'vitoria') seq = (f.vitoria || []).map(s => s.anim).filter(a => a && set.has(a));
-      else {
+      let seq, sets = null;
+      if (this.animSel === 'vitoria') {
+        const ps = (f.vitoria || []).map(s => ({ a: s.anim, set: s.sprite && s.sprite !== f.sprite ? FF.Assets.sprites[s.sprite] : set })).filter(x => x.a && x.set && x.set.has(x.a));
+        seq = ps.map(x => x.a); sets = ps.map(x => x.set);
+      } else {
         let n = (f.anims || {})[this.animSel];
         if (this.animSel === 'parado' && b && b.parado && set.has(b.parado)) n = b.parado;
         seq = n && set.has(n) ? [n] : [];
       }
-      const p = { set, seq, i: 0, a: new FF.Animator(set), buff: b || null, espera: 0, aura: null, t: 0 };
+      const s0 = (sets && sets[0]) || set;
+      const p = { set: s0, sets, seq, i: 0, a: new FF.Animator(s0), buff: b || null, espera: 0, aura: null, t: 0 };
       if (seq.length) p.a.play(seq[0], { loop: seq.length === 1 });
       if (b && b.aura && b.aura.fx) {
-        const fs = this.fxSet(b.aura.fx);
+        const fs = (b.aura.sprite && FF.Assets.sprites[b.aura.sprite]) || this.fxSet(b.aura.fx);
         if (fs) { const a = new FF.Animator(fs); a.play(b.aura.fx, { loop: true, fps: b.aura.fps }); p.aura = { set: fs, a }; }
       }
       return p;
@@ -1058,8 +1127,9 @@
       if (!p.seq.length) { this.info.textContent = 'sem animação "' + this.animSel + '" nesta forma'; return; }
       p.a.update(dt);
       if (p.a.done && p.seq.length > 1) {
-        if (p.i < p.seq.length - 1) { p.i++; p.a.play(p.seq[p.i], { loop: false }); }
-        else { p.espera += dt; if (p.espera > 1.2) { p.espera = 0; p.i = 0; p.a.play(p.seq[0]); } }
+        const troca = (i) => { if (p.sets && p.sets[i] !== p.set) { p.set = p.sets[i]; p.a = new FF.Animator(p.set); } };
+        if (p.i < p.seq.length - 1) { p.i++; troca(p.i); p.a.play(p.seq[p.i], { loop: false }); }
+        else { p.espera += dt; if (p.espera > 1.2) { p.espera = 0; p.i = 0; troca(0); p.a.play(p.seq[0]); } }
       }
       if (p.aura) p.aura.a.update(dt);
       const esc = 2.5, x = W / 2, y = chao;

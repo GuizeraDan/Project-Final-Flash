@@ -899,3 +899,10 @@ Cache do app: `finalflash-v47`.
 ## 03/12/2026 — 💀 KO no meio do golpe: cai só no fim
 - Pedido: vida zerada no meio de um golpe/combo fazia o alvo cair na hora enquanto a animação continuava. Agora a vida zera na hora, o alvo continua apanhando (dano/lançado) até o golpe acabar e a cena de KO toca depois.
 - `Battle.derrubar(att, def, move)`: fora de golpe cai na hora (como antes); dentro do `execute` (`_adiarKO`, cobre o roteiro, parceiros, pós-golpe e projéteis) só marca `def.koPendente` (parada curta de 0,18 s no golpe fatal). `Battle.resolverKOs()` no fim do golpe derruba quem ficou com `koPendente`/vida 0 e toca a cena de KO; o `execute` espera as cenas como antes. Alvo sem vida não contra-ataca. Teste `tools/testes/ko_fim_golpe.js`.
+
+## 03/12/2026 — 🧬 Personagens por período, transformações e biblioteca completa
+- Pedido: menu de personagens no estilo Sparking! Zero/BT3 (Goku Início/Mid/Z…), acesso total aos sprites, transformações com cena. Feito tudo (o usuário deixou as escolhas comigo: períodos = personagens separados na mesma família; custo em ki ou Fúria).
+- Biblioteca completa: pose de vitória (🎞 por passo, animação de outro sprite — motor: `playAnim` com `s.sprite` empresta o desenho; `finish` carrega antes), aura do buff (🎞, `aura.sprite`), sprite da forma (🎞).
+- Transformações (`js/estudio/transformacoes.js`): árvore 🧬 com cartões (liga/desliga `forma.desativada`), setas com custo e 🎬 (abre a cena na aba Golpes), ＋ Transformação (habilidade com cena padrão + volta), custo ki/Fúria (`custoFuria`), condição `requer.vidaAbaixo`/`requer.rodadaMin`, duração `forma.turnos`. Buffs: 🎬 Golpe que ativa. ✅ Ficha completa.
+- Períodos: campos `familia`/`periodo`/`custo`; ⧉ Criar variante (cópia + habilidades); lista agrupada com busca; seleção da Batalha Livre com um cartão por família e balão para escolher o período.
+- Motor: `FF.Battle.formaDestino(m)`, `FF.Fighter.formaInicial(def)`, `FF.UI.visivel` esconde transformação para forma desligada/atual. Teste `tools/testes/transformacoes.js`.

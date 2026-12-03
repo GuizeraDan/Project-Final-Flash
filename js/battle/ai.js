@@ -49,7 +49,7 @@ FF.AI = {
   // golpe válido para usar como reserva (mesma validação de custo, forma e requisito)
   valido(actor, id) {
     const m = actor.def.golpes[id];
-    return !!m && !m.supremo && (m.custoKi || 0) <= actor.ki && !(FF.UI && FF.UI.visivel && !FF.UI.visivel(actor, m)) && !(m.requer && FF.UI && FF.UI.meets && !FF.UI.meets(actor, m.requer));
+    return !!m && !m.supremo && (m.custoKi || 0) <= actor.ki && (m.custoFuria || 0) <= (actor.rage || 0) && !(FF.UI && FF.UI.visivel && !FF.UI.visivel(actor, m)) && !(m.requer && FF.UI && FF.UI.meets && !FF.UI.meets(actor, m.requer));
   },
   // reserva quando nenhuma regra serve: o primeiro golpe válido da forma (grátis de preferência); se nada servir, null = esperar
   reserva(actor) {
