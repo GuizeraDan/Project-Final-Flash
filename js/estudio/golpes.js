@@ -135,7 +135,7 @@ window.FF = window.FF || {};
       E.rascunho.gravar('golpe_cfg', this.cfg);
       this.sincAlvo();
       this.montarLado();
-      if (manter && this.doc) { this.doc.origem.forma = this.cfg.forma; this.irPara(this.t); this.tl.render(); }
+      if (manter && this.doc) { this.doc.origem.forma = this.cfg.forma; this.irPara(this.t); this.tl.render(); FF.EstudioFicha?.atualizar(this); }
     },
 
     // ---------- painel da esquerda ----------
@@ -630,6 +630,7 @@ window.FF = window.FF || {};
       this.irPara(this.t, arrastando);
       this.tl.render();
       if (RERENDER.has(rot) || (!juntar && !arrastando && this._deCanvas)) this.renderProps();
+      else FF.EstudioFicha?.atualizar(this);
       this.renderRodape();
     },
     // ---------- explosões do impacto de um objeto lançado (Genki Dama, Esfera da Destruição…) ----------

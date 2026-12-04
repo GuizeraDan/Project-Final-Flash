@@ -60,6 +60,11 @@ FF.EstudioPalco = class {
     b.montarPerspectiva(); b.acaoAtual = { actor: atk, target: alvo };
     b.semDesafios = true;   // os desafios de botão ficam para o jogo
     b.atk = atk; b.alvo = alvo;
+    this.estadoParaFicha = {
+      atk, alvo, nome: alvo.nome, ataque: atk.stat('ataque'), defesa: alvo.stat('defesa'),
+      escudos: alvo.escudosMax || 0, fraquezas: alvo.fraquezas || [],
+      armadura: (alvo.capsulas || []).includes('armadura'),
+    };
     FF.battle = b;
     return b;
   }

@@ -550,3 +550,6 @@ body.estudio {
 .es-golpes-inativos .es-item { flex: 1; cursor: default; }
 .es-item-gerenciavel > .es-acoes-golpe { align-self: center; padding: 2px 6px; color: var(--apagado); border-color: transparent; background: transparent; }
 .es-item-gerenciavel > .es-acoes-golpe:is(:hover, :focus-visible) { color: var(--texto); border-color: var(--linha); }
+.es-dano-golpe { margin: 8px 0; }
+.es-dano-golpe > strong { color: var(--ouro); }
+.es-dano-golpe .es-ficha-tab td { white-space: nowrap; }

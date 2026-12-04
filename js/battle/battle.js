@@ -1100,15 +1100,19 @@ FF.Battle = class {
     });
   }
 
+  static baseDano(poder, fracao, ataque, defesa) {
+    const fator = v => v == null || v === '' || isNaN(+v) ? 1 : +v;
+    return fator(poder) * fator(fracao) * ataque * 100 / (100 + defesa);
+  }
+
   applyHit(att, def, move, spec, qte) {
     if (def.ko) return 0;
     const res = this.resolveQte(qte);
     const mode = qte ? qte.mode : null;
     const forca = spec.forca || 'leve';
     // poder/fração 0 valem zero (finta, pressão sem dano); vazio = 1 (antes 0 virava 1 e causava dano cheio)
-    const num1 = (v) => v == null || v === '' || isNaN(+v) ? 1 : +v;
-    const semDano = num1(move.poder) === 0 || num1(spec.fracao) === 0;
-    let dmg = num1(move.poder) * num1(spec.fracao) * att.stat('ataque') * 100 / (100 + def.stat('defesa'));
+    const semDano = FF.Battle.baseDano(move.poder, spec.fracao, 1, 0) === 0;
+    let dmg = FF.Battle.baseDano(move.poder, spec.fracao, att.stat('ataque'), def.stat('defesa'));
     dmg *= 0.9 + this.rnd() * 0.2;
     if (att.boost) dmg *= 1 + 0.25 * att.boost;   // Impulso: +25% por nível (×1,75 com 3)
     if (att.desafioMult) dmg *= att.desafioMult;   // desafio de botão do golpe

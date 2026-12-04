@@ -928,3 +928,6 @@ Golpes e cenas arquivados ou desativados saem da lista de edição imediatamente
 
 ## Golpes por estado do personagem
 A lista responde a Forma e Buff ativo. Golpes exclusivos do buff, golpes compartilhados e transformações têm seções próprias. Todos permite encontrar golpes de outros estados. Habilidades novas usam a forma e o buff selecionados no momento da criação.
+
+## Dano estimado nos acertos
+O painel do clipe mostra o dano estimado dele e do golpe completo em PV, por nível de Impulso. Recalcula ao editar ou trocar o alvo, contando rajadas, projéteis com dano e objetos lançados.

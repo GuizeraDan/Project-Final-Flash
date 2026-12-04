@@ -151,3 +151,5 @@ Animações básicas da forma podem apontar para a biblioteca pelo campo `animsB
 O menu Inativos de Golpes e cenas usa `estadoGolpes` para restaurar ou reativar itens fora da lista principal. Habilidades arquivadas saem do menu e da IA. Cenas próprias arquivadas voltam a usar a padrão, e cenas padrão desativadas pulam a reprodução.
 
 A lista de Golpes e cenas segue a forma e o buff ativos no palco por padrão. O modo Todos lista as habilidades fora desse estado para edição; habilidades novas recebem a forma e, quando ativo, o buff em `mostrar`.
+
+A previsão de dano fica nos clipes de acerto, projéteis e lançamento de objetos. Usa `FF.Battle.baseDano` e os atributos iniciais do palco para estimar os PV do clipe selecionado e do golpe inteiro por nível de Impulso, sem guarda ou crítico.

@@ -1,5 +1,5 @@
 // Estúdio Final Flash — 📋 Ficha do golpe (melhorias 003, 036, 087, 093, 096, 099, 104) e 🩺 Diagnóstico (107).
-// Tudo calculado da linha do tempo atual e das regras do motor (FF.Battle), sem simular: valores autorados x estimados.
+// Tudo calculado da linha do tempo atual e das regras do motor (FF.Battle), sem simular golpes adicionais a cada edição.
 (function () {
   'use strict';
   const E = FF.Estudio;
@@ -8,13 +8,11 @@
   const num1 = (v) => v == null || v === '' || isNaN(+v) ? 1 : +v;
 
   // lê a linha: acertos, grupos de anel (uma janela de input por grupo), projéteis, primeiro aviso/contato
-  function ler(linha) {
-    const cl = [];
-    (linha.trilhas || []).forEach(tr => (tr.clipes || []).forEach(c => cl.push(Object.assign({ _tr: tr }, c))));
+  function ler(linha, estado = FF.Estudio.Golpes?.palco?.estadoParaFicha) {
+    const cl = FF.Linha.clipes(linha, estado?.alvo).map(({ c, tr }) => ({ ...c, _tr: tr }));
     cl.sort((a, b) => (a.t || 0) - (b.t || 0));
     // ✸ rajadas viram os hits delas (mesma conta do motor)
-    const atk = FF.Estudio && FF.Estudio.Golpes && FF.Estudio.Golpes.palco && FF.Estudio.Golpes.palco._b ? FF.Estudio.Golpes.palco._b.atk : null;
-    const acertos = FF.Linha.expandirRajadas(cl.filter(c => c.tipo === 'acerto'), linha, atk);
+    const acertos = FF.Linha.expandirRajadas(cl.filter(c => c.tipo === 'acerto'), linha, estado?.atk);
     const grupos = []; let ult = -9;
     acertos.forEach(h => {
       const novo = !grupos.length || h.anel === true || (h.anel !== false && h.t - ult > 0.6);
@@ -24,23 +22,82 @@
     const projeteis = cl.filter(c => c.tipo === 'projetil');
     const raios = cl.filter(c => c.tipo === 'raio');
     const primeiro = acertos[0] ? acertos[0].t : (projeteis[0] ? (projeteis[0].t || 0) + (projeteis[0].d || 0.6) : null);
-    const somaFr = acertos.reduce((s, h) => s + num1(h.fracao), 0) + projeteis.reduce((s, p) => s + num1((p.acerto || {}).fracao != null ? p.acerto.fracao : 0.3), 0);
+    const danos = acertos.map(c => ({ t: c.t || 0, fracao: num1(c.fracao), id: c.id }));
+    const distancia = estado ? Math.abs(estado.atk.homeX - estado.alvo.homeX) : 0;
+    for (const p of projeteis) {
+      if (p.semAcerto) continue;
+      const espera = p.espera || 0;
+      const voo = p.deAlvo ? Math.hypot(p.deDx || 0, p.deDy || 0) : distancia;
+      const chega = p.d > 0 ? Math.max(espera + 0.05, p.d) : espera + Math.max(0.05, voo / (p.velocidade || 650));
+      danos.push({ t: (p.t || 0) + chega, fracao: p.acerto ? num1(p.acerto.fracao) : 0.3, id: p.id });
+    }
+    for (const c of cl) {
+      const objeto = c.passo?.lancarObjeto;
+      if (!objeto || !cl.some(s => s.passo?.objeto?.id === objeto.id && (s.t || 0) <= (c.t || 0))) continue;
+      (objeto.acertos || [{ fracao: 1 }]).forEach((h, i) => danos.push({
+        t: (c.t || 0) + (objeto.tempo || 1) + i * (objeto.intervalo || 0.18), fracao: num1(h.fracao), id: c.id,
+      }));
+    }
+    danos.sort((a, b) => a.t - b.t);
     const zeros = acertos.filter(h => num1(h.fracao) === 0).length;
-    return { cl, acertos, grupos, projeteis, raios, primeiro, somaFr, zeros, duracao: linha.duracao || 0 };
+    return { cl, acertos, grupos, projeteis, raios, primeiro, danos, zeros, duracao: linha.duracao || 0 };
   }
+
+  function prever(g, host, clipe) {
+    const estado = host.palco?.estadoParaFicha;
+    const linha = host.doc.linha;
+    const L = ler(linha, estado);
+    const tipo = FF.Battle.tipoGolpe({ ...g, roteiro: [{ linha }] });
+    const pegaFraq = !!(estado?.escudos && estado.fraquezas.includes(tipo));
+    if (!estado || !L.danos.some(hit => hit.id === clipe.id)) return null;
+    const porImpulso = [0, 1, 2, 3].map(impulso => {
+      const escudos = pegaFraq ? Math.min(estado.escudos, 1 + impulso + (g.supremo ? 1 : 0)) : 0;
+      const limites = [0.9, 1.1].map(sorteio => {
+        let total = 0, parcial = 0;
+        for (const [i, hit] of L.danos.entries()) {
+          if (!num1(g.poder) || !hit.fracao) continue;
+          let dano = FF.Battle.baseDano(g.poder, hit.fracao, estado.ataque, estado.defesa) * sorteio * (1 + 0.25 * impulso);
+          if (estado.armadura) dano *= 0.9;
+          if (pegaFraq) {
+            dano *= 1.15;
+            if (i > 0 && escudos === estado.escudos) dano *= 1.6;
+          }
+          const pontos = Math.max(1, Math.round(dano));
+          total += pontos;
+          if (hit.id === clipe.id) parcial += pontos;
+        }
+        return { parcial, total };
+      });
+      return { impulso, parcial: limites.map(v => v.parcial), total: limites.map(v => v.total), escudos };
+    });
+    return { estado, porImpulso };
+  }
+
+  const pv = faixa => faixa ? (faixa[0] === faixa[1] ? String(faixa[0]) : faixa[0] + '–' + faixa[1]) + ' PV' : '—';
 
   const FF_E = FF.EstudioFicha = {
     ler,
     grupo(g, host) {
       const caixa = host._grupoFechado ? host._grupoFechado('ficha', '📋 Ficha do golpe (calculada)') : E.grupo('📋 Ficha do golpe (calculada)', false);
-      const L = ler(host.doc.linha);
-      const tipo = FF.Battle.tipoGolpe(Object.assign({}, g, { roteiro: [{ linha: host.doc.linha }] }));
+      caixa.dataset.fichaGolpe = '';
+      this.preencher(caixa, g, host);
+      return caixa;
+    },
+    preencher(caixa, g, host) {
+      const L = ler(host.doc.linha, host.palco?.estadoParaFicha);
+      const tipo = FF.Battle.tipoGolpe({ ...g, roteiro: [{ linha: host.doc.linha }] });
       const ini = FF.Battle.velGolpe(Object.assign({}, g, { roteiro: [{ linha: host.doc.linha }] }));
-      const alvo = host.defs && host.cfg && host.defs[host.cfg.alvo];
-      const fraq = alvo && alvo.escudos ? (alvo.fraquezas || []) : [];
-      const pegaFraq = tipo && fraq.includes(tipo);
       const linhas = [];
-      const add = (rot, val, dica) => { const r = E.el('div', 'es-ficha-linha'); r.title = dica || ''; r.append(E.el('span', 'es-ficha-rot', rot), E.el('b', null, val)); linhas.push(r); };
+      const add = (rot, val, dica) => {
+        const r = E.el('div', 'es-ficha-linha');
+        r.title = dica || '';
+        const rotulo = E.el('span', 'es-ficha-rot');
+        const valor = E.el('b');
+        rotulo.textContent = rot;
+        valor.textContent = val;
+        r.append(rotulo, valor);
+        linhas.push(r);
+      };
       add('Afinidade', ({ corpo: '👊 Corpo', energia: '🔥 Energia' }[tipo] || '—') + (g.tipo ? ' (fixa)' : ' (automática)'), 'Fraqueza e escudo usam isto');
       add('Custo', (g.custoKi || 0) + ' Ki' + (g.supremo ? ' + Fúria cheia' : ''));
       add('Contatos', L.acertos.length + (L.projeteis.length ? ' + ' + L.projeteis.length + ' projétil(eis)' : '') + (L.zeros ? ' (' + L.zeros + ' sem dano)' : ''), 'Acertos autorados na linha do tempo');
@@ -49,18 +106,34 @@
       add('Duração total', fmt(L.duracao) + ' s');
       add('Iniciativa', (ini > 0 ? '+' : '') + ini, 'Soma à velocidade na próxima rodada (rápido +25, lento −25, supremo −40)');
       add('Pressão de escudo', tipo ? '1 por ação (+1 por Impulso' + (g.supremo ? ', +1 supremo' : '') + ')' : 'não tira escudo', 'A fraqueza tira escudo uma vez por ação e por alvo — vários contatos não tiram vários escudos');
-      if (alvo) add('Contra ' + (alvo.nome || host.cfg.alvo), pegaFraq ? 'atinge a fraqueza (×1,15)' : (fraq.length ? 'não é a fraqueza' : 'sem escudos'), 'Fraquezas: ' + (fraq.join(', ') || 'nenhuma'));
-      // tabela com Impulso 0–3: dano relativo (poder × soma das frações × Impulso) e escudos tirados
+      caixa.replaceChildren(caixa.querySelector('summary'), ...linhas);
+    },
+    preencherDano(painel, host) {
+      const clipe = host.clipe();
+      const g = host.doc.golpe;
+      const previa = clipe && prever(g, host, clipe);
+      painel.hidden = !previa;
+      if (!previa) return;
+      const { estado, porImpulso } = previa;
+      const titulo = E.el('strong');
+      titulo.textContent = 'Dano estimado em ' + estado.nome;
       const tab = E.el('table', 'es-ficha-tab');
-      tab.innerHTML = '<tr><th>Impulso</th><th>Dano (rel.)</th><th>Escudos</th></tr>' + [0, 1, 2, 3].map(i => {
-        const d = num1(g.poder) * L.somaFr * (1 + 0.25 * i) * (pegaFraq ? 1.15 : 1);
-        const esc = pegaFraq ? 1 + i + (g.supremo ? 1 : 0) : 0;
-        return '<tr><td>' + i + '</td><td>' + fmt(d) + '×</td><td>' + (pegaFraq ? '−' + esc : '—') + '</td></tr>';
-      }).join('');
-      linhas.forEach(r => caixa.appendChild(r));
-      caixa.appendChild(tab);
-      caixa.appendChild(E.el('p', 'es-dica', 'Dano relativo = poder × soma das frações dos contatos × Impulso (+25% por ponto) × fraqueza. É estimativa autorada; o real depende de ataque/defesa, guarda e sorteio. Gastar Impulso impede o ganho normal de Impulso no turno.'));
-      return caixa;
+      const comEscudos = porImpulso.some(v => v.escudos);
+      tab.innerHTML = '<tr><th>Impulso</th><th>Este clipe</th><th>Golpe inteiro</th>' +
+        (comEscudos ? '<th title="Escudos tirados pelo golpe inteiro">Escudos</th>' : '') +
+        '</tr>' + porImpulso.map(({ impulso, parcial, total, escudos }) =>
+          '<tr><td>' + impulso + '</td><td>' + pv(parcial) + '</td><td>' + pv(total) + '</td>' +
+          (comEscudos ? '<td>−' + escudos + '</td>' : '') + '</tr>').join('');
+      const dica = E.el('p', 'es-dica');
+      dica.textContent = 'Poder ' + fmt(num1(g.poder)) + ' · Ataque ' + fmt(estado.ataque, 0) + ' · Defesa ' + fmt(estado.defesa, 0) +
+        '. A faixa usa os atributos iniciais do palco, sem guarda nem crítico.';
+      painel.replaceChildren(titulo, tab, dica);
+    },
+    atualizar(host) {
+      const caixa = host.props?.querySelector('[data-ficha-golpe]');
+      if (caixa) this.preencher(caixa, host.doc.golpe, host);
+      const painel = host.props?.querySelector('[data-dano-golpe]');
+      if (painel) this.preencherDano(painel, host);
     },
 
     // 🩺 problemas verificáveis (erro) e escolhas que merecem um olhar (aviso); clicar seleciona o clipe
