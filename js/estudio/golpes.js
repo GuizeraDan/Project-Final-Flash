@@ -129,9 +129,10 @@ window.FF = window.FF || {};
     },
     async aplicarCfg(cfg, manter) {
       this.cfg = cfg;
-      E.rascunho.gravar('golpe_cfg', cfg);
       await this.carregarDefs();
       if (!this.defs[cfg.atacante].formas[cfg.forma]) this.cfg.forma = this.defs[cfg.atacante].formaInicial || Object.keys(this.defs[cfg.atacante].formas)[0];
+      if (this.cfg.buff && !this.defs[cfg.atacante].buffs?.[this.cfg.buff]) this.cfg.buff = null;
+      E.rascunho.gravar('golpe_cfg', this.cfg);
       this.sincAlvo();
       this.montarLado();
       if (manter && this.doc) { this.doc.origem.forma = this.cfg.forma; this.irPara(this.t); this.tl.render(); }
@@ -155,49 +156,78 @@ window.FF = window.FF || {};
       const t2 = E.el('div', 'es-titulo', 'Golpes');
       const inativos = E.botao('Inativos', () => this.abrirInativos(recolhidos), 'Golpes e cenas arquivados ou desativados', 'es-inativos-btn');
       t2.appendChild(inativos);
+      const verTodos = E.botao(this.todosEstados ? 'Só este estado' : 'Todos', () => {
+        this.todosEstados = !this.todosEstados;
+        this.montarLado();
+        this.lado.querySelector('.es-todos-golpes').focus();
+      }, 'Alternar lista entre o estado selecionado e todos os estados', 'es-todos-golpes');
+      t2.appendChild(verTodos);
       t2.appendChild(E.botao('＋ Novo', () => this.novo(), 'Criar uma habilidade nova do zero', 'es-bt-ouro es-mais'));
       L.appendChild(t2);
       const lista = E.el('div', 'es-rolar es-lista');
       const recolhidos = [];
-      const gerir = (it, caminho, nome, { propria = false, editada = false, golpe } = {}) => {
+      const gerir = (it, caminho, nome, { propria = false, editada = false, golpe, secao = null } = {}) => {
         const estado = FF.Edicoes.estadoGolpe(caminho);
         if (estado) {
           recolhidos.push({ caminho, nome, estado });
           return;
         }
+        if (golpe && !secao) return;
         const row = E.el('div', 'es-item-gerenciavel');
         const menu = E.botao('⋯', () => this.acoesItem(caminho, nome, { propria, editada, golpe }), 'Ações de ' + nome, 'es-acoes-golpe');
         menu.setAttribute('aria-label', 'Ações de ' + nome);
         row.append(it, menu);
-        lista.appendChild(row);
+        if (!golpe) lista.appendChild(row);
+        else {
+          if (!grupos.has(secao)) grupos.set(secao, []);
+          grupos.get(secao).push(row);
+        }
       };
-      const formaDe = (gid) => (Object.entries(def.formas).find(([, f]) => (f.golpes || []).includes(gid)) || [])[0];
-      const golpes = Object.keys(def.golpes).filter(k => !k.startsWith('hab_'));
-      golpes.sort((a, b) => (formaDe(a) === cfg.forma ? 0 : 1) - (formaDe(b) === cfg.forma ? 0 : 1));
-      let grupo = null;
-      golpes.forEach(gid => {
-        const fm = formaDe(gid) || '—';
-        if (fm !== grupo) { grupo = fm; lista.appendChild(E.el('div', 'es-sub', 'Forma: ' + ((def.formas[fm] || {}).nome || fm))); }
-        const g = def.golpes[gid];
-        const it = E.el('button', 'es-item' + (this.doc && this.doc.origem.tipo === 'golpe' && this.doc.origem.id === gid && this.doc.origem.personagem === cfg.atacante ? ' sel' : ''));
-        const n = E.el('span'); n.textContent = FF.UI && FF.UI.icone ? g.nome : g.nome;
-        it.appendChild(n);
-        if (FF.Edicoes.golpeAlterado(cfg.atacante, gid)) it.appendChild(E.el('span', 'tag alt', '✎'));
+      const grupos = new Map();
+      const nomeForma = id => def.formas[id]?.nome || id;
+      const nomeBuff = id => def.buffs?.[id]?.nome || id;
+      const buffAtivo = cfg.buff ? { [cfg.buff]: true } : {};
+      const secaoDe = (g, formas) => {
+        const formaObrigatoria = g.mostrar?.forma || g.requer?.forma;
+        if (formaObrigatoria) formas = formas.filter(id => id === formaObrigatoria);
+        if (this.todosEstados) {
+          const rota = g.mostrar?.buff ? ' · ' + nomeBuff(g.mostrar.buff) : '';
+          return (formas.map(nomeForma).join(' / ') || 'Sem forma atribuída') + rota;
+        }
+        if (!formas.includes(cfg.forma) || !FF.Habilidades.apareceNoEstado(g, cfg.forma, buffAtivo)) return null;
+        if (g.requer?.semBuff && buffAtivo[g.requer.semBuff]) return null;
+        const alvo = FF.Battle.formaDestino(g);
+        if (alvo && (alvo === cfg.forma || !def.formas[alvo] || def.formas[alvo].desativada)) return null;
+        if (alvo) return 'Transformações';
+        if (g.mostrar?.buff) return 'Só com ' + nomeBuff(g.mostrar.buff);
+        return cfg.buff ? 'Golpes compartilhados' : 'Golpes sem buff';
+      };
+      Object.entries(def.golpes).filter(([k]) => !k.startsWith('hab_')).forEach(([gid, g]) => {
+        const formas = Object.keys(def.formas).filter(id => (def.formas[id].golpes || []).includes(gid));
+        const it = E.el('button', 'es-item' + (this.doc?.origem.tipo === 'golpe' && this.doc.origem.id === gid && this.doc.origem.personagem === cfg.atacante ? ' sel' : ''));
+        const n = E.el('span'); n.textContent = g.nome; it.appendChild(n);
+        const editada = FF.Edicoes.golpeAlterado(cfg.atacante, gid);
+        if (editada) it.appendChild(E.el('span', 'tag alt', '✎'));
         if (g.supremo) it.appendChild(E.el('span', 'tag', 'supremo'));
         const sm = E.el('small'); sm.textContent = g.supremo ? 'fúria' : g.custoKi ? g.custoKi + ' ki' : g.tipo === 'suporte' || /carregar/i.test(gid) ? '' : 'grátis'; it.appendChild(sm);
         it.onclick = () => this.confirmarTroca(() => this.abrirGolpe(cfg.atacante, gid));
-        gerir(it, ['golpes', cfg.atacante, gid], g.nome, { editada: FF.Edicoes.golpeAlterado(cfg.atacante, gid), golpe: g });
+        gerir(it, ['golpes', cfg.atacante, gid], g.nome, { editada, golpe: g, secao: secaoDe(g, formas) });
       });
-      const habs = Object.values(FF.Habilidades.ler()).filter(h => h.personagem === cfg.atacante);
-      lista.appendChild(E.el('div', 'es-sub', '⭐ Habilidades (' + FF.Habilidades.listar(cfg.atacante).length + ')'));
-      habs.forEach(h => {
-        const it = E.el('button', 'es-item' + (this.doc && this.doc.origem.tipo === 'habilidade' && this.doc.origem.id === h.id ? ' sel' : ''));
+      for (const h of Object.values(FF.Habilidades.ler()).filter(h => h.personagem === cfg.atacante)) {
+        const it = E.el('button', 'es-item' + (this.doc?.origem.tipo === 'habilidade' && this.doc.origem.id === h.id ? ' sel' : ''));
         const n = E.el('span'); n.textContent = '⭐ ' + h.nome; it.appendChild(n);
         if (!h.equipada) it.appendChild(E.el('span', 'tag', 'desligada'));
         const sm = E.el('small'); sm.textContent = (h.golpe.custoKi || 0) + ' ki'; it.appendChild(sm);
         it.onclick = () => this.confirmarTroca(() => this.abrirHabilidade(h.id));
-        gerir(it, ['habilidades', h.id], h.nome, { propria: true, golpe: h.golpe });
-      });
+        gerir(it, ['habilidades', h.id], h.nome, { propria: true, golpe: h.golpe, secao: secaoDe(h.golpe, FF.Habilidades.formasDisponiveis(h, def)) });
+      }
+      const secoes = [...grupos].sort(([a], [b]) => Number(b.startsWith('Só com ')) - Number(a.startsWith('Só com ')));
+      for (const [titulo, linhas] of secoes) {
+        const cab = E.el('div', 'es-sub');
+        cab.textContent = titulo;
+        lista.append(cab, ...linhas);
+      }
+      if (!grupos.size) lista.appendChild(E.el('p', 'es-vazio', 'Nenhum golpe neste estado.'));
       // cena de KO: o que acontece quando alguém é derrotado (padrão de todos + própria do alvo do palco)
       lista.appendChild(E.el('div', 'es-sub', '💀 Cena de KO'));
       const itemKO = (id, nome, tag, dica) => {
@@ -359,16 +389,28 @@ window.FF = window.FF || {};
       const def = this.defs[pid];
       const g = def.golpes[gid];
       if (!g) return E.aviso('Golpe não encontrado: ' + gid, 'erro');
-      const fm = (Object.entries(def.formas).find(([, f]) => (f.golpes || []).includes(gid)) || [])[0];
+      const formas = Object.keys(def.formas).filter(id => (def.formas[id].golpes || []).includes(gid));
+      const fm = g.mostrar?.forma || g.requer?.forma || (formas.includes(this.cfg.forma) ? this.cfg.forma : formas[0]);
       if (fm && fm !== this.cfg.forma) await this.aplicarCfg(Object.assign({}, this.cfg, { forma: fm }));
-      if (g.mostrar && g.mostrar.buff && this.cfg.buff !== g.mostrar.buff) await this.aplicarCfg(Object.assign({}, this.cfg, { buff: g.mostrar.buff }));
+      await this.ajustarBuffDoGolpe(g);
       this.abrirDoc({ origem: { tipo: 'golpe', personagem: pid, forma: this.cfg.forma, id: gid }, golpe: this.meta(g), linha: this.linhaDe(g) });
     },
     async abrirHabilidade(id) {
       const h = FF.Habilidades.ler()[id];
       if (!h) return E.aviso('Habilidade não encontrada.', 'erro');
-      if (h.personagem !== this.cfg.atacante || (h.forma && h.forma !== this.cfg.forma)) await this.aplicarCfg(Object.assign({}, this.cfg, { atacante: h.personagem, forma: h.forma || null }));
-      this.abrirDoc({ origem: { tipo: 'habilidade', personagem: h.personagem, forma: h.forma || this.cfg.forma, id }, golpe: this.meta(h.golpe), linha: this.linhaDe(h.golpe) });
+      const outraFicha = h.personagem !== this.cfg.atacante;
+      const formas = outraFicha ? [] : FF.Habilidades.formasDisponiveis(h, this.defs[h.personagem]);
+      const forma = h.golpe.mostrar?.forma || h.golpe.requer?.forma ||
+        (outraFicha ? h.forma : (formas.includes(this.cfg.forma) ? this.cfg.forma : formas[0]));
+      if (outraFicha || (forma && forma !== this.cfg.forma)) await this.aplicarCfg(Object.assign({}, this.cfg, { atacante: h.personagem, forma: forma || null }));
+      await this.ajustarBuffDoGolpe(h.golpe);
+      this.abrirDoc({ origem: { tipo: 'habilidade', personagem: h.personagem, forma: this.cfg.forma, id }, golpe: this.meta(h.golpe), linha: this.linhaDe(h.golpe) });
+    },
+    async ajustarBuffDoGolpe(g) {
+      const atual = this.cfg.buff;
+      const bloqueado = atual && g.esconder?.buff === atual && (!g.esconder.forma || g.esconder.forma === this.cfg.forma);
+      const buff = g.mostrar?.buff || (bloqueado || (atual && g.requer?.semBuff === atual) ? null : atual);
+      if (buff !== atual) await this.aplicarCfg({ ...this.cfg, buff });
     },
     // cena de KO (js/battle/ko.js): id = 'padrao' ou o personagem derrotado (fica como Alvo no palco)
     async abrirKO(id) {
@@ -414,7 +456,9 @@ window.FF = window.FF || {};
         const linha = { duracao: 1.2, trilhas: this.trilhasPadrao() };
         linha.trilhas[0].clipes.push({ id: novoId(), tipo: 'anim', t: 0, anim: at });
         linha.trilhas.find(t => t.id === 'acertos').clipes.push({ id: novoId(), tipo: 'acerto', t: 0.6, fracao: 1, forca: 'media' });
-        this.abrirDoc({ origem: { tipo: 'novo', personagem: this.cfg.atacante, forma: this.cfg.forma }, golpe: { nome: 'Golpe novo', descricao: '', tipo: 'energia', custoKi: 20, poder: 2 }, linha });
+        const mostrar = { forma: this.cfg.forma };
+        if (this.cfg.buff) mostrar.buff = this.cfg.buff;
+        this.abrirDoc({ origem: { tipo: 'novo', personagem: this.cfg.atacante, forma: this.cfg.forma }, golpe: { nome: 'Golpe novo', descricao: '', tipo: 'energia', custoKi: 20, poder: 2, mostrar }, linha });
         this.sujo = true;
       });
     },

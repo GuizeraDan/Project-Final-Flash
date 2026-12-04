@@ -925,3 +925,6 @@ Menu por item com Lixeira para habilidades e cenas próprias, desativação de i
 
 ## Menu Inativos
 Golpes e cenas arquivados ou desativados saem da lista de edição imediatamente. O botão Inativos abre a Lixeira e os Desativados em uma janela separada com as ações de recuperação.
+
+## Golpes por estado do personagem
+A lista responde a Forma e Buff ativo. Golpes exclusivos do buff, golpes compartilhados e transformações têm seções próprias. Todos permite encontrar golpes de outros estados. Habilidades novas usam a forma e o buff selecionados no momento da criação.

@@ -194,9 +194,7 @@ FF.UI = {
     if (!m) return false;
     const id = Object.keys(hero.def.golpes).find(k => hero.def.golpes[k] === m);
     if (id && FF.Edicoes.estadoGolpe(['golpes', hero.def.id, id])) return false;
-    const tem = (c) => (!c.buff || hero.buffs[c.buff]) && (!c.forma || hero.formId === c.forma);
-    if (m.mostrar && !tem(m.mostrar)) return false;
-    if (m.esconder && tem(m.esconder)) return false;
+    if (!FF.Habilidades.apareceNoEstado(m, hero.formId, hero.buffs)) return false;
     // 🧬 transformação para uma forma desligada neste personagem (ou para a forma em que ele já está): some do menu
     const dest = FF.Battle && FF.Battle.formaDestino ? FF.Battle.formaDestino(m) : null;
     if (dest && (dest === hero.formId || !hero.def.formas[dest] || hero.def.formas[dest].desativada)) return false;

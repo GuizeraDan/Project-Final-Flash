@@ -27,6 +27,17 @@ FF.Habilidades = {
   apagar(id) { return FF.Edicoes.mudarEstadoGolpe(['habilidades', id], 'lixeira'); },
   equipar(id, sim) { const h = this.ler()[id]; if (h) FF.Edicoes.set(['habilidades', id], Object.assign({}, h, { equipada: !!sim })); },
 
+  // Condições de estado compartilhadas entre o menu de batalha e a lista do Estúdio.
+  apareceNoEstado(golpe, forma, buffs) {
+    const atende = c => (!c.buff || buffs[c.buff]) && (!c.forma || c.forma === forma);
+    return (!golpe.mostrar || atende(golpe.mostrar)) && (!golpe.esconder || !atende(golpe.esconder));
+  },
+
+  formasDisponiveis(habilidade, def) {
+    const usaAnim = (habilidade.golpe.roteiro || []).some(p => p.anim);
+    return usaAnim && habilidade.forma && def.formas[habilidade.forma] ? [habilidade.forma] : Object.keys(def.formas);
+  },
+
   // coloca/tira as habilidades equipadas no personagem (idempotente)
   sincronizar(def) {
     if (!def || !def.golpes) return;
@@ -39,9 +50,7 @@ FF.Habilidades = {
       if (/^⭐\s*Habilidade criada/i.test(g.descricao || '')) g.descricao = '';   // texto padrão antigo: não aparece no jogo
       def.golpes[k] = g;
       // golpe com animações do próprio lutador só entra na forma em que foi criado (outra forma pode não ter a animação)
-      const usaAnim = (h.golpe.roteiro || []).some(p => p.anim);
-      const formas = usaAnim && h.forma && def.formas[h.forma] ? [h.forma] : Object.keys(def.formas);
-      formas.forEach(fid => def.formas[fid].golpes.push(k));
+      this.formasDisponiveis(h, def).forEach(fid => def.formas[fid].golpes.push(k));
     }
   },
 
