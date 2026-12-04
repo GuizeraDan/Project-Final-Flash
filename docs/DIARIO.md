@@ -931,3 +931,5 @@ A lista responde a Forma e Buff ativo. Golpes exclusivos do buff, golpes compart
 
 ## Dano estimado nos acertos
 O painel do clipe mostra o dano estimado dele e do golpe completo em PV, por nível de Impulso. Recalcula ao editar ou trocar o alvo, contando rajadas, projéteis com dano e objetos lançados.
+
+Potência do golpe passou da ficha geral para os clipes que causam dano, junto da previsão em PV. O campo continua compartilhado entre os clipes. Fração deste clipe controla apenas aquele contato ou rajada.

@@ -125,7 +125,7 @@
           '<tr><td>' + impulso + '</td><td>' + pv(parcial) + '</td><td>' + pv(total) + '</td>' +
           (comEscudos ? '<td>−' + escudos + '</td>' : '') + '</tr>').join('');
       const dica = E.el('p', 'es-dica');
-      dica.textContent = 'Poder ' + fmt(num1(g.poder)) + ' · Ataque ' + fmt(estado.ataque, 0) + ' · Defesa ' + fmt(estado.defesa, 0) +
+      dica.textContent = 'Ataque ' + fmt(estado.ataque, 0) + ' · Defesa ' + fmt(estado.defesa, 0) +
         '. A faixa usa os atributos iniciais do palco, sem guarda nem crítico.';
       painel.replaceChildren(titulo, tab, dica);
     },

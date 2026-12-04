@@ -438,7 +438,7 @@ FF.EstudioProps = {
         break;
       }
     }
-    if (c.tipo === 'projetil' || c.tipo === 'acao') this.previaDano(g, host);
+    if ((c.tipo === 'projetil' && !c.semAcerto) || (c.tipo === 'acao' && c.passo?.lancarObjeto)) this.previaDano(g, host, num);
     const bts = E.el('div', 'es-props-bts');
     bts.append(E.botao('⧉ Duplicar', () => host.duplicar(), 'Ctrl+D'), E.botao('🗑 Apagar', () => host.remover(), 'Delete', 'es-bt-perigo'));
     box.appendChild(bts);
@@ -448,7 +448,9 @@ FF.EstudioProps = {
     box.appendChild(j);
   },
 
-  previaDano(g, host) {
+  previaDano(g, host, num) {
+    g.appendChild(num(host.doc.golpe, 'poder', 'Potência do golpe', 'Vazio usa 1.', { passo: 0.1, min: 0, placeholder: '1' }));
+    g.appendChild(FF.Estudio.el('p', 'es-dica', 'Vale para todos os clipes de dano deste golpe.'));
     const painel = FF.Estudio.el('div', 'es-dano-golpe');
     painel.dataset.danoGolpe = '';
     g.appendChild(painel);
@@ -485,8 +487,8 @@ FF.EstudioProps = {
   camposAcerto(g, c, num, chk, sel, host, completo) {
     const E = FF.Estudio;
     if (completo) this.camposRajada(g, c, num, chk, sel, host);
-    g.appendChild(num(c, 'fracao', +c.hits > 1 || c.ritmo === 'animacao' ? 'Dano total (fração)' : 'Dano (fração)', +c.hits > 1 || c.ritmo === 'animacao' ? 'Dano de TODOS os hits juntos (o motor divide entre eles)' : 'Parte do poder do golpe (ex.: 0.3)', { passo: 0.05, min: 0 }));
-    if (completo) this.previaDano(g, host);
+    g.appendChild(num(c, 'fracao', 'Fração deste clipe', +c.hits > 1 || c.ritmo === 'animacao' ? 'A fração total deste clipe se divide entre os hits da rajada.' : 'Parcela da potência do golpe usada neste clipe.', { passo: 0.05, min: 0 }));
+    if (completo) this.previaDano(g, host, num);
     g.appendChild(sel(c, 'forca', 'Força', this.FORCAS, 'Muda o impacto, o som e o tremor', 'leve'));
     g.appendChild(chk(c, 'lanca', 'Lança o alvo'));
     g.appendChild(num(c, 'empurrao', 'Empurrão', 'Força do empurrão (ex.: 300)'));
@@ -586,7 +588,6 @@ FF.EstudioProps = {
         { lista: [['', 'Automática — agora ' + (auto > 0 ? '+' : '') + auto], ['rapido', '▲ Rápido (+25)'], ['10', '▲ Um pouco (+10)'], ['0', 'Neutra (0)'], ['-15', '▼ Um pouco (−15)'], ['lento', '▼ Lento (−25)'], ['-40', '▼ Muito (−40)']],
           dica: 'Quanto o golpe adianta ou atrasa quem o usou na PRÓXIMA rodada. "Automática" vem do tipo do golpe; fixe aqui para que mudar a coreografia ou o nome não mude a regra.' }));
     }
-    a.appendChild(num(g, 'poder', 'Poder', 'Multiplicador de dano (ex.: 1.7 sequência, 3 Kamehameha)', { passo: 0.1, min: 0 }));
     a.appendChild(chk(g, 'supremo', 'Supremo (Fúria cheia)'));
     {
       const auto = FF.Battle.categoria(Object.assign({}, g, { categoria: null, roteiro: [{ linha: host.doc.linha }] }));
