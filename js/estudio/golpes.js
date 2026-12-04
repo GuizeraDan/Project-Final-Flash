@@ -493,7 +493,14 @@ window.FF = window.FF || {};
       this.salvarRascunho();
       // sprites de outros personagens usados no golpe (efeitos/animações emprestadas)
       const extras = (doc.golpe.spritesUsados || []).filter(id => !FF.Assets.sprites[id]);
-      if (!FF.Linha.pronta(doc.linha) || extras.length) Promise.all([FF.Linha.preparar(doc.linha), ...extras.map(id => FF.Assets.loadSprite(id).catch(() => null))]).then(() => { if (this.doc === doc) this.tudo(); });
+      if (!FF.Linha.pronta(doc.linha) || extras.length) {
+        Promise.all([FF.Linha.preparar(doc.linha), ...extras.map(id => FF.Assets.loadSprite(id).catch(() => null))]).then(() => {
+          if (this.doc !== doc) return;
+          const editando = document.activeElement;
+          // O fim do carregamento de um sprite não interrompe a edição de um campo.
+          this.tudo(editando?.matches('input, select, textarea') && this.props.contains(editando));
+        });
+      }
     },
 
     // ---------- consultas usadas pela linha do tempo e pelas propriedades ----------
@@ -1368,7 +1375,14 @@ window.FF = window.FF || {};
     },
 
     // ---------- desenho ----------
-    tudo() { this.sincAlvo(); this.autoDuracao(); this.irPara(Math.min(this.t, this.doc.linha.duracao)); this.tl.render(); this.renderProps(); this.renderRodape(); },
+    tudo(preservarCampos = false) {
+      this.sincAlvo();
+      this.autoDuracao();
+      this.irPara(Math.min(this.t, this.doc.linha.duracao));
+      this.tl.render();
+      if (preservarCampos) FF.EstudioFicha?.atualizar(this); else this.renderProps();
+      this.renderRodape();
+    },
     redesenharTudo() { this.irPara(this.t); this.tl.render(); },
     renderProps() { if (this.doc) FF.EstudioProps.render(this.props, this); this._deCanvas = false; },
     redesenhar() {
