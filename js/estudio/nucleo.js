@@ -668,7 +668,8 @@ FF.Estudio = {
   sonsAcervo() { return (window.FF_ACERVO_SONS && FF_ACERVO_SONS.sons) || []; },
   CAT_SOM: { explosao: '💥', golpe: '👊', ki: '⚡', aura: '✨', voz: '🗣', movimento: '💨', musica: '🎵', interface: '🖥', outros: '🔊' },
   // seletor de sons: Z Legends 3 (o jogo), ⭐ favoritos por categoria, acervo por jogo; filtro por categoria e busca
-  escolherSom(atual, aoEscolher0, vozes) {
+  escolherSom(atual, aoEscolher0, vozes, painel) {
+    const chaveFonte = painel ? 'biblioteca_sons_fonte' : 'som_fonte';
     // 045: guarda os sons usados por último (🕘 Recentes no seletor de sons e na aba Favoritos)
     const aoEscolher = (v) => { (Array.isArray(v) ? v : [v]).forEach(id => this.Recentes && this.Recentes.add('sons', id)); aoEscolher0(v); };
     const FS = FF.FavSons;
@@ -685,7 +686,7 @@ FF.Estudio = {
     };
     carregarListas();
     const nomeDe = (x) => (SU && SU.nome(x.id)) || x.nome;
-    let fonte = vozes ? 'zl3' : (this.rascunho.ler('som_fonte') || (atual && porId[atual] ? porId[atual].fonte : 'zl3'));
+    let fonte = vozes ? 'zl3' : (this.rascunho.ler(chaveFonte) || (atual && porId[atual] ? porId[atual].fonte : painel ? 'tudo' : 'zl3'));
     let cat = '';
     const c = this.el('div', 'es-seletor es-sons');
     const lado = this.el('div', 'es-seletor-fontes');
@@ -702,7 +703,7 @@ FF.Estudio = {
       let ult = null;
       for (const f of arq.files) { try { ult = await SU.importar(f); } catch (e) { this.aviso(f.name + ': ' + e.message, 'erro'); } }
       arq.value = '';
-      if (ult) { this.aviso('📥 Som importado: ' + ult.replace(/^usr\//, '') + (FF.Edicoes.conectado() ? '' : ' (vale neste aparelho; conecte ☁ para ir para os outros)'), 'ok'); carregarListas(); fonte = 'usr'; remontarLado(); render(); }
+      if (ult) { this.aviso('📥 Som importado: ' + ult.replace(/^usr\//, '') + (FF.Edicoes.conectado() ? '' : ' (vale neste aparelho; conecte ☁ para ir para os outros)'), 'ok'); carregarListas(); fonte = 'usr'; cat = ''; busca.value = ''; remontarLado(); render(); if (inspetor) inspecionar(porId[ult]); }
     };
     const btImp = this.botao('📥 Importar som', () => arq.click(), 'Trazer um som do computador (.mp3, .ogg, .wav, .m4a): entra na lista "Meus sons"', 'es-bt-ouro');
     topo.append(busca, info, btImp, arq);
@@ -720,10 +721,12 @@ FF.Estudio = {
       if (!marcados.size || !FS) return;
       FS.menuVarios(btFavSel, [...marcados].map(id => ({ sprite: id, anim: null })), () => { montarFav(); render(); });
     }, 'Favoritar ou pôr numa pasta todos os sons marcados de uma vez');
-    barraSel.append(txtSel, btLimpar, btFavSel, btUsarSel);
+    if (painel) btFavSel.textContent = 'Organizar selecionados';
+    barraSel.append(txtSel, btLimpar, btFavSel);
+    if (!painel) barraSel.append(btUsarSel);
     const pintarSel = () => {
       const n = marcados.size;
-      txtSel.textContent = n ? '☑ ' + n + ' selecionado(s) · o jogo sorteia um a cada vez' : '☐ Marque um ou mais sons (caixinha ou clique na linha) para sortear entre eles';
+      txtSel.textContent = painel ? (n ? n + ' sons marcados' : 'Marque sons para organizar em lote') : n ? '☑ ' + n + ' selecionado(s) · o jogo sorteia um a cada vez' : '☐ Marque um ou mais sons (caixinha ou clique na linha) para sortear entre eles';
       btUsarSel.disabled = !n; btLimpar.disabled = !n; btFavSel.disabled = !n;
       btUsarSel.textContent = n > 1 ? 'Usar os ' + n + ' (sorteio)' : 'Usar selecionado';
     };
@@ -736,7 +739,7 @@ FF.Estudio = {
       const b = this.el('div', 'es-item es-seletor-fonte' + (chave === fonte ? ' sel' : ''));
       const t = this.el('span'); t.textContent = texto; b.appendChild(t);
       if (n != null) { const sm = this.el('small'); sm.textContent = n; b.appendChild(sm); }
-      b.onclick = () => { fonte = chave; this.rascunho.gravar('som_fonte', chave); fontesBt.forEach(([k, el]) => el.classList.toggle('sel', k === fonte)); render(); };
+      b.onclick = () => { fonte = chave; cat = ''; if (painel) busca.value = ''; this.rascunho.gravar(chaveFonte, chave); fontesBt.forEach(([k, el]) => el.classList.toggle('sel', k === fonte)); render(); };
       fontesBt.push([chave, b]);
       (pai || lado).appendChild(b);
       return b;
@@ -753,7 +756,7 @@ FF.Estudio = {
         FS.TIPOS.forEach(([t, ic]) => { const n = l.filter(x => x.tipo === t).length; if (n) bt('fav:' + t, '↳ ' + ic + ' ' + FS.plural[t], n, favBox); });
       }
       // 📁 pastas criadas pelo usuário
-      FF.listaPastas(FS, favBox, bt, (nova) => { if (nova) { fonte = nova; this.rascunho.gravar('som_fonte', nova); } montarFav(); render(); }, () => fonte, () => { fonte = 'tudo'; });
+      FF.listaPastas(FS, favBox, bt, (nova) => { if (nova) { fonte = nova; this.rascunho.gravar(chaveFonte, nova); } montarFav(); render(); }, () => fonte, () => { fonte = 'tudo'; });
       fontesBt.forEach(([k, el]) => el.classList.toggle('sel', k === fonte));
     };
     const remontarLado = () => {
@@ -770,21 +773,86 @@ FF.Estudio = {
       if (nLix) { lado.appendChild(this.el('div', 'es-sub', ' ')); bt('lixeira', '🗑 Lixeira (excluídos)', nLix); }
     };
     remontarLado();
-    const m = this.modal('🎧 Sons e vozes (' + todos.length + ')', c, { larga: true });
-    let tocando = null;
+    let observador, tocando = null;
+    const parar = () => {
+      if (!tocando) return;
+      tocando.a.pause();
+      tocando.b.textContent = '▶';
+      tocando = null;
+    };
+    const suspender = () => { parar(); if (observador) observador.disconnect(); };
+    const inspetor = painel ? this.el('aside', 'es-som-inspector') : null;
+    if (painel) { c.append(inspetor); painel.append(c); }
+    const m = painel ? null : this.modal('🎧 Sons e vozes (' + todos.length + ')', c, { larga: true, aoFechar: suspender });
+    let analisado = null;
+    const inspecionar = (x) => {
+      analisado = x;
+      if (!x) { inspetor.replaceChildren(this.el('p', 'es-dica', 'Selecione um som para analisar e ajustar o volume.')); return; }
+      const titulo = this.el('h3', '', nomeDe(x));
+      const id = this.el('div', 'es-dica', x.id);
+      const meta = this.el('p', 'es-dica', x.dur ? x.dur.toFixed(2) + ' s' : 'Carregando duração…');
+      const onda = this.el('canvas');
+      onda.width = 280; onda.height = 64; onda.hidden = true;
+      onda.setAttribute('aria-label', 'Forma de onda do som');
+      const ajuste = this.campo('volume', 'Volume do som', SU.de(x.id).volume, v => {
+        SU.mudar(x.id, { volume: v ?? null });
+        if (tocando && tocando.id === x.id) tocando.a.volume = FF.Audio.nivel(x.id, FF.Audio.volSfx);
+      });
+      const play = this.botao('▶', () => ouvir(x.id, play), 'Ouvir o som');
+      inspetor.replaceChildren(titulo, id, meta, onda, play, ajuste,
+        this.el('p', 'es-dica', 'O volume vale para todos os usos deste som e combina com o volume de cada clipe.'));
+      const mostrarDuracao = (d) => { meta.textContent = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 }).format(d) + ' s'; };
+      const lerMetadados = () => {
+        if (analisado !== x || x.dur) return;
+        const audio = new Audio();
+        audio.preload = 'metadata';
+        const liberar = () => { audio.removeAttribute('src'); audio.load(); };
+        audio.onloadedmetadata = () => { if (Number.isFinite(audio.duration)) mostrarDuracao(audio.duration); liberar(); };
+        audio.onerror = () => { meta.textContent = 'Duração indisponível'; liberar(); };
+        audio.src = FF.Audio.url(x.id);
+      };
+      if (!FF.Audio.contexto()) { lerMetadados(); return; }
+      FF.Audio.buffer(x.id).p.then(buffer => {
+        if (analisado !== x) return;
+        if (!buffer) { lerMetadados(); return; }
+        mostrarDuracao(buffer.duration);
+        onda.hidden = false;
+        const ctx = onda.getContext('2d');
+        const meio = onda.height / 2;
+        const canais = Array.from({ length: buffer.numberOfChannels }, (_, i) => buffer.getChannelData(i));
+        ctx.strokeStyle = '#ffd477';
+        ctx.beginPath();
+        for (let col = 0; col < onda.width; col++) {
+          const inicio = Math.floor(col * buffer.length / onda.width);
+          const fim = Math.max(inicio + 1, Math.floor((col + 1) * buffer.length / onda.width));
+          let min = 0, max = 0;
+          for (const canal of canais) {
+            for (let i = inicio; i < fim; i += Math.max(1, Math.floor((fim - inicio) / 128))) {
+              min = Math.min(min, canal[i]); max = Math.max(max, canal[i]);
+            }
+          }
+          ctx.moveTo(col + 0.5, meio - max * meio);
+          ctx.lineTo(col + 0.5, meio - min * meio + 1);
+        }
+        ctx.stroke();
+      });
+    };
     const ouvir = (id, b) => {
-      if (tocando) { tocando.a.pause(); tocando.b.textContent = '▶'; if (tocando.id === id) { tocando = null; return; } }
-      const a = FF.Audio.play(id); b.textContent = '■';
+      const mesmo = tocando && tocando.id === id;
+      parar();
+      if (mesmo) return;
+      const a = FF.Audio.play(id);
+      if (!a) return;
+      b.textContent = '■';
       tocando = { a, b, id };
       if (a) a.onended = () => { b.textContent = '▶'; if (tocando && tocando.a === a) tocando = null; };
     };
-    const fecharOrig = m.fechar; m.fechar = function () { if (tocando) tocando.a.pause(); return fecharOrig.apply(this, arguments); };
     const render = () => {
       const f = busca.value.trim().toLowerCase();
       let l;
       const lix = fonte === 'lixeira';
       if (lix) l = todosTudo.filter(x => SU && SU.apagado(x.id));
-      else if (f || fonte === 'tudo') l = todos;
+      else if ((!painel && f) || fonte === 'tudo') l = todos;
       else if (fonte === 'recentes') l = (this.Recentes ? this.Recentes.lista('sons') : []).map(id => porId[id]).filter(Boolean);
       else if (/^pasta:/.test(fonte)) l = FS.itensPasta(fonte.slice(6), true).map(v => porId[v.sprite] || { id: v.sprite, nome: v.sprite, fonte: '?' }).filter(x => !(SU && SU.apagado(x.id)));
       else if (/^fav(:|$)/.test(fonte)) l = FS.lista(fonte.slice(4) || null).map(v => porId[v.sprite] || { id: v.sprite, nome: v.sprite, fonte: '?' }).filter(x => !(SU && SU.apagado(x.id)));
@@ -805,22 +873,22 @@ FF.Estudio = {
       // 073: as linhas entram conforme a lista rola (antes parava em 400 e pedia filtro): 120 de cada vez
       const LOTE = 120;
       let feitos = 0;
-      if (this._obsSom) this._obsSom.disconnect();
+      if (observador) observador.disconnect();
       const fimLista = this.el('div', 'es-som-fim');
       const maisUm = () => {
         const ate = Math.min(l.length, feitos + LOTE);
         const frag = document.createDocumentFragment();
         for (; feitos < ate; feitos++) frag.appendChild(linha(l[feitos]));
         fimLista.before(frag);
-        if (feitos >= l.length) { this._obsSom.disconnect(); fimLista.remove(); }
+        if (feitos >= l.length) { observador.disconnect(); fimLista.remove(); }
       };
       lista.appendChild(fimLista);
-      this._obsSom = new IntersectionObserver((ents) => { if (ents.some(e => e.isIntersecting)) maisUm(); }, { root: lista, rootMargin: '400px' });
+      observador = new IntersectionObserver((ents) => { if (ents.some(e => e.isIntersecting)) maisUm(); }, { root: lista, rootMargin: '400px' });
       const linha = (x) => {
         const r = this.el('div', 'es-som' + (x.id === atual ? ' sel' : '') + (marcados.has(x.id) ? ' marcado' : ''));
         if (!lix) {
           const chk = document.createElement('input'); chk.type = 'checkbox'; chk.className = 'es-som-chk'; chk.checked = marcados.has(x.id);
-          chk.title = 'Marcar para sortear entre vários sons';
+          chk.title = painel ? 'Marcar para organizar' : 'Marcar para sortear entre vários sons';
           const alternar = () => { if (marcados.has(x.id)) marcados.delete(x.id); else marcados.add(x.id); chk.checked = marcados.has(x.id); r.classList.toggle('marcado', chk.checked); pintarSel(); };
           chk.onclick = (e) => e.stopPropagation();
           chk.onchange = () => { if (chk.checked) marcados.add(x.id); else marcados.delete(x.id); r.classList.toggle('marcado', chk.checked); pintarSel(); };
@@ -833,6 +901,17 @@ FF.Estudio = {
         const ren = SU && SU.nome(x.id) && SU.nome(x.id) !== x.nome;
         const n = this.el('span', 'es-som-nome'); n.textContent = nomeDe(x); n.title = x.id + (ren ? ' (nome original: ' + x.nome + ')' : ''); n.dataset.id = x.id; r.appendChild(n);
         if (ren) n.classList.add('renomeado');
+        if (painel && !lix) {
+          n.draggable = true;
+          n.title += ' · Arraste para uma pasta';
+          n.addEventListener('dragstart', (e) => {
+            const origem = fonte.startsWith('pasta:') ? fonte.slice(6) : '';
+            const ids = marcados.has(x.id) ? [...marcados].filter(id => !origem || FS.naPasta(origem, id, null)) : [x.id];
+            e.dataTransfer.setData(FF.TIPO_ARRASTO_SONS, JSON.stringify([ids, origem]));
+            e.dataTransfer.effectAllowed = 'copyMove';
+          });
+        }
+
         const meta = this.el('small', 'es-som-meta');
         const k = catDe(x);
         meta.textContent = (k ? this.CAT_SOM[k] + ' ' : '') + (fonte === 'tudo' || f || /^(fav|pasta)(:|$)/.test(fonte) ? (NOMES[x.fonte] || x.fonte) + ' · ' : '') + (x.dur ? x.dur.toFixed(1).replace('.', ',') + ' s' : '');
@@ -842,7 +921,12 @@ FF.Estudio = {
             // renomear no lugar (Enter salva, Esc cancela; vazio = volta ao nome original)
             const inp = document.createElement('input'); inp.value = nomeDe(x); inp.className = 'es-som-renomear';
             n.replaceWith(inp); inp.focus(); inp.select();
-            const fim = (salvar) => { if (salvar) SU.renomear(x.id, inp.value === x.nome ? '' : inp.value); render(); };
+            const fim = (salvar) => {
+              inp.onblur = null;
+              if (salvar) SU.renomear(x.id, inp.value === x.nome ? '' : inp.value);
+              render();
+              if (painel && analisado?.id === x.id) inspecionar(x);
+            };
             inp.onkeydown = (e) => { if (e.key === 'Enter') fim(true); if (e.key === 'Escape') fim(false); };
             inp.onblur = () => fim(true);
           }, 'Renomear (só o nome que aparece aqui; o som continua o mesmo)'));
@@ -851,16 +935,21 @@ FF.Estudio = {
         if (SU) r.appendChild(lix
           ? this.botao('↺ Restaurar', () => { SU.apagar(x.id, false); carregarListas(); remontarLado(); render(); }, 'Voltar para a lista')
           : this.botao('🗑', () => { SU.apagar(x.id, true); carregarListas(); remontarLado(); render(); this.aviso('🗑 "' + nomeDe(x) + '" foi para a Lixeira (dá para restaurar lá).'); }, 'Excluir da lista (vai para a Lixeira; golpes que já usam continuam tocando)', 'es-bt-perigo'));
-        if (!lix) r.appendChild(this.botao('Usar', () => { aoEscolher(x.id); m.fechar(); }, null, 'es-bt-ouro'));
+        if (painel) r.appendChild(this.botao('Analisar', () => inspecionar(x), 'Ver duração, forma de onda e volume'));
+        else if (!lix) r.appendChild(this.botao('Usar', () => { aoEscolher(x.id); m.fechar(); }, null, 'es-bt-ouro'));
         return r;
       };
       maisUm();
-      if (feitos < l.length) this._obsSom.observe(fimLista);
+      if (feitos < l.length) observador.observe(fimLista);
       if (!l.length) lista.innerHTML = '<p class="es-vazio">Nada encontrado.</p>';
     };
     busca.oninput = render;
     render();
     pintarSel();
+    if (painel) {
+      inspecionar(null);
+      return { suspender, atualizar: () => { carregarListas(); remontarLado(); render(); if (analisado) inspecionar(porId[analisado.id]); } };
+    }
     setTimeout(() => busca.focus(), 30);
     return m;
   },

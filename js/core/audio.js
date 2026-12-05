@@ -210,12 +210,18 @@ FF.Audio = {
   BASICOS: ['hit_small-a', 'hit_small-b', 'hit_midle-a', 'hit_large-a', 'hit_kidan', 'guard_small-a', 'guard_small-b', 'guard_large',
     'tap_sound', 'decide_charasel', 'menuopen', 'battlecall_fight01', 'battlefinish', 'carregamentodeki_start', 'sprkngbrst_expl', 'movimento_basa'],
 
+  nivel(nome, canal, mult = 1) {
+    const pct = FF.Edicoes?.dados().sons?.[nome]?.volume;
+    const ganho = Number.isFinite(pct) ? pct / 100 : 1;
+    return Math.max(0, Math.min(1, canal * mult * ganho));
+  },
+
   // mult: volume do clipe (1 = normal; vem do campo "Volume" em % do Estúdio), multiplica o volume do jogo
   play(name, vol, mult) {
     if (!name) return null;
     if (Array.isArray(name)) name = name[Math.floor(Math.random() * name.length)];
     if (!name) return null;
-    const v = Math.max(0, Math.min(1, (vol == null ? this.volSfx : vol) * (mult == null ? 1 : mult)));
+    const v = this.nivel(name, vol ?? this.volSfx, mult ?? 1);
     return this.webAudio() && this.contexto() ? this._tocarWA(name, v, false) : this._tocarElem(name, v, false);
   },
 
@@ -225,7 +231,7 @@ FF.Audio = {
 
   // Loop contínuo (ex.: carregar ki). Retorna função para parar.
   loop(name, vol) {
-    const v = vol == null ? this.volSfx : vol;
+    const v = this.nivel(name, vol ?? this.volSfx);
     const s = this.webAudio() && this.contexto() ? this._tocarWA(name, v, true) : this._tocarElem(name, v, true);
     return () => { if (s) { s.pause(); if (s instanceof HTMLMediaElement) this._liberar(s); } };
   },
@@ -248,7 +254,7 @@ FF.Audio = {
     if (!name) return null;
     const a = this.novo(name);
     a.loop = true;
-    a.volume = this.volMusica;
+    a.volume = this.nivel(name, this.volMusica);
     // o navegador só deixa tocar som depois de um toque/tecla: se bloquear, tenta de novo no 1º gesto
     a.play().catch(() => {
       const evs = ['pointerdown', 'keydown', 'touchend', 'click'];

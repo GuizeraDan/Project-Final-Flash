@@ -663,7 +663,7 @@ FF.aplicarVolumes = function () {
   const v = FF.Save.get().volumes;
   if (!v) return;
   FF.Audio.volMusica = v.musica; FF.Audio.volSfx = v.sfx; FF.Audio.volVoz = v.voz;
-  if (FF.Audio.musica) FF.Audio.musica.volume = v.musica;
+  if (FF.Audio.musica) FF.Audio.musica.volume = FF.Audio.nivel(FF.Audio.musicaNome, v.musica);
 };
 
 // ---------- diálogos do modo história ----------

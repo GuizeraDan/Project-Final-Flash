@@ -523,16 +523,17 @@ FF.FavSons = FF.criarFavoritos('favSons',
     ['voz', '🗣', 'Voz / personagem'], ['movimento', '💨', 'Movimento'], ['musica', '🎵', 'Música'], ['interface', '🖥', 'Interface'], ['outros', '🔊', 'Outros']],
   { explosao: 'Explosões', golpe: 'Golpes e impactos', ki: 'Ki e energia', aura: 'Auras e transformações', voz: 'Vozes e personagens', movimento: 'Movimentos', musica: 'Músicas', interface: 'Interface', outros: 'Outros' });
 
-// arrastar e soltar numa pasta (seletor de sprites e aba Sprites):
+// Arrastar e soltar itens nas pastas da biblioteca.
 //   'application/x-ff-sprites' = ["id", ...]          sprites inteiros: MOVE para a pasta
 //   'application/x-ff-anims'   = [["id", "anim"], ...] animações: coloca na pasta (continuam no sprite delas)
 FF.TIPO_ARRASTO_SPRITES = 'application/x-ff-sprites';
 FF.TIPO_ARRASTO_ANIMS = 'application/x-ff-anims';
 FF.TIPO_ARRASTO_PASTA = 'application/x-ff-pasta';
+FF.TIPO_ARRASTO_SONS = 'application/x-ff-sons';
 FF.alvoDePasta = (F, el, nome, aoMudar) => {
   const tipos = (e) => [...(e.dataTransfer && e.dataTransfer.types || [])];
-  // sons só aceitam pastas (sprites e animações são da seção de sprites); '' = título "Minhas pastas" (só pastas)
-  const aceita = (e) => tipos(e).some(t => t === FF.TIPO_ARRASTO_PASTA || (nome && F.secao === 'favoritos' && (t === FF.TIPO_ARRASTO_SPRITES || t === FF.TIPO_ARRASTO_ANIMS)));
+  const tiposItens = F.secao === 'favoritos' ? [FF.TIPO_ARRASTO_SPRITES, FF.TIPO_ARRASTO_ANIMS] : [FF.TIPO_ARRASTO_SONS];
+  const aceita = (e) => tipos(e).some(t => t === FF.TIPO_ARRASTO_PASTA || (nome && tiposItens.includes(t)));
   el.addEventListener('dragover', (e) => { if (!aceita(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = e.ctrlKey || e.metaKey ? 'copy' : 'move'; el.classList.add('es-pasta-alvo'); });
   el.addEventListener('dragleave', () => el.classList.remove('es-pasta-alvo'));
   el.addEventListener('drop', async (e) => {
@@ -550,9 +551,15 @@ FF.alvoDePasta = (F, el, nome, aoMudar) => {
     // os dados do arrasto só valem durante o evento: lê tudo antes da pergunta das repetidas
     let spr, an;
     try { spr = e.dataTransfer.getData(FF.TIPO_ARRASTO_SPRITES); an = e.dataTransfer.getData(FF.TIPO_ARRASTO_ANIMS); } catch (err) { return; }
+    const sons = e.dataTransfer.getData(FF.TIPO_ARRASTO_SONS);
     const copia = e.ctrlKey || e.metaKey;
     try {
-      if (spr) {
+      if (sons) {
+        const [ids, origem] = JSON.parse(sons);
+        if (origem === nome) return;
+        copiou = copia || !origem;
+        n = F.moverItens(ids.map(sprite => ({ sprite, anim: null, origem })), nome, copia);
+      } else if (spr) {
         const ok = await F.filtrarRepetidas(JSON.parse(spr).map(id => ({ sprite: id, anim: null })), nome);
         if (!ok) return;
         const ids = ok.map(v => v.sprite); if (ids.length) F.moverSprites(ids, nome); n = ids.length;

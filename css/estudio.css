@@ -553,3 +553,27 @@ body.estudio {
 .es-dano-golpe { margin: 8px 0; }
 .es-dano-golpe > strong { color: var(--ouro); }
 .es-dano-golpe .es-ficha-tab td { white-space: nowrap; }
+
+/* Biblioteca de sons */
+.es-aba-sons > .es-sons { width: 100%; height: 100%; box-sizing: border-box; }
+.es-aba-sons .es-sons-lista { max-height: none; min-height: 0; }
+.es-som-inspector {
+  flex: 0 0 clamp(210px, 24vw, 310px);
+  box-sizing: border-box;
+  padding: 12px;
+  border-left: 1px solid var(--linha);
+  background: var(--painel);
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.es-som-inspector h3 { margin: 0 0 4px; }
+.es-som-inspector canvas { width: 100%; height: 64px; background: var(--fundo); margin-bottom: 8px; }
+.es-som-inspector .es-campo { margin-top: 8px; }
+.es-som-inspector .es-campo input { min-width: 0; margin: 0; }
+@media (max-width: 760px) {
+  .es-aba-sons .es-sons-lado { flex: 0 0 90px; }
+  .es-aba-sons .es-som-meta { display: none; }
+  .es-aba-sons .es-sons-sel { flex-wrap: wrap; }
+  .es-som-inspector { flex: 0 1 auto; max-height: 38%; border-left: 0; border-top: 1px solid var(--linha); }
+}
+.es-aba-sons .es-som-nome[draggable="true"] { cursor: grab; }

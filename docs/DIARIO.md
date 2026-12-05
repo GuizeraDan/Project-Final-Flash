@@ -939,3 +939,6 @@ Removida a previsão de dano sobre a arena ao destacar um inimigo. A instrução
 
 ## Cutscenes com animações do Acervo
 A linha do tempo tem uma trilha Cutscenes. O botão + abre a biblioteca, e o clipe cobre a tela pelo tempo selecionado. A batalha volta a aparecer quando ele termina. Efeitos sonoros e acertos continuam nos tempos das suas próprias trilhas.
+
+## Biblioteca de sons
+Nova aba Sons no Estúdio para importar, ouvir, renomear e organizar áudio nas mesmas pastas do seletor de clipes, com seleção em lote e arraste entre pastas. O painel Analisar mostra duração, forma de onda quando disponível e o volume do arquivo. O volume combina com os ajustes de canal e do clipe.

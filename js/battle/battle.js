@@ -2038,7 +2038,7 @@ FF.Battle = class {
     const m = FF.Audio && FF.Audio.musica; if (!m || !FF.Exp || this.def.id === 'estudio') return;
     if (FF.Exp.ligado('audioFuncao')) {
       const anel = this.qtes.some(q => q.result === undefined);
-      const alvo = (FF.Audio.volMusica || 0.5) * (anel ? 0.35 : 1);
+      const alvo = FF.Audio.nivel(FF.Audio.musicaNome, FF.Audio.volMusica, anel ? 0.35 : 1);
       if (Math.abs(m.volume - alvo) > 0.01) m.volume = Math.max(0, Math.min(1, m.volume + (alvo - m.volume) * 0.25));
     }
     if (FF.Exp.ligado('musicaVirada')) {

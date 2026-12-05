@@ -1,5 +1,5 @@
 // Sons no Estúdio: renomear e excluir qualquer som (do jogo ou do acervo) e importar sons do computador.
-// Guardado em data/edicoes.js → sons[id] = {nome?, apagado?, usr?, dur?}. Os importados ficam em
+// Guardado em data/edicoes.js → sons[id] = {nome?, apagado?, usr?, dur?, volume?}. Os importados ficam em
 // assets/audio/usr/<nome>.<ext> (sobem para o GitHub junto com as imagens importadas, FF.ImagensUsr) e o id
 // deles é "usr/<nome>.<ext>" (o FF.Audio toca direto; enquanto não sobe, usa a cópia do aparelho).
 window.FF = window.FF || {};

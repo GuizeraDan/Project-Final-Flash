@@ -157,3 +157,5 @@ A previsão de dano fica nos clipes de acerto, projéteis e lançamento de objet
 Durante a escolha do alvo, o menu mostra uma instrução curta e deixa os cliques passarem para a arena. A prévia tática fica na escolha do golpe.
 
 A trilha Cutscenes usa clipes `cutscene` com sprite e animação do Acervo, duração, FPS, repetição e ajuste à tela. `FF.Linha.desenharCutscene` compõe a tomada fora da câmera da arena. A linha de combate continua avançando por trás da tomada.
+
+- **Aba Sons** (`estudio.html?aba=sons`, `js/estudio/sons.js`): compartilha a biblioteca, as pastas e a Lixeira com o seletor de áudio. Volume em `sons[id].volume` (percentual, 100 por padrão) combinado pelo `FF.Audio.nivel` com canal e clipe. A forma de onda usa o buffer decodificado pelo motor.
