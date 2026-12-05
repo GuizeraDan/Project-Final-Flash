@@ -14,7 +14,7 @@
       const listas = [tr.clipes || []].concat(Object.values(tr.porAlvo || {}));
       listas.forEach(l => l.forEach(c => {
         const ator = tr.tipo === 'lutador' && tr.quem === 'atacante' ? spriteDoAtor : null;
-        if (c.tipo === 'anim') cb(c, tr, 'sprite', 'anim', ator);
+        if (c.tipo === 'anim' || c.tipo === 'cutscene') cb(c, tr, 'sprite', 'anim', c.tipo === 'anim' ? ator : null);
         if (c.animMov) cb(c, tr, 'spriteMov', 'animMov', ator);
         if (c.tipo === 'efeito' || c.tipo === 'projetil' || c.tipo === 'camada') cb(c, tr, 'sprite', 'fx', null);
         if (c.tipo === 'raio') ['base', 'corpo', 'ponta'].forEach(k => { if (c[k]) cb(c[k], tr, 'sprite', 'fx', null, c, k); });

@@ -279,9 +279,9 @@ FF.EstudioLinha = class {
     // 🎭 trilha do Alvo própria de um personagem (golpes.js: sincAlvo)
     if (tr._ver) { const d = this.host.defs && this.host.defs[tr._ver]; return (tr.nome || 'Alvo') + ' · 🎭 ' + ((d && d.nome) || tr._ver); }
     if (tr.nome) return tr.nome;
-    return { lutador: 'Lutador', efeitos: 'Efeitos', projeteis: 'Projéteis', camadas: 'Camadas', sons: 'Sons', acertos: 'Acertos', tela: 'Tela', acoes: 'Ações' }[tr.tipo] || tr.tipo;
+    return { lutador: 'Lutador', efeitos: 'Efeitos', projeteis: 'Projéteis', camadas: 'Camadas', cutscenes: 'Cutscenes', sons: 'Sons', acertos: 'Acertos', tela: 'Tela', acoes: 'Ações' }[tr.tipo] || tr.tipo;
   }
-  cor(tipo) { return { lutador: '#5a8cff', efeitos: '#ff8a3a', projeteis: '#ffd84a', camadas: '#b06cff', sons: '#3ad08a', acertos: '#ff4a5a', tela: '#9aa8c0', acoes: '#36c8d8' }[tipo] || '#888'; }
+  cor(tipo) { return { lutador: '#5a8cff', efeitos: '#ff8a3a', projeteis: '#ffd84a', camadas: '#b06cff', cutscenes: '#e78bc0', sons: '#3ad08a', acertos: '#ff4a5a', tela: '#9aa8c0', acoes: '#36c8d8' }[tipo] || '#888'; }
 
   rotulo(c) { return this.rotuloBase(c); }
   rotuloBase(c) {
@@ -299,6 +299,7 @@ FF.EstudioLinha = class {
       case 'efeito': return '✺ ' + (c.fx || '?');
       case 'raio': return '⚡ Raio' + (c.corpo && c.corpo.fx ? ' · ' + c.corpo.fx : '');
       case 'projetil': return '➶ ' + (c.fx || 'kiblast_amarelo');
+      case 'cutscene': return '🎞 ' + (c.anim || 'Escolher animação');
       case 'camada': return '▣ ' + (c.anim || '?');
       case 'som': return '♪ ' + v(c.som) + (c.vol != null ? ' 🔉' + c.vol + '%' : '');
       case 'voz': return '🗣 ' + (c.vozTipo ? 'voz de ' + c.vozTipo + (c.quem === 'alvo' ? ' (alvo)' : '') : v(c.voz)) + (c.vol != null ? ' 🔉' + c.vol + '%' : '');

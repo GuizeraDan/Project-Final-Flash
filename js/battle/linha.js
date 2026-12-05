@@ -55,6 +55,28 @@ FF.Linha = {
   // combinação de fileiras de quem solta e do alvo (luta em diagonal): "frente>meio", "fundo>fundo"…
   // 🎭 trilha do Alvo por personagem: tr.porAlvo[<id do alvo>] = clipes próprios (sem versão própria = a base).
   // target = quem leva o golpe (sem target: a base). tr._ver = o Estúdio já trocou os clipes (palco)
+  desenharCutscene(ctx, batalha) {
+    let cena = null;
+    for (const viva of batalha.cenasVivas || []) {
+      if (viva.cutscenes?.length) cena = viva.cutscenes.at(-1);
+    }
+    const quadro = cena?.animador.frame();
+    if (!quadro) return false;
+    const [atlas, sx, sy, w, h] = quadro;
+    const img = cena.set.images[atlas];
+    if (!img) return false;
+    const W = FF.W, H = FF.H;
+    const ajustar = cena.c.ajuste === 'ajustar' ? Math.min : Math.max;
+    const escala = ajustar(W / cena.largura, H / cena.altura);
+    ctx.save();
+    ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip();
+    ctx.fillStyle = '#000';
+    ctx.fillRect(0, 0, W, H);
+    ctx.drawImage(img, sx, sy, w, h, (W - w * escala) / 2, (H - h * escala) / 2, w * escala, h * escala);
+    ctx.restore();
+    return true;
+  },
+
   clipes(linha, target, todas) {
     const l = [], id = target && target.def && target.def.id;
     (linha.trilhas || []).forEach(tr => {
@@ -221,7 +243,7 @@ FF.Linha = {
       const ini = Math.max(prev, g.t - this.LEAD, -atraso);
       if (mode) eventos.push({ t: ini, ordem: -1, fn: () => { if (!target.ko) g.qte = b.addQte(mode, target, g.t - viva.t); } });
     });
-    const viva = { linha, actor, target, move, t: -atraso, cena: { camadas: [] }, dur, ativos: [], lutadores: new Set(), ko: ehKO };
+    const viva = { linha, actor, target, move, t: -atraso, cena: { camadas: [] }, cutscenes: [], dur, ativos: [], lutadores: new Set(), ko: ehKO };
     // foto do começo do golpe: efeitos com "fixar" usam estes pontos (não mudam se o clipe andar na trilha)
     viva.foto = { actor: this.foto(actor), target: this.foto(target) };
     let fimRes;
@@ -453,6 +475,30 @@ FF.Linha = {
           // outra animação entrou antes do meio do teleporte: chega na hora (antes o lutador ficava onde estava)
           if (f.anim !== animTp || f.anim.name !== nome) { chegar(); return false; }
           if (f.anim.done) { if (!f.ko) f.idle(); return false; }
+        });
+        return;
+      }
+      case 'cutscene': {
+        const set = FF.Assets.sprites[c.sprite];
+        const anim = set?.anim(c.anim);
+        if (!anim?.frames.length) return;
+        const animador = new FF.Animator(set);
+        animador.play(c.anim, { fps: c.fps || undefined, loop: !!c.loop });
+        const cena = { set, animador, c, largura: 1, altura: 1 };
+        for (const quadro of anim.frames) {
+          cena.largura = Math.max(cena.largura, quadro[3]);
+          cena.altura = Math.max(cena.altura, quadro[4]);
+        }
+        viva.cutscenes.push(cena);
+        viva.ativos.push((dt, t) => {
+          const decorrido = t - c.t;
+          if (decorrido >= (c.d || 2)) {
+            viva.cutscenes = viva.cutscenes.filter(item => item !== cena);
+            return false;
+          }
+          // No primeiro passo, avança apenas o tempo desde o início do clipe.
+          animador.update(Math.max(0, Math.min(dt, decorrido)));
+          return true;
         });
         return;
       }

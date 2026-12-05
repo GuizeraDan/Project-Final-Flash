@@ -2210,8 +2210,9 @@ FF.Battle = class {
     Object.values(this.objs).forEach(o => FF.drawFrame(ctx, o.set, o.a.frame(), o.x, o.y, o.scale || 0.01, o.flip));
     camada(false);
     ctx.restore();
+    this.cutsceneVisivel = FF.Linha.desenharCutscene(ctx, this);
     this.drawQtes(ctx);
-    FF.HUD.draw(ctx, this);
+    if (!this.cutsceneVisivel) FF.HUD.draw(ctx, this);
     this.desenharDesafio(ctx);
     this.desenharCombo(ctx);
     this.desenharPercepcao(ctx);

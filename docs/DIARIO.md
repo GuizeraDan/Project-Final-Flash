@@ -936,3 +936,6 @@ Potência do golpe passou da ficha geral para os clipes que causam dano, junto d
 
 ## Seleção de alvo
 Removida a previsão de dano sobre a arena ao destacar um inimigo. A instrução de seleção deixa o ponteiro passar para a arena, e o botão Trocar golpe continua clicável.
+
+## Cutscenes com animações do Acervo
+A linha do tempo tem uma trilha Cutscenes. O botão + abre a biblioteca, e o clipe cobre a tela pelo tempo selecionado. A batalha volta a aparecer quando ele termina. Efeitos sonoros e acertos continuam nos tempos das suas próprias trilhas.

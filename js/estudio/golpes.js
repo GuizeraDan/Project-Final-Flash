@@ -6,7 +6,7 @@ window.FF = window.FF || {};
 (function () {
   const FORA = 500;   // quanto um ponto da tela (Mover para x, Caminho) pode passar da borda, em px
   const E = FF.Estudio;
-  const TIPOS_TRILHA = [['lutador', '🧍 Lutador (parceiro / alvo)'], ['efeitos', '✺ Efeitos'], ['projeteis', '➶ Projéteis'], ['camadas', '▣ Camadas livres'], ['sons', '♪ Sons e vozes'], ['acertos', '✸ Acertos'], ['tela', '🎥 Tela (tremor, flash, câmera, mensagem)'], ['acoes', '⚙ Ações (ki, buff, transformar…)']];
+  const TIPOS_TRILHA = [['lutador', '🧍 Lutador (parceiro / alvo)'], ['efeitos', '✺ Efeitos'], ['projeteis', '➶ Projéteis'], ['camadas', '▣ Camadas livres'], ['sons', '♪ Sons e vozes'], ['acertos', '✸ Acertos'], ['tela', '🎥 Tela (tremor, flash, câmera, mensagem)'], ['cutscenes', '🎞 Cutscenes'], ['acoes', '⚙ Ações (ki, buff, transformar…)']];
   const RERENDER = new Set(['Para onde', 'Sprite da camada', 'Ação', 'Editar JSON', 'Desligar trilha', 'Lutador da trilha', 'Animação', 'Efeito', 'Projétil', 'Explosão', 'Efeito na mão', 'Duração automática', 'Chaves', 'Anel', 'Lança o alvo', 'Voz do personagem']);
   const novoId = () => 'c' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36);
 
@@ -472,13 +472,19 @@ window.FF = window.FF || {};
         { id: 'sons', tipo: 'sons', nome: 'Sons e vozes', clipes: [] },
         { id: 'acertos', tipo: 'acertos', nome: 'Acertos', clipes: [] },
         { id: 'tela', tipo: 'tela', nome: 'Tela (tremor, flash, câmera)', clipes: [] },
+        this.trilhaCutscenes(),
         { id: 'acoes', tipo: 'acoes', nome: 'Ações (ki, buff, transformar…)', clipes: [] },
       ];
     },
+    trilhaCutscenes() { return { id: 'cutscenes', tipo: 'cutscenes', nome: 'Cutscenes', clipes: [] }; },
     abrirDoc(doc, rot) {
       this.pausar();
       // garante ids e trilhas
       doc.linha.trilhas = doc.linha.trilhas || [];
+      if (!doc.linha.trilhas.some(tr => tr.tipo === 'cutscenes')) {
+        const acoes = doc.linha.trilhas.findIndex(tr => tr.tipo === 'acoes');
+        doc.linha.trilhas.splice(acoes < 0 ? doc.linha.trilhas.length : acoes, 0, this.trilhaCutscenes());
+      }
       doc.linha.trilhas.forEach(tr => (tr.clipes = tr.clipes || []).concat(...Object.values(tr.porAlvo || {})).forEach(c => { if (!c.id) c.id = novoId(); delete c._base; }));
       this.extrairImpactos(doc.linha);
       this.doc = doc;
@@ -569,7 +575,7 @@ window.FF = window.FF || {};
       return { tipo: 'raio', d: 1.2, crescer: 0.25, sumir: 0.2, alcance: 'atravessar', corpoModo: 'repetir', escala: 1,
         base: { fx: 'kame_start', sprite: spr }, corpo: { fx: 'kame_scale', sprite: spr }, ponta: { fx: 'kame_head', sprite: spr } };
     },
-    redimensionavel(c) { if (this.rajada(c)) return true; return ['anim', 'mover', 'caminho', 'efeito', 'raio', 'projetil', 'camada', 'mensagem', 'camera', 'vaporizar', 'escurecer', 'linhas', 'faixa', 'tremer', 'flash', 'retrato', 'cartao'].includes(c.tipo); },
+    redimensionavel(c) { if (this.rajada(c)) return true; return ['anim', 'mover', 'caminho', 'efeito', 'raio', 'projetil', 'camada', 'cutscene', 'mensagem', 'camera', 'vaporizar', 'escurecer', 'linhas', 'faixa', 'tremer', 'flash', 'retrato', 'cartao'].includes(c.tipo); },
     dur(c, tr) {
       switch (c.tipo) {
         case 'anim': { if (c.d != null) return c.d + (c.segurar || 0); const a = this.animDoClipe(c, tr); return (c.segurar || 0) + (a ? FF.Linha.duracaoAnim(a, c.fps || undefined) : 0.3); }
@@ -584,6 +590,7 @@ window.FF = window.FF || {};
         case 'cartao': return (c.d || 1.3) + (FF.Cartao ? FF.Cartao.ENTRADA + FF.Cartao.SAIDA : 0.5);
         case 'corte': return 0.05;
         case 'efeito': { if (c.d) return c.d; const s = c.sprite ? FF.Assets.sprites[c.sprite] : (FF.Assets.sprites.fx.has(c.fx) ? FF.Assets.sprites.fx : FF.Assets.sprites.fx_extra); const a = s && s.anim(c.fx); return a ? FF.Linha.duracaoAnim(a, c.fps || undefined) : 0.3; }
+        case 'cutscene': return c.d || 2;
         case 'camada': return c.d != null ? c.d : 1;
         case 'projetil': {   // d = tempo total (espera no ar + voo); sem d, a velocidade decide o voo
           const esp = Math.max(0, +c.espera || 0);
@@ -717,6 +724,19 @@ window.FF = window.FF || {};
         this.mudou('Novo clipe');
         this.renderProps();
       };
+      if (tr.tipo === 'cutscenes') {
+        if (direto) return criar({ tipo: 'cutscene', d: 2 });
+        const doc = this.doc;
+        return E.escolherSprite({ titulo: 'Cutscene · Escolher animação do acervo', inicio: 'cat:cutscenes',
+          aoEscolher: (anim, sprite) => {
+            if (this.doc !== doc || !doc.linha.trilhas.includes(tr)) return;
+            const a = FF.Assets.sprites[sprite]?.anim(anim);
+            if (!a) return E.aviso('Não foi possível carregar a animação.', 'erro');
+            criar({ tipo: 'cutscene', sprite, anim, d: Math.max(0.1, Math.round(FF.Linha.duracaoAnim(a) * 1000) / 1000) });
+            this.irPara(this.achar(this.sel).c.t + 0.001);
+          },
+        });
+      }
       const s = this.spriteDe(tr.quem);
       const opcoes = {
         lutador: [['🎬 Animação', () => criar({ tipo: 'anim', anim: (s && Object.keys(s.def.anims)[0]) || 'parado' })], ['➡ Mover', () => criar({ tipo: 'mover', d: 0.22, para: 'alvo', dist: 24, animMov: 'avancar' })], ['⚡ Teleporte', () => criar({ tipo: 'teleporte', para: 'casa' })], ['〰 Caminho', () => criar(this.novoCaminho(tr))], ['🙈 Sumir', () => criar({ tipo: 'visivel', alpha: 0 })], ['👁 Aparecer', () => criar({ tipo: 'visivel', alpha: 1 })], ['💨 Vaporizar', () => criar({ tipo: 'vaporizar', d: 1.2 })]],
@@ -781,6 +801,14 @@ window.FF = window.FF || {};
         }
         case 'mover': case 'teleporte': case 'caminho':
           return P.escolherAnimMov(this, quem, c);
+        case 'cutscene':
+          return E.escolherSprite({ titulo: 'Cutscene · Trocar animação', atual: { anim: c.anim, sprite: c.sprite }, inicio: c.sprite || 'cat:cutscenes',
+            aoEscolher: (anim, sprite) => {
+              if (!FF.Assets.sprites[sprite]?.anim(anim)) return E.aviso('Não foi possível carregar a animação.', 'erro');
+              c.anim = anim; c.sprite = sprite;
+              pronto('Animação da cutscene');
+            },
+          });
         case 'camada':
           return E.escolherSprite({ titulo: '▣ Sprite da camada', atual: { anim: c.anim, sprite: c.sprite }, inicio: c.sprite, aoEscolher: (a, id) => { c.sprite = id; c.anim = a; pronto('Sprite da camada'); } });
         default: return null;   // os outros (tremor, câmera, ação…) se mudam pelas propriedades

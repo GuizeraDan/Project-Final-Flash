@@ -155,3 +155,5 @@ A lista de Golpes e cenas segue a forma e o buff ativos no palco por padrão. O 
 A previsão de dano fica nos clipes de acerto, projéteis e lançamento de objetos. Usa `FF.Battle.baseDano` e os atributos iniciais do palco para estimar os PV do clipe selecionado e do golpe inteiro por nível de Impulso, sem guarda ou crítico.
 
 Durante a escolha do alvo, o menu mostra uma instrução curta e deixa os cliques passarem para a arena. A prévia tática fica na escolha do golpe.
+
+A trilha Cutscenes usa clipes `cutscene` com sprite e animação do Acervo, duração, FPS, repetição e ajuste à tela. `FF.Linha.desenharCutscene` compõe a tomada fora da câmera da arena. A linha de combate continua avançando por trás da tomada.

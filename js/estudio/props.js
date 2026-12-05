@@ -363,6 +363,16 @@ FF.EstudioProps = {
         box.appendChild(ac);
         break;
       }
+      case 'cutscene': {
+        const nome = E.el('p', 'es-dica');
+        nome.textContent = c.anim ? c.anim + ' · ' + FF.Assets.nomeSprite(c.sprite) : 'Escolha uma animação do acervo.';
+        g.append(nome, E.botao('🎞 Escolher animação', () => host.trocarConteudo(c, tr)));
+        g.appendChild(num(c, 'd', 'Duração (s)', null, { min: 0.05, passo: 0.05 }));
+        g.appendChild(sel(c, 'ajuste', 'Enquadramento', [['', 'Preencher tela'], ['ajustar', 'Mostrar quadro inteiro']], null, ''));
+        g.appendChild(num(c, 'fps', 'FPS', 'Vazio usa a velocidade da animação', { min: 1, passo: 1 }));
+        g.appendChild(chk(c, 'loop', 'Repetir'));
+        break;
+      }
       case 'camada': {
         g.appendChild(E.campo('select', 'Sprite', c.sprite, async (v) => { c.sprite = v; await FF.Assets.loadSprite(v).catch(() => null); const s = FF.Assets.sprites[v]; if (s && !s.has(c.anim)) c.anim = Object.keys(s.def.anims)[0]; host.mudou('Sprite da camada'); }, { lista: FF.Assets.listaSprites().map(s => [s, FF.Assets.doAcervo(s) ? FF.Assets.nomeSprite(s) + ' · ' + s : s]) }));
         const s = FF.Assets.sprites[c.sprite];
@@ -518,7 +528,7 @@ FF.EstudioProps = {
   },
 
   titulo(c) {
-    return { anim: '🎬 Animação', mover: '➡ Movimento', caminho: '〰 Caminho', teleporte: '⚡ Teleporte', visivel: '👁 Aparecer/sumir', vaporizar: '💨 Vaporizar', escurecer: '🌑 Escurecer', linhas: '💨 Linhas de velocidade', faixa: '🎌 Faixa com o nome', efeito: '✺ Efeito visual', projetil: '➶ Projétil', camada: '▣ Camada livre', som: '♪ Som', voz: '🗣 Voz', acerto: '✸ Acerto', tremer: '〰 Tremor', flash: '✦ Flash / clarão', corte: '✂ Corte para a cena', cartao: '🪪 Cartão de ataque', retrato: '🖼 Retrato', mensagem: '💬 Mensagem', camera: '🎥 Câmera', acao: '⚙ Ação' }[c.tipo] || c.tipo;
+    return { anim: '🎬 Animação', mover: '➡ Movimento', caminho: '〰 Caminho', teleporte: '⚡ Teleporte', visivel: '👁 Aparecer/sumir', vaporizar: '💨 Vaporizar', escurecer: '🌑 Escurecer', linhas: '💨 Linhas de velocidade', faixa: '🎌 Faixa com o nome', efeito: '✺ Efeito visual', projetil: '➶ Projétil', camada: '▣ Camada livre', cutscene: '🎞 Cutscene', som: '♪ Som', voz: '🗣 Voz', acerto: '✸ Acerto', tremer: '〰 Tremor', flash: '✦ Flash / clarão', corte: '✂ Corte para a cena', cartao: '🪪 Cartão de ataque', retrato: '🖼 Retrato', mensagem: '💬 Mensagem', camera: '🎥 Câmera', acao: '⚙ Ação' }[c.tipo] || c.tipo;
   },
 
   trilha(tr, host, txt) {
