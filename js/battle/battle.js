@@ -637,7 +637,7 @@ FF.Battle = class {
     // Sem cena (opção do jogador), o Supremo ainda toca a entrada dele (a antiga abertura), sem o corte
     const tipoCena = FF.Battle.categoria(move), vaiCena = this.querCena(actor, target, move);
     let cena = null;
-    this.cartaoAtk = null; this._entradaSemCartao = false;
+    this.cartaoAtk = null; this._entradaSemCartao = false; this._faixaDoGolpe = false;
     if (vaiCena || move.supremo) {
       try { await FF.CenaGolpe.tocar(this, 'entrada', vaiCena ? tipoCena : 'supremo', actor, target, move, vaiCena ? () => { this.entrarCena(actor, target, move, true); } : null, (l) => { this._entradaSemCartao = !!l.semCartao; }); }
       catch (e) { console.error(e); if (vaiCena && !this.cena) this.entrarCena(actor, target, move, true); }
@@ -650,17 +650,26 @@ FF.Battle = class {
     this._contraFeito = false;
     this._furou = false; this._guardaIAVista = new Set(); this._defForcadaVista = new Set();
     const n = actor.boost || 0;
-    // 🪪 cartão de ataque (arte de quem ataca + nome do golpe) em todo golpe que acerta alguém; o resto ganha a faixa
-    // (o clipe 🪪 Cartão da entrada da cena já pode ter mostrado o cartão; sem ele, aparece aqui)
-    if (move.anuncio !== false) {
-      const txt = this.textoGolpe(actor, move);
-      if (target && target !== actor && FF.Battle.ofensivo(move) && FF.Cartao) {
-        const ca = this.cartaoAtk;
-        if (!(ca && ca.mv === move) && !this._entradaSemCartao) this.cartao(actor, move, txt);
-        // ⏳ gatilho: o golpe só começa quando o cartão sai da tela (golpe.esperarCartao === false = junto)
-        const c2 = this.cartaoAtk;
-        if (move.esperarCartao !== false && c2 && c2.mv === move) { const falta = c2.until + FF.Cartao.SAIDA - FF.Clock.t; if (falta > 0) await FF.Clock.wait(falta); }
-      } else this.banner(txt, move.supremo ? 2.0 : 1.2);
+    const txt = this.textoGolpe(actor, move);
+    const ofensivo = target && target !== actor && FF.Battle.ofensivo(move);
+    const exibirCartao = FF.Cartao && FF.Cartao.exibir(move);
+    if (ofensivo && exibirCartao) {
+      if (this.cartaoAtk?.mv !== move && (!this._entradaSemCartao || move.exibirCartao === true)) this.cartao(actor, move, txt);
+      const cartao = this.cartaoAtk;
+      if (move.esperarCartao !== false && cartao?.mv === move) {
+        const falta = cartao.until + FF.Cartao.SAIDA - FF.Clock.t;
+        if (falta > 0) await FF.Clock.wait(falta);
+      }
+    }
+    const recorte = this.recorteDoGolpe(actor, move);
+    if (move.anuncio !== false && (!ofensivo || !exibirCartao || recorte) && !this._faixaDoGolpe) {
+      const temFaixa = (move.roteiro || []).some(p => p.linha && FF.Linha.clipes(p.linha, target).some(({ c }) =>
+        c.tipo === 'faixa' && String(c.texto ?? '{golpe}').includes('{golpe}') && (c.t || 0) <= (p.linha.duracao || 1)));
+      if (!temFaixa) {
+        const duracao = move.supremo ? 2 : 1.2;
+        if (recorte) this.faixaGolpe(txt, duracao, recorte);
+        else this.banner(txt, duracao);
+      }
     }
     if (n) {   // Impulso: explosão de ki antes do golpe (mais forte a cada nível)
       // (a explosão azul que saía aqui foi tirada: a aura do Impulso já mostra a força)
@@ -1420,11 +1429,18 @@ FF.Battle = class {
     const kf = fase(ef.faixa);
     if (kf > 0 && ef.faixa.texto) {
       const y = FF.H * 0.72, entra = Math.min(1, (t - ef.faixa.t0) / 0.2);
-      ctx.fillStyle = 'rgba(0,0,0,' + 0.65 * kf + ')'; ctx.fillRect(0, y - 40, FF.W, 80);
-      ctx.fillStyle = 'rgba(255,180,0,' + 0.9 * kf + ')'; ctx.fillRect(0, y - 42, FF.W, 3); ctx.fillRect(0, y + 39, FF.W, 3);
+      const im = FF.Cartao?.img(ef.faixa.recorte);
+      const x = FF.W / 2 + (1 - entra) * 200;
+      if (im) {
+        ctx.globalAlpha = kf;
+        FF.Cartao.desenharRecorte(ctx, im, x, y + 28, FF.W * 0.51, FF.H * 0.62);
+      } else {
+        ctx.fillStyle = 'rgba(0,0,0,' + 0.65 * kf + ')'; ctx.fillRect(0, y - 40, FF.W, 80);
+        ctx.fillStyle = 'rgba(255,180,0,' + 0.9 * kf + ')'; ctx.fillRect(0, y - 42, FF.W, 3); ctx.fillRect(0, y + 39, FF.W, 3);
+      }
       const g = ctx.createLinearGradient(0, y - 30, 0, y + 30); g.addColorStop(0, '#fffbb0'); g.addColorStop(0.5, '#ffd21a'); g.addColorStop(1, '#ff7a00');
       ctx.globalAlpha = kf;
-      FF.HUD.textoHud(ctx, ef.faixa.texto, FF.W / 2 + (1 - entra) * 200, y, 52, g, 'center', FF.W - 60);
+      FF.HUD.textoHud(ctx, ef.faixa.texto, x, y, 52, g, 'center', FF.W - 60);
     }
     ctx.restore();
   }
@@ -2025,8 +2041,18 @@ FF.Battle = class {
     this.texts.push({ text, color: color || '#fff', x: p.x + (this.rndVisual() * 16 - 8), y: p.y - 40 + (dy || 0), t: 0, life: 1.0 });
   }
   textoGolpe(f, move) { if (move && move._cenaDoc) return move.nomeFaixa || 'Nome do golpe'; const n = (f && f.boost) || 0; return ((move && move.nome) || '') + (n ? '  ×' + (n + 1) : ''); }
+  recorteDoGolpe(f, move) {
+    if (!f || !move || (!move.supremo && FF.Battle.categoria(move) !== 'supremo')) return null;
+    return FF.Cartao?.recorte(f.def, f.formId, move) || null;
+  }
+  faixaGolpe(texto, d, recorte) {
+    FF.Cartao?.img(recorte);
+    (this.efTela = this.efTela || {}).faixa = { t0: FF.Clock.t, d, texto: texto.toUpperCase(), recorte };
+  }
   // 🪪 mostra o cartão de ataque. o: {lado: 'esquerda'|'direita', y, estilo: 'deslizar'|'zoom'} (clipe da entrada)
   cartao(f, move, texto, dur, o) {
+    if (!FF.Cartao.exibir(move)) return;
+    if (move?.anuncio === false) texto = '';
     o = o || {};
     if (!dur) dur = move && move.tempoCartao > 0 ? move.tempoCartao : (move && move.supremo ? 2.0 : 1.3);
     if (move && move.somCartao) this.audio.play(FF.Script.pick(move.somCartao), null, FF.Audio.pct(move.volSomCartao));

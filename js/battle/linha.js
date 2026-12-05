@@ -569,15 +569,20 @@ FF.Linha = {
       case 'escurecer': (b.efTela = b.efTela || {}).escuro = { t0: FF.Clock.t, d: c.d || 1.5, forca: c.forca != null ? c.forca : 0.65, actor }; return;
       case 'linhas': (b.efTela = b.efTela || {}).linhas = { t0: FF.Clock.t, d: c.d || 1.5 }; return;
       case 'faixa': {
-        const nomeG = (move.nomeFaixa || move.nome || '');
-        (b.efTela = b.efTela || {}).faixa = { t0: FF.Clock.t, d: c.d || 1.5, texto: String(c.texto != null ? c.texto : '{golpe}').replace(/\{golpe\}/g, nomeG).toUpperCase() };
+        const modelo = String(c.texto ?? '{golpe}');
+        const nomeDoGolpe = modelo.includes('{golpe}');
+        if (nomeDoGolpe && move?.anuncio === false) return;
+        const nome = move?.nomeFaixa || move?.nome || '';
+        if (nomeDoGolpe) b._faixaDoGolpe = true;
+        const recorte = nomeDoGolpe ? b.recorteDoGolpe(actor, move) : null;
+        b.faixaGolpe(modelo.replace(/\{golpe\}/g, () => nome), c.d || 1.5, recorte);
         return;
       }
       case 'tremer': b.shake(c.forca || 6, c.d); return;
       case 'flash': b.flash(c.forca || 0.5, c.d, c.cor); return;
       // 🪪 cartão de ataque (arte de quem solta + nome do golpe): d = tempo parado; lado, y, estilo
       case 'cartao': {
-        if (!actor || !b.cartao || !FF.Cartao || (move && move.anuncio === false)) return;
+        if (!actor || !b.cartao || !FF.Cartao || !FF.Cartao.exibir(move)) return;
         const dur = move && move.tempoCartao > 0 ? move.tempoCartao : (c.d || (move && move.supremo ? 2.0 : 1.3));
         b.cartao(actor, move, b.textoGolpe ? b.textoGolpe(actor, move) : (move && move.nome) || '', dur, { lado: c.lado, y: c.y, estilo: c.estilo });
         return;

@@ -419,7 +419,13 @@ window.FF = window.FF || {};
       this.abrirDoc({ origem: { tipo: 'ko', id, personagem: this.cfg.atacante, forma: this.cfg.forma }, golpe: { nome }, linha: FF.KO.linhaDe(id, true) });
       if (id !== 'padrao' && id !== 'supremo' && !FF.KO.temPropria(id)) E.aviso('💀 ' + nome + ': começa pela cena padrão. Ao salvar, vira a cena própria dele.');
     },
-    nomeSupremo() { const d = this.defs[this.cfg.atacante] || {}; const sup = Object.values(d.golpes || {}).find(g => g.supremo); return sup ? sup.nome : 'Golpe Supremo'; },
+    supremoDaForma() {
+      const def = this.defs[this.cfg.atacante] || {};
+      const golpes = def.golpes || {};
+      const supremo = g => g && (g.supremo || g.categoria === 'supremo');
+      return (def.formas?.[this.cfg.forma]?.golpes || []).map(id => golpes[id]).find(supremo)
+        || Object.values(golpes).find(supremo);
+    },
     abrirCena(qual, tipo, id) {
       const d = this.defs[this.cfg.atacante] || {};
       const nomesT = { normal: 'Normal', rush: 'Rush', supremo: 'Supremo' };
@@ -432,7 +438,12 @@ window.FF = window.FF || {};
         if (tela) { tela.clipes.push({ id: novoId(), tipo: 'cartao', t: +fim.toFixed(3) }); linha.duracao = Math.max(linha.duracao || 0, fim + 0.1); }
       }
       delete linha.semCartao;
-      this.abrirDoc({ origem: { tipo: 'cena', qual, tipoCena: tipo, id, personagem: this.cfg.atacante, forma: this.cfg.forma }, golpe: { nome, nomeFaixa: tipo === 'supremo' ? this.nomeSupremo() : 'Nome do golpe', _cenaDoc: qual }, linha });
+      const supremo = tipo === 'supremo' ? this.supremoDaForma() : null;
+      const golpe = Object.assign({}, supremo ? this.meta(supremo) : null, {
+        nome, nomeFaixa: supremo?.nome || (tipo === 'supremo' ? 'Golpe Supremo' : 'Nome do golpe'),
+        categoria: tipo, _cenaDoc: qual,
+      });
+      this.abrirDoc({ origem: { tipo: 'cena', qual, tipoCena: tipo, id, personagem: this.cfg.atacante, forma: this.cfg.forma }, golpe, linha });
       if (id !== 'padrao' && !FF.CenaGolpe.temPropria(qual, tipo, id)) E.aviso('🎬 ' + nome + ': começa pela padrão. Ao salvar, vira a própria dele.');
     },
     abrirSparking(id) {

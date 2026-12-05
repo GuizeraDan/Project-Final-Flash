@@ -598,7 +598,10 @@ FF.EstudioProps = {
         { lista: [['', 'Automática — agora ' + (auto > 0 ? '+' : '') + auto], ['rapido', '▲ Rápido (+25)'], ['10', '▲ Um pouco (+10)'], ['0', 'Neutra (0)'], ['-15', '▼ Um pouco (−15)'], ['lento', '▼ Lento (−25)'], ['-40', '▼ Muito (−40)']],
           dica: 'Quanto o golpe adianta ou atrasa quem o usou na PRÓXIMA rodada. "Automática" vem do tipo do golpe; fixe aqui para que mudar a coreografia ou o nome não mude a regra.' }));
     }
-    a.appendChild(chk(g, 'supremo', 'Supremo (Fúria cheia)'));
+    a.appendChild(E.campo('check', 'Supremo (Fúria cheia)', !!g.supremo, (v) => {
+      if (v) g.supremo = true; else delete g.supremo;
+      host.mudou('Supremo'); host.renderProps();
+    }));
     {
       const auto = FF.Battle.categoria(Object.assign({}, g, { categoria: null, roteiro: [{ linha: host.doc.linha }] }));
       const nomes = { normal: '👊 Normal', rush: '💥 Rush', supremo: '🔥 Supremo' };
@@ -606,7 +609,12 @@ FF.EstudioProps = {
         { lista: [['', 'Automático: ' + nomes[auto]], ['normal', '👊 Normal — corte rápido'], ['rush', '💥 Rush — corte com flash'], ['supremo', '🔥 Supremo — corte com flash']],
           dica: 'Todo golpe que acerta alguém corta para uma cena só com quem ataca e o alvo, sempre no mesmo palco (o que você vê aqui) — o que você monta é o que aparece na luta, em qualquer fileira. O tipo muda só a entrada (Normal = corte seco; Rush e Supremo = flash) e a opção "Só supremos" do jogador.' }));
     }
-    a.appendChild(E.campo('check', 'Anunciar o nome', g.anuncio !== false, (v) => { if (v) delete g.anuncio; else g.anuncio = false; host.mudou('Anúncio'); }));
+    a.appendChild(E.campo('check', 'Anunciar o nome', g.anuncio !== false, (v) => {
+      // Mantém a escolha do cartão quando se muda apenas o anúncio de um golpe antigo.
+      g.exibirCartao ??= FF.Cartao.exibir(g);
+      if (v) delete g.anuncio; else g.anuncio = false;
+      host.mudou('Anúncio'); host.renderProps();
+    }));
     box.appendChild(a);
     if (FF.EstudioFicha) { box.appendChild(FF.EstudioFicha.grupo(g, host)); box.appendChild(FF.EstudioFicha.diagnostico(g, host)); }
     // 🪪 cartão de ataque: arte própria deste golpe (sem ela: a da forma / do personagem / a do Z Legends 3)
@@ -614,17 +622,36 @@ FF.EstudioProps = {
       const k = fechado('cartao', '🪪 Cartão de ataque');
       const pid = host.cfg.atacante, def = host.defs[pid], fid = host.cfg.forma;
       const her = FF.Cartao.arte(def, fid, null);
-      k.appendChild(FF.EstudioArte.painel({ def, formId: fid, texto: g.nome, atual: g.arte || null, herdadaArte: her, chave: pid + '_' + (host.doc.origem.id || 'golpe'),
+      k.appendChild(E.campo('check', 'Exibir cartão', FF.Cartao.exibir(g), (v) => {
+        g.exibirCartao = v; host.mudou('Exibir cartão'); host.renderProps();
+      }, { dica: 'Controla o cartão retangular. Use Anunciar o nome para controlar o texto do golpe.' }));
+      const controles = E.el('div');
+      controles.hidden = !FF.Cartao.exibir(g);
+      k.appendChild(controles);
+      controles.appendChild(FF.EstudioArte.painel({ def, formId: fid, texto: g.anuncio === false ? '' : g.nome, atual: g.arte || null, herdadaArte: her, chave: pid + '_' + (host.doc.origem.id || 'golpe'),
         titulo: '🪪 Arte do cartão — ' + (g.nome || 'golpe'),
         herdada: her ? 'Sem arte própria: usa a arte padrão do personagem (aba Personagens).' : 'Sem arte própria: usa a arte do Z Legends 3. Importe uma para este golpe, ou uma padrão do personagem na aba Personagens.',
         aoSalvar: (arte) => { if (arte) g.arte = arte; else delete g.arte; host.mudou('Arte do cartão'); host.renderProps(); } }));
-      k.appendChild(E.campo('som', '♪ Som do cartão', g.somCartao || '', (v) => { if (v) g.somCartao = v; else delete g.somCartao; host.mudou('Som do cartão'); },
+      controles.appendChild(E.campo('som', '♪ Som do cartão', g.somCartao || '', (v) => { if (v) g.somCartao = v; else delete g.somCartao; host.mudou('Som do cartão'); },
         { dica: 'Toca quando o cartão deste golpe aparece (vários separados por vírgula = sorteia um). Sons e efeitos para todos os golpes: na 🎬 Entrada da cena.' }));
-      k.appendChild(E.campo('check', '⏳ Golpe começa depois que o cartão sai', g.esperarCartao !== false, (v) => { if (v) delete g.esperarCartao; else g.esperarCartao = false; host.mudou('Esperar o cartão'); },
+      controles.appendChild(E.campo('check', '⏳ Golpe começa depois que o cartão sai', g.esperarCartao !== false, (v) => { if (v) delete g.esperarCartao; else g.esperarCartao = false; host.mudou('Esperar o cartão'); },
         { dica: 'Ligado: o cartão entra, fica e sai da tela, e só então o golpe começa. Desligado: o golpe começa junto com o cartão.' }));
-      k.appendChild(E.campo('numero', 'Tempo do cartão na tela (s)', g.tempoCartao != null ? g.tempoCartao : '', (v) => { if (v > 0) g.tempoCartao = v; else delete g.tempoCartao; host.mudou('Tempo do cartão'); },
+      controles.appendChild(E.campo('numero', 'Tempo do cartão na tela (s)', g.tempoCartao != null ? g.tempoCartao : '', (v) => { if (v > 0) g.tempoCartao = v; else delete g.tempoCartao; host.mudou('Tempo do cartão'); },
         { passo: 0.1, min: 0.3, placeholder: g.supremo ? '2,0' : '1,3', dica: 'Quanto tempo ele fica parado na tela antes de sair (vazio = 1,3 s; Supremo 2 s)' }));
-      k.appendChild(E.el('p', 'es-dica', 'Aparece em todo golpe que acerta alguém, com o nome do golpe (desmarque "Anunciar o nome" para esconder). Salve o golpe (💾) para valer no jogo.'));
+      if (g.supremo || g.categoria === 'supremo') {
+        k.appendChild(E.el('div', 'es-sub', 'Imagem junto ao nome do supremo'));
+        k.appendChild(E.el('p', 'es-dica', 'A imagem acompanha o clipe Faixa com o nome na trilha Tela. Sem imagem própria, usa a da aba Personagens.'));
+        k.appendChild(FF.EstudioArte.painelSupremo({
+          atual: g.recorteSupremo,
+          herdada: FF.Cartao.recorte(def, fid),
+          chave: pid + '_' + (host.doc.origem.id || 'golpe'),
+          texto: g.nome, palco: host.cv,
+          aoSalvar: (arte) => {
+            if (arte) g.recorteSupremo = arte; else delete g.recorteSupremo;
+            host.mudou('Imagem do supremo'); host.renderProps();
+          },
+        }));
+      }
       box.appendChild(k);
     }
     }

@@ -308,6 +308,17 @@
         titulo: '🪪 Arte de ataque — ' + (d.nome || id) + (this._arteForma ? ' (' + this._arteForma + ')' : ''),
         herdada: her ? 'Esta forma usa a arte de todas as formas.' : 'Sem arte: os golpes usam a arte do Z Legends 3.',
         aoSalvar: (arte) => { FF.Edicoes.set(['artes', chave], arte || null); E().aviso(arte ? '🪪 Arte salva — vale no jogo.' : '🪪 Arte tirada.', 'ok'); this.renderPainel(); } }));
+      g.appendChild(E().el('div', 'es-sub', 'Imagem padrão do supremo'));
+      const recortes = FF.Edicoes.dados().artesSupremo || {};
+      g.appendChild(FF.EstudioArte.painelSupremo({
+        atual: recortes[chave], herdada: this._arteForma ? recortes[id] : null,
+        chave, texto: 'Golpe supremo', palco: this.cv,
+        aoSalvar: (arte) => {
+          FF.Edicoes.set(['artesSupremo', chave], arte);
+          E().aviso(arte ? 'Imagem padrão do supremo salva.' : 'Imagem padrão removida.', 'ok');
+          this.renderPainel();
+        },
+      }));
       return g;
     },
 

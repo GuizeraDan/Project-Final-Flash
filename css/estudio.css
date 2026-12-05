@@ -577,3 +577,12 @@ body.estudio {
   .es-som-inspector { flex: 0 1 auto; max-height: 38%; border-left: 0; border-top: 1px solid var(--linha); }
 }
 .es-aba-sons .es-som-nome[draggable="true"] { cursor: grab; }
+
+/* Arte transparente do supremo */
+.es-recorte-paineis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr)); gap: 12px; }
+.es-recorte-fonte, .es-recorte-previa, .es-recorte-mini { display: block; max-width: 100%; height: auto; }
+.es-recorte-fonte, .es-recorte-mini {
+  background: repeating-conic-gradient(#343543 0% 25%, #252632 0% 50%) 0 0 / 16px 16px;
+}
+.es-recorte-fonte { cursor: crosshair; max-height: 46vh; object-fit: contain; }
+.es-recorte-mini { margin: 6px 0; }

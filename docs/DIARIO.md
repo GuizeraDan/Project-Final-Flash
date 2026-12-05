@@ -942,3 +942,6 @@ A linha do tempo tem uma trilha Cutscenes. O botão + abre a biblioteca, e o cli
 
 ## Biblioteca de sons
 Nova aba Sons no Estúdio para importar, ouvir, renomear e organizar áudio nas mesmas pastas do seletor de clipes, com seleção em lote e arraste entre pastas. O painel Analisar mostra duração, forma de onda quando disponível e o volume do arquivo. O volume combina com os ajustes de canal e do clipe.
+
+## Cartão de ataque e imagem do supremo
+O golpe pode controlar separadamente a exibição do cartão e o anúncio do nome. No supremo, o clipe Faixa com o nome mostra o recorte importado junto do título. A arte pode ser própria do golpe ou vir da forma ou do personagem. A importação mantém PNGs transparentes e remove fundos de cor uniforme com prévia na arena, amostra de cor e ajuste de tolerância.

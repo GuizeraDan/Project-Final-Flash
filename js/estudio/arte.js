@@ -9,7 +9,7 @@ FF.EstudioArte = {
   E() { return FF.Estudio; },
 
   // lê um arquivo de imagem e devolve {img (canvas), blob} já reduzido
-  async lerArquivo(file) {
+  async lerArquivo(file, gerarBlob = true) {
     const url = URL.createObjectURL(file);
     try {
       const im = await new Promise((ok, falha) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => falha(new Error('não é uma imagem')); i.src = url; });
@@ -18,7 +18,7 @@ FF.EstudioArte = {
       cv.width = Math.max(1, Math.round(im.naturalWidth * k)); cv.height = Math.max(1, Math.round(im.naturalHeight * k));
       const c = cv.getContext('2d'); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
       c.drawImage(im, 0, 0, cv.width, cv.height);
-      const blob = await new Promise(ok => cv.toBlob(ok, 'image/png'));
+      const blob = gerarBlob ? await new Promise(ok => cv.toBlob(ok, 'image/png')) : null;
       return { img: cv, blob };
     } finally { URL.revokeObjectURL(url); }
   },
@@ -68,7 +68,7 @@ FF.EstudioArte = {
       }
       const p = pv.getContext('2d'); p.clearRect(0, 0, pv.width, pv.height);
       if (st.im) FF.Assets.images['__arte_previa'] = st.im;
-      C.desenhar(p, o.def, o.formId, st.im ? { img: '__arte_previa', x: st.r.x, y: st.r.y, w: st.r.w, h: st.r.h } : null, o.texto || 'Nome do golpe', 0, 0, C.W);
+      C.desenhar(p, o.def, o.formId, st.im ? { img: '__arte_previa', x: st.r.x, y: st.r.y, w: st.r.w, h: st.r.h } : null, o.texto ?? 'Nome do golpe', 0, 0, C.W);
     };
     const usarImagem = (im, r) => { st.im = im; if (r) { st.r = Object.assign({}, r); prender(); } else recorteInicial(); desenhar(); };
 
@@ -120,7 +120,7 @@ FF.EstudioArte = {
     const E = this.E(), C = FF.Cartao;
     const g = E.el('div', 'es-arte-painel');
     const pv = document.createElement('canvas'); pv.width = C.W; pv.height = C.H; pv.className = 'es-arte-mini';
-    const desenhar = () => { const c = pv.getContext('2d'); c.clearRect(0, 0, pv.width, pv.height); C.desenhar(c, o.def, o.formId, o.atual || o.herdadaArte || null, o.texto || 'Nome do golpe', 0, 0, C.W); };
+    const desenhar = () => { const c = pv.getContext('2d'); c.clearRect(0, 0, pv.width, pv.height); C.desenhar(c, o.def, o.formId, o.atual || o.herdadaArte || null, o.texto ?? 'Nome do golpe', 0, 0, C.W); };
     desenhar();
     const a = o.atual || o.herdadaArte;
     if (a && !C.img(a)) C.carregar(a).then(desenhar);
@@ -133,3 +133,177 @@ FF.EstudioArte = {
     return g;
   },
 };
+
+// Recorte do supremo: identifica uma cor recorrente na borda e retira a região
+// conectada a ela. A imagem original fica disponível para refazer o ajuste.
+Object.assign(FF.EstudioArte, {
+  fundoDaBorda({ data, width: w, height: h }) {
+    for (let i = 3; i < data.length; i += 4) if (data[i] < 250) return null;
+    const amostras = [];
+    const amostrar = (x, y) => amostras.push((y * w + x) * 4);
+    for (let i = 0; i < 32; i++) {
+      const x = Math.round((w - 1) * i / 31), y = Math.round((h - 1) * i / 31);
+      amostrar(x, 0); amostrar(x, h - 1); amostrar(0, y); amostrar(w - 1, y);
+    }
+    const grupos = new Map();
+    for (const i of amostras) {
+      const chave = [data[i] >> 5, data[i + 1] >> 5, data[i + 2] >> 5].join(',');
+      const grupo = grupos.get(chave) || [];
+      grupo.push(i);
+      grupos.set(chave, grupo);
+    }
+    const [grupo] = [...grupos.values()].sort((a, b) => b.length - a.length);
+    if (grupo.length < amostras.length * 0.4) return null;
+    return [0, 1, 2].map(c => grupo.reduce((soma, i) => soma + data[i + c], 0) / grupo.length);
+  },
+
+  recortarFundo(original, cor, tolerancia, ponto) {
+    const { width: w, height: h } = original;
+    const cv = document.createElement('canvas');
+    cv.width = w; cv.height = h;
+    const ctx = cv.getContext('2d');
+    ctx.drawImage(original, 0, 0);
+    const pixels = ctx.getImageData(0, 0, w, h), d = pixels.data;
+    if (cor) {
+      const fila = new Int32Array(w * h);
+      const limite = 3 * tolerancia ** 2;
+      let fim = 0;
+      const visitar = p => {
+        const i = p * 4;
+        if (!d[i + 3]) return;
+        const dist = (d[i] - cor[0]) ** 2 + (d[i + 1] - cor[1]) ** 2 + (d[i + 2] - cor[2]) ** 2;
+        if (dist > limite) return;
+        d[i + 3] = 0;
+        fila[fim++] = p;
+      };
+      if (ponto != null) visitar(ponto);
+      for (let x = 0; x < w; x++) { visitar(x); visitar((h - 1) * w + x); }
+      for (let y = 0; y < h; y++) { visitar(y * w); visitar(y * w + w - 1); }
+      for (let i = 0; i < fim; i++) {
+        const p = fila[i], x = p % w;
+        if (x > 0) visitar(p - 1);
+        if (x < w - 1) visitar(p + 1);
+        if (p >= w) visitar(p - w);
+        if (p < (h - 1) * w) visitar(p + w);
+      }
+      ctx.putImageData(pixels, 0, 0);
+    }
+    let x0 = w, y0 = h, x1 = -1, y1 = -1;
+    for (let p = 0; p < w * h; p++) {
+      if (!d[p * 4 + 3]) continue;
+      const x = p % w, y = Math.floor(p / w);
+      x0 = Math.min(x0, x); y0 = Math.min(y0, y);
+      x1 = Math.max(x1, x); y1 = Math.max(y1, y);
+    }
+    if (x1 < 0) return null;
+    if (x0 === 0 && y0 === 0 && x1 === w - 1 && y1 === h - 1) return cv;
+    const recorte = document.createElement('canvas');
+    recorte.width = x1 - x0 + 1; recorte.height = y1 - y0 + 1;
+    recorte.getContext('2d').drawImage(cv, -x0, -y0);
+    return recorte;
+  },
+
+  painelSupremo(o) {
+    const E = this.E(), g = E.el('div', 'es-arte-painel');
+    const arte = o.atual || o.herdada;
+    if (arte) {
+      const pv = E.el('canvas', 'es-recorte-mini'); pv.width = 280; pv.height = 145;
+      g.appendChild(pv);
+      FF.Cartao.carregar(arte).then(im => { if (im) FF.Cartao.desenharRecorte(pv.getContext('2d'), im, 140, 140, 265, 135); });
+    }
+    const bts = E.el('div', 'es-bts-linha');
+    bts.appendChild(E.botao(o.atual ? 'Trocar imagem do supremo' : 'Importar imagem do supremo', () => this.abrirSupremo(o)));
+    if (o.atual) bts.appendChild(E.botao('Tirar imagem própria', () => o.aoSalvar(null)));
+    g.appendChild(bts);
+    return g;
+  },
+
+  abrirSupremo(o) {
+    const E = this.E(), g = E.el('div', 'es-arte');
+    const arq = E.el('input');
+    arq.type = 'file'; arq.accept = 'image/*'; arq.setAttribute('aria-label', 'Arquivo da imagem do supremo');
+    const fonte = E.el('canvas', 'es-recorte-fonte');
+    const previa = E.el('canvas', 'es-recorte-previa'); previa.width = 640; previa.height = 360;
+    const estado = E.el('p', 'es-dica');
+    estado.setAttribute('role', 'status');
+    estado.textContent = 'Importe uma imagem. Fundos de cor uniforme são removidos automaticamente.';
+    const ajuste = E.el('input'); ajuste.type = 'range'; ajuste.min = 8; ajuste.max = 95; ajuste.value = 34;
+    const rotulo = E.el('label', 'es-arte-zoom', 'Tolerância do recorte'); rotulo.append(ajuste);
+    const lado = E.el('div', 'es-recorte-paineis');
+    const origem = E.el('div'), resultado = E.el('div');
+    origem.append(E.el('div', 'es-sub', 'Imagem original'), fonte);
+    resultado.append(E.el('div', 'es-sub', 'Prévia na arena'), previa);
+    lado.append(origem, resultado);
+    const bts = E.el('div', 'es-bts-linha');
+    g.append(arq, estado, lado, rotulo, bts);
+    let original, cor, ponto, recorte, atualizado = 0, fechado = false;
+    const arena = E.el('canvas'); arena.width = previa.width; arena.height = previa.height;
+    const fundo = arena.getContext('2d');
+    if (o.palco?.width) fundo.drawImage(o.palco, 0, 0, arena.width, arena.height);
+    const desenhar = () => {
+      const ctx = previa.getContext('2d');
+      ctx.fillStyle = '#293d39'; ctx.fillRect(0, 0, previa.width, previa.height);
+      ctx.drawImage(arena, 0, 0);
+      if (recorte) FF.Cartao.desenharRecorte(ctx, recorte, 320, 273, 326, 223);
+      FF.HUD.textoHud(ctx, (o.texto || 'Golpe supremo').toUpperCase(), 320, 259, 26, '#ffd21a', 'center', 600);
+    };
+    const refazer = () => {
+      if (!original) return;
+      recorte = this.recortarFundo(original, cor, +ajuste.value, ponto);
+      ok.disabled = !recorte;
+      estado.textContent = recorte ? 'Se precisar, clique em uma área do fundo na imagem original e ajuste a tolerância.' : 'O recorte ficou vazio. Reduza a tolerância ou mantenha a imagem original.';
+      desenhar();
+    };
+    const m = E.modal('Imagem do supremo', g, { larga: true, aoFechar: () => { fechado = true; } });
+    const ok = E.botao('Usar esta imagem', async () => {
+      const imagem = recorte;
+      ok.disabled = true; arq.disabled = true;
+      try {
+        const blob = await new Promise(resolve => imagem.toBlob(resolve, 'image/png'));
+        if (!blob) throw new Error('PNG indisponível');
+        const chave = String(o.chave).replace(/[^\w-]/g, '_');
+        const img = 'assets/img/usr/supremo_' + chave + '_' + Date.now().toString(36) + '.png';
+        await FF.ImagensUsr.gravar(img, blob, false);
+        if (fechado) { await FF.ImagensUsr._op('readwrite', st => st.delete(img)); return; }
+        FF.Assets.images[img] = imagem;
+        m.fechar(); o.aoSalvar({ img });
+      } catch (e) {
+        E.aviso('Falha ao guardar a imagem. ' + e.message, 'erro');
+        ok.disabled = !recorte; arq.disabled = false;
+      }
+    }, null, 'es-bt-ouro');
+    ok.disabled = true;
+    bts.append(E.botao('Manter imagem original', () => { cor = null; ponto = null; refazer(); }), ok, E.botao('Cancelar', () => m.fechar()));
+    arq.onchange = async () => {
+      const f = arq.files[0], pedido = ++atualizado;
+      if (!f) return;
+      ok.disabled = true;
+      try {
+        const { img } = await this.lerArquivo(f, false);
+        if (fechado || pedido !== atualizado) return;
+        original = img; ponto = null;
+        fonte.width = img.width; fonte.height = img.height;
+        const ctx = fonte.getContext('2d', { willReadFrequently: true });
+        ctx.drawImage(img, 0, 0);
+        cor = this.fundoDaBorda(ctx.getImageData(0, 0, img.width, img.height));
+        refazer();
+      } catch (e) {
+        if (fechado || pedido !== atualizado) return;
+        estado.textContent = 'Não foi possível abrir a imagem. ' + e.message;
+        ok.disabled = !recorte;
+      }
+    };
+    fonte.onclick = e => {
+      if (!original) return;
+      const r = fonte.getBoundingClientRect();
+      const x = Math.min(fonte.width - 1, Math.floor((e.clientX - r.left) * fonte.width / r.width));
+      const y = Math.min(fonte.height - 1, Math.floor((e.clientY - r.top) * fonte.height / r.height));
+      ponto = y * fonte.width + x;
+      cor = [...fonte.getContext('2d').getImageData(x, y, 1, 1).data.slice(0, 3)];
+      refazer();
+    };
+    ajuste.onchange = refazer;
+    desenhar();
+    return m;
+  },
+});

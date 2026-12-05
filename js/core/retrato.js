@@ -82,6 +82,20 @@ FF.Cartao = {
     const ed = (FF.Edicoes && FF.Edicoes.dados().artes) || {}, id = def && def.id;
     return (id && (ed[id + ':' + formId] || ed[id])) || null;
   },
+  exibir(move) { return move?.exibirCartao ?? (move?.anuncio !== false); },
+  recorte(def, formId, move) {
+    if (move?.recorteSupremo?.img) return move.recorteSupremo;
+    const ed = FF.Edicoes?.dados().artesSupremo || {}, id = def?.id;
+    return id ? ed[id + ':' + formId] || ed[id] || null : null;
+  },
+  desenharRecorte(ctx, im, x, base, largura, altura) {
+    const w = im.naturalWidth || im.width, h = im.naturalHeight || im.height;
+    const escala = Math.min(largura / w, altura / h);
+    ctx.save();
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(im, x - w * escala / 2, base - h * escala, w * escala, h * escala);
+    ctx.restore();
+  },
   // imagem da arte (carrega na primeira vez: cópia do aparelho se ainda não subiu, senão do site); null = ainda não
   img(a) {
     if (!a || !a.img) return null;
@@ -98,9 +112,13 @@ FF.Cartao = {
   // deixa prontas as artes de um personagem (golpes + padrão) para o cartão não aparecer sem imagem
   preparar(def) {
     if (!def) return;
-    Object.values(def.golpes || {}).forEach(g => { if (g && g.arte) this.img(g.arte); });
-    const ed = (FF.Edicoes && FF.Edicoes.dados().artes) || {};
-    Object.keys(ed).forEach(k => { if (k === def.id || k.startsWith(def.id + ':')) this.img(ed[k]); });
+    for (const g of Object.values(def.golpes || {})) { this.img(g?.arte); this.img(g?.recorteSupremo); }
+    const dados = FF.Edicoes?.dados();
+    for (const ed of [dados?.artes, dados?.artesSupremo]) {
+      for (const [chave, arte] of Object.entries(ed || {})) {
+        if (chave === def.id || chave.startsWith(def.id + ':')) this.img(arte);
+      }
+    }
   },
   // desenha o cartão em (x, y) com largura w; k = 0..1 de entrada (alpha); espelhar = vem da direita
   desenhar(ctx, def, formId, arte, texto, x, y, w, opts = {}) {
