@@ -146,10 +146,7 @@ FF.UI = {
         if (i === sel) return;
         sel = i; battle.alvoMarcado = i >= 0 ? foes[i] : null;
         if (i >= 0) FF.Audio.play('tap_sound', 0.35);
-        // 093: prévia tática contra o inimigo destacado
-        const ge = battle.golpeEscolhido;
-        if (ge && i >= 0 && FF.Battle.previaTatica) tit.textContent = '🎯 ' + foes[i].nome + ': ' + FF.Battle.textoPrevia(FF.Battle.previaTatica(ge.ator, foes[i], ge.move, ge.boost), foes[i].nome);
-        else tit.textContent = '🎯 Clique no inimigo que vai atacar';
+
       };
       // ponto da tela → lutador (caixa do corpo; sobrepostos: ganha o que está mais na frente)
       const naTela = (e) => {

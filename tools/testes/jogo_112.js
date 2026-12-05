@@ -70,7 +70,7 @@ const ok = (c, m) => { if (!c) { console.log('FALHOU:', m); process.exitCode = 1
     await p3.waitForFunction(() => document.querySelector('#menu').classList.contains('alvos'), null, { timeout: 10000 }).catch(() => {});
     const tit = await p3.evaluate(() => (document.querySelector('#menu.alvos .cmd-titulo') || {}).textContent || '');
     if (i === 0) {
-      // destaca o 1º inimigo para ver a prévia no título
+      // Passar sobre o alvo mantém apenas a instrução de seleção.
       await p3.evaluate(() => { const c = document.getElementById('tela'), f = FF.battle.enemies[0], r = c.getBoundingClientRect(); c.dispatchEvent(new PointerEvent('pointermove', { clientX: r.left + f.x / FF.W * r.width, clientY: r.top + (f.y - 40 * f.scale) / FF.H * r.height, bubbles: true })); });
       await p3.waitForTimeout(100);
       const t2 = await p3.evaluate(() => (document.querySelector('#menu.alvos .cmd-titulo') || {}).textContent || '');

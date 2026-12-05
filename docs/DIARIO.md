@@ -933,3 +933,6 @@ A lista responde a Forma e Buff ativo. Golpes exclusivos do buff, golpes compart
 O painel do clipe mostra o dano estimado dele e do golpe completo em PV, por nível de Impulso. Recalcula ao editar ou trocar o alvo, contando rajadas, projéteis com dano e objetos lançados.
 
 Potência do golpe passou da ficha geral para os clipes que causam dano, junto da previsão em PV. O campo continua compartilhado entre os clipes. Fração deste clipe controla apenas aquele contato ou rajada.
+
+## Seleção de alvo
+Removida a previsão de dano sobre a arena ao destacar um inimigo. A instrução de seleção deixa o ponteiro passar para a arena, e o botão Trocar golpe continua clicável.

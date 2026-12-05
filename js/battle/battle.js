@@ -422,9 +422,7 @@ FF.Battle = class {
       if (!moveId) { i = editando === i ? herois.length : i + 1; continue; }
       const mv = h.def.golpes[moveId];
       let alvo = foes[0];
-      this.golpeEscolhido = { ator: h, move: mv, boost: h.impulsoPlan || 0 };
       if (foes.length > 1 && FF.Battle.ofensivo(mv)) alvo = await this.ui.chooseTarget(foes, this);
-      this.golpeEscolhido = null;
       if (!alvo) { h.impulsoPlan = 0; h.impulsoReservado = 0; h.planoIcone = null; continue; }   // "↩ Trocar golpe": volta ao menu do mesmo herói
       plano.set(h, { moveId, alvo, impulso: Math.min(h.impulsoPlan || 0, h.impulso), adiantar: !!(FF.Exp && FF.Exp.ligado('impulsoAdiantar') && h.adiantarPlan) });
       h.planoIcone = (FF.UI && FF.UI.icone ? FF.UI.icone(mv) : '✔') + (h.impulsoPlan ? ' ×' + (h.impulsoPlan + 1) : '');
