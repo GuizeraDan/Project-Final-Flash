@@ -299,6 +299,7 @@ FF.EstudioProps = {
         g.appendChild(sel(c, 'corpoModo', 'Corpo', [['repetir', '▭▭ Repetir o pedaço (nítido)'], ['esticar', '↔ Esticar o pedaço (liso)']], 'Repetir mantém o desenho nítido; esticar não tem emenda', 'repetir'));
         g.appendChild(sel(c, 'alcance', 'Até onde vai', [['atravessar', '➡ Atravessa até a borda da tela'], ['alvo', '🎯 Até o alvo'], ['dist', '📏 Distância fixa']], 'Se o último acerto for defendido, ele para no alvo', 'atravessar'));
         if (c.alcance === 'dist') g.appendChild(num(c, 'dist', 'Distância (px)', 'Comprimento do raio', { min: 10 }));
+        if (c.modo === 'nenhum') break;
         g.appendChild(num(c, 'd', 'Duração total (s)', 'Também dá para esticar a borda do clipe', { min: 0.05, passo: 0.05 }));
         g.appendChild(num(c, 'crescer', 'Crescer (s)', 'Tempo da mão até o fim (padrão 0,25)', { min: 0, passo: 0.05 }));
         g.appendChild(num(c, 'sumir', 'Sumir (s)', 'No fim, afina até sumir (padrão 0,2; 0 = some de uma vez)', { min: 0, passo: 0.05 }));
@@ -317,6 +318,7 @@ FF.EstudioProps = {
       case 'projetil': {
         g.appendChild(this.campoEfeito(c, 'fx', 'Projétil', host));
         g.appendChild(num(c, 'espera', 'Espera no ar (s)', 'Fica parado no ponto de saída (carregando) antes de ir para o alvo', { min: 0, passo: 0.05 }));
+        if (c.modo === 'nenhum') break;
         g.appendChild(num(c, 'd', 'Duração total (s)', 'Da hora que aparece até acertar (espera + voo). Vazio = a velocidade decide. Dá para esticar a borda do clipe.', { min: 0.05, passo: 0.05 }));
         g.appendChild(num(c, 'velocidade', 'Velocidade (px/s)', 'px/s (padrão 650; não vale se a duração total estiver preenchida)'));
         // 036: diz qual campo manda na chegada (mexer no outro não muda nada)
@@ -410,6 +412,29 @@ FF.EstudioProps = {
       case 'acerto': this.camposAcerto(g, c, num, chk, sel, host, true); break;
       case 'escurecer': g.appendChild(num(c, 'd', 'Duração (s)', null, { passo: 0.1, min: 0.1 })); g.appendChild(num(c, 'forca', 'Escuridão', '0 = nada, 1 = preto (quem solta continua aceso)', { passo: 0.05, min: 0, max: 1 })); break;
       case 'linhas': g.appendChild(num(c, 'd', 'Duração (s)', null, { passo: 0.1, min: 0.1 })); break;
+      case 'anuncio': {
+        const camera = FF.Linha.primeiraCamera(host.doc.linha);
+        if (camera) g.appendChild(E.botao('Alinhar à câmera', () => {
+          c.t = camera.t || 0;
+          host.mudou('Alinhar anúncio à câmera');
+          host.irPara(c.t + Math.min(0.15, (c.d || 1.5) / 2));
+          host.renderProps();
+        }, 'Move o anúncio para o início do primeiro clipe de câmera.'));
+        g.appendChild(E.campo('select', 'Visual', c.modo || 'auto', (v) => {
+          c.modo = v; delete c.preferirNome; host.mudou('Visual do anúncio'); host.renderProps();
+        }, { lista: [['auto', 'Automático'], ['cartao', 'Cartão'], ['recorte', 'Recorte + nome'], ['nome', 'Só nome'], ['nenhum', 'Desativado']],
+          dica: 'O clipe usa a arte e o som da ficha do golpe. Automático respeita as preferências salvas em golpes antigos.' }));
+        if (c.modo === 'nenhum') break;
+        g.appendChild(num(c, 'd', 'Duração total (s)', 'Inclui a entrada e a saída do anúncio.', { passo: 0.05, min: 0.05, placeholder: '1,5' }));
+        g.appendChild(txt(c, 'texto', 'Texto', '{golpe} insere o nome do golpe'));
+        if (!c.modo || c.modo === 'auto' || c.modo === 'cartao') {
+          g.appendChild(sel(c, 'lado', 'Cartão entra pelo', [['', 'lado de quem solta'], ['esquerda', 'lado esquerdo'], ['direita', 'lado direito']], null, ''));
+          g.appendChild(sel(c, 'estilo', 'Entrada do cartão', [['', 'Deslizar'], ['zoom', 'Zoom']], null, ''));
+          g.appendChild(num(c, 'y', 'Altura do cartão (px)', null, { passo: 5, min: 0, max: 600, placeholder: '250' }));
+          g.appendChild(sel(c, 'esperar', 'Início do golpe', [['', 'Padrão'], ['sim', 'Após o cartão sair'], ['nao', 'Segue com a cena']], null, ''));
+        }
+        break;
+      }
       case 'faixa': g.appendChild(txt(c, 'texto', 'Texto', '{golpe} = nome do golpe')); g.appendChild(num(c, 'd', 'Duração (s)', null, { passo: 0.1, min: 0.1 })); break;
       case 'tremer': case 'flash':
         g.appendChild(num(c, 'forca', 'Força', c.tipo === 'tremer' ? 'Ex.: 6 (fraco) a 20 (forte)' : '0 a 1', { passo: c.tipo === 'flash' ? 0.05 : 1 }));
@@ -528,7 +553,7 @@ FF.EstudioProps = {
   },
 
   titulo(c) {
-    return { anim: '🎬 Animação', mover: '➡ Movimento', caminho: '〰 Caminho', teleporte: '⚡ Teleporte', visivel: '👁 Aparecer/sumir', vaporizar: '💨 Vaporizar', escurecer: '🌑 Escurecer', linhas: '💨 Linhas de velocidade', faixa: '🎌 Faixa com o nome', efeito: '✺ Efeito visual', projetil: '➶ Projétil', camada: '▣ Camada livre', cutscene: '🎞 Cutscene', som: '♪ Som', voz: '🗣 Voz', acerto: '✸ Acerto', tremer: '〰 Tremor', flash: '✦ Flash / clarão', corte: '✂ Corte para a cena', cartao: '🪪 Cartão de ataque', retrato: '🖼 Retrato', mensagem: '💬 Mensagem', camera: '🎥 Câmera', acao: '⚙ Ação' }[c.tipo] || c.tipo;
+    return { anim: '🎬 Animação', mover: '➡ Movimento', caminho: '〰 Caminho', teleporte: '⚡ Teleporte', visivel: '👁 Aparecer/sumir', vaporizar: '💨 Vaporizar', escurecer: '🌑 Escurecer', linhas: '💨 Linhas de velocidade', anuncio: '🎌 Anúncio do golpe', faixa: '🎌 Faixa com o nome', efeito: '✺ Efeito visual', projetil: '➶ Projétil', camada: '▣ Camada livre', cutscene: '🎞 Cutscene', som: '♪ Som', voz: '🗣 Voz', acerto: '✸ Acerto', tremer: '〰 Tremor', flash: '✦ Flash / clarão', corte: '✂ Corte para a cena', cartao: '🪪 Cartão de ataque', retrato: '🖼 Retrato', mensagem: '💬 Mensagem', camera: '🎥 Câmera', acao: '⚙ Ação' }[c.tipo] || c.tipo;
   },
 
   trilha(tr, host, txt) {
@@ -563,7 +588,7 @@ FF.EstudioProps = {
       k.appendChild(E.el('p', 'es-dica', (oc.qual === 'saida'
         ? 'Toca no fim de todo golpe <b>' + nomesT[oc.tipoCena] + '</b>, quando a cena volta para a formação.'
         : 'Toca no começo de todo golpe <b>' + nomesT[oc.tipoCena] + '</b>, antes do golpe em si.') +
-        ' Trilha <b>Tela</b>: ✂ <b>Corte para a cena</b> (o instante da troca; sem ele, a troca é no fim), ✦ Clarão (com cor), 🖼 Retrato, 🌑 Escurecer, 💨 Linhas, 🎌 Faixa com o nome (<b>{golpe}</b> = nome do golpe), 🎥 Câmera. ' +
+        ' Trilha <b>Tela</b>: ✂ <b>Corte para a cena</b> (o instante da troca; sem ele, a troca é no fim), ✦ Clarão (com cor), 🖼 Retrato, 🌑 Escurecer, 💨 Linhas, 🎌 Anúncio do golpe (Cartão, Recorte + nome ou Só nome), 🎥 Câmera. ' +
         (oc.id === 'padrao' ? 'Esta é a padrão: vale para todos que não têm uma própria.' : 'Esta é a própria deste personagem.') + ' Sem nenhum clipe = corte seco.'));
       box.appendChild(k);
     } else if (oc.tipo === 'sparking') {   // ⚡ entrada no Sparking
@@ -609,38 +634,24 @@ FF.EstudioProps = {
         { lista: [['', 'Automático: ' + nomes[auto]], ['normal', '👊 Normal — corte rápido'], ['rush', '💥 Rush — corte com flash'], ['supremo', '🔥 Supremo — corte com flash']],
           dica: 'Todo golpe que acerta alguém corta para uma cena só com quem ataca e o alvo, sempre no mesmo palco (o que você vê aqui) — o que você monta é o que aparece na luta, em qualquer fileira. O tipo muda só a entrada (Normal = corte seco; Rush e Supremo = flash) e a opção "Só supremos" do jogador.' }));
     }
-    a.appendChild(E.campo('check', 'Anunciar o nome', g.anuncio !== false, (v) => {
-      // Mantém a escolha do cartão quando se muda apenas o anúncio de um golpe antigo.
-      g.exibirCartao ??= FF.Cartao.exibir(g);
-      if (v) delete g.anuncio; else g.anuncio = false;
-      host.mudou('Anúncio'); host.renderProps();
-    }));
     box.appendChild(a);
     if (FF.EstudioFicha) { box.appendChild(FF.EstudioFicha.grupo(g, host)); box.appendChild(FF.EstudioFicha.diagnostico(g, host)); }
     // 🪪 cartão de ataque: arte própria deste golpe (sem ela: a da forma / do personagem / a do Z Legends 3)
     if (FF.EstudioArte && FF.Cartao) {
-      const k = fechado('cartao', '🪪 Cartão de ataque');
+      const k = fechado('cartao', '🎌 Arte e som do anúncio');
       const pid = host.cfg.atacante, def = host.defs[pid], fid = host.cfg.forma;
       const her = FF.Cartao.arte(def, fid, null);
-      k.appendChild(E.campo('check', 'Exibir cartão', FF.Cartao.exibir(g), (v) => {
-        g.exibirCartao = v; host.mudou('Exibir cartão'); host.renderProps();
-      }, { dica: 'Controla o cartão retangular. Use Anunciar o nome para controlar o texto do golpe.' }));
-      const controles = E.el('div');
-      controles.hidden = !FF.Cartao.exibir(g);
-      k.appendChild(controles);
-      controles.appendChild(FF.EstudioArte.painel({ def, formId: fid, texto: g.anuncio === false ? '' : g.nome, atual: g.arte || null, herdadaArte: her, chave: pid + '_' + (host.doc.origem.id || 'golpe'),
+      k.appendChild(E.botao('Editar anúncio na entrada', () => host.editarAnuncioDaEntrada()));
+      k.appendChild(E.el('div', 'es-sub', 'Arte para o estilo Cartão'));
+      k.appendChild(FF.EstudioArte.painel({ def, formId: fid, texto: g.nome, atual: g.arte || null, herdadaArte: her, chave: pid + '_' + (host.doc.origem.id || 'golpe'),
         titulo: '🪪 Arte do cartão — ' + (g.nome || 'golpe'),
         herdada: her ? 'Sem arte própria: usa a arte padrão do personagem (aba Personagens).' : 'Sem arte própria: usa a arte do Z Legends 3. Importe uma para este golpe, ou uma padrão do personagem na aba Personagens.',
         aoSalvar: (arte) => { if (arte) g.arte = arte; else delete g.arte; host.mudou('Arte do cartão'); host.renderProps(); } }));
-      controles.appendChild(E.campo('som', '♪ Som do cartão', g.somCartao || '', (v) => { if (v) g.somCartao = v; else delete g.somCartao; host.mudou('Som do cartão'); },
-        { dica: 'Toca quando o cartão deste golpe aparece (vários separados por vírgula = sorteia um). Sons e efeitos para todos os golpes: na 🎬 Entrada da cena.' }));
-      controles.appendChild(E.campo('check', '⏳ Golpe começa depois que o cartão sai', g.esperarCartao !== false, (v) => { if (v) delete g.esperarCartao; else g.esperarCartao = false; host.mudou('Esperar o cartão'); },
-        { dica: 'Ligado: o cartão entra, fica e sai da tela, e só então o golpe começa. Desligado: o golpe começa junto com o cartão.' }));
-      controles.appendChild(E.campo('numero', 'Tempo do cartão na tela (s)', g.tempoCartao != null ? g.tempoCartao : '', (v) => { if (v > 0) g.tempoCartao = v; else delete g.tempoCartao; host.mudou('Tempo do cartão'); },
-        { passo: 0.1, min: 0.3, placeholder: g.supremo ? '2,0' : '1,3', dica: 'Quanto tempo ele fica parado na tela antes de sair (vazio = 1,3 s; Supremo 2 s)' }));
+      k.appendChild(E.campo('som', '♪ Som do anúncio', g.somCartao || '', (v) => { if (v) g.somCartao = v; else delete g.somCartao; host.mudou('Som do anúncio'); },
+        { dica: 'Toca junto do clipe Anúncio do golpe. Separe vários sons por vírgula para sortear.' }));
       if (g.supremo || g.categoria === 'supremo') {
         k.appendChild(E.el('div', 'es-sub', 'Imagem junto ao nome do supremo'));
-        k.appendChild(E.el('p', 'es-dica', 'A imagem acompanha o clipe Faixa com o nome na trilha Tela. Sem imagem própria, usa a da aba Personagens.'));
+        k.appendChild(E.el('p', 'es-dica', 'A imagem aparece no estilo Recorte + nome. Sem imagem própria, usa a da aba Personagens.'));
         k.appendChild(FF.EstudioArte.painelSupremo({
           atual: g.recorteSupremo,
           herdada: FF.Cartao.recorte(def, fid),

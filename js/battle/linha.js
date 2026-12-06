@@ -41,6 +41,7 @@
 //  tela     {tipo:"tremer", forca, d?} | {tipo:"flash", forca, d?} | {tipo:"mensagem", texto, d?}   (d = duração: segura a força até o fim; sem d = só o impacto)
 //           {tipo:"escurecer", d, forca} | {tipo:"linhas", d} | {tipo:"faixa", d, texto} ("{golpe}" = nome do golpe)
 //           {tipo:"flash", forca, d, cor} | {tipo:"corte"} (entrada/saída da cena) | {tipo:"retrato", d, quem, de, cor}
+//           {tipo:"anuncio", d, modo?: "auto"|"cartao"|"recorte"|"nome"|"nenhum", texto?, lado?, y?, estilo?, esperar?}
 //           {tipo:"cartao", d, lado, y, estilo} (🪪 cartão de ataque com a arte do golpe/personagem)
 //           {tipo:"camera", d, zoom, foco: "centro"|"atacante"|"alvo"|"entre", dx?, dy?}
 //  acoes    {tipo:"acao", passo: {qualquer passo de roteiro: transformar, aplicar, ki, curar, atordoar, objeto,
@@ -86,6 +87,16 @@ FF.Linha = {
       if (todas && tr.porAlvo) Object.values(tr.porAlvo).forEach(cs => (cs || []).forEach(c => l.push({ tr, c })));
     });
     return l;
+  },
+
+  ehAnuncio(c) {
+    return c.tipo === 'anuncio' || c.tipo === 'cartao' ||
+      (c.tipo === 'faixa' && String(c.texto ?? '{golpe}').includes('{golpe}'));
+  },
+
+  primeiraCamera(linha) {
+    return this.clipes(linha).reduce((primeira, { c }) =>
+      c.tipo === 'camera' && (!primeira || (c.t || 0) < (primeira.t || 0)) ? c : primeira, null);
   },
 
   // ✸ RAJADA DE HITS: um acerto com hits > 1 vira vários hits dentro da barra dele (c.t até c.t + c.d), dividindo o
@@ -568,12 +579,13 @@ FF.Linha = {
       // abertura do Supremo (e qualquer golpe): tela escura com quem solta aceso, linhas de velocidade, faixa com texto
       case 'escurecer': (b.efTela = b.efTela || {}).escuro = { t0: FF.Clock.t, d: c.d || 1.5, forca: c.forca != null ? c.forca : 0.65, actor }; return;
       case 'linhas': (b.efTela = b.efTela || {}).linhas = { t0: FF.Clock.t, d: c.d || 1.5 }; return;
+      case 'anuncio': b.anunciarGolpe(actor, move, c); return;
       case 'faixa': {
         const modelo = String(c.texto ?? '{golpe}');
         const nomeDoGolpe = modelo.includes('{golpe}');
-        if (nomeDoGolpe && move?.anuncio === false) return;
+        if (nomeDoGolpe && (move?.anuncio === false || (move && b._anuncioFeito === (move._origem || move)))) return;
         const nome = move?.nomeFaixa || move?.nome || '';
-        if (nomeDoGolpe) b._faixaDoGolpe = true;
+        if (nomeDoGolpe && move) b._anuncioFeito = move._origem || move;
         const recorte = nomeDoGolpe ? b.recorteDoGolpe(actor, move) : null;
         b.faixaGolpe(modelo.replace(/\{golpe\}/g, () => nome), c.d || 1.5, recorte);
         return;
@@ -582,7 +594,8 @@ FF.Linha = {
       case 'flash': b.flash(c.forca || 0.5, c.d, c.cor); return;
       // 🪪 cartão de ataque (arte de quem solta + nome do golpe): d = tempo parado; lado, y, estilo
       case 'cartao': {
-        if (!actor || !b.cartao || !FF.Cartao || !FF.Cartao.exibir(move)) return;
+        if (!actor || !b.cartao || !FF.Cartao || !FF.Cartao.exibir(move) || (move && b._anuncioFeito === (move._origem || move))) return;
+        if (move) b._anuncioFeito = move._origem || move;
         const dur = move && move.tempoCartao > 0 ? move.tempoCartao : (c.d || (move && move.supremo ? 2.0 : 1.3));
         b.cartao(actor, move, b.textoGolpe ? b.textoGolpe(actor, move) : (move && move.nome) || '', dur, { lado: c.lado, y: c.y, estilo: c.estilo });
         return;

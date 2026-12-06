@@ -637,9 +637,11 @@ FF.Battle = class {
     // Sem cena (opção do jogador), o Supremo ainda toca a entrada dele (a antiga abertura), sem o corte
     const tipoCena = FF.Battle.categoria(move), vaiCena = this.querCena(actor, target, move);
     let cena = null;
-    this.cartaoAtk = null; this._entradaSemCartao = false; this._faixaDoGolpe = false;
+    this.cartaoAtk = null; this._entradaSemAnuncio = false; this._anuncioFeito = null;
+    this._anuncioNoRoteiro = (move.roteiro || []).some(p => p.linha && FF.Linha.clipes(p.linha, target).some(({ c }) =>
+      FF.Linha.ehAnuncio(c) && (c.t || 0) <= (p.linha.duracao || 1))) ? move : null;
     if (vaiCena || move.supremo) {
-      try { await FF.CenaGolpe.tocar(this, 'entrada', vaiCena ? tipoCena : 'supremo', actor, target, move, vaiCena ? () => { this.entrarCena(actor, target, move, true); } : null, (l) => { this._entradaSemCartao = !!l.semCartao; }); }
+      try { await FF.CenaGolpe.tocar(this, 'entrada', vaiCena ? tipoCena : 'supremo', actor, target, move, vaiCena ? () => { this.entrarCena(actor, target, move, true); } : null, (l) => { this._entradaSemAnuncio = !!l.semAnuncio; }); }
       catch (e) { console.error(e); if (vaiCena && !this.cena) this.entrarCena(actor, target, move, true); }
       cena = vaiCena ? this.cena : null;
       if (move.supremo) await FF.Clock.wait(0.15);
@@ -650,26 +652,14 @@ FF.Battle = class {
     this._contraFeito = false;
     this._furou = false; this._guardaIAVista = new Set(); this._defForcadaVista = new Set();
     const n = actor.boost || 0;
-    const txt = this.textoGolpe(actor, move);
-    const ofensivo = target && target !== actor && FF.Battle.ofensivo(move);
-    const exibirCartao = FF.Cartao && FF.Cartao.exibir(move);
-    if (ofensivo && exibirCartao) {
-      if (this.cartaoAtk?.mv !== move && (!this._entradaSemCartao || move.exibirCartao === true)) this.cartao(actor, move, txt);
-      const cartao = this.cartaoAtk;
-      if (move.esperarCartao !== false && cartao?.mv === move) {
-        const falta = cartao.until + FF.Cartao.SAIDA - FF.Clock.t;
-        if (falta > 0) await FF.Clock.wait(falta);
-      }
+    if (!this._entradaSemAnuncio && this._anuncioFeito !== move && this._anuncioNoRoteiro !== move) {
+      const ofensivo = target && target !== actor && FF.Battle.ofensivo(move);
+      this.anunciarGolpe(actor, move, { preferirNome: !ofensivo, usarTempoLegado: true });
     }
-    const recorte = this.recorteDoGolpe(actor, move);
-    if (move.anuncio !== false && (!ofensivo || !exibirCartao || recorte) && !this._faixaDoGolpe) {
-      const temFaixa = (move.roteiro || []).some(p => p.linha && FF.Linha.clipes(p.linha, target).some(({ c }) =>
-        c.tipo === 'faixa' && String(c.texto ?? '{golpe}').includes('{golpe}') && (c.t || 0) <= (p.linha.duracao || 1)));
-      if (!temFaixa) {
-        const duracao = move.supremo ? 2 : 1.2;
-        if (recorte) this.faixaGolpe(txt, duracao, recorte);
-        else this.banner(txt, duracao);
-      }
+    const cartao = this.cartaoAtk;
+    if (cartao?.mv === move && (cartao.esperar ? cartao.esperar === 'sim' : move.esperarCartao !== false)) {
+      const falta = cartao.until + cartao.saida - FF.Clock.t;
+      if (falta > 0) await FF.Clock.wait(falta);
     }
     if (n) {   // Impulso: explosão de ki antes do golpe (mais forte a cada nível)
       // (a explosão azul que saía aqui foi tirada: a aura do Impulso já mostra a força)
@@ -2049,15 +2039,42 @@ FF.Battle = class {
     FF.Cartao?.img(recorte);
     (this.efTela = this.efTela || {}).faixa = { t0: FF.Clock.t, d, texto: texto.toUpperCase(), recorte };
   }
+  anunciarGolpe(f, move, c) {
+    const original = move?._origem || move;
+    if (move?._origem && this._anuncioNoRoteiro === original) return;
+    if (original && this._anuncioFeito === original) return;
+    this._anuncioFeito = original;
+    if (!f || !FF.Cartao || c.modo === 'nenhum') return;
+    const recorte = this.recorteDoGolpe(f, move);
+    const automatico = !c.modo || c.modo === 'auto';
+    const modo = automatico
+      ? (FF.Cartao.exibir(move) && (!c.preferirNome || (!c.usarTempoLegado && move?.exibirCartao === true)) ? 'cartao' : recorte ? 'recorte' : 'nome')
+      : c.modo;
+    if (automatico && move?.anuncio === false && modo !== 'cartao') return;
+    const texto = String(c.texto ?? '{golpe}').replace(/\{golpe\}/g, () => this.textoGolpe(f, move));
+    if (move?.somCartao) this.audio.play(FF.Script.pick(move.somCartao), null, FF.Audio.pct(move.volSomCartao));
+    if (modo === 'cartao') {
+      const titulo = automatico && move?.anuncio === false ? '' : texto;
+      this.cartao(f, move, titulo, c.d || (c.usarTempoLegado ? undefined : 1.5), { ...c, total: !c.usarTempoLegado, unificado: true });
+    } else {
+      const duracao = c.d || (c.usarTempoLegado ? (move?.supremo ? 2 : 1.2) : 1.5);
+      if (c.usarTempoLegado && modo === 'nome') this.banner(texto, duracao);
+      else this.faixaGolpe(texto, duracao, modo === 'recorte' ? recorte : null);
+    }
+  }
   // 🪪 mostra o cartão de ataque. o: {lado: 'esquerda'|'direita', y, estilo: 'deslizar'|'zoom'} (clipe da entrada)
   cartao(f, move, texto, dur, o) {
-    if (!FF.Cartao.exibir(move)) return;
-    if (move?.anuncio === false) texto = '';
     o = o || {};
+    if (!o.unificado && !FF.Cartao.exibir(move)) return;
+    if (!o.unificado && move?.anuncio === false) texto = '';
     if (!dur) dur = move && move.tempoCartao > 0 ? move.tempoCartao : (move && move.supremo ? 2.0 : 1.3);
-    if (move && move.somCartao) this.audio.play(FF.Script.pick(move.somCartao), null, FF.Audio.pct(move.volSomCartao));
+    if (!o.unificado && move && move.somCartao) this.audio.play(FF.Script.pick(move.somCartao), null, FF.Audio.pct(move.volSomCartao));
     const esp = o.lado === 'direita' ? true : o.lado === 'esquerda' ? false : !f.isHero;
-    this.cartaoAtk = { f, mv: (move && move._origem) || move, def: f.def, formId: f.formId, arte: FF.Cartao.arte(f.def, f.formId, move), texto, start: FF.Clock.t, until: FF.Clock.t + dur, esp, y: o.y != null ? o.y : 250, estilo: o.estilo || 'deslizar' };
+    const animacao = FF.Cartao.ENTRADA + FF.Cartao.SAIDA;
+    const escala = o.total ? Math.min(1, dur / animacao) : 1;
+    const entrada = FF.Cartao.ENTRADA * escala, saida = FF.Cartao.SAIDA * escala;
+    const tempo = o.total ? Math.max(0, dur - animacao * escala) : dur;
+    this.cartaoAtk = { entrada, saida, esperar: o.esperar, f, mv: (move && move._origem) || move, def: f.def, formId: f.formId, arte: FF.Cartao.arte(f.def, f.formId, move), texto, start: FF.Clock.t, until: FF.Clock.t + (o.total ? entrada : 0) + tempo, esp, y: o.y != null ? o.y : 250, estilo: o.estilo || 'deslizar' };
   }
   // 🧪 026 (música abaixa com o anel aberto) e 110 (virada: herói com pouca vida ou Fúria cheia → música acelera + aviso)
   ajustarMusica() {

@@ -945,3 +945,6 @@ Nova aba Sons no Estúdio para importar, ouvir, renomear e organizar áudio nas 
 
 ## Cartão de ataque e imagem do supremo
 O golpe pode controlar separadamente a exibição do cartão e o anúncio do nome. No supremo, o clipe Faixa com o nome mostra o recorte importado junto do título. A arte pode ser própria do golpe ou vir da forma ou do personagem. A importação mantém PNGs transparentes e remove fundos de cor uniforme com prévia na arena, amostra de cor e ajuste de tolerância.
+
+## Anúncio sincronizado com a câmera
+O clipe Anúncio do golpe reúne Cartão, Recorte + nome e Só nome. A entrada do Supremo usa o instante da câmera. Cenas antigas são convertidas ao abrir, com os demais clipes preservados. A ficha guarda arte e som e abre a entrada diretamente pelo botão Editar anúncio na entrada.

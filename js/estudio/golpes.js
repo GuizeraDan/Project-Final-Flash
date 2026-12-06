@@ -426,25 +426,31 @@ window.FF = window.FF || {};
       return (def.formas?.[this.cfg.forma]?.golpes || []).map(id => golpes[id]).find(supremo)
         || Object.values(golpes).find(supremo);
     },
-    abrirCena(qual, tipo, id) {
+    abrirCena(qual, tipo, id, exemplo) {
       const d = this.defs[this.cfg.atacante] || {};
       const nomesT = { normal: 'Normal', rush: 'Rush', supremo: 'Supremo' };
       const nome = (qual === 'saida' ? 'Saída' : 'Entrada') + ' da cena · ' + nomesT[tipo] + (id === 'padrao' ? ' (padrão)' : ' · ' + (d.nome || id));
       const linha = FF.CenaGolpe.linhaDe(qual, tipo, id, true);
-      // entradas salvas antes do clipe 🪪 Cartão: o cartão aparecia depois da entrada — mostra o clipe no fim
-      if (qual === 'entrada' && !linha.semCartao && !linha.trilhas.some(tr => (tr.clipes || []).some(c => c.tipo === 'cartao'))) {
-        const tela = linha.trilhas.find(tr => tr.tipo === 'tela');
-        const fim = Math.max(0, ...linha.trilhas.map(tr => Math.max(0, ...(tr.clipes || []).map(c => c.t || 0)))) + 0.08;
-        if (tela) { tela.clipes.push({ id: novoId(), tipo: 'cartao', t: +fim.toFixed(3) }); linha.duracao = Math.max(linha.duracao || 0, fim + 0.1); }
-      }
-      delete linha.semCartao;
-      const supremo = tipo === 'supremo' ? this.supremoDaForma() : null;
+      const supremo = exemplo || (tipo === 'supremo' ? this.supremoDaForma() : null);
       const golpe = Object.assign({}, supremo ? this.meta(supremo) : null, {
         nome, nomeFaixa: supremo?.nome || (tipo === 'supremo' ? 'Golpe Supremo' : 'Nome do golpe'),
         categoria: tipo, _cenaDoc: qual,
       });
       this.abrirDoc({ origem: { tipo: 'cena', qual, tipoCena: tipo, id, personagem: this.cfg.atacante, forma: this.cfg.forma }, golpe, linha });
       if (id !== 'padrao' && !FF.CenaGolpe.temPropria(qual, tipo, id)) E.aviso('🎬 ' + nome + ': começa pela padrão. Ao salvar, vira a própria dele.');
+    },
+    editarAnuncioDaEntrada() {
+      const golpe = this.doc.golpe;
+      const tipo = FF.Battle.categoria({ ...golpe, roteiro: [{ linha: this.doc.linha }] });
+      const id = FF.CenaGolpe.temPropria('entrada', tipo, this.cfg.atacante) ? this.cfg.atacante : 'padrao';
+      return this.confirmarTroca(() => {
+        this.abrirCena('entrada', tipo, id, golpe);
+        const achado = FF.Linha.clipes(this.doc.linha).find(({ c }) => c.tipo === 'anuncio');
+        if (achado) {
+          this.irPara((achado.c.t || 0) + Math.min(0.15, this.dur(achado.c, achado.tr) / 2));
+          this.selecionar(achado.c.id, achado.tr.id);
+        }
+      });
     },
     abrirSparking(id) {
       const d = this.defs[this.cfg.atacante] || {};
@@ -586,7 +592,7 @@ window.FF = window.FF || {};
       return { tipo: 'raio', d: 1.2, crescer: 0.25, sumir: 0.2, alcance: 'atravessar', corpoModo: 'repetir', escala: 1,
         base: { fx: 'kame_start', sprite: spr }, corpo: { fx: 'kame_scale', sprite: spr }, ponta: { fx: 'kame_head', sprite: spr } };
     },
-    redimensionavel(c) { if (this.rajada(c)) return true; return ['anim', 'mover', 'caminho', 'efeito', 'raio', 'projetil', 'camada', 'cutscene', 'mensagem', 'camera', 'vaporizar', 'escurecer', 'linhas', 'faixa', 'tremer', 'flash', 'retrato', 'cartao'].includes(c.tipo); },
+    redimensionavel(c) { if (this.rajada(c)) return true; return ['anim', 'mover', 'caminho', 'efeito', 'raio', 'projetil', 'camada', 'cutscene', 'mensagem', 'camera', 'vaporizar', 'escurecer', 'linhas', 'anuncio', 'faixa', 'tremer', 'flash', 'retrato', 'cartao'].includes(c.tipo); },
     dur(c, tr) {
       switch (c.tipo) {
         case 'anim': { if (c.d != null) return c.d + (c.segurar || 0); const a = this.animDoClipe(c, tr); return (c.segurar || 0) + (a ? FF.Linha.duracaoAnim(a, c.fps || undefined) : 0.3); }
@@ -596,7 +602,7 @@ window.FF = window.FF || {};
         case 'raio': return c.d || 1.2;
         case 'caminho': return c.d || 0.6;
         case 'vaporizar': return c.d || 1.2;
-        case 'escurecer': case 'linhas': case 'faixa': return c.d || 1.5;
+        case 'escurecer': case 'linhas': case 'anuncio': case 'faixa': return c.d || 1.5;
         case 'retrato': return c.d || 1.2;
         case 'cartao': return (c.d || 1.3) + (FF.Cartao ? FF.Cartao.ENTRADA + FF.Cartao.SAIDA : 0.5);
         case 'corte': return 0.05;
@@ -729,6 +735,10 @@ window.FF = window.FF || {};
       const tr = this.doc.linha.trilhas.find(x => x.id === trId);
       if (!tr) return;
       const criar = (c) => {
+        if (c.tipo === 'anuncio' && this.doc.origem.tipo === 'cena' && this.doc.origem.qual === 'entrada') {
+          const existente = FF.Linha.clipes(this.doc.linha).find(({ c }) => c.tipo === 'anuncio');
+          if (existente) return this.selecionar(existente.c.id, existente.tr.id);
+        }
         c.id = novoId(); c.t = Math.max(0, Math.round(t * 1000) / 1000);
         tr.clipes.push(c);
         this.sel = c.id; this.trSel = tr.id;
@@ -753,7 +763,7 @@ window.FF = window.FF || {};
         lutador: [['🎬 Animação', () => criar({ tipo: 'anim', anim: (s && Object.keys(s.def.anims)[0]) || 'parado' })], ['➡ Mover', () => criar({ tipo: 'mover', d: 0.22, para: 'alvo', dist: 24, animMov: 'avancar' })], ['⚡ Teleporte', () => criar({ tipo: 'teleporte', para: 'casa' })], ['〰 Caminho', () => criar(this.novoCaminho(tr))], ['🙈 Sumir', () => criar({ tipo: 'visivel', alpha: 0 })], ['👁 Aparecer', () => criar({ tipo: 'visivel', alpha: 1 })], ['💨 Vaporizar', () => criar({ tipo: 'vaporizar', d: 1.2 })]],
         sons: [['♪ Som', () => criar({ tipo: 'som', som: 'hit_small-a' })], ['🗣 Voz', () => criar({ tipo: 'voz', voz: ((this.defs[this.cfg.atacante].vozes || {}).dano || ['vgkn100'])[0] })]],
         efeitos: [['✺ Efeito', () => criar({ tipo: 'efeito', fx: 'hit3', em: 'alvo', escala: 1 })], ['⚡ Raio de energia', () => criar(this.novoRaio())]],
-        tela: [['🌑 Escurecer', () => criar({ tipo: 'escurecer', d: 1.5, forca: 0.65 })], ['💨 Linhas de velocidade', () => criar({ tipo: 'linhas', d: 1.5 })], ['🎌 Faixa com o nome', () => criar({ tipo: 'faixa', d: 1.5, texto: '{golpe}' })], ['〰 Tremor', () => criar({ tipo: 'tremer', forca: 8 })], ['✦ Flash / clarão', () => criar({ tipo: 'flash', forca: 0.5 })], ['✂ Corte para a cena', () => criar({ tipo: 'corte' })], ['🪪 Cartão de ataque', () => criar({ tipo: 'cartao', d: 1.3 })], ['🖼 Retrato', () => criar({ tipo: 'retrato', d: 1.2 })], ['🎥 Câmera', () => criar({ tipo: 'camera', d: 0.3, zoom: 1.4, foco: 'alvo' })], ['💬 Mensagem', () => criar({ tipo: 'mensagem', texto: 'Texto', d: 1.3 })]],
+        tela: [['🌑 Escurecer', () => criar({ tipo: 'escurecer', d: 1.5, forca: 0.65 })], ['💨 Linhas de velocidade', () => criar({ tipo: 'linhas', d: 1.5 })], ['🎌 Anúncio do golpe', () => criar({ tipo: 'anuncio', d: 1.5 })], ['〰 Tremor', () => criar({ tipo: 'tremer', forca: 8 })], ['✦ Flash / clarão', () => criar({ tipo: 'flash', forca: 0.5 })], ['✂ Corte para a cena', () => criar({ tipo: 'corte' })], ['🖼 Retrato', () => criar({ tipo: 'retrato', d: 1.2 })], ['🎥 Câmera', () => criar({ tipo: 'camera', d: 0.3, zoom: 1.4, foco: 'alvo' })], ['💬 Mensagem', () => criar({ tipo: 'mensagem', texto: 'Texto', d: 1.3 })]],
       }[tr.tipo];
       if (opcoes && !direto) {
         const c = E.el('div', 'es-menu-clipes');
@@ -1239,8 +1249,7 @@ window.FF = window.FF || {};
       if (o.tipo === 'cena' || o.tipo === 'sparking') {
         const linha = this.linhaBase();
         if (g.spritesUsados) linha.spritesUsados = g.spritesUsados;
-        // entrada sem o clipe 🪪 Cartão = sem cartão (as antigas, sem a marca, mostravam o cartão no fim)
-        if (o.tipo === 'cena' && o.qual === 'entrada' && !linha.trilhas.some(tr => tr.clipes.some(c => c.tipo === 'cartao'))) linha.semCartao = true;
+        if (o.tipo === 'cena' && o.qual === 'entrada') linha.semAnuncio = !FF.Linha.clipes(linha).some(({ c }) => FF.Linha.ehAnuncio(c));
         if (o.tipo === 'cena') E.salvarNoJogo([o.qual, o.tipoCena, o.id], linha, '🎬 ' + g.nome + ' salva no jogo.');
         else E.salvarNoJogo(['sparking', 'entrada', o.id], linha, '⚡ ' + g.nome + ' salva no jogo.');
       } else if (o.tipo === 'ko') {

@@ -104,7 +104,7 @@ FF.CenaGolpe = {
         { id: 'ab2', tipo: 'escurecer', t: 0, d: 1.5, forca: 0.65 },
         { id: 'ab3', tipo: 'camera', t: 0, d: 0.3, zoom: 1.35, foco: 'atacante' },
         { id: 'ab4', tipo: 'linhas', t: 0, d: 1.5 },
-        { id: 'ab5', tipo: 'faixa', t: 0, d: 1.5, texto: '{golpe}' },
+        { id: 'ab5', tipo: 'anuncio', t: 0, d: 1.5 },
       ] },
     ],
   },
@@ -122,17 +122,16 @@ FF.CenaGolpe = {
     if (qual === 'saida') return tipo === 'normal'
       ? { duracao: 0.1, trilhas: T([{ id: 'sd1', tipo: 'corte', t: 0 }]) }
       : { duracao: 0.25, trilhas: T([{ id: 'sd1', tipo: 'flash', t: 0, forca: 0.8, d: 0.3 }, { id: 'sd2', tipo: 'corte', t: 0.1 }]) };
-    if (tipo === 'normal') return { duracao: 0.2, trilhas: T([{ id: 'en1', tipo: 'corte', t: 0.05 }, { id: 'en3', tipo: 'cartao', t: 0.13 }]) };
-    if (tipo === 'rush') return { duracao: 0.35, trilhas: T([{ id: 'en1', tipo: 'flash', t: 0, forca: 0.9, d: 0.3 }, { id: 'en2', tipo: 'corte', t: 0.12 }, { id: 'en3', tipo: 'cartao', t: 0.3 }]) };
+    if (tipo === 'normal') return { duracao: 0.2, trilhas: T([{ id: 'en1', tipo: 'corte', t: 0.05 }, { id: 'en3', tipo: 'anuncio', t: 0.13, d: 1.55 }]) };
+    if (tipo === 'rush') return { duracao: 0.35, trilhas: T([{ id: 'en1', tipo: 'flash', t: 0, forca: 0.9, d: 0.3 }, { id: 'en2', tipo: 'corte', t: 0.12 }, { id: 'en3', tipo: 'anuncio', t: 0.3, d: 1.55 }]) };
     return this.comCorte(this.ABERTURA_SUPREMO);
   },
-  // abertura do Supremo (só a parte antes do golpe) + clarão, corte e cartão no fim
+  // abertura do Supremo (só a parte antes do golpe) + clarão e corte no fim
   comCorte(ab) {
     const l = JSON.parse(JSON.stringify(ab)), fim = l.duracao || 1.7;
     let tela = (l.trilhas || []).find(t => t.tipo === 'tela');
     if (!tela) { tela = { id: 'tela', tipo: 'tela', nome: 'Tela', clipes: [] }; (l.trilhas = l.trilhas || []).push(tela); }
     if (!tela.clipes.some(c => c.tipo === 'corte')) tela.clipes.push({ id: 'abf', tipo: 'flash', t: fim, forca: 0.9, d: 0.3 }, { id: 'abc', tipo: 'corte', t: fim + 0.12 });
-    if (!tela.clipes.some(c => c.tipo === 'cartao') && !l.semCartao) tela.clipes.push({ id: 'abk', tipo: 'cartao', t: fim + 0.3 });
     l.duracao = Math.max(fim + 0.35, l.duracao || 0);
     return l;
   },
@@ -144,14 +143,38 @@ FF.CenaGolpe = {
   },
   temPropria(qual, tipo, id) { const ed = (FF.Edicoes && FF.Edicoes.dados()) || {}; return !!(id && ((ed[qual] || {})[tipo] || {})[id]); },
   temSalva(qual, tipo, id) { const ed = (FF.Edicoes && FF.Edicoes.dados()) || {}; return !!((ed[qual] || {})[tipo] || {})[id]; },
-  linhaDe(qual, tipo, id, editor) { return JSON.parse(JSON.stringify(this.salva(qual, tipo, id, editor) || this.padrao(qual, tipo))); },
+  linhaDe(qual, tipo, id, editor) {
+    const linha = JSON.parse(JSON.stringify(this.salva(qual, tipo, id, editor) || this.padrao(qual, tipo)));
+    if (qual === 'entrada' && !linha.desligada) this.unificarAnuncio(linha, tipo);
+    return linha;
+  },
+  unificarAnuncio(linha, tipo) {
+    const clipes = FF.Linha.clipes(linha);
+    const antigos = clipes.filter(({ c }) => c.tipo !== 'anuncio' && FF.Linha.ehAnuncio(c));
+    const cartao = antigos.find(({ c }) => c.tipo === 'cartao');
+    const faixa = antigos.find(({ c }) => c.tipo === 'faixa');
+    const camera = FF.Linha.primeiraCamera(linha);
+    const novo = clipes.some(({ c }) => c.tipo === 'anuncio');
+    const origem = tipo === 'supremo' ? faixa || cartao : cartao || faixa;
+    if (!novo && origem) {
+      const c = origem.c;
+      const aviso = { ...cartao?.c, ...c, tipo: 'anuncio',
+        t: tipo === 'supremo' && camera ? camera.t || 0 : c.t || 0,
+        d: c.tipo === 'faixa' ? c.d || 1.5 : (c.d || (tipo === 'supremo' ? 2 : 1.3)) + FF.Cartao.SAIDA };
+      if (linha.semCartao || (!cartao && tipo !== 'supremo')) aviso.preferirNome = true;
+      const i = origem.tr.clipes.indexOf(c);
+      origem.tr.clipes[i] = aviso;
+    }
+    for (const { tr, c } of antigos) tr.clipes = tr.clipes.filter(item => item !== c);
+    if (!novo && !origem && linha.semCartao) linha.semAnuncio = true;
+    delete linha.semCartao;
+  },
   // toca e espera; aoCortar roda no clipe "corte" (ou no fim, se a linha não tiver um)
-  // a entrada acaba quando o último clipe que não é o 🪪 cartão acaba (o cartão segue sozinho e o "⏳ esperar o
-  // cartão" do golpe decide se o golpe espera) — a linha guardada continua longa para a prévia do palco
+  // o anúncio pode continuar depois da entrada. A linha guardada mantém a duração para a prévia do palco.
   fimUtil(linha, b, actor, target) {
     let fim = 0, tem = false;
-    for (const tr of linha.trilhas || []) for (const c of tr.clipes || []) {
-      if (c.tipo === 'cartao') { tem = true; fim = Math.max(fim, (c.t || 0) + 0.05); continue; }
+    for (const tr of linha.trilhas || []) for (const c of (tr.oculta ? [] : tr.clipes || [])) {
+      if (c.tipo === 'anuncio' || c.tipo === 'cartao') { tem = true; fim = Math.max(fim, (c.t || 0) + 0.05); continue; }
       let d = c.d || 0;
       if (c.d == null && (c.tipo === 'anim' || c.tipo === 'teleporte' || c.tipo === 'mover') && tr.quem) {
         const f = FF.Linha.lutadorDe(b, actor, target, tr.quem), nm = c.tipo === 'anim' ? c.anim : c.animMov;

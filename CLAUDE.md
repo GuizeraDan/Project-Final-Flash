@@ -161,3 +161,5 @@ A trilha Cutscenes usa clipes `cutscene` com sprite e animação do Acervo, dura
 - **Aba Sons** (`estudio.html?aba=sons`, `js/estudio/sons.js`): compartilha a biblioteca, as pastas e a Lixeira com o seletor de áudio. Volume em `sons[id].volume` (percentual, 100 por padrão) combinado pelo `FF.Audio.nivel` com canal e clipe. A forma de onda usa o buffer decodificado pelo motor.
 
 - **Cartão e imagem do supremo**: `golpe.exibirCartao` controla o cartão. `golpe.anuncio` controla o título. A arte transparente do clipe `faixa` com `{golpe}` vem de `golpe.recorteSupremo` ou de `edicoes.artesSupremo[id:forma | id]`. O Estúdio guarda o PNG via `FF.ImagensUsr`. A seleção por cor atua nas regiões conectadas à borda ou ao ponto amostrado na imagem original.
+
+- **Anúncio do golpe**: clipe `anuncio` na trilha Tela com `modo` (auto, cartao, recorte, nome), início `t` e duração total `d`. Reaproveita a arte e `somCartao` do golpe. `FF.CenaGolpe.unificarAnuncio` converte as entradas antigas ao ler e alinha o Supremo com o primeiro clipe de câmera. Uma entrada salva sem anúncio usa `semAnuncio`.

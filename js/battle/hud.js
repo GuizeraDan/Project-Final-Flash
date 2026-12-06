@@ -441,9 +441,9 @@ FF.HUD = {
   // 🪪 cartão de ataque: entra pelo lado (ou surge com zoom), fica e sai; também desenhado no palco do Estúdio sem o HUD
   cartao(ctx, b) {
     const ca = b && b.cartaoAtk;
-    if (!ca || !FF.Cartao || FF.Clock.t >= ca.until + FF.Cartao.SAIDA || FF.Clock.t < ca.start) return;
+    if (!ca || !FF.Cartao || FF.Clock.t >= ca.until + ca.saida || FF.Clock.t < ca.start) return;
     const t = FF.Clock.t, w = FF.Cartao.W, h = FF.Cartao.H, ease = (u) => 1 - Math.pow(1 - Math.max(0, Math.min(1, u)), 3);
-    const entra = ease((t - ca.start) / FF.Cartao.ENTRADA), sai = t > ca.until ? ease((t - ca.until) / FF.Cartao.SAIDA) : 0, k = entra * (1 - sai);
+    const entra = ease((t - ca.start) / ca.entrada), sai = t > ca.until ? ease((t - ca.until) / ca.saida) : 0, k = entra * (1 - sai);
     ctx.save();
     if (ca.estilo === 'zoom') {   // surge no lugar, crescendo
       const x0 = ca.esp ? FF.W - w : 0, z = 0.6 + 0.4 * entra + 0.15 * sai;

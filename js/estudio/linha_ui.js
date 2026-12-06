@@ -295,6 +295,7 @@ FF.EstudioLinha = class {
       case 'vaporizar': return '💨 vaporiza';
       case 'escurecer': return '🌑 escurece ' + (c.forca != null ? c.forca : 0.65);
       case 'linhas': return '💨 linhas';
+      case 'anuncio': return '🎌 ' + ({ cartao: 'Cartão', recorte: 'Recorte + nome', nome: 'Só nome', nenhum: 'Sem anúncio' }[c.modo] || 'Anúncio do golpe');
       case 'faixa': return '🎌 ' + (c.texto || '{golpe}');
       case 'efeito': return '✺ ' + (c.fx || '?');
       case 'raio': return '⚡ Raio' + (c.corpo && c.corpo.fx ? ' · ' + c.corpo.fx : '');
