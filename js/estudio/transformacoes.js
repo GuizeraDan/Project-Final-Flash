@@ -192,6 +192,70 @@ FF.EstudioTransf = (function () {
     const gs = P.golpesDisp(true);
     return Object.entries(gs).filter(([, g]) => new RegExp('"aplicar"\\s*:\\s*"' + bid + '"').test(JSON.stringify(g.roteiro || g.linha || []))).map(([id, g]) => ({ id, g, hab: id.startsWith('hab_') ? id.slice(4) : null }));
   }
+  // 🎞 animação de ativação do buff (ex.: a transformação do Kaioken): vira o 1º clipe da trilha "Quem solta" da cena de
+  // cada golpe que ativa o buff — a cena antiga anda para depois dela (clipe id "buff_ativar", _desloc = quanto andou).
+  // Trocar ou tirar desfaz o deslocamento antes. Fica editável na aba Golpes como qualquer clipe.
+  const ID_ATIVAR = 'buff_ativar';
+  function deslocar(linha, dt) {
+    for (const tr of linha.trilhas || []) {
+      const listas = [tr.clipes || []].concat(Object.values(tr.porAlvo || {}));
+      for (const cl of listas) for (const c of cl) if (c.id !== ID_ATIVAR && typeof c.t === 'number') c.t = Math.max(0, Math.round((c.t + dt) * 1000) / 1000);
+    }
+    for (const f of linha.fases || []) { if (typeof f.a === 'number') f.a = Math.max(0, f.a + dt); if (typeof f.b === 'number') f.b = Math.max(0, f.b + dt); }
+    linha.duracao = Math.max(0.3, Math.round(((linha.duracao || 0) + dt) * 1000) / 1000);
+  }
+  async function aplicarAnimAtivar(P, bid, sel) {
+    let dur = 0;
+    if (sel) {
+      const set = await FF.Assets.loadSprite(sel.sprite).catch(() => null);
+      const a = set && set.anim && set.anim(sel.anim);
+      dur = Math.round((a ? FF.Linha.duracaoAnim(a) : 1) * 1000) / 1000 || 1;
+    }
+    const l = golpesDoBuff(P, bid);
+    for (const t of l) {
+      const g = JSON.parse(JSON.stringify(t.hab ? (FF.Habilidades.ler()[t.hab] || {}).golpe || t.g : t.g));
+      let passo = (g.roteiro || []).find(p => p && p.linha);
+      if (!passo) { const linha = FF.Linha.converter(g.roteiro || []); passo = { linha }; g.roteiro = [passo]; }
+      const linha = passo.linha;
+      let trA = (linha.trilhas || []).find(tr => tr.quem === 'atacante' && tr.tipo === 'lutador');
+      if (!trA) { trA = { id: 'atacante', tipo: 'lutador', nome: 'Quem solta', quem: 'atacante', clipes: [] }; (linha.trilhas = linha.trilhas || []).unshift(trA); }
+      // tira a animação de ativação anterior (e volta a cena para o lugar)
+      for (const tr of linha.trilhas) {
+        const i = (tr.clipes || []).findIndex(c => c.id === ID_ATIVAR);
+        if (i >= 0) { const velho = tr.clipes.splice(i, 1)[0]; if (velho._desloc) deslocar(linha, -velho._desloc); }
+      }
+      if (sel) {
+        deslocar(linha, dur);
+        trA.clipes = trA.clipes || [];
+        trA.clipes.unshift({ id: ID_ATIVAR, tipo: 'anim', t: 0, d: dur, anim: sel.anim, sprite: sel.sprite, _desloc: dur });
+      }
+      if (t.hab) { const h = FF.Habilidades.ler()[t.hab]; if (h) FF.Habilidades.salvar({ id: t.hab, nome: h.nome, personagem: h.personagem, forma: h.forma, golpe: g }); }
+      else FF.Edicoes.set(['golpes', P.pid, t.id], g);
+    }
+    return l.length;
+  }
+  function grupoAnimAtivar(P, bid) {
+    const b = (P.doc.buffs || {})[bid]; if (!b) return null;
+    const g = E().grupo('🎞 Animação de ativação', true);
+    g.appendChild(E().el('p', 'es-dica', 'A animação que toca quando o buff liga (ex.: a transformação do Kaioken). Ela entra no começo da cena do golpe que ativa, na trilha "Quem solta", e o resto da cena vem depois. Dá para ajustar na aba Golpes (🎬).'));
+    const at = b.animAtivar;
+    const linha = E().el('div', 'ept-seta');
+    const cv = document.createElement('canvas'); cv.width = 56; cv.height = 56;
+    linha.append(cv, txt('span', null, at ? at.anim : 'nenhuma'), txt('small', null, at ? at.sprite : ''));
+    if (at) FF.Assets.loadSprite(at.sprite).then(set => { if (set && set.has && set.has(at.anim)) E().miniatura(cv, set, at.anim, 0, { max: 3 }); }).catch(() => {});
+    g.appendChild(linha);
+    const aplicar = async (sel, rot) => {
+      const n = await aplicarAnimAtivar(P, bid, sel);
+      if (sel) b.animAtivar = sel; else delete b.animAtivar;
+      P.mudar(rot);
+      E().aviso(n ? '🎞 ' + rot + ' — cena de ' + n + ' golpe(s) atualizada.' : '🎞 ' + rot + '. Crie o golpe que ativa (abaixo) para ela tocar na luta.', n ? 'ok' : 'aviso');
+      P.renderPainel();
+    };
+    g.appendChild(E().botao(at ? '🎞 Trocar animação…' : '🎞 Escolher animação…', () => E().escolherSprite({ titulo: '🎞 Ativação do ' + (b.nome || bid), atual: at || null, inicio: (at && at.sprite) || 'todos',
+      aoEscolher: (anim, sid) => aplicar({ sprite: sid, anim }, 'Animação de ativação') }), 'Qualquer animação de qualquer sprite (acervo inteiro)', 'es-bt-ouro'));
+    if (at) g.appendChild(E().botao('✕ Tirar', () => aplicar(null, 'Animação de ativação tirada'), 'Tira a animação do começo da cena'));
+    return g;
+  }
   function grupoBuff(P, bid) {
     const g = E().grupo('🎬 Golpe que ativa', true);
     const l = golpesDoBuff(P, bid);
@@ -249,5 +313,5 @@ FF.EstudioTransf = (function () {
     return g;
   }
 
-  return { saindoDe, grupoArvore, grupoForma, grupoBuff, grupoChecklist, golpeBuff, cenaTransformar, custoTxt };
+  return { saindoDe, grupoArvore, grupoForma, grupoBuff, grupoAnimAtivar, aplicarAnimAtivar, grupoChecklist, golpeBuff, cenaTransformar, custoTxt };
 })();

@@ -777,7 +777,7 @@
         ch('fps', 'numero', 'FPS', { passo: 1, min: 0, placeholder: 'do efeito' });
       }
       this.painel.appendChild(gu);
-      if (FF.EstudioTransf) this.painel.appendChild(FF.EstudioTransf.grupoBuff(this, this.buffSel));
+      if (FF.EstudioTransf) { const ga = FF.EstudioTransf.grupoAnimAtivar(this, this.buffSel); if (ga) this.painel.appendChild(ga); this.painel.appendChild(FF.EstudioTransf.grupoBuff(this, this.buffSel)); }
     },
     lerTinta(s) {
       const m = /rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*([^)]+))?\)/.exec(s || '');
