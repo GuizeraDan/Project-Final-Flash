@@ -139,7 +139,7 @@ FF.Cartao = {
     if (im) return im;
     if (!this._carregando[a.img]) {
       this._carregando[a.img] = (FF.ImagensUsr ? FF.ImagensUsr.url(a.img) : Promise.resolve(a.img))
-        .then(u => FF.Assets.loadImage(u)).then(img => { FF.Assets.images[a.img] = img; return img; })
+        .then(u => FF.Assets.loadImage(FF.urlAcervo && /^assets\/img\/acervo\//.test(u) ? FF.urlAcervo(u) : u)).then(img => { FF.Assets.images[a.img] = img; return img; })   // arte de quadro do acervo: repositório do acervo
         .catch(() => null);
     }
     return null;

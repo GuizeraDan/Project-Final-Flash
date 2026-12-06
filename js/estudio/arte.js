@@ -33,7 +33,8 @@ FF.EstudioArte = {
     const caixa = E.el('div', 'es-arte');
     const topo = E.el('div', 'es-arte-topo');
     const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.style.display = 'none';
-    topo.append(E.botao('⬆ Importar imagem…', () => inp.click(), 'PNG, JPG ou WEBP do seu aparelho'), inp);
+    topo.append(E.botao('⬆ Do computador…', () => inp.click(), 'PNG, JPG ou WEBP do seu aparelho'), inp);
+    if (o.acervo !== false) topo.appendChild(E.botao('🎞 Do acervo…', () => this.doAcervo(o, (im, fonte) => { if (fechado) return; ++pedido; st.blob = null; st.fonte = fonte; usarImagem(im); aplicar.disabled = false; }), 'Qualquer quadro de qualquer sprite (abre na pasta de retratos, se você tiver uma)'));
     const dica = E.el('span', 'es-dica', instrucoes);
     topo.appendChild(dica);
     caixa.appendChild(topo);
@@ -56,7 +57,7 @@ FF.EstudioArte = {
     caixa.appendChild(bts);
 
     // estado: imagem (canvas ou <img>), recorte em pixels da imagem, arquivo novo (blob) se trocou
-    const st = { im: null, blob: null, r: null };
+    const st = { im: null, blob: null, r: null, fonte: null };   // fonte: quadro do acervo {img: atlas, fx, fy} (sem arquivo novo)
     let pedido = 0, fechado = false;
     const larg = () => st.im ? (st.im.naturalWidth || st.im.width) : 1, alt = () => st.im ? (st.im.naturalHeight || st.im.height) : 1;
     const vista = () => { const k = Math.min(cv.width / larg(), cv.height / alt()); return { k, ox: (cv.width - larg() * k) / 2, oy: (cv.height - alt() * k) / 2 }; };
@@ -73,6 +74,7 @@ FF.EstudioArte = {
       if (!st.im) { c.fillStyle = '#9aa8c0'; c.font = '16px sans-serif'; c.textAlign = 'center'; c.fillText('Importe uma imagem (⬆) para começar', cv.width / 2, cv.height / 2); }
       else {
         const v = vista(), r = st.r;
+        c.imageSmoothingEnabled = !st.fonte;   // quadro de sprite (pixel art): sem borrar
         c.drawImage(st.im, v.ox, v.oy, larg() * v.k, alt() * v.k);
         const rx = v.ox + r.x * v.k, ry = v.oy + r.y * v.k, rw = r.w * v.k, rh = r.h * v.k;
         if (modelo === 'inclinado') FF.Retrato.moldeInclinado(c, rx, ry, rw, rh);
@@ -99,7 +101,7 @@ FF.EstudioArte = {
       aplicar.disabled = true;
       try {
         const { img, blob } = await this.lerArquivo(f);
-        if (!fechado && versao === pedido) { st.blob = blob; usarImagem(img); }
+        if (!fechado && versao === pedido) { st.blob = blob; st.fonte = null; usarImagem(img); }
       } catch (e) { if (!fechado && versao === pedido) E.aviso('Não deu para abrir a imagem: ' + e.message, 'erro'); }
       finally { if (!fechado && versao === pedido) aplicar.disabled = !st.im; }
     };
@@ -130,6 +132,11 @@ FF.EstudioArte = {
     const aplicar = E.botao('✓ Usar esta arte', async () => {
       if (!st.im) return E.aviso('Importe uma imagem primeiro.', 'erro');
       const { im, blob } = st, r = { ...st.r }, modeloSalvo = modelo;
+      if (st.fonte) {   // quadro do acervo: a arte aponta para o atlas (recorte no atlas), sem copiar imagem
+        m.fechar();
+        o.aoSalvar?.({ img: st.fonte.img, x: st.fonte.fx + r.x, y: st.fonte.fy + r.y, w: r.w, h: r.h, ...(modeloSalvo === 'inclinado' && { modelo: modeloSalvo }) });
+        return;
+      }
       aplicar.disabled = true; inp.disabled = true;
       try {
         let img = o.atual?.img;
@@ -149,7 +156,9 @@ FF.EstudioArte = {
     aplicar.disabled = true;
     bts.append(aplicar, E.botao('Cancelar', () => m.fechar()));
     desenhar();
-    if (o.atual?.img) {
+    if (o.iniciar === 'arquivo') setTimeout(() => inp.click(), 0);
+    else if (o.iniciar === 'acervo') setTimeout(() => topo.querySelector('button:nth-of-type(2)')?.click(), 0);
+    else if (o.atual?.img) {
       dica.textContent = 'Carregando a arte…';
       C.carregar(o.atual).then(im => {
         if (fechado) return;
@@ -158,6 +167,34 @@ FF.EstudioArte = {
       });
     }
     return m;
+  },
+
+  // 🎞 escolhe um quadro de qualquer sprite (seletor completo; abre na pasta "Retratos" se existir) e devolve um canvas
+  // com o quadro + a fonte {img: caminho do atlas, fx, fy} — salvar aponta para o atlas, sem gerar arquivo novo
+  doAcervo(o, pronto) {
+    const E = this.E();
+    const ps = FF.Favoritos && FF.Favoritos.nomesPastas ? FF.Favoritos.nomesPastas() : [], folha = (n) => n.split('/').pop();
+    const pasta = ps.find(n => /^retratos?$/i.test(folha(n))) || ps.find(n => /retrat|portrait|rostos?$/i.test(folha(n))) || null;
+    E.escolherSprite({
+      titulo: '🎞 Imagem do acervo' + (o.banner ? ' para o banner' : o.tamanho ? ' para o retrato' : ''),
+      inicio: o.inicioAcervo || (pasta ? 'pasta:' + pasta : undefined),
+      aoEscolher: async (anim, sid) => {
+        try {
+          const set = await FF.Assets.loadSprite(sid);
+          const a = set && set.def.anims[anim];
+          const q = a && a.frames && a.frames[Math.floor((a.frames.length - 1) / 2)];
+          if (!q) throw new Error('animação vazia');
+          const imA = set.images[q[0]];
+          let caminho = (set.def.atlases || [])[q[0]];
+          if (!caminho) caminho = Object.keys(FF.Assets.images).find(k => FF.Assets.images[k] === imA);
+          if (!imA || !caminho) throw new Error('imagem do sprite não carregou');
+          const cv = document.createElement('canvas'); cv.width = q[3]; cv.height = q[4];
+          cv.getContext('2d').drawImage(imA, q[1], q[2], q[3], q[4], 0, 0, q[3], q[4]);
+          FF.Assets.images[caminho] = FF.Assets.images[caminho] || imA;
+          pronto(cv, { img: caminho, fx: q[1], fy: q[2] });
+        } catch (e) { E.aviso('Não deu para usar essa imagem: ' + e.message, 'erro'); }
+      },
+    });
   },
 
   // caixinha de prévia + botões, usada nas propriedades do golpe e na aba Personagens

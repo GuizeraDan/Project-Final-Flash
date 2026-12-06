@@ -83,3 +83,15 @@ table.ep-ia { width: 100%; border-collapse: collapse; margin: 4px 0; }
 }
 
 .ep-novo-prev[hidden] { display: none; }
+
+/* Retrato e banner: um cartão para cada (prévia clicável + fontes) */
+.ep-ret-cartoes { display: flex; flex-direction: column; gap: 8px; }
+.ep-ret-cartao { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; gap: 4px 10px; align-items: center; padding: 8px; border: 1px solid #ffffff1c; border-radius: 10px; background: #160f2c; }
+.ep-ret-cartao canvas { grid-row: 1 / span 2; image-rendering: pixelated; border-radius: 6px; background: #0b0818; cursor: pointer; border: 1px solid #ffffff22; }
+.ep-ret-cartao.retrato canvas { width: 60px; height: 84px; }
+.ep-ret-cartao.banner canvas { width: 134px; height: 70px; }
+.ep-ret-cartao canvas:hover { border-color: #ffcf3a; }
+.ep-ret-info { display: flex; flex-direction: column; min-width: 0; }
+.ep-ret-info small { opacity: 0.7; font-size: 11px; }
+.ep-ret-bts { display: flex; flex-wrap: wrap; gap: 4px; }
+.ep-ret-bts button { font-size: 11px; padding: 3px 7px; }

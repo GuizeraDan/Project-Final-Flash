@@ -531,23 +531,36 @@
       gv.appendChild(E().el('p', 'es-dica', 'Vazio = usa as vozes do personagem.'));
       this.painel.appendChild(gv);
 
-      // retrato
+      // retrato e banner: um cartão para cada, com a prévia e as fontes (computador, acervo, arte do ZL3, gerado)
       const gr = E().grupo('Retrato e banner', !!this._reabrirRetrato);
       this._reabrirRetrato = false;
-      const rr = E().el('div', 'ep-retrato');
-      const c1 = document.createElement('canvas'); c1.width = 40; c1.height = 56;
-      const c2 = document.createElement('canvas'); [c2.width, c2.height] = FF.Retrato.TAMANHOS.banner;
+      const rr = E().el('div', 'ep-ret-cartoes');
       const tmp = { formas: { x: f }, formaInicial: 'x' };
-      FF.Retrato.noCanvas(c1, tmp, 'x', 'retrato').catch(() => null);
-      FF.Retrato.noCanvas(c2, tmp, 'x', 'banner').catch(() => null);
-      const bts = E().el('div', 'es-bts-linha');
-      bts.append(this.botaoArteDaForma(f, 'retrato'), this.botaoArteDaForma(f, 'banner'),
-        E().botao('🖼 Escolher do acervo…', () => this.escolherRetrato(f)),
-        E().botao('Gerado do sprite', () => { delete f.retrato; this.mudarRetrato('Retrato e banner gerados'); }));
-      c1.setAttribute('aria-label', 'Prévia do retrato');
-      c2.setAttribute('aria-label', 'Prévia do banner');
-      rr.append(c1, c2);
-      gr.append(rr, bts);
+      [['retrato', 'Retrato', 'Rosto da seleção e do HUD'], ['banner', 'Banner', 'Arte do time (inclinada)']].forEach(([tipo, nome, dica]) => {
+        const card = E().el('div', 'ep-ret-cartao ' + tipo);
+        const cv = document.createElement('canvas'); [cv.width, cv.height] = FF.Retrato.TAMANHOS[tipo];
+        cv.setAttribute('aria-label', 'Prévia do ' + nome.toLowerCase()); cv.title = 'Clique para recortar';
+        FF.Retrato.noCanvas(cv, tmp, 'x', tipo).catch(() => null);
+        const arte = FF.Retrato.arte(f.retrato, tipo), r = f.retrato || {};
+        const origem = arte ? (/assets\/img\/acervo\//.test(arte.img) ? 'quadro do acervo' : 'imagem importada')
+          : (tipo === 'banner' ? r.banner : r.quadro) != null ? 'arte do Z Legends 3 #' + (tipo === 'banner' ? r.banner : r.quadro) : 'gerado do sprite';
+        const info = E().el('div', 'ep-ret-info');
+        const t = E().el('b'); t.textContent = nome; const o = E().el('small'); o.textContent = dica + ' · ' + origem;
+        info.append(t, o);
+        const abrir = (iniciar) => this.editarArteDaForma(f, tipo, iniciar);
+        cv.onclick = () => abrir(arte ? null : 'acervo');
+        const bts = E().el('div', 'ep-ret-bts');
+        bts.append(
+          E().botao('🎞 Do acervo', () => abrir('acervo'), 'Qualquer quadro de sprite (abre na sua pasta de retratos)'),
+          E().botao('⬆ Do computador', () => abrir('arquivo'), 'PNG, JPG ou WEBP do seu computador'));
+        if (arte) bts.appendChild(E().botao('✂ Recortar', () => abrir(null), 'Ajustar o enquadramento da imagem atual'));
+        bts.append(
+          E().botao('🎮 Z Legends 3', () => this.escolherRetrato(f, tipo), 'Artes prontas do Z Legends 3'),
+          E().botao('↺', () => { const n = { ...(f.retrato || {}) }; if (tipo === 'banner') { delete n.banner; delete n.arteBanner; } else { delete n.quadro; delete n.arteRetrato; delete n.img; } if (Object.keys(n).length) f.retrato = n; else delete f.retrato; this.mudarRetrato(nome + ' gerado do sprite'); }, 'Voltar ao gerado do sprite'));
+        card.append(cv, info, bts);
+        rr.appendChild(card);
+      });
+      gr.appendChild(rr);
       this.painel.appendChild(gr);
 
       if (FF.EstudioTransf) this.painel.appendChild(FF.EstudioTransf.grupoForma(this, fid));
@@ -634,14 +647,19 @@
     },
 
     botaoArteDaForma(f, tipo, aoAplicar) {
+      const atual = FF.Retrato.arte(f.retrato, tipo);
+      return E().botao((atual ? 'Editar ' : 'Importar ') + (tipo === 'banner' ? 'banner' : 'retrato'), () => this.editarArteDaForma(f, tipo, null, aoAplicar), 'Importe do computador ou do acervo e ajuste o recorte.');
+    },
+    // editor de recorte do retrato/banner (iniciar: 'acervo' | 'arquivo' | null = só recortar a atual)
+    editarArteDaForma(f, tipo, iniciar, aoAplicar) {
       const nome = tipo === 'banner' ? 'banner' : 'retrato';
       const atual = FF.Retrato.arte(f.retrato, tipo);
-      return E().botao((atual ? 'Editar ' : 'Importar ') + nome, () => {
+      {
         const chave = tipo === 'banner' ? 'arteBanner' : 'arteRetrato';
         const tamanho = FF.Retrato.TAMANHOS[tipo].map(n => n * 3);
         FF.EstudioArte.abrir({
           titulo: (atual ? 'Editar ' : 'Importar ') + nome + ' de ' + (f.nome || this.formaSel),
-          atual, tamanho, banner: tipo === 'banner', chave: [this.pid, this.formaSel, tipo].join('_'),
+          atual: iniciar ? null : atual, iniciar, tamanho, banner: tipo === 'banner', chave: [this.pid, this.formaSel, tipo].join('_'),
           prever: (ctx, im, recorte, w, h) => {
             ctx.fillStyle = '#1a223a'; ctx.fillRect(0, 0, w, h);
             if (im) FF.Retrato.desenhoDaArte(ctx, im, recorte, 0, 0, w, h);
@@ -652,17 +670,15 @@
             this.mudarRetrato(tipo === 'banner' ? 'Arte do banner' : 'Arte do retrato');
           },
         });
-      }, 'Importe do computador ou ajuste o recorte da imagem atual.');
+      }
     },
 
-    escolherRetrato(f) {
+    escolherRetrato(f, soTipo) {
       const set = FF.Assets.sprites.retratos;
       if (!set) return E().aviso('Sprite de retratos não carregou.', 'erro');
       const c = E().el('div', 'ep-ret-escolha');
       const r = f.retrato ? E().copia(f.retrato) : {};
-      const importar = E().el('div', 'es-bts-linha');
-      importar.append(this.botaoArteDaForma(f, 'retrato', () => m.fechar()), this.botaoArteDaForma(f, 'banner', () => m.fechar()));
-      c.appendChild(importar);
+
       const sec = (tipo, titulo) => {
         c.appendChild(E().el('div', 'es-titulo', titulo));
         const g = E().el('div', 'es-grade ep-ret-grade' + (tipo === 'banner' ? ' banner' : ''));
@@ -682,12 +698,12 @@
         });
         c.appendChild(g);
       };
-      sec('retrato', 'Rosto (seleção)');
-      sec('banner', 'Banner (time)');
+      if (!soTipo || soTipo === 'retrato') sec('retrato', 'Rosto (seleção)');
+      if (!soTipo || soTipo === 'banner') sec('banner', 'Banner (time)');
       const ok = E().botao('Usar estes', () => { if (Object.keys(r).length) f.retrato = r; else delete f.retrato; m.fechar(); this.mudarRetrato('Arte do acervo'); }, null, 'es-bt-ouro');
       const bar = E().el('div', 'ep-linha'); bar.appendChild(ok);
       c.appendChild(bar);
-      const m = E().modal('🖼 Retrato de "' + (f.nome || this.formaSel) + '"', c, { larga: true });
+      const m = E().modal('🎮 Arte do Z Legends 3 — ' + (f.nome || this.formaSel), c, { larga: true });
     },
 
     // ---------- Buffs ----------

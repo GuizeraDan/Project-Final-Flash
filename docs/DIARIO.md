@@ -957,3 +957,8 @@ A ficha da forma permite importar arquivos locais para o retrato e o banner, com
 
 ## Modelo de banner inclinado
 O importador de banner abre com o modelo inclinado pronto. A mesma máscara guia o recorte no Estúdio e aparece na prévia e no jogo. Banners já importados podem trocar de modelo pelo editor.
+
+## 06/12/2026 — Retrato e banner organizados (Claude)
+- A parte feita com o GPT (importar/recortar retrato e banner por forma, modelo inclinado) foi organizada: um cartão para Retrato e outro para Banner, com prévia clicável, de onde vem a arte e os botões 🎞 Do acervo · ⬆ Do computador · ✂ Recortar · 🎮 Z Legends 3 · ↺ gerado do sprite (`editarArteDaForma(f, tipo, iniciar)`).
+- 🎞 Do acervo (`FF.EstudioArte.doAcervo`): seletor completo, abre na pasta "Retratos" do usuário; usa o quadro escolhido no editor de recorte e salva apontando para o atlas (`{img: atlas, x, y, w, h}` no atlas — sem copiar imagem, funciona por file://). `FF.Cartao.img` busca imagens do acervo no repositório do acervo (`FF.urlAcervo`).
+- Pendente: `tools/testes/cartao_ataque.js` já falhava antes (o grupo "🪪 Cartão de ataque" das propriedades do golpe virou o clipe de anúncio).
