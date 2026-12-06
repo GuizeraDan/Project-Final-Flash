@@ -26,7 +26,7 @@
 .ep-minianim { width: 34px; height: 34px; flex: none; image-rendering: pixelated; background: #0c0718; border: 1px solid var(--linha); border-radius: 3px; cursor: pointer; }
 .es-campo canvas.ep-minianim { margin-left: 2px; }
 
-.ep-retrato { display: flex; gap: 8px; align-items: flex-start; }
+.ep-retrato { display: flex; gap: 8px; align-items: flex-start; margin-bottom: 8px; }
 .ep-retrato canvas { image-rendering: pixelated; border: 1px solid var(--linha); border-radius: 3px; background: #0c0718; }
 .ep-ret-grade { grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); margin-bottom: 8px; }
 .ep-ret-grade.banner { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }

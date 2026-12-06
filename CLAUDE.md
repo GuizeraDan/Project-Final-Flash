@@ -165,3 +165,5 @@ A trilha Cutscenes usa clipes `cutscene` com sprite e animação do Acervo, dura
 - **Anúncio do golpe**: clipe `anuncio` na trilha Tela com `modo` (auto, cartao, recorte, nome), início `t` e duração total `d`. Reaproveita a arte e `somCartao` do golpe. `FF.CenaGolpe.unificarAnuncio` converte as entradas antigas ao ler e alinha o Supremo com o primeiro clipe de câmera. Uma entrada salva sem anúncio usa `semAnuncio`.
 
 - **Novo personagem**: a aba Personagens abre o seletor visual de sprites em `+ Novo`. A animação escolhida vira a pose parada da forma base, que tem atributos iniciais próprios e uma lista vazia de golpes. O comando separado de duplicação mantém a cópia de personagens existentes.
+
+- **Retrato e banner importados**: em Personagens → Formas, cada forma pode guardar `retrato.arteRetrato` e `retrato.arteBanner`, com `{img, x, y, w, h}`. O editor de recorte compartilhado guarda o PNG via `FF.ImagensUsr`. `FF.Retrato` usa o recorte na seleção de time, no HUD e nas cenas, com fallback para os formatos anteriores.

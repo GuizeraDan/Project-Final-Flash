@@ -111,7 +111,7 @@ FF.HUD = {
     const trans = f.formId !== (f.def.formaInicial || 'base');
     ctx.save();
     ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(rx, ry, rw, rh, 9 * k * 2); else ctx.rect(rx, ry, rw, rh); ctx.clip();
-    FF.Retrato.desenhar(ctx, f.def, f.formId, 'retrato', rx, ry, rw, rh, { espelhar: rtl, fundo: !(f.def.formas[f.formId] || {}).retrato, cor1: trans ? '#7a5a10' : '#0e4a58', cor2: '#06222a', escurecer: f.ko ? 'rgba(60,0,0,0.6)' : null });
+    FF.Retrato.desenhar(ctx, f.def, f.formId, 'retrato', rx, ry, rw, rh, { espelhar: rtl, fundo: !FF.Retrato.temRetrato(f.def.formas[f.formId]?.retrato), cor1: trans ? '#7a5a10' : '#0e4a58', cor2: '#06222a', escurecer: f.ko ? 'rgba(60,0,0,0.6)' : null });
     if (f.rageCheia) {   // Sparking: aura dourada pulsando no retrato
       ctx.globalCompositeOperation = 'lighter';
       const pu = 0.5 + 0.5 * Math.sin(FF.Clock.t * 6);

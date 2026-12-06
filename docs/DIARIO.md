@@ -951,3 +951,6 @@ O clipe Anúncio do golpe reúne Cartão, Recorte + nome e Só nome. A entrada d
 
 ## Personagem criado do zero
 O botão + Novo abre a biblioteca de sprites com prévias. A animação confirmada aparece no formulário e vira a pose parada da forma base. O personagem começa com atributos editáveis e sem golpes, vozes ou buffs. Duplicação e variantes continuam disponíveis nos próprios comandos.
+
+## Retrato e banner próprios
+A ficha da forma permite importar arquivos locais para o retrato e o banner, com enquadramento, zoom, ajuste por teclado e prévia. Os dois recortes são editáveis e usam as proporções do retrato e do banner de time. O seletor de arte do acervo também dá acesso à importação.

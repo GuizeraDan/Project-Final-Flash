@@ -24,31 +24,36 @@ FF.EstudioArte = {
   },
 
   abrir(o) {
-    const E = this.E(), C = FF.Cartao, R = C.W / C.H;
+    const E = this.E(), C = FF.Cartao;
+    const [W, H] = o.tamanho || [C.W, C.H], R = W / H;
+    const instrucoes = 'Arraste a moldura ou use as setas para enquadrar. Ajuste o zoom no controle.';
     const caixa = E.el('div', 'es-arte');
     const topo = E.el('div', 'es-arte-topo');
     const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.style.display = 'none';
     topo.append(E.botao('⬆ Importar imagem…', () => inp.click(), 'PNG, JPG ou WEBP do seu aparelho'), inp);
-    const dica = E.el('span', 'es-dica', 'Arraste a moldura para escolher a parte que aparece. Roda do mouse (ou o controle) = zoom.');
+    const dica = E.el('span', 'es-dica', instrucoes);
     topo.appendChild(dica);
     caixa.appendChild(topo);
     const cv = document.createElement('canvas'); cv.width = 720; cv.height = 420; cv.className = 'es-arte-cv';
+    cv.tabIndex = 0; cv.setAttribute('aria-label', 'Moldura do recorte');
     caixa.appendChild(cv);
     const zoom = document.createElement('input'); zoom.type = 'range'; zoom.min = '0.08'; zoom.max = '1'; zoom.step = '0.01';
-    const lz = E.el('label', 'es-arte-zoom', '🔍 Tamanho do recorte '); lz.appendChild(zoom);
+    const lz = E.el('label', 'es-arte-zoom', '🔍 Tamanho do recorte / zoom '); lz.appendChild(zoom);
     caixa.appendChild(lz);
     caixa.appendChild(E.el('div', 'es-sub', 'Como fica no jogo'));
-    const pv = document.createElement('canvas'); pv.width = C.W; pv.height = C.H; pv.className = 'es-arte-pv';
+    const pv = document.createElement('canvas'); pv.width = W; pv.height = H; pv.className = 'es-arte-pv';
+    if (o.tamanho) { pv.style.aspectRatio = W + ' / ' + H; pv.style.maxWidth = W + 'px'; }
     caixa.appendChild(pv);
     const bts = E.el('div', 'es-escolha-bts');
     caixa.appendChild(bts);
 
     // estado: imagem (canvas ou <img>), recorte em pixels da imagem, arquivo novo (blob) se trocou
     const st = { im: null, blob: null, r: null };
+    let pedido = 0, fechado = false;
     const larg = () => st.im ? (st.im.naturalWidth || st.im.width) : 1, alt = () => st.im ? (st.im.naturalHeight || st.im.height) : 1;
     const vista = () => { const k = Math.min(cv.width / larg(), cv.height / alt()); return { k, ox: (cv.width - larg() * k) / 2, oy: (cv.height - alt() * k) / 2 }; };
     const prender = () => {
-      const r = st.r; r.w = Math.max(20, Math.min(r.w, larg(), alt() * R)); r.h = r.w / R;
+      const r = st.r; r.w = Math.min(Math.max(1, r.w), larg(), alt() * R); r.h = r.w / R;
       r.x = Math.max(0, Math.min(larg() - r.w, r.x)); r.y = Math.max(0, Math.min(alt() - r.h, r.y));
       zoom.value = String(r.w / Math.min(larg(), alt() * R));
     };
@@ -67,16 +72,25 @@ FF.EstudioArte = {
         c.strokeStyle = '#ffcf3a'; c.lineWidth = 2; c.strokeRect(rx, ry, rw, rh);
       }
       const p = pv.getContext('2d'); p.clearRect(0, 0, pv.width, pv.height);
-      if (st.im) FF.Assets.images['__arte_previa'] = st.im;
-      C.desenhar(p, o.def, o.formId, st.im ? { img: '__arte_previa', x: st.r.x, y: st.r.y, w: st.r.w, h: st.r.h } : null, o.texto ?? 'Nome do golpe', 0, 0, C.W);
+      if (o.prever) {
+        o.prever(p, st.im, st.r, W, H);
+      } else {
+        if (st.im) FF.Assets.images['__arte_previa'] = st.im;
+        C.desenhar(p, o.def, o.formId, st.im ? { img: '__arte_previa', ...st.r } : null, o.texto ?? 'Nome do golpe', 0, 0, W);
+      }
     };
     const usarImagem = (im, r) => { st.im = im; if (r) { st.r = Object.assign({}, r); prender(); } else recorteInicial(); desenhar(); };
 
     inp.onchange = async () => {
       const f = inp.files && inp.files[0]; inp.value = '';
       if (!f) return;
-      try { const { img, blob } = await this.lerArquivo(f); st.blob = blob; usarImagem(img); }
-      catch (e) { E.aviso('Não deu para abrir a imagem: ' + e.message, 'erro'); }
+      const versao = ++pedido;
+      aplicar.disabled = true;
+      try {
+        const { img, blob } = await this.lerArquivo(f);
+        if (!fechado && versao === pedido) { st.blob = blob; usarImagem(img); }
+      } catch (e) { if (!fechado && versao === pedido) E.aviso('Não deu para abrir a imagem: ' + e.message, 'erro'); }
+      finally { if (!fechado && versao === pedido) aplicar.disabled = !st.im; }
     };
     // arrastar a moldura
     let arr = null;
@@ -87,30 +101,51 @@ FF.EstudioArte = {
       cv.setPointerCapture(e.pointerId);
     });
     cv.addEventListener('pointermove', (e) => { if (!arr) return; st.r.x = arr.r0.x + (e.clientX - arr.x0) / arr.k; st.r.y = arr.r0.y + (e.clientY - arr.y0) / arr.k; prender(); desenhar(); });
-    cv.addEventListener('pointerup', () => { arr = null; });
+    cv.addEventListener('lostpointercapture', () => { arr = null; });
+    cv.onkeydown = (e) => {
+      const direcoes = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+      const dir = direcoes[e.key];
+      if (!st.im || !dir) return;
+      e.preventDefault(); e.stopPropagation();
+      const passo = (e.shiftKey ? 10 : 1) / vista().k;
+      st.r.x += dir[0] * passo; st.r.y += dir[1] * passo;
+      prender(); desenhar();
+    };
     const zoomPara = (fr) => { if (!st.im) return; const r = st.r, cx = r.x + r.w / 2, cy = r.y + r.h / 2; r.w = fr * Math.min(larg(), alt() * R); r.h = r.w / R; r.x = cx - r.w / 2; r.y = cy - r.h / 2; prender(); desenhar(); };
     zoom.oninput = () => zoomPara(+zoom.value);
     cv.addEventListener('wheel', (e) => { if (!st.im) return; e.preventDefault(); zoomPara(Math.max(0.08, Math.min(1, +zoom.value * (e.deltaY > 0 ? 1.08 : 1 / 1.08)))); }, { passive: false });
 
-    const m = E.modal(o.titulo || '🪪 Arte do cartão de ataque', caixa, { larga: true });
-    bts.append(
-      E.botao('✓ Usar esta arte', async () => {
-        if (!st.im) return E.aviso('Importe uma imagem primeiro.', 'erro');
-        let img = o.atual && o.atual.img;
-        if (st.blob) {
+    const m = E.modal(o.titulo || '🪪 Arte do cartão de ataque', caixa, { larga: true, aoFechar: () => { fechado = true; } });
+    const aplicar = E.botao('✓ Usar esta arte', async () => {
+      if (!st.im) return E.aviso('Importe uma imagem primeiro.', 'erro');
+      const { im, blob } = st, r = { ...st.r };
+      aplicar.disabled = true; inp.disabled = true;
+      try {
+        let img = o.atual?.img;
+        if (blob) {
           img = 'assets/img/usr/arte_' + String(o.chave || 'x').replace(/[^\w-]/g, '_') + '_' + Date.now().toString(36) + '.png';
-          await FF.ImagensUsr.gravar(img, st.blob, false);
-          FF.Assets.images[img] = st.im;
+          await FF.ImagensUsr.gravar(img, blob, false);
+          if (fechado) { await FF.ImagensUsr._op('readwrite', store => store.delete(img)); return; }
+          FF.Assets.images[img] = im;
         }
-        const r = st.r, arte = { img, x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.w), h: Math.round(r.h) };
         m.fechar();
-        o.aoSalvar && o.aoSalvar(arte);
-      }, null, 'es-bt-ouro'),
-      E.botao('Cancelar', () => m.fechar()));
-    if (o.atual && o.atual.img) {
+        o.aoSalvar?.({ img, x: r.x, y: r.y, w: r.w, h: r.h });
+      } catch (e) {
+        E.aviso('Não deu para guardar a arte: ' + e.message, 'erro');
+        aplicar.disabled = false; inp.disabled = false;
+      }
+    }, null, 'es-bt-ouro');
+    aplicar.disabled = true;
+    bts.append(aplicar, E.botao('Cancelar', () => m.fechar()));
+    desenhar();
+    if (o.atual?.img) {
       dica.textContent = 'Carregando a arte…';
-      FF.Cartao.carregar(o.atual).then(im => { dica.textContent = 'Arraste a moldura para escolher a parte que aparece. Roda do mouse (ou o controle) = zoom.'; if (im) usarImagem(im, o.atual); else desenhar(); });
-    } else desenhar();
+      C.carregar(o.atual).then(im => {
+        if (fechado) return;
+        dica.textContent = instrucoes;
+        if (im && !pedido) { usarImagem(im, o.atual); aplicar.disabled = false; }
+      });
+    }
     return m;
   },
 

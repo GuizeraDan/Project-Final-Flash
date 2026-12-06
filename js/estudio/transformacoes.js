@@ -240,7 +240,7 @@ FF.EstudioTransf = (function () {
     ok(!!((d.vozes || {}).dano), 'Voz de dano');
     const gs = P.golpesDisp(true);
     ok(Object.values(gs).some(x => x.supremo), 'Golpe supremo');
-    ok(fs.every(([, f]) => f.retrato && (f.retrato.quadro != null || f.retrato.img)), 'Retrato em todas as formas');
+    ok(fs.every(([, f]) => FF.Retrato.temRetrato(f.retrato)), 'Retrato em todas as formas');
     const ed = FF.Edicoes.dados().artes || {};
     ok(!!ed[P.pid], 'Arte do cartão de ataque');
     const n = itens.filter(x => x[0]).length;

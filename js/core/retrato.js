@@ -9,7 +9,24 @@ FF.Retrato = {
     return { forma: f, r: f.retrato || null };
   },
 
-  // tipo: 'retrato' (rosto 40×56) ou 'banner' (arte inclinada 134×163). Desenha cobrindo a caixa.
+  TAMANHOS: { retrato: [40, 56], banner: [134, 70] },
+  arte(r, tipo) { return tipo === 'banner' ? r?.arteBanner : r?.arteRetrato; },
+
+  temRetrato(r) { return !!(r && (r.quadro != null || r.img || r.arteRetrato?.img)); },
+
+  desenhoDaArte(ctx, im, r, x, y, w, h, espelhar, suavizar = true) {
+    const escala = Math.max(w / r.w, h / r.h), dw = r.w * escala, dh = r.h * escala;
+    const dx = x + (w - dw) / 2, dy = y + (h - dh) / 2;
+    ctx.save();
+    ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+    ctx.imageSmoothingEnabled = suavizar;
+    ctx.translate(dx + (espelhar ? dw : 0), dy);
+    if (espelhar) ctx.scale(-1, 1);
+    ctx.drawImage(im, r.x, r.y, r.w, r.h, 0, 0, dw, dh);
+    ctx.restore();
+  },
+
+  // tipo: 'retrato' (rosto 40×56) ou 'banner' (arte de time 134×70). Desenha cobrindo a caixa.
   desenhar(ctx, def, formId, tipo, x, y, w, h, opts = {}) {
     const set = FF.Assets.sprites.retratos;
     const { forma, r } = this.info(def, formId);
@@ -22,15 +39,12 @@ FF.Retrato = {
     }
     const idx = r ? (tipo === 'banner' ? r.banner : r.quadro) : null;
     const a = set && set.anim(tipo === 'banner' ? 'banner' : 'retrato');
-    // elenco: o banner (caixa larga dos times) usa o corpo do sprite de batalha quando ele já está carregado
-    const im = r && r.img && !(tipo === 'banner' && FF.Assets.sprites[forma.sprite]) && FF.Assets.images[r.img];
-    if (im) {
-      // retrato recortado (elenco do acervo): um pedaço de uma imagem com vários rostos
-      const s = Math.max(w / r.w, h / r.h), dw = r.w * s, dh = r.h * s;
-      const dx = x + (w - dw) / 2, dy = y + (h - dh) / 2;
-      ctx.imageSmoothingEnabled = false;
-      if (opts.espelhar) { ctx.translate(dx + dw, dy); ctx.scale(-1, 1); ctx.drawImage(im, r.x, r.y, r.w, r.h, 0, 0, dw, dh); }
-      else ctx.drawImage(im, r.x, r.y, r.w, r.h, dx, dy, dw, dh);
+    const arte = this.arte(r, tipo);
+    const importada = arte && FF.Cartao.img(arte);
+    // O recorte antigo do elenco mantém a preferência pelo sprite de batalha no banner.
+    const doAcervo = r?.img && !(tipo === 'banner' && FF.Assets.sprites[forma.sprite]) && FF.Assets.images[r.img];
+    if (importada || doAcervo) {
+      this.desenhoDaArte(ctx, importada || doAcervo, importada ? arte : r, x, y, w, h, opts.espelhar, !!importada);
     } else if (a && idx != null && a.frames[idx]) {
       const f = a.frames[idx];
       const s = Math.max(w / f[3], h / f[4]);
@@ -60,9 +74,15 @@ FF.Retrato = {
   // versão para <canvas> do DOM (menus): carrega o que faltar e desenha
   async noCanvas(canvas, def, formId, tipo, opts) {
     const { forma, r } = this.info(def, formId);
-    if (r && r.img && tipo !== 'banner') await FF.Assets.loadImage(r.img).catch(() => null);   // só a imagem dos rostos (não baixa o sprite)
-    else if (r && r.img) await Promise.all([FF.Assets.loadImage(r.img).catch(() => null), FF.Assets.loadSprite(forma.sprite).catch(() => null)]);
-    else await Promise.all([FF.Assets.loadSprite('retratos').catch(() => null), FF.Assets.loadSprite(forma.sprite).catch(() => null)]);
+    const arte = this.arte(r, tipo);
+    const importada = arte && await FF.Cartao.carregar(arte);
+    if (!importada) {
+      if (r?.img && tipo !== 'banner') await FF.Assets.loadImage(r.img).catch(() => null);
+      else await Promise.all([
+        (r?.img ? FF.Assets.loadImage(r.img) : FF.Assets.loadSprite('retratos')).catch(() => null),
+        FF.Assets.loadSprite(forma.sprite).catch(() => null),
+      ]);
+    }
     const ctx = canvas.getContext('2d');
     ctx.imageSmoothingEnabled = false;
     ctx.clearRect(0, 0, canvas.width, canvas.height);

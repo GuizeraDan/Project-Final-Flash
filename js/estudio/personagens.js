@@ -532,20 +532,22 @@
       this.painel.appendChild(gv);
 
       // retrato
-      const gr = E().grupo('Retrato', false);
+      const gr = E().grupo('Retrato e banner', !!this._reabrirRetrato);
+      this._reabrirRetrato = false;
       const rr = E().el('div', 'ep-retrato');
       const c1 = document.createElement('canvas'); c1.width = 40; c1.height = 56;
-      const c2 = document.createElement('canvas'); c2.width = 134; c2.height = 80;
+      const c2 = document.createElement('canvas'); [c2.width, c2.height] = FF.Retrato.TAMANHOS.banner;
       const tmp = { formas: { x: f }, formaInicial: 'x' };
       FF.Retrato.noCanvas(c1, tmp, 'x', 'retrato').catch(() => null);
       FF.Retrato.noCanvas(c2, tmp, 'x', 'banner').catch(() => null);
-      const bts = E().el('div', 'ep-col');
-      bts.append(E().botao('🖼 Escolher arte…', () => this.escolherRetrato(f)),
-        E().botao('Gerado do sprite', () => { delete f.retrato; this.mudar('Retrato gerado'); this.renderPainel(); }, 'Desenha o rosto a partir do sprite de batalha'));
-      const info = E().el('small', 'es-dica'); info.textContent = f.retrato ? 'rosto #' + f.retrato.quadro + ' · banner #' + f.retrato.banner : 'gerado do sprite';
-      bts.appendChild(info);
-      rr.append(c1, c2, bts);
-      gr.appendChild(rr);
+      const bts = E().el('div', 'es-bts-linha');
+      bts.append(this.botaoArteDaForma(f, 'retrato'), this.botaoArteDaForma(f, 'banner'),
+        E().botao('🖼 Escolher do acervo…', () => this.escolherRetrato(f)),
+        E().botao('Gerado do sprite', () => { delete f.retrato; this.mudarRetrato('Retrato e banner gerados'); }));
+      c1.setAttribute('aria-label', 'Prévia do retrato');
+      c2.setAttribute('aria-label', 'Prévia do banner');
+      rr.append(c1, c2);
+      gr.append(rr, bts);
       this.painel.appendChild(gr);
 
       if (FF.EstudioTransf) this.painel.appendChild(FF.EstudioTransf.grupoForma(this, fid));
@@ -624,11 +626,43 @@
       this.renderTudo();
     },
 
+    mudarRetrato(rotulo) {
+      this.mudar(rotulo);
+      this._reabrirRetrato = true;
+      this.renderPainel();
+      this.renderLista();
+    },
+
+    botaoArteDaForma(f, tipo, aoAplicar) {
+      const nome = tipo === 'banner' ? 'banner' : 'retrato';
+      const atual = FF.Retrato.arte(f.retrato, tipo);
+      return E().botao((atual ? 'Editar ' : 'Importar ') + nome, () => {
+        const chave = tipo === 'banner' ? 'arteBanner' : 'arteRetrato';
+        const tamanho = FF.Retrato.TAMANHOS[tipo].map(n => n * 3);
+        FF.EstudioArte.abrir({
+          titulo: (atual ? 'Editar ' : 'Importar ') + nome + ' de ' + (f.nome || this.formaSel),
+          atual, tamanho, chave: [this.pid, this.formaSel, tipo].join('_'),
+          prever: (ctx, im, recorte, w, h) => {
+            ctx.fillStyle = '#1a223a'; ctx.fillRect(0, 0, w, h);
+            if (im) FF.Retrato.desenhoDaArte(ctx, im, recorte, 0, 0, w, h);
+          },
+          aoSalvar: (arte) => {
+            f.retrato = { ...f.retrato, [chave]: arte };
+            aoAplicar?.();
+            this.mudarRetrato(tipo === 'banner' ? 'Arte do banner' : 'Arte do retrato');
+          },
+        });
+      }, 'Importe do computador ou ajuste o recorte da imagem atual.');
+    },
+
     escolherRetrato(f) {
       const set = FF.Assets.sprites.retratos;
       if (!set) return E().aviso('Sprite de retratos não carregou.', 'erro');
       const c = E().el('div', 'ep-ret-escolha');
-      const r = f.retrato ? E().copia(f.retrato) : { quadro: 0, banner: 0 };
+      const r = f.retrato ? E().copia(f.retrato) : {};
+      const importar = E().el('div', 'es-bts-linha');
+      importar.append(this.botaoArteDaForma(f, 'retrato', () => m.fechar()), this.botaoArteDaForma(f, 'banner', () => m.fechar()));
+      c.appendChild(importar);
       const sec = (tipo, titulo) => {
         c.appendChild(E().el('div', 'es-titulo', titulo));
         const g = E().el('div', 'es-grade ep-ret-grade' + (tipo === 'banner' ? ' banner' : ''));
@@ -638,14 +672,19 @@
           E().miniatura(cv, set, tipo, i, { max: 3 });
           const s = E().el('span'); s.textContent = '#' + i;
           k.append(cv, s);
-          k.onclick = () => { r[tipo === 'banner' ? 'banner' : 'quadro'] = i; g.querySelectorAll('.sel').forEach(x => x.classList.remove('sel')); k.classList.add('sel'); };
+          k.onclick = () => {
+            if (tipo === 'banner') { r.banner = i; delete r.arteBanner; }
+            else { r.quadro = i; delete r.arteRetrato; delete r.img; }
+            g.querySelectorAll('.sel').forEach(x => x.classList.remove('sel'));
+            k.classList.add('sel');
+          };
           g.appendChild(k);
         });
         c.appendChild(g);
       };
       sec('retrato', 'Rosto (seleção)');
       sec('banner', 'Banner (time)');
-      const ok = E().botao('Usar estes', () => { f.retrato = r; this.mudar('Retrato'); m.fechar(); this.renderPainel(); this.renderLista(); }, null, 'es-bt-ouro');
+      const ok = E().botao('Usar estes', () => { if (Object.keys(r).length) f.retrato = r; else delete f.retrato; m.fechar(); this.mudarRetrato('Arte do acervo'); }, null, 'es-bt-ouro');
       const bar = E().el('div', 'ep-linha'); bar.appendChild(ok);
       c.appendChild(bar);
       const m = E().modal('🖼 Retrato de "' + (f.nome || this.formaSel) + '"', c, { larga: true });

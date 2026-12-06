@@ -366,9 +366,18 @@ FF.start = async function (escolhida) {
     (j.match(/"sprite":"[^"]+"/g) || []).forEach(m => spriteIds.add(m.slice(10, -1)));
   }));
 
-  // rostos recortados do elenco (acervo) usados no HUD
-  const imgsRet = new Set(); heroDefs.concat(foeDefs).forEach(c => Object.values(c.formas).forEach(f => { if (f.retrato && f.retrato.img) imgsRet.add(f.retrato.img); }));
-  await Promise.all([...spriteIds].map(carregar).concat(FF.Assets.loadImage('assets/img/hud_moderno.png').catch(() => null), [...imgsRet].map(p => FF.Assets.loadImage(p).catch(() => null))));   // HUD novo (arte do usuário)
+  // Carrega os retratos e banners usados no HUD e nas cenas.
+  const recortes = new Map();
+  for (const def of heroDefs.concat(foeDefs)) {
+    for (const f of Object.values(def.formas)) {
+      for (const arte of [f.retrato?.arteRetrato, f.retrato?.arteBanner]) {
+        if (arte?.img) recortes.set(arte.img, FF.Cartao.carregar(arte));
+      }
+      const img = f.retrato?.img;
+      if (img && !recortes.has(img)) recortes.set(img, FF.Assets.loadImage(img).catch(() => null));
+    }
+  }
+  await Promise.all([...spriteIds].map(carregar).concat(FF.Assets.loadImage('assets/img/hud_moderno.png').catch(() => null), [...recortes.values()]));
   // 037: treino aberto pelo Estúdio com o golpe do rascunho (não publicado) e a forma escolhida no palco
   if (def.rascunho && def.rascunho.golpe) {
     const r = def.rascunho, alvo = heroDefs.concat(foeDefs).find(c => c.id === r.pid);
