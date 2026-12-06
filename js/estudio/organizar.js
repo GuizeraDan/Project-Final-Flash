@@ -425,12 +425,19 @@
       return k;
     }
     async function abrirDentro(id) {
+      st.volta = { y: grade.scrollTop, limite: st.limite, id };   // ← Voltar devolve a lista a este ponto (pedido do usuário, 06/12)
       st.dentro = id; marcA.clear(); marcados.clear();
       await FF.Assets.loadSprite(id).catch(() => null);
       tudo(); grade.scrollTop = 0;
     }
-    // voltando de dentro de um sprite, a lista recomeça do topo
-    function sairDentro() { st.dentro = null; marcA.clear(); st.limite = LIMITE; tudo(); grade.scrollTop = 0; }
+    // voltando de dentro de um sprite, a lista volta ao ponto onde estava (mesma quantidade de cartões e mesma rolagem)
+    function sairDentro() {
+      const v = st.volta; st.volta = null;
+      st.dentro = null; marcA.clear(); st.limite = v ? Math.max(LIMITE, v.limite) : LIMITE; tudo();
+      if (!v) { grade.scrollTop = 0; return; }
+      grade.scrollTop = v.y;
+      requestAnimationFrame(() => { grade.scrollTop = v.y; const k = grade.querySelector('[data-id="' + CSS.escape(v.id) + '"]'); if (k) { k.classList.add('es-org-voltou'); setTimeout(() => k.classList.remove('es-org-voltou'), 1200); } });
+    }
     // imagem do arrasto: a prévia do cartão + um selo com quantos vão juntos
     function seloArrasto(ev, cv, n, um, varios) {
       if (!ev.dataTransfer.setDragImage) return;

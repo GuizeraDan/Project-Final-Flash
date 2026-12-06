@@ -591,3 +591,4 @@ body.estudio {
 .es-arte-fundo input[type=color] { width: 32px; height: 24px; padding: 0; border: none; background: none; }
 .es-arte-pre { display: inline-flex; gap: 3px; }
 .es-arte-pre button { width: 20px; height: 20px; border-radius: 50%; border: 1px solid #ffffff55; padding: 0; cursor: pointer; }
+.es-org-card.es-org-voltou { outline: 2px solid #ffcf3a; outline-offset: -2px; transition: outline-color 0.3s; }
