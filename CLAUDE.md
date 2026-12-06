@@ -111,6 +111,9 @@ Jogo de Dragon Ball por turnos (projeto pessoal, não distribuído), inspirado n
 - 🧪 Testes do Estúdio não dependem das edições do usuário: quando um teste usa um sprite/golpe que o usuário pode ter mexido (pastas, ⇱ separados, golpes salvos), ele tira só esses ids de `window.FF_EDICOES`/`FF_EDICOES_BASE` com `addInitScript` (setter na janela; exemplos em `estudio_juntar.js`, `estudio_organizar.js`, `estudio_melhorias.js`). O palco do Estúdio troca cfg + fichas juntos no fim de `montar` (nunca deixa `defs` vazio no meio).
 - Testes de medida: `node tools/testes/desempenho.js` (fps, update/draw médio e p95 com CPU 1× e 4×, luta 3×3 parada e com golpe) e `node tools/testes/menus_tempo.js` (tempo de abrir menus/telas).
 
+## Menu de golpes (batalha)
+- Estilo Minimalista (`js/ui/menu_golpes.js`) com a pele das artes do usuário (06/12): `FF.MenuGolpes.TEMPLATE = true` põe `.mg-tpl` no `#menu` (CSS no fim de `css/style.css`; 1 px da arte = 0.05cqw). Imagens em `assets/img/menu/` (`botao_<ataques|formas|buffs|ki>[_sel].png`, `painel.png` 680×372 com cabeçalho 62 + linhas ~62, `impulso.png` 510×69 com −/5 círculos/+ medidos), originais em `tools/receitas/arte/menu/`. O título do painel vem de `lista.dataset.titulo`.
+
 ## Retratos e seleção
 - Sprite `retratos`: anim `retrato` (46 rostos de seleção do ZL3) e `banner` (44 artes inclinadas). Cada forma do personagem aponta os seus em `"retrato": {"quadro": N, "banner": M}` (sem isso, usa o sprite de batalha). Personagem sem arte no ZL3 (ex.: Saibaman): `tools/gerar_retrato.py` cria retrato + banner a partir do sprite e grava em `assets/img/retratos_extra.png`. `cenarios_preview` tem as 32 prévias de cenário do ZL3 (para uma futura escolha de cenário).
 - Batalha Livre: `js/ui/selecao.js` monta a batalha na hora (até 3 por lado, qualquer personagem). Personagens sem `ia` usam a IA automática de `js/battle/ai.js`.

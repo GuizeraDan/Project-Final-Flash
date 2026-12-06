@@ -10,7 +10,8 @@ FF.MenuGolpes = {
     { id: 'formas', nome: 'Formas', ic: '⚡' },
     { id: 'buffs', nome: 'Buffs', ic: '🔥' },
   ],
-  estilo() { return 'mini'; },   // o jogo usa só o Minimalista (os outros estilos ficam no código)
+  estilo() { return 'mini'; },
+  TEMPLATE: true,   // 🎨 pele com as artes do usuário (assets/img/menu/, CSS .mg-tpl); false = o visual anterior dos círculos   // o jogo usa só o Minimalista (os outros estilos ficam no código)
 
   // categoria de um golpe: transformação → Formas; ofensivo → Ataques; o resto (ki, buff, cura…) → Buffs
   categoria(m) {
@@ -26,7 +27,7 @@ FF.MenuGolpes = {
     return new Promise(resolve => {
       const box = document.getElementById('menu');
       box.innerHTML = '';
-      box.className = 'mg mg-' + estilo;
+      box.className = 'mg mg-' + estilo + (estilo === 'mini' && this.TEMPLATE ? ' mg-tpl' : '');
       const ids = hero.form.golpes.filter(id => hero.def.golpes[id] && UI.visivel(hero, hero.def.golpes[id]));
       const mini = estilo === 'mini';
       const info = ids.map((id, i) => {
@@ -179,6 +180,7 @@ FF.MenuGolpes = {
       const render = () => {
         botoesCat.forEach(({ c, b }) => b.classList.toggle('sel', c.id === cat));
         lista.innerHTML = '';
+        lista.dataset.titulo = (CATS.find(c => c.id === cat) || {}).nome || '';
         const l = doCat();
         sel = Math.max(0, Math.min(sel, l.length - 1));
         l.forEach((x, k) => {
