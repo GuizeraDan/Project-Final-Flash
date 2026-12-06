@@ -456,7 +456,7 @@ window.FF = window.FF || {};
     abrirSparking(id) {
       const d = this.defs[this.cfg.atacante] || {};
       const nome = 'Entrada no Sparking' + (id === 'padrao' ? ' (padrão)' : ' · ' + (d.nome || id));
-      this.abrirDoc({ origem: { tipo: 'sparking', id, personagem: this.cfg.atacante, forma: this.cfg.forma }, golpe: { nome, nomeFaixa: 'SPARKING!' }, linha: FF.Sparking.linhaDe(id, true) });
+      this.abrirDoc({ origem: { tipo: 'sparking', id, personagem: this.cfg.atacante, forma: this.cfg.forma }, golpe: { nome, nomeFaixa: 'SPARKING!', _proprio: true }, linha: FF.Sparking.linhaDe(id, true) });
       if (id !== 'padrao' && !FF.Sparking.temPropria(id)) E.aviso('⚡ ' + nome + ': começa pela padrão. Ao salvar, vira a própria dele.');
     },
     meta(g) { const m = E.copia(g); delete m.roteiro; delete m.habId; return m; },

@@ -115,7 +115,7 @@ FF.EstudioPalco = class {
     // grava as referências de cada clipe no instante em que ele dispara (para as alças no palco)
     FF.Linha.disparar = self.envolver(orig);
     try {
-      this.viva = this.comSorteio(() => FF.Linha.iniciar(b, b.atk, b.alvo, Object.assign({}, golpe, { roteiro: [{ linha }] }), linha));
+      this.viva = this.comSorteio(() => FF.Linha.iniciar(b, b.atk, b.alvo, Object.assign({}, golpe, { roteiro: [{ linha }] }), linha, golpe && golpe._proprio ? { proprio: true } : undefined));
     } finally { FF.Linha.disparar = orig; }
     this._disp = orig;
     this.atraso = -this.viva.t;

@@ -237,7 +237,7 @@ FF.Sparking = {
     if (v && v.aura && v.aura.sprite && FF.Assets.loadSprite) { try { await FF.Assets.loadSprite(v.aura.sprite); } catch (e) { /* sem aura */ } }
     if (linha.desligada || !(linha.trilhas || []).some(t => (t.clipes || []).length)) return;
     if (!FF.Linha.pronta(linha)) await FF.Linha.preparar(linha);
-    const viva = FF.Linha.iniciar(b, f, alvo || null, { nome: 'Sparking', roteiro: [] }, linha);
+    const viva = FF.Linha.iniciar(b, f, alvo || null, { nome: 'Sparking', roteiro: [] }, linha, { proprio: true });
     await viva.fim;
   },
 };
