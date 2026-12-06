@@ -586,3 +586,8 @@ body.estudio {
 }
 .es-recorte-fonte { cursor: crosshair; max-height: 46vh; object-fit: contain; }
 .es-recorte-mini { margin: 6px 0; }
+/* 🎴 cor de fundo do banner (js/estudio/arte.js) */
+.es-arte-fundo { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 4px 0; font-size: 12px; }
+.es-arte-fundo input[type=color] { width: 32px; height: 24px; padding: 0; border: none; background: none; }
+.es-arte-pre { display: inline-flex; gap: 3px; }
+.es-arte-pre button { width: 20px; height: 20px; border-radius: 50%; border: 1px solid #ffffff55; padding: 0; cursor: pointer; }

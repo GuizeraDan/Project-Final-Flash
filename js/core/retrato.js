@@ -10,13 +10,63 @@ FF.Retrato = {
   },
 
   TAMANHOS: { retrato: [40, 56], banner: [134, 70], bannerInclinado: [134, 163] },
+  // contorno da faixa inclinada dos banners do Z Legends 3 (medido nos 45 banners: topo x 2–56, base x 80–131 de 134)
   moldeInclinado(ctx, x, y, w, h) {
     ctx.beginPath();
-    ctx.moveTo(x, y);
-    ctx.lineTo(x + w * 0.4, y);
-    ctx.lineTo(x + w, y + h);
-    ctx.lineTo(x + w * 0.6, y + h);
+    ctx.moveTo(x + w * 0.015, y);
+    ctx.lineTo(x + w * 0.42, y);
+    ctx.lineTo(x + w * 0.98, y + h);
+    ctx.lineTo(x + w * 0.59, y + h);
     ctx.closePath();
+  },
+  // 🎴 banner no estilo do Z Legends 3: a faixa (com a franja pontilhada e os riscos laterais dos banners originais,
+  // assets/img/molde_banner_borda.png) pintada com a cor de fundo, e a arte recortada dentro do miolo
+  // (molde_banner_miolo.png). Fica em 2× (268×326) e é desenhada como um quadro do sprite "retratos".
+  MOLDE: { borda: 'assets/img/molde_banner_borda.png', miolo: 'assets/img/molde_banner_miolo.png' },
+  FUNDO_PADRAO: { c1: '#ffe14a', c2: '#ff9a1f' },
+  _moldes: null,
+  moldes() {
+    if (!this._moldes || (!this._moldes.ok && !this._moldes.falhou)) {
+      const b = FF.Assets.images[this.MOLDE.borda], m = FF.Assets.images[this.MOLDE.miolo];
+      if (b && m) { this._moldes = { ok: true, b, m }; return this._moldes; }   // já carregadas: na hora
+    }
+    if (!this._moldes) {
+      this._moldes = { ok: false };
+      Promise.all([FF.Assets.loadImage(this.MOLDE.borda), FF.Assets.loadImage(this.MOLDE.miolo)])
+        .then(([b, m]) => { this._moldes = { ok: true, b, m }; }).catch(() => { this._moldes = { ok: false, falhou: true }; });
+    }
+    return this._moldes.ok ? this._moldes : null;
+  },
+  _comp: new Map(),
+  bannerComposto(im, r) {
+    const M = this.moldes(); if (!M || !im) return null;
+    const f = r.fundo || this.FUNDO_PADRAO;
+    const ch = [r.x, r.y, r.w, r.h, f.nenhum ? '-' : f.c1 + f.c2].join('|');
+    let porIm = this._comp.get(im); if (!porIm) { porIm = new Map(); this._comp.set(im, porIm); }
+    let cv = porIm.get(ch);
+    if (cv) return cv;
+    const W = 268, H = 326;
+    cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const c = cv.getContext('2d');
+    c.imageSmoothingEnabled = false;
+    if (!f.nenhum) {
+      c.drawImage(M.b, 0, 0, W, H);
+      c.globalCompositeOperation = 'source-in';
+      const g = c.createLinearGradient(0, 0, W * 0.3, H); g.addColorStop(0, f.c1); g.addColorStop(1, f.c2);
+      c.fillStyle = g; c.fillRect(0, 0, W, H);
+      c.globalCompositeOperation = 'source-over';
+    }
+    const a = document.createElement('canvas'); a.width = W; a.height = H;
+    const ac = a.getContext('2d');
+    ac.imageSmoothingEnabled = true; ac.imageSmoothingQuality = 'high';
+    ac.drawImage(im, r.x, r.y, r.w, r.h, 0, 0, W, H);
+    ac.globalCompositeOperation = 'destination-in';
+    ac.imageSmoothingEnabled = false;
+    ac.drawImage(f.nenhum ? M.b : M.m, 0, 0, W, H);
+    c.drawImage(a, 0, 0);
+    if (porIm.size > 12) porIm.delete(porIm.keys().next().value);
+    porIm.set(ch, cv);
+    return cv;
   },
   arte(r, tipo) { return tipo === 'banner' ? r?.arteBanner : r?.arteRetrato; },
 
@@ -24,6 +74,17 @@ FF.Retrato = {
 
   desenhoDaArte(ctx, im, r, x, y, w, h, espelhar, suavizar = true) {
     const inclinado = r.modelo === 'inclinado';
+    const comp = inclinado && this.bannerComposto(im, r);
+    if (comp) {   // igual a um banner do Z Legends 3: cobre a caixa, centralizado
+      const s = Math.max(w / comp.width, h / comp.height), dw = comp.width * s, dh = comp.height * s;
+      const dx = x + (w - dw) / 2, dy = y + (h - dh) / 2;
+      ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+      ctx.imageSmoothingEnabled = false;
+      if (espelhar) { ctx.translate(dx + dw, dy); ctx.scale(-1, 1); ctx.drawImage(comp, 0, 0, dw, dh); }
+      else ctx.drawImage(comp, dx, dy, dw, dh);
+      ctx.restore();
+      return;
+    }
     const ajustar = inclinado ? Math.min : Math.max;
     const escala = ajustar(w / r.w, h / r.h), dw = r.w * escala, dh = r.h * escala;
     const dx = x + (w - dw) / 2, dy = y + (h - dh) / 2;
@@ -44,6 +105,7 @@ FF.Retrato = {
 
   // tipo: 'retrato' (rosto 40×56) ou 'banner' (arte de time 134×70). Desenha cobrindo a caixa.
   desenhar(ctx, def, formId, tipo, x, y, w, h, opts = {}) {
+    if (tipo === 'banner') this.moldes();
     const set = FF.Assets.sprites.retratos;
     const { forma, r } = this.info(def, formId);
     ctx.save();
@@ -92,6 +154,7 @@ FF.Retrato = {
     const { forma, r } = this.info(def, formId);
     const arte = this.arte(r, tipo);
     const importada = arte && await FF.Cartao.carregar(arte);
+    if (importada && arte.modelo === 'inclinado') await Promise.all([FF.Assets.loadImage(this.MOLDE.borda), FF.Assets.loadImage(this.MOLDE.miolo)]).catch(() => null);
     if (!importada) {
       if (r?.img && tipo !== 'banner') await FF.Assets.loadImage(r.img).catch(() => null);
       else await Promise.all([

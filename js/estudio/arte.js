@@ -43,6 +43,24 @@ FF.EstudioArte = {
       if (st.im) zoomPara(+zoom.value);
       else desenhar();
     }, { lista: [['inclinado', 'Inclinado'], ['retangular', 'Retangular']] }));
+    // 🎴 cor de fundo da faixa (banner inclinado, como os do Z Legends 3)
+    let fundo = (o.atual && o.atual.fundo) || Object.assign({}, FF.Retrato.FUNDO_PADRAO);
+    if (o.banner) {
+      const lf = E.el('div', 'es-arte-fundo');
+      const rot = E.el('span', null, 'Cor de fundo da faixa');
+      const c1 = document.createElement('input'); c1.type = 'color'; c1.value = fundo.c1 || FF.Retrato.FUNDO_PADRAO.c1; c1.title = 'Cor de cima';
+      const c2 = document.createElement('input'); c2.type = 'color'; c2.value = fundo.c2 || FF.Retrato.FUNDO_PADRAO.c2; c2.title = 'Cor de baixo';
+      const sem = document.createElement('input'); sem.type = 'checkbox'; sem.checked = !!fundo.nenhum;
+      const ls = E.el('label', null, ' sem fundo'); ls.prepend(sem);
+      const mudar = () => { fundo = sem.checked ? { nenhum: true } : { c1: c1.value, c2: c2.value }; c1.disabled = c2.disabled = sem.checked; desenhar(); };
+      c1.oninput = c2.oninput = sem.onchange = mudar; c1.disabled = c2.disabled = sem.checked;
+      const pre = [['Z Legends 3', '#ffe14a', '#ff9a1f'], ['Azul', '#7fd8ff', '#2a5cff'], ['Vermelho', '#ff8a5a', '#c41818'], ['Roxo', '#d9a2ff', '#6a2bd8'], ['Verde', '#b4ff6a', '#1f9a3a']];
+      const bp = E.el('span', 'es-arte-pre');
+      pre.forEach(([n, a, b]) => { const x = document.createElement('button'); x.type = 'button'; x.title = n; x.style.background = 'linear-gradient(' + a + ',' + b + ')'; x.onclick = () => { sem.checked = false; c1.value = a; c2.value = b; mudar(); }; bp.appendChild(x); });
+      lf.append(rot, c1, c2, bp, ls);
+      caixa.appendChild(lf);
+      FF.Retrato.moldes();
+    }
     const cv = document.createElement('canvas'); cv.width = 720; cv.height = 420; cv.className = 'es-arte-cv';
     cv.tabIndex = 0; cv.setAttribute('aria-label', 'Moldura do recorte');
     caixa.appendChild(cv);
@@ -86,7 +104,7 @@ FF.EstudioArte = {
       }
       const p = pv.getContext('2d'); p.clearRect(0, 0, pv.width, pv.height);
       if (o.prever) {
-        o.prever(p, st.im, { ...st.r, modelo }, W, H);
+        o.prever(p, st.im, { ...st.r, modelo, ...(o.banner && { fundo }) }, W, H);
       } else {
         if (st.im) FF.Assets.images['__arte_previa'] = st.im;
         C.desenhar(p, o.def, o.formId, st.im ? { img: '__arte_previa', ...st.r } : null, o.texto ?? 'Nome do golpe', 0, 0, W);
@@ -134,7 +152,7 @@ FF.EstudioArte = {
       const { im, blob } = st, r = { ...st.r }, modeloSalvo = modelo;
       if (st.fonte) {   // quadro do acervo: a arte aponta para o atlas (recorte no atlas), sem copiar imagem
         m.fechar();
-        o.aoSalvar?.({ img: st.fonte.img, x: st.fonte.fx + r.x, y: st.fonte.fy + r.y, w: r.w, h: r.h, ...(modeloSalvo === 'inclinado' && { modelo: modeloSalvo }) });
+        o.aoSalvar?.({ img: st.fonte.img, x: st.fonte.fx + r.x, y: st.fonte.fy + r.y, w: r.w, h: r.h, ...(modeloSalvo === 'inclinado' && { modelo: modeloSalvo, fundo }) });
         return;
       }
       aplicar.disabled = true; inp.disabled = true;
@@ -147,7 +165,7 @@ FF.EstudioArte = {
           FF.Assets.images[img] = im;
         }
         m.fechar();
-        o.aoSalvar?.({ img, x: r.x, y: r.y, w: r.w, h: r.h, ...(modeloSalvo === 'inclinado' && { modelo: modeloSalvo }) });
+        o.aoSalvar?.({ img, x: r.x, y: r.y, w: r.w, h: r.h, ...(modeloSalvo === 'inclinado' && { modelo: modeloSalvo, fundo }) });
       } catch (e) {
         E.aviso('Não deu para guardar a arte: ' + e.message, 'erro');
         aplicar.disabled = false; inp.disabled = false;
