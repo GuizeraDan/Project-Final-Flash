@@ -728,6 +728,7 @@
       g.appendChild(this.cp(b, 'hpPorTurno', 'numero', 'Vida/turno', { passo: 0.01, dica: 'Fração da vida perdida por turno (0.03 = 3%). Negativo cura.' }));
       b.multiplicadores = b.multiplicadores || {};
       MULTS.forEach(([k, n]) => g.appendChild(this.cp(b.multiplicadores, k, 'numero', n, { passo: 0.05, min: 0, placeholder: '1' })));
+      g.appendChild(this.cp(b, 'liberaEspeciais', 'check', 'Permite Supremo e golpes em conjunto', { dica: 'Desmarcado (padrão): durante este buff o Supremo e os golpes em conjunto (com parceiro) somem do menu e da IA. Golpes feitos só para este buff continuam.' }));
       const f = this.forma() || {};
       g.appendChild(E().campo('select', 'Pose parado', b.parado || '', (v) => { if (v) b.parado = v; else delete b.parado; this.mudar('Pose do buff'); this._prev = null; }, { lista: [['', '(a normal)']].concat(this.animsDoSprite(f.sprite, f)), dica: 'Animação parada enquanto o buff durar (se o sprite da forma tiver)' }));
       this.painel.appendChild(g);

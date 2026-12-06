@@ -13,6 +13,8 @@ FF.UI = {
 
   // motivo de um golpe estar bloqueado (mostrado na linha de descrição)
   motivo(hero, m) {
+    const trava = FF.Battle.travadoPorBuff && FF.Battle.travadoPorBuff(m, hero.buffs, hero.def);
+    if (trava) return 'Não pode durante o ' + trava + '.';
     if (m.supremo && !hero.rageCheia) return 'A Barra de Fúria precisa estar cheia.';
     if ((m.custoKi || 0) > hero.ki) return 'Precisa de ' + m.custoKi + ' de ki (você tem ' + Math.floor(hero.ki) + ').';
     if ((m.custoFuria || 0) > (hero.rage || 0)) return 'Precisa de ' + m.custoFuria + '% de Fúria (você tem ' + Math.floor(hero.rage || 0) + '%).';
@@ -192,6 +194,7 @@ FF.UI = {
     const id = Object.keys(hero.def.golpes).find(k => hero.def.golpes[k] === m);
     if (id && FF.Edicoes.estadoGolpe(['golpes', hero.def.id, id])) return false;
     if (!FF.Habilidades.apareceNoEstado(m, hero.formId, hero.buffs)) return false;
+    if (FF.Battle && FF.Battle.travadoPorBuff && FF.Battle.travadoPorBuff(m, hero.buffs, hero.def)) return false;   // ⚡ sem Supremo/conjunto no buff
     // 🧬 transformação para uma forma desligada neste personagem (ou para a forma em que ele já está): some do menu
     const dest = FF.Battle && FF.Battle.formaDestino ? FF.Battle.formaDestino(m) : null;
     if (dest && (dest === hero.formId || !hero.def.formas[dest] || hero.def.formas[dest].desativada)) return false;

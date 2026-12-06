@@ -196,6 +196,7 @@ window.FF = window.FF || {};
         }
         if (!formas.includes(cfg.forma) || !FF.Habilidades.apareceNoEstado(g, cfg.forma, buffAtivo)) return null;
         if (g.requer?.semBuff && buffAtivo[g.requer.semBuff]) return null;
+        if (FF.Battle.travadoPorBuff(g, buffAtivo, def)) return null;   // ⚡ Supremo e golpes em conjunto não valem durante o buff
         const alvo = FF.Battle.formaDestino(g);
         if (alvo && (alvo === cfg.forma || !def.formas[alvo] || def.formas[alvo].desativada)) return null;
         if (alvo) return 'Transformações';

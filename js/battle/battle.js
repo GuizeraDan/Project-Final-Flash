@@ -1809,6 +1809,18 @@ FF.Battle = class {
     if (m.requer && FF.UI && FF.UI.meets && !FF.UI.meets(actor, m.requer)) return { tipo: 'requisito', curto: 'NÃO DÁ', texto: (FF.UI.motivo && FF.UI.motivo(actor, m)) || 'requisito não cumprido' };
     return null;
   }
+  // ⚡ buff ativo trava o Supremo e os golpes em conjunto (Sparking com parceiro): devolve o nome do buff que trava, ou null.
+  // Não trava: buff com "liberaEspeciais: true" (Estúdio → Buffs) ou golpe feito só para esse buff (mostrar.buff).
+  static travadoPorBuff(m, buffs, def) {
+    if (!m || !(m.supremo || (m.requer && m.requer.parceiro)) || !buffs) return null;
+    for (const id in buffs) {
+      if (!buffs[id]) continue;
+      const b = (def && def.buffs && def.buffs[id]) || {};
+      if (b.liberaEspeciais || (m.mostrar && m.mostrar.buff === id)) continue;
+      return b.nome || id;
+    }
+    return null;
+  }
   // 🧬 forma para onde o golpe transforma (passo {"transformar": id} no roteiro/linha/cena), ou null
   static formaDestino(m) {
     if (!m) return null;
