@@ -379,8 +379,9 @@ FF.Battle = class {
     let editando = -1;   // 100: herói reaberto pela revisão do plano (os outros planos ficam)
     for (let i = 0; ; ) {
       if (i >= herois.length) {
+        // 100: desligado a pedido do usuário (06/12) — FF.REVISAR_PLANO = true volta a tela "Plano do time"
         // 100: em times de 2+ heróis, revisar o plano do time antes de confirmar (1×1 continua curto)
-        if (herois.length > 1 && this.ui.revisarPlano && !this.enemies.every(f => f.ko)) {
+        if (FF.REVISAR_PLANO && herois.length > 1 && this.ui.revisarPlano && !this.enemies.every(f => f.ko)) {
           const r = await this.ui.revisarPlano(this, herois, plano);
           if (typeof r === 'number' && r >= 0 && herois[r]) {
             const ant = herois[r]; plano.delete(ant); ant.impulsoReservado = 0; ant.planoIcone = null;
