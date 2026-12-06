@@ -786,76 +786,77 @@ button, select, input, label, [data-acao], [data-golpe], [data-p] { touch-action
 #inicio:has(#falha-batalha:not([hidden])) #carregando { animation: none; }
 
 /* ===== 🎨 Menu de golpes com as artes do usuário (06/12; assets/img/menu/, originais em tools/receitas/arte/menu/) =====
-   1 px da arte = 0.05cqw. Botões 232×78 (normal e _sel com a borda dourada), painel 680×372 (cabeçalho 62 + linhas de ~62),
-   barra de Impulso 510×69 (− em x 189–230, 5 círculos em x 240–417, + em x 443–484). FF.MenuGolpes.TEMPLATE liga/desliga. */
-#menu.mg-mini.mg-tpl { transform: translateX(calc(-50% + 13cqw)); }
-#menu.mg-tpl .mg-cats { position: relative; gap: 0.7cqw; align-items: center; }
-#menu.mg-tpl .mg-slot { position: static; }
-#menu.mg-tpl .mg-cat { width: 11.6cqw; height: 3.9cqw; margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; animation: none; transform: none;
-  background: url(../assets/img/menu/botao_ataques.png) center / 100% 100% no-repeat; image-rendering: pixelated; transition: filter 0.1s, transform 0.1s; }
-#menu.mg-tpl .mg-cat::before, #menu.mg-tpl .mg-cat::after { display: none; }
-#menu.mg-tpl .mg-cat-ataques { background-image: url(../assets/img/menu/botao_ataques.png); }
-#menu.mg-tpl .mg-cat-formas { background-image: url(../assets/img/menu/botao_formas.png); }
-#menu.mg-tpl .mg-cat-buffs { background-image: url(../assets/img/menu/botao_buffs.png); }
-#menu.mg-tpl .mg-cat-ki { background-image: url(../assets/img/menu/botao_ki.png); }
-#menu.mg-tpl .mg-cat-ataques.sel { background-image: url(../assets/img/menu/botao_ataques_sel.png); }
-#menu.mg-tpl .mg-cat-formas.sel { background-image: url(../assets/img/menu/botao_formas_sel.png); }
-#menu.mg-tpl .mg-cat-buffs.sel { background-image: url(../assets/img/menu/botao_buffs_sel.png); }
-#menu.mg-tpl .mg-cat-ki.sel { background-image: url(../assets/img/menu/botao_ki_sel.png); }
-#menu.mg-tpl .mg-cat:hover { background-color: transparent; filter: brightness(1.18); transform: translateY(-0.15cqw); }
-#menu.mg-tpl .mg-cat.sel, #menu.mg-tpl:not(.mg-aberto) .mg-cat.sel { transform: none; animation: none; box-shadow: none; filter: drop-shadow(0 0 0.5cqw rgba(255,190,40,0.45)); }
-#menu.mg-tpl .mg-cat-ic { display: none; }
-#menu.mg-tpl .mg-cat-nome, #menu.mg-tpl .mg-cat.sel .mg-cat-nome { position: absolute; left: 36%; right: 6%; top: 50%; transform: translateY(-50%); margin: 0; text-align: left;
-  font-size: 1.05cqw; font-weight: 900; font-style: italic; letter-spacing: 0.06cqw; text-transform: uppercase; color: #dce8f0;
-  background: none; -webkit-text-fill-color: currentColor; -webkit-text-stroke: 0; filter: none; text-shadow: 0 0.1cqw 0 #000; }
-#menu.mg-tpl .mg-cat.sel .mg-cat-nome { color: #ffcf3a; }
-#menu.mg-tpl .mg-cat.vazio { filter: grayscale(0.8) brightness(0.7); }
+   --u = tamanho de 1 px da arte. Botões 232×78 (normal e _sel com a borda dourada), painel 680×372 (cabeçalho 62 + linhas ~62),
+   barra de Impulso 510×69 (− em x 189–230, 5 círculos em x 240–417, + em x 443–484). FF.MenuGolpes.TEMPLATE liga/desliga.
+   Seletores com #menu.mg-mini.mg-tpl (mais fortes que os do estilo dos círculos, inclusive :hover). */
+#menu.mg-mini.mg-tpl { --u: 0.034cqw; transform: translateX(calc(-50% + 270 * var(--u))); bottom: 1.6cqw; }
+#menu.mg-mini.mg-tpl .mg-cats { position: relative; gap: calc(12 * var(--u)); align-items: center; }
+#menu.mg-mini.mg-tpl .mg-slot { position: static; }
+#menu.mg-mini.mg-tpl .mg-cat, #menu.mg-mini.mg-tpl .mg-cat:hover, #menu.mg-mini.mg-tpl .mg-cat.sel, #menu.mg-mini.mg-tpl:not(.mg-aberto) .mg-cat.sel {
+  width: calc(232 * var(--u)); height: calc(78 * var(--u)); margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; animation: none; transform: none;
+  background-color: transparent; background-size: 100% 100%; background-position: center; background-repeat: no-repeat; image-rendering: pixelated; filter: none; }
+#menu.mg-mini.mg-tpl .mg-cat:hover { filter: brightness(1.18); }
+#menu.mg-mini.mg-tpl .mg-cat.sel { filter: drop-shadow(0 0 calc(8 * var(--u)) rgba(255,190,40,0.45)); }
+#menu.mg-mini.mg-tpl .mg-cat::before, #menu.mg-mini.mg-tpl .mg-cat::after, #menu.mg-mini.mg-tpl .mg-cat.sel::before { display: none; }
+#menu.mg-mini.mg-tpl .mg-cat-ataques, #menu.mg-mini.mg-tpl .mg-cat-ataques:hover { background-image: url(../assets/img/menu/botao_ataques.png); }
+#menu.mg-mini.mg-tpl .mg-cat-formas, #menu.mg-mini.mg-tpl .mg-cat-formas:hover { background-image: url(../assets/img/menu/botao_formas.png); }
+#menu.mg-mini.mg-tpl .mg-cat-buffs, #menu.mg-mini.mg-tpl .mg-cat-buffs:hover { background-image: url(../assets/img/menu/botao_buffs.png); }
+#menu.mg-mini.mg-tpl .mg-cat-ki, #menu.mg-mini.mg-tpl .mg-cat-ki:hover { background-image: url(../assets/img/menu/botao_ki.png); }
+#menu.mg-mini.mg-tpl .mg-cat-ataques.sel, #menu.mg-mini.mg-tpl .mg-cat-ataques.sel:hover { background-image: url(../assets/img/menu/botao_ataques_sel.png); }
+#menu.mg-mini.mg-tpl .mg-cat-formas.sel, #menu.mg-mini.mg-tpl .mg-cat-formas.sel:hover { background-image: url(../assets/img/menu/botao_formas_sel.png); }
+#menu.mg-mini.mg-tpl .mg-cat-buffs.sel, #menu.mg-mini.mg-tpl .mg-cat-buffs.sel:hover { background-image: url(../assets/img/menu/botao_buffs_sel.png); }
+#menu.mg-mini.mg-tpl .mg-cat-ki.sel, #menu.mg-mini.mg-tpl .mg-cat-ki.sel:hover { background-image: url(../assets/img/menu/botao_ki_sel.png); }
+#menu.mg-mini.mg-tpl .mg-cat-ic { display: none; }
+#menu.mg-mini.mg-tpl .mg-cat-nome, #menu.mg-mini.mg-tpl .mg-cat.sel .mg-cat-nome { position: absolute; left: 36%; right: 6%; top: 50%; transform: translateY(-50%); margin: 0; text-align: left;
+  font-size: calc(20 * var(--u)); font-weight: 900; font-style: italic; letter-spacing: 0.05em; text-transform: uppercase; color: #dce8f0;
+  background: none; -webkit-text-fill-color: currentColor; -webkit-text-stroke: 0; filter: none; text-shadow: 0 0.1em 0 #000; }
+#menu.mg-mini.mg-tpl .mg-cat.sel .mg-cat-nome { color: #ffcf3a; }
+#menu.mg-mini.mg-tpl .mg-cat.vazio { filter: grayscale(0.8) brightness(0.7); }
 
 /* painel dos golpes: em cima da fileira de botões */
-#menu.mg-tpl .mg-golpes { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); width: 34cqw; height: 18.6cqw; margin: 0 0 0.6cqw; padding: 3.2cqw 1.1cqw 0.3cqw;
-  box-sizing: border-box; display: flex; flex-direction: column; gap: 0; align-items: stretch; overflow-y: auto; scrollbar-width: none;
+#menu.mg-mini.mg-tpl .mg-golpes { position: absolute; bottom: 100%; left: calc(50% - 265 * var(--u)); transform: translateX(-50%); width: calc(680 * var(--u)); height: calc(372 * var(--u));
+  margin: 0 0 calc(10 * var(--u)); padding: calc(64 * var(--u)) calc(22 * var(--u)) calc(6 * var(--u)); box-sizing: border-box;
+  display: flex; flex-direction: column; gap: 0; align-items: stretch; overflow-y: auto; scrollbar-width: none;
   background: url(../assets/img/menu/painel.png) center / 100% 100% no-repeat; image-rendering: pixelated; animation: none; }
-#menu.mg-tpl .mg-golpes::-webkit-scrollbar { display: none; }
-#menu.mg-tpl .mg-golpes::after { display: none; }
-#menu.mg-tpl .mg-golpes::before { content: attr(data-titulo); position: absolute; left: 1.7cqw; top: 0.95cqw; font-size: 1.1cqw; font-weight: 900; font-style: italic;
-  letter-spacing: 0.08cqw; text-transform: uppercase; color: #ffcf3a; text-shadow: 0 0.1cqw 0 #000; }
-#menu.mg-tpl .mg-golpe { flex: 0 0 3.1cqw; height: 3.1cqw; min-width: 0; margin: 0; padding: 0 1cqw 0 0.6cqw; display: flex; align-items: center; gap: 0.7cqw;
-  transform: none; clip-path: none; border: 0; border-radius: 0; box-shadow: none; background: none; white-space: nowrap; }
-#menu.mg-tpl .mg-golpe:first-child { flex-basis: 3.3cqw; height: 3.3cqw; }
-#menu.mg-tpl .mg-golpe > * { transform: none; }
-#menu.mg-tpl .mg-ic { width: 2cqw; height: 2cqw; flex: none; font-size: 1cqw; border: 0.12cqw solid #ffcf6a; filter: none; opacity: 1;
-  background: radial-gradient(circle at 34% 30%, #ffc04a, #e78d19 60%, #a85a08); }
-#menu.mg-tpl .mg-nome { flex: 1; text-align: left; font-size: 1.05cqw; font-weight: 800; font-style: normal; letter-spacing: 0.03cqw; color: #e8f0f6;
-  background: none; -webkit-text-fill-color: currentColor; filter: none; text-shadow: 0 0.1cqw 0 #000; overflow: hidden; text-overflow: ellipsis; }
-#menu.mg-tpl .mg-ki { margin-left: auto; font-size: 0.95cqw; font-weight: 900; font-style: normal; color: #7fd8ff; }
-#menu.mg-tpl .mg-ki::before { content: ''; }
-#menu.mg-tpl .mg-golpe:hover, #menu.mg-tpl .mg-golpe.sel { background: linear-gradient(90deg, rgba(255,196,40,0.3), rgba(255,196,40,0.04) 85%); box-shadow: inset 0.25cqw 0 0 #ffc21a; }
-#menu.mg-tpl .mg-golpe.sel .mg-nome { color: #ffcf3a; }
-#menu.mg-tpl .mg-golpe.sel::after { content: '✓'; color: #ffcf3a; margin-left: 0.4cqw; transform: none; }
-#menu.mg-tpl .mg-golpe.bloq.sel::after { content: '✕'; color: #ff9a8a; }
-#menu.mg-tpl .mg-golpe.supremo { background: none; border: 0; }
-#menu.mg-tpl .mg-golpe.supremo .mg-nome { color: #ffa84a; }
-#menu.mg-tpl .mg-golpe.supremo.sel { background: linear-gradient(90deg, rgba(255,90,30,0.32), rgba(255,90,30,0.04) 85%); box-shadow: inset 0.25cqw 0 0 #ff6a2a; }
-#menu.mg-tpl .mg-golpe.sparking { background: none; }
-#menu.mg-tpl .mg-golpe.sparking .mg-nome { color: #a8f0ff; }
-#menu.mg-tpl .mg-golpe.bloq { opacity: 0.5; filter: none; }
+#menu.mg-mini.mg-tpl .mg-golpes::-webkit-scrollbar { display: none; }
+#menu.mg-mini.mg-tpl .mg-golpes::after { display: none; }
+#menu.mg-mini.mg-tpl .mg-golpes::before { content: attr(data-titulo); position: absolute; left: calc(32 * var(--u)); top: calc(18 * var(--u)); font-size: calc(22 * var(--u));
+  font-weight: 900; font-style: italic; letter-spacing: 0.06em; text-transform: uppercase; color: #ffcf3a; text-shadow: 0 0.1em 0 #000; }
+#menu.mg-mini.mg-tpl .mg-golpe { flex: 0 0 calc(62 * var(--u)); height: calc(62 * var(--u)); min-width: 0; margin: 0; padding: 0 calc(20 * var(--u)) 0 calc(12 * var(--u));
+  display: flex; align-items: center; gap: calc(14 * var(--u)); transform: none; clip-path: none; border: 0; border-radius: 0; box-shadow: none; background: none; white-space: nowrap; }
+#menu.mg-mini.mg-tpl .mg-golpe:first-child { flex-basis: calc(66 * var(--u)); height: calc(66 * var(--u)); }
+#menu.mg-mini.mg-tpl .mg-golpe > * { transform: none; }
+#menu.mg-mini.mg-tpl .mg-ic { width: calc(40 * var(--u)); height: calc(40 * var(--u)); flex: none; font-size: calc(20 * var(--u)); border: calc(2 * var(--u)) solid #ffcf6a;
+  filter: none; opacity: 1; background: radial-gradient(circle at 34% 30%, #ffc04a, #e78d19 60%, #a85a08); }
+#menu.mg-mini.mg-tpl .mg-nome { flex: 1; text-align: left; font-size: calc(21 * var(--u)); font-weight: 800; font-style: normal; letter-spacing: 0.02em; color: #e8f0f6;
+  background: none; -webkit-text-fill-color: currentColor; filter: none; text-shadow: 0 0.1em 0 #000; overflow: hidden; text-overflow: ellipsis; }
+#menu.mg-mini.mg-tpl .mg-ki { margin-left: auto; font-size: calc(19 * var(--u)); font-weight: 900; font-style: normal; color: #7fd8ff; }
+#menu.mg-mini.mg-tpl .mg-ki::before { content: ''; }
+#menu.mg-mini.mg-tpl .mg-golpe:hover, #menu.mg-mini.mg-tpl .mg-golpe.sel { background: linear-gradient(90deg, rgba(255,196,40,0.3), rgba(255,196,40,0.04) 85%); box-shadow: inset calc(5 * var(--u)) 0 0 #ffc21a; border: 0; }
+#menu.mg-mini.mg-tpl .mg-golpe.sel .mg-nome { color: #ffcf3a; background: none; -webkit-text-fill-color: currentColor; }
+#menu.mg-mini.mg-tpl .mg-golpe.sel::after { content: '✓'; color: #ffcf3a; margin-left: calc(8 * var(--u)); transform: none; font-size: calc(20 * var(--u)); }
+#menu.mg-mini.mg-tpl .mg-golpe.bloq.sel::after { content: '✕'; color: #ff9a8a; }
+#menu.mg-mini.mg-tpl .mg-golpe.supremo, #menu.mg-mini.mg-tpl .mg-golpe.sparking { background: none; border: 0; }
+#menu.mg-mini.mg-tpl .mg-golpe.supremo .mg-nome { color: #ffa84a; }
+#menu.mg-mini.mg-tpl .mg-golpe.supremo.sel { background: linear-gradient(90deg, rgba(255,90,30,0.32), rgba(255,90,30,0.04) 85%); box-shadow: inset calc(5 * var(--u)) 0 0 #ff6a2a; }
+#menu.mg-mini.mg-tpl .mg-golpe.sparking .mg-nome { color: #a8f0ff; }
+#menu.mg-mini.mg-tpl .mg-golpe.bloq { opacity: 0.5; filter: none; }
 
 /* barra de Impulso: botões e círculos por cima da arte */
-#menu.mg-tpl .mg-imp { position: absolute; right: 100%; bottom: 0.25cqw; margin-right: 1cqw; width: 25.5cqw; height: 3.45cqw; padding: 0; display: block; transform: none;
-  background: url(../assets/img/menu/impulso.png) center / 100% 100% no-repeat; image-rendering: pixelated; border: 0; box-shadow: none; }
-#menu.mg-tpl .mg-imp > * { transform: none; }
-#menu.mg-tpl .mg-imp-txt { position: absolute; left: 1.3cqw; top: 50%; transform: translateY(-50%); min-width: 0; font-size: 1cqw; line-height: 1.1; color: #ffcf3a; }
-#menu.mg-tpl .mg-imp-ef { font-size: 0.65cqw; color: #cfe4ee; font-style: normal; }
-#menu.mg-tpl .mg-imp-bt { position: absolute; top: 18%; height: 64%; width: 8%; margin: 0; padding: 0; border: 0; border-radius: 50%; background: transparent; color: transparent; box-shadow: none; }
-#menu.mg-tpl .mg-imp-bt:nth-of-type(1) { left: 37%; }
-#menu.mg-tpl .mg-imp-bt:nth-of-type(2) { left: 86.8%; }
-#menu.mg-tpl .mg-imp-bt:nth-of-type(3) { left: 101%; width: 2.2cqw; height: 2.2cqw; top: 50%; transform: translateY(-50%); color: #fff; background: rgba(14,26,40,0.9); border: 0.1cqw solid #6f8796; font-size: 1cqw; }
-#menu.mg-tpl .mg-imp-bt:not(:disabled):hover { background: rgba(255,255,255,0.16); }
-#menu.mg-tpl .mg-imp-bt:disabled { opacity: 1; background: rgba(0,0,0,0.35); }
-#menu.mg-tpl .mg-imp-orbs { position: absolute; left: 47.05%; top: 31.5%; width: 34.7%; height: 37%; display: flex; justify-content: space-between; gap: 0; }
-#menu.mg-tpl .mg-imp-orbs i { width: 14.1%; height: 100%; border: 0; background: transparent; box-sizing: border-box; }
-#menu.mg-tpl .mg-imp-orbs i.tem { background: radial-gradient(circle at 34% 30%, #fffbe0 0 12%, #ffd257 30%, #d85a00 95%, transparent 100%); }
-#menu.mg-tpl .mg-imp-orbs i.usar { background: radial-gradient(circle at 34% 30%, #fff 0 25%, #ffe14a 45%, #ff8a00 95%, transparent 100%); }
-#menu.mg-tpl .mg-ataquez { bottom: 0.25cqw; }
-#menu.mg-mini.mg-tpl .mg-cat, #menu.mg-mini.mg-tpl .mg-cat.sel, #menu.mg-mini.mg-tpl .mg-cat:hover { background-size: 100% 100%; background-position: center; background-repeat: no-repeat; background-color: transparent; }
-#menu.mg-mini.mg-tpl .mg-cat.sel::before { display: none; }
+#menu.mg-mini.mg-tpl .mg-imp { position: absolute; right: 100%; bottom: calc(4 * var(--u)); margin-right: calc(20 * var(--u)); width: calc(510 * var(--u)); height: calc(69 * var(--u));
+  padding: 0; display: block; transform: none; background: url(../assets/img/menu/impulso.png) center / 100% 100% no-repeat; image-rendering: pixelated; border: 0; box-shadow: none; }
+#menu.mg-mini.mg-tpl .mg-imp > * { transform: none; }
+#menu.mg-mini.mg-tpl .mg-imp-txt { position: absolute; left: calc(26 * var(--u)); top: 50%; transform: translateY(-50%); min-width: 0; font-size: calc(20 * var(--u)); line-height: 1.1; color: #ffcf3a; }
+#menu.mg-mini.mg-tpl .mg-imp-ef { font-size: calc(13 * var(--u)); color: #cfe4ee; font-style: normal; }
+#menu.mg-mini.mg-tpl .mg-imp-bt { position: absolute; top: 18%; height: 64%; width: 8%; margin: 0; padding: 0; border: 0; border-radius: 50%; background: transparent; color: transparent; box-shadow: none; }
+#menu.mg-mini.mg-tpl .mg-imp-bt:nth-of-type(1) { left: 37%; }
+#menu.mg-mini.mg-tpl .mg-imp-bt:nth-of-type(2) { left: 86.8%; }
+#menu.mg-mini.mg-tpl .mg-imp-bt:nth-of-type(3) { left: 101%; width: calc(44 * var(--u)); height: calc(44 * var(--u)); top: 50%; transform: translateY(-50%); color: #fff;
+  background: rgba(14,26,40,0.9); border: calc(2 * var(--u)) solid #6f8796; font-size: calc(20 * var(--u)); }
+#menu.mg-mini.mg-tpl .mg-imp-bt:not(:disabled):hover { background: rgba(255,255,255,0.16); }
+#menu.mg-mini.mg-tpl .mg-imp-bt:disabled { opacity: 1; background: rgba(0,0,0,0.35); }
+#menu.mg-mini.mg-tpl .mg-imp-orbs { position: absolute; left: 47.05%; top: 31.5%; width: 34.7%; height: 37%; display: flex; justify-content: space-between; gap: 0; }
+#menu.mg-mini.mg-tpl .mg-imp-orbs i { width: 14.1%; height: 100%; border: 0; background: transparent; box-sizing: border-box; box-shadow: none; animation: none; }
+#menu.mg-mini.mg-tpl .mg-imp-orbs i.tem { background: radial-gradient(circle at 34% 30%, #fffbe0 0 12%, #ffd257 30%, #d85a00 95%, transparent 100%); }
+#menu.mg-mini.mg-tpl .mg-imp-orbs i.usar { background: radial-gradient(circle at 34% 30%, #fff 0 25%, #ffe14a 45%, #ff8a00 95%, transparent 100%); }
+#menu.mg-mini.mg-tpl .mg-ataquez { bottom: calc(4 * var(--u)); }
