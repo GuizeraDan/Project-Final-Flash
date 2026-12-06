@@ -948,3 +948,6 @@ O golpe pode controlar separadamente a exibição do cartão e o anúncio do nom
 
 ## Anúncio sincronizado com a câmera
 O clipe Anúncio do golpe reúne Cartão, Recorte + nome e Só nome. A entrada do Supremo usa o instante da câmera. Cenas antigas são convertidas ao abrir, com os demais clipes preservados. A ficha guarda arte e som e abre a entrada diretamente pelo botão Editar anúncio na entrada.
+
+## Personagem criado do zero
+O botão + Novo abre a biblioteca de sprites com prévias. A animação confirmada aparece no formulário e vira a pose parada da forma base. O personagem começa com atributos editáveis e sem golpes, vozes ou buffs. Duplicação e variantes continuam disponíveis nos próprios comandos.

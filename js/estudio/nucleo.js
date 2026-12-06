@@ -1006,8 +1006,8 @@ FF.Estudio = {
     let b = (t * fps) % (total + (a.loop ? 0 : fps * 0.4)), k = 0;
     while (k < a.frames.length - 1 && b >= (a.frames[k][7] || 1)) { b -= (a.frames[k][7] || 1); k++; }
     const chave = f.anim + '#' + k;
-    if (m.chave === chave) return;
-    m.chave = chave;
+    if (m.chave === chave && m.set === f.set) return;
+    m.chave = chave; m.set = f.set;
     cv.title = f.anim + ' (' + a.frames.length + ' quadros)';
     this.miniatura(cv, f.set, f.anim, k, { max: 3 });
   },

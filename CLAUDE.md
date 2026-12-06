@@ -163,3 +163,5 @@ A trilha Cutscenes usa clipes `cutscene` com sprite e animação do Acervo, dura
 - **Cartão e imagem do supremo**: `golpe.exibirCartao` controla o cartão. `golpe.anuncio` controla o título. A arte transparente do clipe `faixa` com `{golpe}` vem de `golpe.recorteSupremo` ou de `edicoes.artesSupremo[id:forma | id]`. O Estúdio guarda o PNG via `FF.ImagensUsr`. A seleção por cor atua nas regiões conectadas à borda ou ao ponto amostrado na imagem original.
 
 - **Anúncio do golpe**: clipe `anuncio` na trilha Tela com `modo` (auto, cartao, recorte, nome), início `t` e duração total `d`. Reaproveita a arte e `somCartao` do golpe. `FF.CenaGolpe.unificarAnuncio` converte as entradas antigas ao ler e alinha o Supremo com o primeiro clipe de câmera. Uma entrada salva sem anúncio usa `semAnuncio`.
+
+- **Novo personagem**: a aba Personagens abre o seletor visual de sprites em `+ Novo`. A animação escolhida vira a pose parada da forma base, que tem atributos iniciais próprios e uma lista vazia de golpes. O comando separado de duplicação mantém a cópia de personagens existentes.

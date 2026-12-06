@@ -965,78 +965,38 @@
       ANIMS.forEach(([k]) => { if (!out[k] && first) out[k] = first; });
       return out;
     },
-    // anims usadas num roteiro (anim, animMov, animAlvo...)
-    animsDoRoteiro(o, acc = new Set()) {
-      if (Array.isArray(o)) o.forEach(x => this.animsDoRoteiro(x, acc));
-      else if (o && typeof o === 'object') for (const [k, v] of Object.entries(o)) {
-        if ((k === 'anim' || k === 'animMov') && typeof v === 'string') acc.add(v);
-        else if (typeof v === 'object') this.animsDoRoteiro(v, acc);
-      }
-      return acc;
-    },
-    tirarVozes(o) {
-      if (Array.isArray(o)) { for (let i = o.length - 1; i >= 0; i--) { if (o[i] && typeof o[i] === 'object' && 'voz' in o[i] && Object.keys(o[i]).filter(k => k !== 'quadro').length === 1) o.splice(i, 1); else this.tirarVozes(o[i]); } }
-      else if (o && typeof o === 'object') { delete o.voz; Object.values(o).forEach(v => this.tirarVozes(v)); }
-      return o;
-    },
-    golpesBasicos(set, anims) {
-      const tem = (n) => set && set.has(n);
-      const nomes = set ? Object.keys(set.def.anims) : [];
-      const g = {};
-      // carregar ki
-      if (tem('CarregandoKi_Stage1') && tem('CarregandoKi_Stage2') && tem('CarregandoKi_Stage3')) {
-        g.carregar_ki = { nome: 'Carregar Ki', roteiro: [
-          { anim: 'CarregandoKi_Stage1', eventos: [{ quadro: 0, som: 'carregamentodeki_start' }] },
-          { anim: 'CarregandoKi_Stage2', duracao: 1.0, eventos: [{ quadro: 0, som: 'carregamentodeki_loop' }] },
-          { anim: 'CarregandoKi_Stage3' }, { ki: 35 }] };
-      } else {
-        const a = nomes.find(n => /carreg|charge|ki/i.test(n)) || anims.parado;
-        g.carregar_ki = { nome: 'Carregar Ki', roteiro: [{ anim: a, duracao: 1.0, eventos: [{ quadro: 0, som: 'carregamentodeki_start' }] }, { ki: 35 }] };
-      }
-      // sequência simples com as animações de ataque do sprite
-      let atq = ['Attack_Light_1', 'Attack_Light_2', 'Attack_Medium', 'Attack_Heavy'].filter(tem);
-      if (atq.length < 2) atq = nomes.filter(n => /attack|ataque|atk|soco|chute|punch|kick/i.test(n) && !/aereo|agachado/i.test(n)).slice(0, 4);
-      if (!atq.length) atq = [anims.parado];
-      const fr = [0.2, 0.2, 0.25, 0.35];
-      const passos = [{ irAte: 'alvo', dist: 24, tempo: 0.22, animMov: tem('Dash') ? 'Dash' : 'avancar', som: 'jetdash' }];
-      atq.forEach((a, i) => {
-        const ult = i === atq.length - 1;
-        passos.push({ anim: a, eventos: [{ quadro: 'pico', som: 'movimento_basa' }, { quadro: 'pico', acerto: Object.assign({ fracao: atq.length === 1 ? 1 : fr[i] || 0.25, forca: ult ? 'forte' : i ? 'media' : 'leve' }, ult ? { lanca: true } : {}) }] });
-      });
-      passos.push({ voltar: true, som: 'teletransporte' });
-      g.combo = { nome: 'Sequência de Golpes', descricao: 'Avança e ataca. Aperte no tempo para crítico.', tipo: 'corpo', poder: 1.6, roteiro: passos };
-      return g;
-    },
-
     dialogoNovo(duplicarDe, opcoes) {
       const c = E().el('div', 'ep-novo');
       const src = duplicarDe ? this.defs[duplicarDe] : null;
       const variante = !!(src && opcoes && opcoes.variante);
-      const sprites = FF.Assets.listaSprites().filter(s => !NAO_LUTADOR.test(s) && ['jogo', 'personagens'].includes(FF.Assets.tipoSprite(s)));
-      const usados = new Set(this.ids.flatMap(i => Object.values((this.defs[i] || {}).formas || {}).map(f => f.sprite)));
-      const livre = sprites.find(s => !usados.has(s)) || sprites[0];
       const baseNome = src ? String(this.doc.nome || src.nome).replace(/\s*\(.*\)\s*$/, '') : '';
-      const st = { nome: src ? (variante ? baseNome + ' (Mid)' : (this.doc.nome || src.nome) + ' 2') : '', id: '', sprite: livre, modelo: 'goku', copiar: true, periodo: variante ? 'Mid' : '' };
+      const st = { nome: src ? (variante ? baseNome + ' (Mid)' : (this.doc.nome || src.nome) + ' 2') : '', id: '', sprite: null, anim: null, periodo: variante ? 'Mid' : '' };
       const iNome = E().campo('texto', 'Nome', st.nome, (v) => { st.nome = v || ''; if (!idMexido) { st.id = E().idSeguro(st.nome); iId._inp.value = st.id; } });
       let idMexido = false;
       const iId = E().campo('texto', 'id', st.id, (v) => { st.id = E().idSeguro(v || ''); iId._inp.value = st.id; idMexido = true; }, { dica: 'Letras minúsculas, números e _' });
       iNome._inp.oninput = () => iNome._inp.onchange();
       iNome._inp.dataset.ep = 'novonome'; iId._inp.dataset.ep = 'novoid';
       c.append(iNome, iId);
-      const prev = document.createElement('canvas'); prev.width = 90; prev.height = 90; prev.className = 'ep-novo-prev';
-      const atualizarPrev = async () => {
-        const s = await FF.Assets.loadSprite(st.sprite).catch(() => null);
-        const m = this.mapearAnims(st.sprite);
-        E().miniatura(prev, s, m.parado, 0, { max: 3 });
-      };
+      let abrirBiblioteca;
       if (!src) {
-        const iS = E().campo('select', 'Sprite', st.sprite, (v) => { st.sprite = v; atualizarPrev(); }, { lista: sprites.map(s => [s, (FF.Assets.doAcervo(s) ? FF.Assets.nomeSprite(s) + ' · ' + s : s) + (usados.has(s) ? '' : ' (sem personagem)')]) });
-        iS._inp.dataset.ep = 'novosprite';
-        const iM = E().campo('select', 'Modelo', st.modelo, (v) => { st.modelo = v; }, { lista: this.ids.map(i => [i, this.defs[i].nome]), dica: 'Atributos e golpes que servirem no sprite são copiados deste personagem' });
-        const iC = E().campo('check', 'Copiar golpes', st.copiar, (v) => { st.copiar = v; }, { dica: 'Copia do menu da forma inicial do modelo os golpes cujas animações existem no sprite escolhido (sem as vozes)' });
-        c.append(iS, iM, iC, prev,
-          E().el('p', 'es-dica', 'As animações básicas são escolhidas pelo nome (parado/idle, dano/hit, defesa/block…). Sempre ganha "Carregar Ki" e uma "Sequência de Golpes" simples; ajuste depois nas abas.'));
-        atualizarPrev();
+        const prev = document.createElement('canvas'); prev.width = 120; prev.height = 120; prev.className = 'ep-novo-prev'; prev.hidden = true;
+        const resumo = E().el('p', 'es-dica', 'Selecione um sprite e a animação inicial.');
+        const escolher = E().botao('🎞 Escolher sprite na biblioteca', () => abrirBiblioteca());
+        abrirBiblioteca = () => E().escolherSprite({
+          titulo: 'Sprite do novo personagem',
+          inicio: st.sprite || 'todos',
+          atual: st.sprite ? { sprite: st.sprite, anim: st.anim } : null,
+          aoEscolher: (anim, sid) => {
+            const set = FF.Assets.sprites[sid];
+            if (!set?.has(anim)) return E().aviso('Não deu para carregar essa animação. Escolha outra na biblioteca.', 'erro');
+            st.sprite = sid; st.anim = anim;
+            resumo.textContent = FF.Assets.nomeSprite(sid) + ' · ' + anim;
+            escolher.textContent = '🎞 Trocar sprite ou animação';
+            prev.hidden = false;
+          },
+        });
+        c.append(escolher, prev, resumo);
+        E().miniAnim(prev, () => st.sprite ? { set: FF.Assets.sprites[st.sprite], anim: st.anim } : null);
       } else if (variante) {
         let nomeMexido = false;
         const iP = E().campo('texto', 'Período', st.periodo, (v) => { st.periodo = v || ''; if (!nomeMexido) { st.nome = baseNome + (st.periodo ? ' (' + st.periodo + ')' : ''); iNome._inp.value = st.nome; iNome._inp.onchange(); } });
@@ -1049,8 +1009,10 @@
       }
       const ok = E().botao('Criar', async () => {
         const id = st.id || E().idSeguro(st.nome);
-        if (!id || !st.nome) return E().aviso('Dê um nome ao personagem.', 'erro');
+        if (!id || !st.nome.trim()) return E().aviso('Dê um nome ao personagem.', 'erro');
+        if (!src && !st.sprite) return E().aviso('Escolha o sprite do personagem.', 'erro');
         if (this.ids.includes(id) || FF.Assets.listaPersonagens().includes(id)) return E().aviso('Já existe um personagem com o id "' + id + '".', 'erro');
+        ok.disabled = true;
         try {
           const def = src ? await this.defDuplicada(duplicarDe, id, st.nome) : await this.defNova(id, st);
           if (variante) {
@@ -1065,11 +1027,13 @@
           if (!this.ids.includes(id)) this.ids.push(id);
           await this.selecionar(id);
         } catch (e) { console.error(e); E().aviso('Não deu para criar: ' + e.message, 'erro'); }
+        finally { ok.disabled = false; }
       }, null, 'es-bt-ouro');
       ok.dataset.ep = 'criar';
       c.appendChild(ok);
       const m = E().modal(src ? '⧉ Duplicar personagem' : '＋ Novo personagem', c);
-      setTimeout(() => iNome._inp.focus(), 30);
+      iNome._inp.focus();
+      if (abrirBiblioteca) abrirBiblioteca();
     },
 
     async defDuplicada(de, id, nome) {
@@ -1082,34 +1046,16 @@
 
     async defNova(id, st) {
       const set = await FF.Assets.loadSprite(st.sprite);
-      const anims = this.mapearAnims(st.sprite);
-      const modelo = this.defs[st.modelo] || this.defs.goku || Object.values(this.defs)[0];
-      const golpes = this.golpesBasicos(set, anims);
-      const tem = (n) => set.has(n);
-      if (st.copiar && modelo) {
-        const doMenu = new Set(((modelo.formas || {})[modelo.formaInicial] || {}).golpes || []);
-        for (const [k, g] of Object.entries(modelo.golpes || {})) {
-          if (!doMenu.has(k) || golpes[k] || g.supremo || g.mostrar || g.requer || g.parceiro) continue;
-          const txt = JSON.stringify(g.roteiro || g.linha || g.cena || []);
-          if (/"(transformar|buff|parceiro|sparking|linha|cena)"/.test(txt) || !g.roteiro) continue;
-          const usa = [...this.animsDoRoteiro(g.roteiro)];
-          if (!usa.length || !usa.every(a => tem(a) || ANIMS.some(([b]) => b === a))) continue;
-          const c = this.tirarVozes(E().copia(g));
-          delete c.esconder;
-          golpes[k] = c;
-        }
-      }
-      const vit = tem('Pose_De_Vitoria') ? 'Pose_De_Vitoria' : tem('Vitoria') ? 'Vitoria' : anims.parado;
-      const ordem = ['combo'].concat(Object.keys(golpes).filter(k => k !== 'combo' && k !== 'carregar_ki'), ['carregar_ki']);
-      const def = {
-        id, nome: st.nome, formaInicial: 'base',
-        atributos: E().copia((this.defs.goku || modelo).atributos),
+      if (!set.has(st.anim)) throw new Error('A animação escolhida está indisponível.');
+      const anims = { ...this.mapearAnims(st.sprite), parado: st.anim };
+      return {
+        id, nome: st.nome.trim(), formaInicial: 'base',
+        atributos: { hp: 1000, ataque: 100, defesa: 50, kiMax: 100, kiInicial: 0, kiPorTurno: 8, velocidade: 10 },
         vozes: {},
-        formas: { base: { nome: st.nome, sprite: st.sprite, anims, golpes: ordem, vitoria: [{ anim: vit, duracao: 60, eventos: [{ quadro: 0, som: 'winstart_effect' }] }] } },
+        formas: { base: { nome: st.nome.trim(), sprite: st.sprite, anims, golpes: [] } },
         buffs: {},
-        golpes,
+        golpes: {},
       };
-      return def;
     },
 
     // ---------- prévia ----------
