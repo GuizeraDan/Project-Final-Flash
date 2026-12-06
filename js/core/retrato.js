@@ -9,20 +9,36 @@ FF.Retrato = {
     return { forma: f, r: f.retrato || null };
   },
 
-  TAMANHOS: { retrato: [40, 56], banner: [134, 70] },
+  TAMANHOS: { retrato: [40, 56], banner: [134, 70], bannerInclinado: [134, 163] },
+  moldeInclinado(ctx, x, y, w, h) {
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + w * 0.4, y);
+    ctx.lineTo(x + w, y + h);
+    ctx.lineTo(x + w * 0.6, y + h);
+    ctx.closePath();
+  },
   arte(r, tipo) { return tipo === 'banner' ? r?.arteBanner : r?.arteRetrato; },
 
   temRetrato(r) { return !!(r && (r.quadro != null || r.img || r.arteRetrato?.img)); },
 
   desenhoDaArte(ctx, im, r, x, y, w, h, espelhar, suavizar = true) {
-    const escala = Math.max(w / r.w, h / r.h), dw = r.w * escala, dh = r.h * escala;
+    const inclinado = r.modelo === 'inclinado';
+    const ajustar = inclinado ? Math.min : Math.max;
+    const escala = ajustar(w / r.w, h / r.h), dw = r.w * escala, dh = r.h * escala;
     const dx = x + (w - dw) / 2, dy = y + (h - dh) / 2;
     ctx.save();
     ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
     ctx.imageSmoothingEnabled = suavizar;
     ctx.translate(dx + (espelhar ? dw : 0), dy);
     if (espelhar) ctx.scale(-1, 1);
+    if (inclinado) { this.moldeInclinado(ctx, 0, 0, dw, dh); ctx.clip(); }
     ctx.drawImage(im, r.x, r.y, r.w, r.h, 0, 0, dw, dh);
+    if (inclinado) {
+      ctx.lineWidth = Math.max(1, dh / 50);
+      ctx.strokeStyle = '#f6c955';
+      ctx.stroke();
+    }
     ctx.restore();
   },
 

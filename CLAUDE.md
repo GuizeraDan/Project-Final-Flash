@@ -167,3 +167,5 @@ A trilha Cutscenes usa clipes `cutscene` com sprite e animação do Acervo, dura
 - **Novo personagem**: a aba Personagens abre o seletor visual de sprites em `+ Novo`. A animação escolhida vira a pose parada da forma base, que tem atributos iniciais próprios e uma lista vazia de golpes. O comando separado de duplicação mantém a cópia de personagens existentes.
 
 - **Retrato e banner importados**: em Personagens → Formas, cada forma pode guardar `retrato.arteRetrato` e `retrato.arteBanner`, com `{img, x, y, w, h}`. O editor de recorte compartilhado guarda o PNG via `FF.ImagensUsr`. `FF.Retrato` usa o recorte na seleção de time, no HUD e nas cenas, com fallback para os formatos anteriores.
+
+- **Modelo de banner inclinado**: `retrato.arteBanner.modelo: "inclinado"` usa a máscara de `FF.Retrato.moldeInclinado` no editor e no jogo. O recorte usa a proporção 134×163 do banner do acervo.

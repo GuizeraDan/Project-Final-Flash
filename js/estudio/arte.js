@@ -25,7 +25,10 @@ FF.EstudioArte = {
 
   abrir(o) {
     const E = this.E(), C = FF.Cartao;
-    const [W, H] = o.tamanho || [C.W, C.H], R = W / H;
+    const [W, H] = o.tamanho || [C.W, C.H];
+    let modelo = o.banner ? (o.atual ? o.atual.modelo || 'retangular' : 'inclinado') : null;
+    const proporcao = () => modelo === 'inclinado'
+      ? FF.Retrato.TAMANHOS.bannerInclinado[0] / FF.Retrato.TAMANHOS.bannerInclinado[1] : W / H;
     const instrucoes = 'Arraste a moldura ou use as setas para enquadrar. Ajuste o zoom no controle.';
     const caixa = E.el('div', 'es-arte');
     const topo = E.el('div', 'es-arte-topo');
@@ -34,6 +37,11 @@ FF.EstudioArte = {
     const dica = E.el('span', 'es-dica', instrucoes);
     topo.appendChild(dica);
     caixa.appendChild(topo);
+    if (o.banner) caixa.appendChild(E.campo('select', 'Modelo do banner', modelo, (v) => {
+      modelo = v;
+      if (st.im) zoomPara(+zoom.value);
+      else desenhar();
+    }, { lista: [['inclinado', 'Inclinado'], ['retangular', 'Retangular']] }));
     const cv = document.createElement('canvas'); cv.width = 720; cv.height = 420; cv.className = 'es-arte-cv';
     cv.tabIndex = 0; cv.setAttribute('aria-label', 'Moldura do recorte');
     caixa.appendChild(cv);
@@ -53,11 +61,11 @@ FF.EstudioArte = {
     const larg = () => st.im ? (st.im.naturalWidth || st.im.width) : 1, alt = () => st.im ? (st.im.naturalHeight || st.im.height) : 1;
     const vista = () => { const k = Math.min(cv.width / larg(), cv.height / alt()); return { k, ox: (cv.width - larg() * k) / 2, oy: (cv.height - alt() * k) / 2 }; };
     const prender = () => {
-      const r = st.r; r.w = Math.min(Math.max(1, r.w), larg(), alt() * R); r.h = r.w / R;
+      const R = proporcao(), r = st.r; r.w = Math.min(Math.max(1, r.w), larg(), alt() * R); r.h = r.w / R;
       r.x = Math.max(0, Math.min(larg() - r.w, r.x)); r.y = Math.max(0, Math.min(alt() - r.h, r.y));
       zoom.value = String(r.w / Math.min(larg(), alt() * R));
     };
-    const recorteInicial = () => { const w = Math.min(larg(), alt() * R) * 0.8; st.r = { x: (larg() - w) / 2, y: (alt() - w / R) * 0.25, w, h: w / R }; prender(); };
+    const recorteInicial = () => { const R = proporcao(), w = Math.min(larg(), alt() * R) * 0.8; st.r = { x: (larg() - w) / 2, y: (alt() - w / R) * 0.25, w, h: w / R }; prender(); };
     const desenhar = () => {
       const c = cv.getContext('2d');
       c.clearRect(0, 0, cv.width, cv.height);
@@ -66,14 +74,17 @@ FF.EstudioArte = {
       else {
         const v = vista(), r = st.r;
         c.drawImage(st.im, v.ox, v.oy, larg() * v.k, alt() * v.k);
-        c.fillStyle = 'rgba(0,0,0,0.55)';
         const rx = v.ox + r.x * v.k, ry = v.oy + r.y * v.k, rw = r.w * v.k, rh = r.h * v.k;
-        c.fillRect(0, 0, cv.width, ry); c.fillRect(0, ry + rh, cv.width, cv.height - ry - rh); c.fillRect(0, ry, rx, rh); c.fillRect(rx + rw, ry, cv.width - rx - rw, rh);
-        c.strokeStyle = '#ffcf3a'; c.lineWidth = 2; c.strokeRect(rx, ry, rw, rh);
+        if (modelo === 'inclinado') FF.Retrato.moldeInclinado(c, rx, ry, rw, rh);
+        else { c.beginPath(); c.rect(rx, ry, rw, rh); }
+        c.strokeStyle = '#ffcf3a'; c.lineWidth = 2; c.stroke();
+        c.rect(0, 0, cv.width, cv.height);
+        c.fillStyle = 'rgba(0,0,0,0.55)';
+        c.fill('evenodd');
       }
       const p = pv.getContext('2d'); p.clearRect(0, 0, pv.width, pv.height);
       if (o.prever) {
-        o.prever(p, st.im, st.r, W, H);
+        o.prever(p, st.im, { ...st.r, modelo }, W, H);
       } else {
         if (st.im) FF.Assets.images['__arte_previa'] = st.im;
         C.desenhar(p, o.def, o.formId, st.im ? { img: '__arte_previa', ...st.r } : null, o.texto ?? 'Nome do golpe', 0, 0, W);
@@ -111,14 +122,14 @@ FF.EstudioArte = {
       st.r.x += dir[0] * passo; st.r.y += dir[1] * passo;
       prender(); desenhar();
     };
-    const zoomPara = (fr) => { if (!st.im) return; const r = st.r, cx = r.x + r.w / 2, cy = r.y + r.h / 2; r.w = fr * Math.min(larg(), alt() * R); r.h = r.w / R; r.x = cx - r.w / 2; r.y = cy - r.h / 2; prender(); desenhar(); };
+    const zoomPara = (fr) => { if (!st.im) return; const R = proporcao(), r = st.r, cx = r.x + r.w / 2, cy = r.y + r.h / 2; r.w = fr * Math.min(larg(), alt() * R); r.h = r.w / R; r.x = cx - r.w / 2; r.y = cy - r.h / 2; prender(); desenhar(); };
     zoom.oninput = () => zoomPara(+zoom.value);
     cv.addEventListener('wheel', (e) => { if (!st.im) return; e.preventDefault(); zoomPara(Math.max(0.08, Math.min(1, +zoom.value * (e.deltaY > 0 ? 1.08 : 1 / 1.08)))); }, { passive: false });
 
     const m = E.modal(o.titulo || '🪪 Arte do cartão de ataque', caixa, { larga: true, aoFechar: () => { fechado = true; } });
     const aplicar = E.botao('✓ Usar esta arte', async () => {
       if (!st.im) return E.aviso('Importe uma imagem primeiro.', 'erro');
-      const { im, blob } = st, r = { ...st.r };
+      const { im, blob } = st, r = { ...st.r }, modeloSalvo = modelo;
       aplicar.disabled = true; inp.disabled = true;
       try {
         let img = o.atual?.img;
@@ -129,7 +140,7 @@ FF.EstudioArte = {
           FF.Assets.images[img] = im;
         }
         m.fechar();
-        o.aoSalvar?.({ img, x: r.x, y: r.y, w: r.w, h: r.h });
+        o.aoSalvar?.({ img, x: r.x, y: r.y, w: r.w, h: r.h, ...(modeloSalvo === 'inclinado' && { modelo: modeloSalvo }) });
       } catch (e) {
         E.aviso('Não deu para guardar a arte: ' + e.message, 'erro');
         aplicar.disabled = false; inp.disabled = false;

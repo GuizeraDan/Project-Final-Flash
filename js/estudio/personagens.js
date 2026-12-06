@@ -641,7 +641,7 @@
         const tamanho = FF.Retrato.TAMANHOS[tipo].map(n => n * 3);
         FF.EstudioArte.abrir({
           titulo: (atual ? 'Editar ' : 'Importar ') + nome + ' de ' + (f.nome || this.formaSel),
-          atual, tamanho, chave: [this.pid, this.formaSel, tipo].join('_'),
+          atual, tamanho, banner: tipo === 'banner', chave: [this.pid, this.formaSel, tipo].join('_'),
           prever: (ctx, im, recorte, w, h) => {
             ctx.fillStyle = '#1a223a'; ctx.fillRect(0, 0, w, h);
             if (im) FF.Retrato.desenhoDaArte(ctx, im, recorte, 0, 0, w, h);

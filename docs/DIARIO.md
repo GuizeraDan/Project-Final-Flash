@@ -954,3 +954,6 @@ O botão + Novo abre a biblioteca de sprites com prévias. A animação confirma
 
 ## Retrato e banner próprios
 A ficha da forma permite importar arquivos locais para o retrato e o banner, com enquadramento, zoom, ajuste por teclado e prévia. Os dois recortes são editáveis e usam as proporções do retrato e do banner de time. O seletor de arte do acervo também dá acesso à importação.
+
+## Modelo de banner inclinado
+O importador de banner abre com o modelo inclinado pronto. A mesma máscara guia o recorte no Estúdio e aparece na prévia e no jogo. Banners já importados podem trocar de modelo pelo editor.
