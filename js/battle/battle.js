@@ -1952,7 +1952,7 @@ FF.Battle = class {
       if (q) { ctx.strokeStyle = '#2a0400'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x - 24, y - s + 2); ctx.lineTo(x - 21, y - 2); ctx.lineTo(x - 25, y + 3); ctx.lineTo(x - 22, y + s); ctx.stroke(); }
       FF.HUD.text(ctx, q ? '✕' : String(f.escudos), x - 30 + s * 0.8, y + 2, 14, '#fff', 'center');
       // intenção (Planejamento): o que vai fazer e em quem
-      if (f.intencao) {
+      if (f.intencao && FF.MOSTRAR_INTENCAO) {   // desligado a pedido do usuário (06/12); FF.MOSTRAR_INTENCAO = true volta
         const it = f.intencao, txt = it.icone + (it.texto ? ' ' + it.texto : '') + (it.alvo ? ' → ' + it.alvo.nome + (it.alvo.sufixo || '') : '');
         ctx.font = 'bold 13px sans-serif';
         const tw = ctx.measureText(txt).width + 14, iy = y - s - 16;
