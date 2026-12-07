@@ -182,7 +182,7 @@
     },
 
     async carregarSprites() {
-      const ids = new Set(Object.values(this.doc.formas || {}).flatMap(FF.SpriteSet.spritesDaForma));
+      const ids = new Set(Object.values(this.doc.formas || {}).flatMap(FF.SpriteSet.spritesDaForma).concat(FF.SpriteSet.spritesDosBuffs(this.doc)));
       await Promise.all([...ids].map(s => FF.Assets.loadSprite(s).catch(() => null)));
     },
 
@@ -732,6 +732,7 @@
       const f = this.forma() || {};
       g.appendChild(E().campo('select', 'Pose parado', b.parado || '', (v) => { if (v) b.parado = v; else delete b.parado; this.mudar('Pose do buff'); this._prev = null; }, { lista: [['', '(a normal)']].concat(this.animsDoSprite(f.sprite, f)), dica: 'Animação parada enquanto o buff durar (se o sprite da forma tiver)' }));
       this.painel.appendChild(g);
+      this.painel.appendChild(this.grupoAnimsBuff(b, f));
 
       // tinta
       const gt = E().grupo('Tinta');
@@ -1114,20 +1115,53 @@
       };
     },
 
+    // 🎞 animações do buff: o personagem "veste" estas animações enquanto o buff durar (parado, dano, avançar…),
+    // como as animações básicas da forma. Vazio = usa a da forma. Grava em buff.animsBiblioteca[ação] = {sprite, anim}.
+    grupoAnimsBuff(b, f) {
+      const g = E().grupo('🎞 Animações do buff', true);
+      g.appendChild(E().el('p', 'es-dica', 'Enquanto o buff durar, o personagem usa estas animações no lugar das da forma (ex.: as sprites do Kaioken). Deixe vazio para usar a da forma. Qualquer animação da biblioteca.'));
+      const reacoes = Object.keys(FF.Fighter.reacoes).map(nome => [nome, 'Reação · ' + nome]);
+      ANIMS.concat(reacoes).forEach(([k, n]) => {
+        const esc = b.animsBiblioteca && b.animsBiblioteca[k];
+        const linha = E().el('div', 'ep-buff-anim');
+        const cv = document.createElement('canvas'); cv.width = 34; cv.height = 34; cv.className = 'ep-minianim';
+        const rot = E().el('span', null); rot.textContent = n;
+        const val = E().el('small', null); val.textContent = esc ? esc.anim + ' · ' + FF.Assets.nomeSprite(esc.sprite) : '(a da forma)';
+        if (esc) FF.Assets.loadSprite(esc.sprite).then(set => { if (set && set.has(esc.anim)) E().miniatura(cv, set, esc.anim, 0); }).catch(() => {});
+        else { const sf = FF.SpriteSet.daForma(f); if (sf) E().miniatura(cv, sf, FF.Fighter.nomeAnimacao(f, sf, k), 0); }
+        cv.title = 'Ver na prévia';
+        cv.onclick = () => { this.animSel = k; this._prev = null; this.renderBarra(); };
+        const bt = E().botao('🎞', () => E().escolherSprite({ titulo: '🎞 ' + n + ' durante ' + (b.nome || 'o buff'), inicio: esc ? esc.sprite : f.sprite, atual: esc || null,
+          aoEscolher: async (anim, sprite) => {
+            const set = await FF.Assets.loadSprite(sprite).catch(() => null);
+            if (!set || !set.has(anim)) { E().aviso('Não foi possível carregar a animação escolhida.', 'erro'); return; }
+            b.animsBiblioteca = b.animsBiblioteca || {}; b.animsBiblioteca[k] = { sprite, anim };
+            this.animSel = k; this.mudar(n + ' do buff'); this._prev = null; this.renderPainel(); this.renderBarra();
+          } }), 'Escolher ' + n + ' na biblioteca', 'ep-mini-bt');
+        bt.dataset.animBuff = k;
+        linha.append(cv, rot, val, bt);
+        if (esc) linha.appendChild(E().botao('✕', () => { delete b.animsBiblioteca[k]; if (!Object.keys(b.animsBiblioteca).length) delete b.animsBiblioteca; this.mudar(n + ' do buff'); this._prev = null; this.renderPainel(); }, 'Voltar a usar a da forma', 'ep-mini-bt'));
+        g.appendChild(linha);
+      });
+      return g;
+    },
+
     // ---------- prévia ----------
     mostrar() { this._prev = null; },
     novaPrevia() {
-      const f = this.forma();
+      const f0 = this.forma();
+      const b = this.buffPrev && (this.doc.buffs || {})[this.buffPrev];
+      // buff com animações próprias: a prévia usa a forma com elas por cima (igual ao Fighter.refazerSprite)
+      const f = b && b.animsBiblioteca && Object.keys(b.animsBiblioteca).length ? Object.assign({}, f0, { animsBiblioteca: Object.assign({}, f0.animsBiblioteca, b.animsBiblioteca) }) : f0;
       const set = FF.SpriteSet.daForma(f);
       if (!set) return null;
-      const b = this.buffPrev && (this.doc.buffs || {})[this.buffPrev];
       let seq, sets = null;
       if (this.animSel === 'vitoria') {
         const ps = (f.vitoria || []).map(s => ({ a: s.anim, set: s.sprite && s.sprite !== f.sprite ? FF.Assets.sprites[s.sprite] : set })).filter(x => x.a && x.set && x.set.has(x.a));
         seq = ps.map(x => x.a); sets = ps.map(x => x.set);
       } else {
         let n = FF.Fighter.nomeAnimacao(f, set, this.animSel);
-        if (this.animSel === 'parado' && b && b.parado && set.has(b.parado)) n = b.parado;
+        if (this.animSel === 'parado' && b && b.parado && !(b.animsBiblioteca && b.animsBiblioteca.parado) && set.has(b.parado)) n = b.parado;
         seq = n && set.has(n) ? [n] : [];
       }
       const s0 = (sets && sets[0]) || set;

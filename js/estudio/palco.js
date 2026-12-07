@@ -23,7 +23,7 @@ FF.EstudioPalco = class {
     // ⚡ todos os personagens e formas carregam juntos (antes: um de cada vez)
     const carregados = await Promise.all([...new Set(ids)].map(async id => {
       const d = await FF.Assets.loadCharacter(id);
-      await Promise.all(Object.values(d.formas).flatMap(FF.SpriteSet.spritesDaForma).map(id => FF.Assets.loadSprite(id).catch(() => null)));
+      await Promise.all(Object.values(d.formas).flatMap(FF.SpriteSet.spritesDaForma).concat(FF.SpriteSet.spritesDosBuffs(d)).map(id => FF.Assets.loadSprite(id).catch(() => null)));
       return [id, d];
     }));
     for (const [id, d] of carregados) defs[id] = d;
@@ -55,7 +55,7 @@ FF.EstudioPalco = class {
     const alvo = tAlvo[Math.min(tAlvo.length - 1, Math.max(0, cfg.alvoIdx || 0))];
     if (cfg.forma && atk.def.formas[cfg.forma]) atk.setForm(cfg.forma);
     if (cfg.alvoForma && tAlvo[0].def.formas[cfg.alvoForma]) tAlvo[0].setForm(cfg.alvoForma);
-    if (cfg.buff && atk.def.buffs && atk.def.buffs[cfg.buff]) { atk.buffs[cfg.buff] = Object.assign({ id: cfg.buff }, atk.def.buffs[cfg.buff]); atk.idle(); }
+    if (cfg.buff && atk.def.buffs && atk.def.buffs[cfg.buff]) { atk.buffs[cfg.buff] = Object.assign({ id: cfg.buff }, atk.def.buffs[cfg.buff]); if (atk.refazerSprite) atk.refazerSprite(); atk.idle(); }
     // fileira forçada (painel Palco do Estúdio): 'frente' | 'meio' | 'fundo' (vazio = a do jogo)
     b.montarPerspectiva(); b.acaoAtual = { actor: atk, target: alvo };
     b.semDesafios = true;   // os desafios de botão ficam para o jogo

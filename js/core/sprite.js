@@ -46,6 +46,10 @@ FF.SpriteSet = class {
   static spritesDaForma(forma) {
     return [forma.sprite, ...Object.values(forma.animsBiblioteca || {}).map(a => a?.sprite)].filter(Boolean);
   }
+  // sprites das animações próprias dos buffs (buff.animsBiblioteca), para carregar antes da luta
+  static spritesDosBuffs(def) {
+    return Object.values((def && def.buffs) || {}).flatMap(b => Object.values(b.animsBiblioteca || {}).map(a => a?.sprite)).filter(Boolean);
+  }
 
   espelhar(quadro) {
     return this.atlasBiblioteca?.[quadro?.[0]]?.espelhar ?? !!this.def.espelhar;

@@ -958,7 +958,8 @@ FF.Battle = class {
       bf.turnos -= 1;
       if (bf.turnos <= 0) {
         delete f.buffs[id];
-        if (!f.busy && !f.react) f.idle();       // tira a pose do buff (ex.: postura do Kaioken)
+        const trocou = f.refazerSprite && f.refazerSprite();
+        if (trocou || (!f.busy && !f.react)) f.idle();       // tira a pose do buff (ex.: postura do Kaioken)
         this.banner((bf.nome || id) + ' acabou', 1.0); await FF.Clock.wait(0.5);
       }
     }

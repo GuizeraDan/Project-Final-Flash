@@ -95,3 +95,8 @@ table.ep-ia { width: 100%; border-collapse: collapse; margin: 4px 0; }
 .ep-ret-info small { opacity: 0.7; font-size: 11px; }
 .ep-ret-bts { display: flex; flex-wrap: wrap; gap: 4px; }
 .ep-ret-bts button { font-size: 11px; padding: 3px 7px; }
+.ep-buff-anim { display: grid; grid-template-columns: 34px 1fr auto auto; grid-template-rows: auto auto; column-gap: 8px; align-items: center; padding: 3px 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
+.ep-buff-anim canvas { grid-row: 1 / 3; cursor: pointer; }
+.ep-buff-anim span { font-size: 12px; }
+.ep-buff-anim small { grid-column: 2; grid-row: 2; opacity: 0.7; font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ep-buff-anim .ep-mini-bt { grid-row: 1 / 3; }

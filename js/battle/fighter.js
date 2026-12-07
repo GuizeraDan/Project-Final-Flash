@@ -41,9 +41,24 @@ FF.Fighter = class {
     const keep = this.anim && this.anim.name;
     this.formId = id;
     this.turnosNaForma = 0;
-    this.sprite = FF.SpriteSet.daForma(this.form);
-    this.anim = new FF.Animator(this.sprite);
+    this._chaveSpriteBuff = null;
+    this.refazerSprite();
     this.idle(keep && this.sprite.has(keep) ? keep : null);
+  }
+
+  // 🎞 buff com animações próprias (buff.animsBiblioteca: parado, dano, avanço… escolhidos no Estúdio → Buffs): enquanto
+  // o buff durar, o conjunto do lutador é a forma atual com essas animações por cima (mesmo jeito das animações da
+  // biblioteca de uma forma). Chamado ao trocar de forma e quando um buff entra ou sai.
+  refazerSprite() {
+    const extra = {};
+    for (const b of Object.values(this.buffs || {})) if (b && b.animsBiblioteca) Object.assign(extra, b.animsBiblioteca);
+    const chave = JSON.stringify(extra);
+    if (this.sprite && this._chaveSpriteBuff === chave) return false;
+    this._chaveSpriteBuff = chave;
+    const forma = Object.keys(extra).length ? Object.assign({}, this.form, { animsBiblioteca: Object.assign({}, this.form.animsBiblioteca, extra) }) : this.form;
+    this.sprite = FF.SpriteSet.daForma(forma) || this.sprite;
+    this.anim = new FF.Animator(this.sprite);
+    return true;
   }
 
   stat(nome) {
@@ -91,7 +106,7 @@ FF.Fighter = class {
 
   // buff com pose própria (ex.: Kaioken → "Special_Kaioken_Parado"), se o sprite da forma atual tiver
   paradoBuff() {
-    for (const b of Object.values(this.buffs)) if (b.parado && this.sprite.has(b.parado)) return b.parado;
+    for (const b of Object.values(this.buffs)) if (b.parado && !(b.animsBiblioteca && b.animsBiblioteca.parado) && this.sprite.has(b.parado)) return b.parado;
     return null;
   }
 

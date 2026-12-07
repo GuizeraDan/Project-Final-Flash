@@ -358,7 +358,7 @@ FF.start = async function (escolhida) {
   const spriteIds = new Set(['fx', 'fx_extra', 'retratos', stage.sprite]);
   heroDefs.concat(foeDefs).forEach(c => Object.values(c.formas).forEach(f => spriteIds.add(f.sprite)));
   const essenciais = new Set(spriteIds);
-  heroDefs.concat(foeDefs).forEach(c => Object.values(c.formas).forEach(f => FF.SpriteSet.spritesDaForma(f).forEach(id => spriteIds.add(id))));
+  heroDefs.concat(foeDefs).forEach(c => { Object.values(c.formas).forEach(f => FF.SpriteSet.spritesDaForma(f).forEach(id => spriteIds.add(id))); FF.SpriteSet.spritesDosBuffs(c).forEach(id => spriteIds.add(id)); });
   const fichas = [...new Set([...heroDefs, ...foeDefs])];
   if (FF.Habilidades) fichas.forEach(d => FF.Habilidades.sincronizar(d));
   const carregar = id => essenciais.has(id) ? FF.Assets.loadSprite(id) : FF.Assets.loadSprite(id).catch(() => null);
