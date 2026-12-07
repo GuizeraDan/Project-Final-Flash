@@ -31,7 +31,8 @@
       if (!a || !a.frames.length) continue;
       if (escala == null) { escala = p.set.def.escala || null; espelhar = !!p.set.def.espelhar; }
       const f = fpsDe(a);
-      for (let v = 0; v < Math.max(1, p.vezes | 0); v++) for (const q of a.frames) {
+      const quadros = a.frames.filter((q, i) => !(p.fora && p.fora.has(i)));   // quadros tirados na tira de cada pedaço
+      for (let v = 0; v < Math.max(1, p.vezes | 0); v++) for (const q of quadros) {
         const caminho = p.set.def.atlases[q[0]];
         const chave = caminho || (p.id + '#' + q[0]);
         if (!mapa.has(chave)) { mapa.set(chave, atlases.length); atlases.push(caminho); imagens.push(p.set.images[q[0]]); }
@@ -50,7 +51,7 @@
     const lista = [];
     for (const it of itens || []) {
       const set = await FF.Assets.loadSprite(it.id).catch(() => null);
-      if (set && set.has(it.a)) lista.push({ id: it.id, anim: it.a, set, vezes: 1 });
+      if (set && set.has(it.a)) lista.push({ id: it.id, anim: it.a, set, vezes: 1, fora: new Set() });
     }
     if (!lista.length) { E.aviso('Nenhuma das animações marcadas carregou.', 'erro'); return; }
     const cfg = { nome: lista.map(p => p.anim).slice(0, 2).join(' + ') + (lista.length > 2 ? ' +' + (lista.length - 2) : ''), vel: 1, loop: false };
@@ -71,7 +72,7 @@
 
     const desenharLista = () => {
       esq.innerHTML = '';
-      esq.appendChild(E.el('p', 'es-dica', 'Ordem da animação (de cima para baixo). Use ↑ ↓ para mudar, × N para repetir um pedaço.'));
+      esq.appendChild(E.el('p', 'es-dica', 'Ordem da animação (de cima para baixo). Use ↑ ↓ para mudar, × N para repetir um pedaço. Clique num quadro para tirar ou devolver.'));
       lista.forEach((p, i) => {
         const l = E.el('div', 'es-mont-item');
         const cv = document.createElement('canvas'); cv.width = 46; cv.height = 46;
@@ -80,7 +81,8 @@
         const a = p.set.anim(p.anim);
         t.innerHTML = '';
         t.appendChild(E.el('b', null, (i + 1) + '. ' + p.anim));
-        t.appendChild(E.el('small', null, FF.Assets.nomeSprite(p.id) + ' · ' + a.frames.length + ' quadros'));
+        const usados = a.frames.length - p.fora.size;
+        t.appendChild(E.el('small', null, FF.Assets.nomeSprite(p.id) + ' · ' + (p.fora.size ? usados + ' de ' + a.frames.length : a.frames.length) + ' quadros'));
         const vz = document.createElement('input'); vz.type = 'number'; vz.min = 1; vz.max = 20; vz.value = p.vezes; vz.title = 'Quantas vezes este pedaço repete'; vz.className = 'es-mont-vezes';
         vz.onchange = () => { p.vezes = Math.max(1, Math.min(20, +vz.value || 1)); refazer(); };
         const cima = E.botao('↑', () => { if (i > 0) { lista.splice(i - 1, 0, lista.splice(i, 1)[0]); desenharLista(); refazer(); } }, 'Subir');
@@ -89,6 +91,24 @@
         cima.disabled = i === 0; baixo.disabled = i === lista.length - 1; tira.disabled = lista.length === 1;
         l.append(cv, t, E.el('span', 'es-dica', '×'), vz, cima, baixo, tira);
         esq.appendChild(l);
+        // tira de quadros: clique tira/devolve o quadro (fica apagado com ✕); sempre sobra pelo menos um
+        const tira2 = E.el('div', 'es-mont-quadros');
+        a.frames.forEach((q, qi) => {
+          const k = E.el('button', 'es-mont-q' + (p.fora.has(qi) ? ' fora' : ''));
+          k.type = 'button';
+          k.title = 'Quadro ' + (qi + 1) + (p.fora.has(qi) ? ' (fora — clique para devolver)' : ' (clique para tirar)');
+          const qc = document.createElement('canvas'); qc.width = 44; qc.height = 44;
+          E.miniatura(qc, p.set, p.anim, qi, { max: 3 });
+          k.append(qc, E.el('span', null, String(qi + 1)));
+          k.onclick = () => {
+            if (p.fora.has(qi)) p.fora.delete(qi);
+            else if (p.fora.size < a.frames.length - 1) p.fora.add(qi);
+            else { E.aviso('Precisa sobrar pelo menos um quadro (para tirar o pedaço inteiro use ✕).', 'aviso'); return; }
+            desenharLista(); refazer();
+          };
+          tira2.appendChild(k);
+        });
+        esq.appendChild(tira2);
       });
     };
 
@@ -105,7 +125,7 @@
       if (r.def.atlases.some(p => !p)) { E.aviso('Uma das animações usa imagem que ainda não foi enviada (importada neste aparelho). Envie as edições (☁) e tente de novo.', 'erro'); return null; }
       const id = idLivre(slug(nome));
       r.def.id = id;
-      r.def.montagemDe = lista.map(p => p.id + '#' + p.anim + (p.vezes > 1 ? '×' + p.vezes : ''));
+      r.def.montagemDe = lista.map(p => p.id + '#' + p.anim + (p.vezes > 1 ? '×' + p.vezes : '') + (p.fora.size ? ' sem ' + [...p.fora].map(i => i + 1).join(',') : ''));
       if (!(FF.Edicoes.dados().favoritosPastas || {}).Montagens) FF.Edicoes.set(['favoritosPastas', 'Montagens'], []);
       FF.Edicoes.set(['spritesNovos', id], r.def);
       FF.Edicoes.set(['spritesInfo', id], { nome, pasta: 'Montagens' });
