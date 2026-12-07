@@ -41,7 +41,9 @@
         frames.push(n);
       }
     }
-    const def = { atlases, anims: { [cfg.anim]: { fps: FPS, loop: !!cfg.loop, repeatTo: 0, pingpong: false, frames } } };
+    // repetir a partir de um quadro (como "Repetir do quadro" da aba Sprites; 1 = começo, último = fica parado no fim)
+    const repeatTo = cfg.loop ? Math.max(0, Math.min(frames.length - 1, Math.round(cfg.repetirDe || 1) - 1)) : 0;
+    const def = { atlases, anims: { [cfg.anim]: { fps: FPS, loop: !!cfg.loop, repeatTo, pingpong: false, frames } } };
     if (escala) def.escala = escala;
     if (espelhar) def.espelhar = true;
     return { def, imagens };
@@ -54,7 +56,8 @@
       if (set && set.has(it.a)) lista.push({ id: it.id, anim: it.a, set, vezes: 1, fora: new Set() });
     }
     if (!lista.length) { E.aviso('Nenhuma das animações marcadas carregou.', 'erro'); return; }
-    const cfg = { nome: lista.map(p => p.anim).slice(0, 2).join(' + ') + (lista.length > 2 ? ' +' + (lista.length - 2) : ''), vel: 1, loop: false };
+    const cfg = { nome: lista.map(p => p.anim).slice(0, 2).join(' + ') + (lista.length > 2 ? ' +' + (lista.length - 2) : ''), vel: 1, loop: false, repetirDe: 1 };
+    let total = 0, chaveRep = '';
 
     const c = E.el('div', 'es-montagem');
     const esq = E.el('div', 'es-mont-lista'), dir = E.el('div', 'es-mont-dir');
@@ -63,9 +66,14 @@
     const info = E.el('p', 'es-dica');
     let atual = null;
     const refazer = () => {
-      const r = montarDef(lista, { anim: 'Montagem', vel: cfg.vel, loop: true });
+      // prévia sempre em loop; sem "Repetir" marcado ela recomeça do início só para dar para ver
+      const r = montarDef(lista, { anim: 'Montagem', vel: cfg.vel, loop: true, repetirDe: cfg.loop ? cfg.repetirDe : 1 });
       atual = new FF.SpriteSet(Object.assign({ id: '_montagem' }, r.def), r.imagens);
       const fr = r.def.anims.Montagem.frames;
+      total = fr.length;
+      if (cfg.repetirDe > total) cfg.repetirDe = total;
+      const k = (cfg.loop ? 1 : 0) + ':' + total + ':' + cfg.repetirDe;
+      if (k !== chaveRep && !(caixaRep.contains(document.activeElement) && document.activeElement.tagName === 'INPUT')) { chaveRep = k; desenharRepetir(); }
       info.textContent = fr.length + ' quadros · ' + (fr.reduce((s, q) => s + q[7], 0) / FPS).toFixed(2).replace('.', ',') + ' s';
     };
     E.miniAnim(prev, () => atual ? { set: atual, anim: 'Montagem' } : null);
@@ -116,12 +124,21 @@
     dir.appendChild(info);
     dir.appendChild(E.campo('texto', 'Nome', cfg.nome, v => { cfg.nome = v; }));
     dir.appendChild(E.campo('numero', 'Velocidade ×', cfg.vel, v => { cfg.vel = Math.max(0.1, +v || 1); refazer(); }, { passo: 0.1, min: 0.1, dica: '1 = o tempo original de cada quadro; 2 = o dobro da velocidade' }));
-    dir.appendChild(E.campo('check', 'Repetir (loop)', cfg.loop, v => { cfg.loop = v; }));
+    dir.appendChild(E.campo('check', 'Repetir (loop)', cfg.loop, v => { cfg.loop = v; refazer(); }));
+    const caixaRep = E.el('div', 'es-mont-rep');
+    dir.appendChild(caixaRep);
+    function desenharRepetir() {
+      caixaRep.innerHTML = '';
+      if (!cfg.loop) return;
+      caixaRep.appendChild(E.campo('numero', 'Repetir do quadro', cfg.repetirDe, v => { cfg.repetirDe = Math.max(1, Math.min(total, Math.round(+v || 1))); refazer(); },
+        { passo: 1, min: 1, max: total, dica: 'Ao repetir, volta para este quadro (1 = começo; o último = fica parado no fim)' }));
+      caixaRep.appendChild(E.botao('⏸ Parar no último quadro', () => { cfg.repetirDe = total; refazer(); }, 'A animação toca uma vez e fica parada no último quadro'));
+    }
     let m;
     const salvar = () => {
       const nome = (cfg.nome || '').trim() || 'Montagem';
       const anim = nome.replace(/[^\w\-+ ]/g, '').trim().replace(/\s+/g, '_') || 'Montagem';
-      const r = montarDef(lista, { anim, vel: cfg.vel, loop: cfg.loop });
+      const r = montarDef(lista, { anim, vel: cfg.vel, loop: cfg.loop, repetirDe: cfg.repetirDe });
       if (r.def.atlases.some(p => !p)) { E.aviso('Uma das animações usa imagem que ainda não foi enviada (importada neste aparelho). Envie as edições (☁) e tente de novo.', 'erro'); return null; }
       const id = idLivre(slug(nome));
       r.def.id = id;
