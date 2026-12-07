@@ -592,3 +592,12 @@ body.estudio {
 .es-arte-pre { display: inline-flex; gap: 3px; }
 .es-arte-pre button { width: 20px; height: 20px; border-radius: 50%; border: 1px solid #ffffff55; padding: 0; cursor: pointer; }
 .es-org-card.es-org-voltou { outline: 2px solid #ffcf3a; outline-offset: -2px; transition: outline-color 0.3s; }
+.es-montagem { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 14px; max-height: 70vh; }
+.es-mont-lista { overflow-y: auto; padding-right: 4px; }
+.es-mont-item { display: flex; align-items: center; gap: 6px; padding: 4px; border-bottom: 1px solid rgba(255,255,255,0.07); }
+.es-mont-item canvas { background: #0b0a16; border-radius: 4px; flex: none; }
+.es-mont-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.es-mont-txt small { opacity: 0.65; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.es-mont-vezes { width: 46px; }
+.es-mont-dir { display: flex; flex-direction: column; gap: 6px; }
+.es-mont-prev { width: 220px; height: 220px; background: #0b0a16; border-radius: 6px; image-rendering: pixelated; }

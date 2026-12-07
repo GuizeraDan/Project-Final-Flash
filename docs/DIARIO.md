@@ -972,3 +972,4 @@ O importador de banner abre com o modelo inclinado pronto. A mesma máscara guia
 - 06/12: Organizar → ← Voltar (de dentro de um sprite) volta a lista ao mesmo ponto da rolagem, com os mesmos cartões carregados; o cartão de onde saiu fica marcado por 1 s.
 - 06/12: 🎞 Buffs → Animação de ativação (ex.: transformação do Kaioken): escolhida na biblioteca, entra no começo da cena do golpe que ativa o buff (clipe `buff_ativar`), empurrando o resto da cena; trocar/tirar desfaz.
 - 06/12: 🎞 Animações do buff (parado, dano, guarda, lançado, caído, avançar, recuar, teleporte, reações): `buff.animsBiblioteca`; enquanto o buff durar o lutador usa essas animações (`Fighter.refazerSprite`). A "Animação de ativação" continua disponível.
+- 06/12: 🎞 Montar animação no seletor (marcar animações → montar → salvar e pôr na trilha; pasta Montagens) e o seletor abre na última pasta usada.

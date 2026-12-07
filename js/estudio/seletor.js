@@ -63,7 +63,9 @@ window.FF = window.FF || {};
     let ordemLado = E.rascunho.ler('nav_ordem') || 'padrao', ordemGrade = E.rascunho.ler('seletor_ordem_grade') || 'padrao';
     const ordenarIds = (l) => E.ordenar(l, ordemLado, (id) => NM[id] || id, (id) => E.qtdAnimsSprite(id));
 
-    let fonte = o.inicio || (o.atual && o.atual.sprite) || E.rascunho.ler('seletor_fonte') || 'efeitos';
+    // abre onde você estava mexendo (a última pasta/fonte escolhida no seletor — pedido do usuário, 06/12);
+    // o.forcarInicio = true usa o.inicio mesmo assim
+    let fonte = (!o.forcarInicio && E.rascunho.ler('seletor_fonte')) || o.inicio || (o.atual && o.atual.sprite) || 'efeitos';
     if (fonte !== 'efeitos' && fonte !== 'todos' && !/^(cat|fav|pasta)(:|$)/.test(fonte) && fonte !== 'lixeira' && !idsSet().has(fonte)) fonte = 'efeitos';
 
     const c = E.el('div', 'es-seletor');
@@ -125,6 +127,13 @@ window.FF = window.FF || {};
       else o.aoEscolher(l[0].a, l[0].id);
       m.fechar();
     };
+    // 🎞 junta as marcadas numa animação nova (na ordem em que foram marcadas; dá para reordenar) e já usa
+    const btMontar = E.botao('🎞 Montar animação', async () => {
+      if (!marcados.size || !FF.EstudioMontagem) return;
+      const l = [...marcados.values()];
+      await FF.EstudioMontagem.abrir(l, { rotuloUsar: o.aoEscolherVarios ? '✔ Salvar e pôr na trilha' : '✔ Salvar e usar',
+        aoUsar: (anim, id) => { E.Recentes.add('sprites', { sprite: id, anim }); o.aoEscolher(anim, id); m.fechar(); } });
+    }, 'Junta as animações marcadas (de qualquer sprite) numa animação só, na ordem que você quiser, e salva no acervo (pasta Montagens)');
     const btUsarSel = E.botao(o.aoEscolherVarios ? '➕ Pôr na trilha' : '✔ Usar', () => usar([...marcados.values()]),
       o.aoEscolherVarios ? 'Coloca as marcadas na trilha, uma depois da outra (na ordem em que foram marcadas)' : 'Usa a animação marcada', 'es-bt-ouro');
     // ✂ atalho para a aba Sprites (editar os quadros da animação); fecha o seletor
@@ -144,12 +153,13 @@ window.FF = window.FF || {};
     }, 'Mover as marcadas para uma pasta (saem da pasta aberta agora). Para copiar, use ⭐📁 ou arraste com Ctrl.');
     const btEdSel = E.botao('✂ Editar na aba Sprites', () => { const v = [...marcados.values()][0]; if (v) editar(v.id, v.a); }, 'Abre a animação marcada na aba Sprites (editar quadros, origem, velocidade…). Marque só uma.');
     barraSel.append(txtSel, btTodos, btLimpar, btMovSel, btFavSel, btEdSel, btDelSel);
+    barraSel.appendChild(btMontar);
     if (btUsarSel) barraSel.appendChild(btUsarSel);
     const pintarMarcas = () => {
       grade.querySelectorAll('.es-cartao[data-k]').forEach(k => { const on = marcados.has(k.dataset.k); k.classList.toggle('marcado', on); const ch = k.querySelector('.es-cartao-chk'); if (ch) ch.checked = on; });
       const n = marcados.size;
       txtSel.textContent = n ? '☑ ' + n + ' marcada(s)' : '☐ Clique para marcar (Shift = intervalo, ou arraste uma caixa no espaço vazio) · duplo clique usa na hora';
-      [btLimpar, btFavSel, btDelSel, btUsarSel, btMovSel].forEach(b => { if (b) b.disabled = !n; });
+      [btLimpar, btFavSel, btDelSel, btUsarSel, btMovSel, btMontar].forEach(b => { if (b) b.disabled = !n; });
       btEdSel.disabled = n !== 1;
       if (o.aoEscolherVarios) btUsarSel.textContent = n > 1 ? '➕ Pôr os ' + n + ' na trilha' : '➕ Pôr na trilha';
       else { btUsarSel.textContent = '✔ Usar'; btUsarSel.disabled = n !== 1; btUsarSel.title = n > 1 ? 'Aqui só dá para usar uma: deixe só uma marcada' : 'Usa a animação marcada'; }
