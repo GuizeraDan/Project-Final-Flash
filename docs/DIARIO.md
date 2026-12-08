@@ -978,3 +978,4 @@ O importador de banner abre com o modelo inclinado pronto. A mesma máscara guia
 - 08/12: Sons: botão 📂 Mover e arrastar para as pastas também na janela de sons; som numa pasta sai de "Meus sons"/listas dos jogos (fica só na pasta; ★ Todos continua mostrando).
 - 08/12: Sons: marcar vários de uma vez (☑ Marcar todos, Shift+clique para intervalo, arrastar pelas caixinhas).
 - 08/12: Sons: 🗑 Apagar selecionados (vão para a Lixeira, dá para restaurar).
+- 08/12: Biblioteca de Sons: pastas separam no contador os sons ativos dos que estão na Lixeira. A própria pasta oferece restauração. Mover para pasta ganhou ação direta para os selecionados e abre o destino. Enviar à Lixeira pede confirmação.

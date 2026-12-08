@@ -438,7 +438,11 @@ FF.listaPastas = (F, pai, bt, aoMudar, chaveAtual, aoApagarAtual) => {
     const nome = p.nome;
     if (!visivel(nome)) return;
     // contador: só o que dá para ver; itens de sprites na Lixeira aparecem à parte ("0 +38🗑")
-    const tudoP = F.itensPasta(nome, true), lixo = FF.Assets && FF.Assets.spriteOculto ? tudoP.filter(v => FF.Assets.spriteOculto(v.sprite)).length : 0;
+    const tudoP = F.itensPasta(nome, true);
+    const noLixo = F === FF.FavSons
+      ? v => FF.SonsUsr?.apagado(v.sprite)
+      : v => FF.Assets?.spriteOculto?.(v.sprite);
+    const lixo = tudoP.filter(noLixo).length;
     const el = bt('pasta:' + nome, '📁 ' + p.folha, String(tudoP.length - lixo) + (lixo ? ' +' + lixo + '🗑' : ''), pai);
     const item = el && el.closest ? (el.closest('.es-item') || el) : el;
     if (!item) return;
@@ -529,6 +533,13 @@ FF.FavSons = FF.criarFavoritos('favSons',
 FF.TIPO_ARRASTO_SPRITES = 'application/x-ff-sprites';
 FF.TIPO_ARRASTO_ANIMS = 'application/x-ff-anims';
 FF.TIPO_ARRASTO_PASTA = 'application/x-ff-pasta';
+// A lista de uma pasta inclui subpastas. Um movimento usa a pasta real de cada som.
+FF.FavSons.moverSons = function (ids, dest, origem, copiar) {
+  const itens = new Map(origem ? this.itensPasta(origem, true).map(item => [item.sprite, item]) : []);
+  return this.moverItens(ids.filter(id => !FF.SonsUsr?.apagado(id)).map(sprite => ({
+    sprite, anim: null, origem: itens.get(sprite)?.pasta,
+  })), dest, copiar);
+};
 FF.TIPO_ARRASTO_SONS = 'application/x-ff-sons';
 FF.alvoDePasta = (F, el, nome, aoMudar) => {
   const tipos = (e) => [...(e.dataTransfer && e.dataTransfer.types || [])];
@@ -558,7 +569,7 @@ FF.alvoDePasta = (F, el, nome, aoMudar) => {
         const [ids, origem] = JSON.parse(sons);
         if (origem === nome) return;
         copiou = copia || !origem;
-        n = F.moverItens(ids.map(sprite => ({ sprite, anim: null, origem })), nome, copia);
+        n = F.moverSons(ids, nome, origem, copia);
       } else if (spr) {
         const ok = await F.filtrarRepetidas(JSON.parse(spr).map(id => ({ sprite: id, anim: null })), nome);
         if (!ok) return;

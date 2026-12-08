@@ -689,12 +689,15 @@ FF.Estudio = {
     const emPasta = (id) => !!(FS && FS.pastasDe(id, null).length);
     // 📂 mover para uma pasta (os marcados, se esta linha estiver marcada); vindo de uma pasta = sai dela
     const moverSons = (ancora, ids) => {
-      if (!FS) return;
+      ids = ids.filter(id => !SU?.apagado(id));
+      if (!FS || !ids.length) return;
       const origem = fonte.startsWith('pasta:') ? fonte.slice(6) : '';
       FS.menuEscolherPasta(ancora, '📂 Mover ' + (ids.length > 1 ? ids.length + ' sons' : 'o som') + ' para a pasta:', (dest) => {
         if (dest === origem) return;
-        const n = FS.moverItens(ids.map(sprite => ({ sprite, anim: null, origem })), dest, false);
+        const n = FS.moverSons(ids, dest, origem, false);
         if (n) this.aviso('📂 ' + n + (n === 1 ? ' som movido' : ' sons movidos') + ' para "' + FS.folha(dest) + '"');
+        fonte = 'pasta:' + dest; cat = ''; busca.value = '';
+        this.rascunho.gravar(chaveFonte, fonte);
         marcados.clear(); remontarLado(); render();
       });
     };
@@ -734,30 +737,36 @@ FF.Estudio = {
     const btTodos = this.botao('☑ Marcar todos', () => { listaVis.forEach(x => marcados.add(x.id)); repintarLinhas(); pintarSel(); }, 'Marca todos os sons da lista que está na tela (respeita o filtro e a categoria)');
     document.addEventListener('pointerup', () => { pintando = null; });
     const btUsarSel = this.botao('Usar selecionados', () => { const l = [...marcados]; if (!l.length) return; aoEscolher(l.length === 1 ? l[0] : l); m.fechar(); }, 'Usa todos os marcados: cada vez que tocar, o jogo sorteia um', 'es-bt-ouro');
-    const btFavSel = this.botao('⭐ Favoritar selecionados', () => {
-      if (!marcados.size || !FS) return;
-      FS.menuVarios(btFavSel, [...marcados].map(id => ({ sprite: id, anim: null })), () => { montarFav(); render(); });
-    }, 'Favoritar ou pôr numa pasta todos os sons marcados de uma vez');
-    if (painel) btFavSel.textContent = 'Organizar selecionados';
-    // 🗑 apagar os marcados de uma vez (vão para a Lixeira — dá para restaurar lá; golpes que já usam continuam tocando)
-    const btApagarSel = this.botao('🗑 Apagar selecionados', () => {
-      if (!marcados.size || !SU) return;
-      const n = marcados.size;
-      marcados.forEach(id => SU.apagar(id, true));
-      marcados.clear(); carregarListas(); remontarLado(); render(); pintarSel();
-      this.aviso('🗑 ' + n + (n === 1 ? ' som foi' : ' sons foram') + ' para a Lixeira (dá para restaurar lá).');
-    }, 'Manda todos os marcados para a 🗑 Lixeira (dá para restaurar; golpes que já usam continuam funcionando)');
-    btApagarSel.classList.add('es-bt-perigo');
-    barraSel.append(txtSel, btTodos, btLimpar, btFavSel, btApagarSel);
+    const btMoverSel = this.botao('📂 Mover para pasta…', () => moverSons(btMoverSel, [...marcados]),
+      'Escolha uma pasta ou crie uma nova para os sons marcados.');
+    const btFavSel = this.botao('⭐ Favoritar…', () => {
+      if (!FS) return;
+      const ativos = [...marcados].filter(id => !SU?.apagado(id));
+      if (ativos.length) FS.menuVarios(btFavSel, ativos.map(sprite => ({ sprite, anim: null })), () => { remontarLado(); render(); });
+    }, 'Favorita os sons marcados em lote.');
+    const descartar = async (ids) => {
+      const n = ids.length;
+      if (!n || !await this.confirmar('Enviar à Lixeira', n === 1
+        ? 'Este som vai para a Lixeira da biblioteca inteira. Você poderá restaurá-lo depois.'
+        : n + ' sons vão para a Lixeira da biblioteca inteira. Você poderá restaurá-los depois.', 'Enviar à Lixeira', true)) return;
+      ids.forEach(id => SU.apagar(id, true));
+      ids.forEach(id => marcados.delete(id));
+      carregarListas(); remontarLado(); render();
+      this.aviso(n === 1 ? 'Som enviado à Lixeira.' : n + ' sons enviados à Lixeira.');
+    };
+    const btApagarSel = this.botao('🗑 Enviar à Lixeira…', () =>
+      descartar(listaVis.filter(x => marcados.has(x.id)).map(x => x.id)),
+      'Envia os sons marcados que estão na lista atual à Lixeira.', 'es-bt-perigo');
+    barraSel.append(txtSel, btTodos, btLimpar, btMoverSel, btFavSel, btApagarSel);
     if (!painel) barraSel.append(btUsarSel);
     const pintarSel = () => {
       const n = marcados.size;
       txtSel.textContent = painel ? (n ? n + ' sons marcados' : 'Marque sons para organizar em lote (Shift+clique = vários seguidos)') : n ? '☑ ' + n + ' selecionado(s) · o jogo sorteia um a cada vez' : '☐ Marque sons (caixinha ou clique na linha; Shift+clique = vários seguidos; arraste pelas caixinhas) para sortear entre eles';
-      btUsarSel.disabled = !n; btLimpar.disabled = !n; btFavSel.disabled = !n; btApagarSel.disabled = !n || !SU; btTodos.disabled = !listaVis.length;
-      btApagarSel.textContent = n > 1 ? '🗑 Apagar os ' + n : '🗑 Apagar selecionado';
+      btUsarSel.disabled = !n; btLimpar.disabled = !n; btMoverSel.disabled = btFavSel.disabled = !n || !FS; btApagarSel.disabled = !SU || !listaVis.some(x => marcados.has(x.id)); btTodos.disabled = fonte === 'lixeira' || !listaVis.length;
       btUsarSel.textContent = n > 1 ? 'Usar os ' + n + ' (sorteio)' : 'Usar selecionado';
     };
-    dir.append(topo, chips, lista, barraSel);
+    const recuperacao = this.el('div', 'es-barra es-sons-recuperacao');
+    dir.append(topo, chips, recuperacao, lista, barraSel);
     c.append(lado, dir);
     this.ladoRedimensionavel(lado, 'sons_esq', 'esq', 420, { irmao: true, titulo: ':scope > .es-sub' });   // » expande a coluna das fontes
     FF.autoRolarArraste(lado);
@@ -766,7 +775,7 @@ FF.Estudio = {
       const b = this.el('div', 'es-item es-seletor-fonte' + (chave === fonte ? ' sel' : ''));
       const t = this.el('span'); t.textContent = texto; b.appendChild(t);
       if (n != null) { const sm = this.el('small'); sm.textContent = n; b.appendChild(sm); }
-      b.onclick = () => { fonte = chave; cat = ''; if (painel) busca.value = ''; this.rascunho.gravar(chaveFonte, chave); fontesBt.forEach(([k, el]) => el.classList.toggle('sel', k === fonte)); render(); };
+      b.onclick = () => { if (fonte !== chave) marcados.clear(); fonte = chave; cat = ''; if (painel) busca.value = ''; this.rascunho.gravar(chaveFonte, chave); fontesBt.forEach(([k, el]) => el.classList.toggle('sel', k === fonte)); render(); };
       fontesBt.push([chave, b]);
       (pai || lado).appendChild(b);
       return b;
@@ -776,7 +785,7 @@ FF.Estudio = {
       favBox.innerHTML = '';
       for (let i = fontesBt.length - 1; i >= 0; i--) if (/^(fav|pasta)/.test(fontesBt[i][0])) fontesBt.splice(i, 1);
       if (!FS) return;
-      const l = FS.lista();
+      const l = FS.lista().filter(x => !SU?.apagado(x.sprite));
       if (!l.length) { favBox.appendChild(this.el('div', 'es-sub', '⭐ Meus favoritos (0)')); favBox.appendChild(this.el('p', 'es-dica', 'Clique na ☆ de um som para favoritar e escolher a categoria.')); }
       else {
         bt('fav', '⭐ Meus favoritos (todos)', l.length, favBox);   // clicável: mostra todos; embaixo, um por categoria
@@ -790,7 +799,7 @@ FF.Estudio = {
       lado.innerHTML = ''; fontesBt.length = 0;
       lado.appendChild(this.el('div', 'es-sub', 'Mostrar'));
       bt('tudo', '★ Todos os sons', todos.length);
-      { const nr = this.Recentes ? this.Recentes.lista('sons').length : 0; if (nr) bt('recentes', '🕘 Usados por último', nr); }
+      { const nr = this.Recentes ? this.Recentes.lista('sons').filter(id => porId[id] && !SU?.apagado(id)).length : 0; if (nr) bt('recentes', '🕘 Usados por último', nr); }
       bt('usr', NOMES.usr, todos.filter(x => x.fonte === 'usr' && !emPasta(x.id)).length);
       lado.appendChild(favBox); montarFav();
       lado.appendChild(this.el('div', 'es-sub', 'Jogos'));
@@ -878,10 +887,23 @@ FF.Estudio = {
       const f = busca.value.trim().toLowerCase();
       let l;
       const lix = fonte === 'lixeira';
+      const pasta = fonte.startsWith('pasta:') ? FS?.itensPasta(fonte.slice(6), true) : null;
+      const excluidos = (pasta || []).map(x => x.sprite).filter(id => SU?.apagado(id));
+      recuperacao.replaceChildren();
+      recuperacao.hidden = !excluidos.length;
+      if (excluidos.length) {
+        recuperacao.append(this.el('span', 'es-dica', excluidos.length + (excluidos.length === 1 ? ' som desta pasta está na Lixeira.' : ' sons desta pasta estão na Lixeira.')),
+          this.botao('Restaurar sons desta pasta…', async () => {
+            if (!await this.confirmar('Restaurar sons', 'Restaurar ' + excluidos.length + ' som(ns) desta pasta?', 'Restaurar', false)) return;
+            excluidos.forEach(id => SU.apagar(id, false));
+            cat = ''; busca.value = '';
+            carregarListas(); remontarLado(); render();
+          }));
+      }
       if (lix) l = todosTudo.filter(x => SU && SU.apagado(x.id));
-      else if ((!painel && f) || fonte === 'tudo') l = todos;
-      else if (fonte === 'recentes') l = (this.Recentes ? this.Recentes.lista('sons') : []).map(id => porId[id]).filter(Boolean);
-      else if (/^pasta:/.test(fonte)) l = FS.itensPasta(fonte.slice(6), true).map(v => porId[v.sprite] || { id: v.sprite, nome: v.sprite, fonte: '?' }).filter(x => !(SU && SU.apagado(x.id)));
+      else if ((!painel && f && !pasta) || fonte === 'tudo') l = todos;
+      else if (fonte === 'recentes') l = (this.Recentes ? this.Recentes.lista('sons') : []).map(id => porId[id]).filter(x => x && !SU?.apagado(x.id));
+      else if (pasta) l = pasta.map(v => porId[v.sprite] || { id: v.sprite, nome: v.sprite, fonte: '?' }).filter(x => !(SU && SU.apagado(x.id)));
       else if (/^fav(:|$)/.test(fonte)) l = FS.lista(fonte.slice(4) || null).map(v => porId[v.sprite] || { id: v.sprite, nome: v.sprite, fonte: '?' }).filter(x => !(SU && SU.apagado(x.id)));
       else l = todos.filter(x => x.fonte === fonte && !emPasta(x.id));   // som posto numa pasta sai da lista de origem (só fica na pasta; ★ Todos ainda mostra)
       if (f) l = l.filter(x => (x.id + ' ' + x.nome + ' ' + nomeDe(x)).toLowerCase().includes(f));
@@ -946,7 +968,7 @@ FF.Estudio = {
           n.title += ' · Arraste para uma pasta';
           n.addEventListener('dragstart', (e) => {
             const origem = fonte.startsWith('pasta:') ? fonte.slice(6) : '';
-            const ids = marcados.has(x.id) ? [...marcados].filter(id => !origem || FS.naPasta(origem, id, null)) : [x.id];
+            const ids = marcados.has(x.id) ? listaVis.filter(s => marcados.has(s.id)).map(s => s.id) : [x.id];
             e.dataTransfer.setData(FF.TIPO_ARRASTO_SONS, JSON.stringify([ids, origem]));
             e.dataTransfer.effectAllowed = 'copyMove';
           });
@@ -978,14 +1000,15 @@ FF.Estudio = {
         }
         if (SU) r.appendChild(lix
           ? this.botao('↺ Restaurar', () => { SU.apagar(x.id, false); carregarListas(); remontarLado(); render(); }, 'Voltar para a lista')
-          : this.botao('🗑', () => { SU.apagar(x.id, true); carregarListas(); remontarLado(); render(); this.aviso('🗑 "' + nomeDe(x) + '" foi para a Lixeira (dá para restaurar lá).'); }, 'Excluir da lista (vai para a Lixeira; golpes que já usam continuam tocando)', 'es-bt-perigo'));
+          : this.botao('🗑', () => descartar([x.id]), 'Excluir da lista (vai para a Lixeira; golpes que já usam continuam tocando)', 'es-bt-perigo'));
         if (painel) r.appendChild(this.botao('Analisar', () => inspecionar(x), 'Ver duração, forma de onda e volume'));
         else if (!lix) r.appendChild(this.botao('Usar', () => { aoEscolher(x.id); m.fechar(); }, null, 'es-bt-ouro'));
         return r;
       };
       maisUm();
       if (feitos < l.length) observador.observe(fimLista);
-      if (!l.length) lista.innerHTML = '<p class="es-vazio">Nada encontrado.</p>';
+      if (!l.length) lista.append(this.el('p', 'es-vazio', pasta && !f ? 'Nenhum som ativo nesta pasta. Use Mover para pasta ou arraste um som até ela.' : 'Nada encontrado.'));
+      pintarSel();
     };
     busca.oninput = render;
     render();
