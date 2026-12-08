@@ -165,7 +165,18 @@
         const base = this.docDe(id);
         this.salvo[id] = JSON.stringify(this.limpo(base));
         const r = E().rascunho.ler('pers_' + id);
-        if (r && r.formas && JSON.stringify(this.limpo(r)) !== this.salvo[id]) { this.docs[id] = r; E().aviso('Rascunho não salvo de ' + (base.nome || id) + ' recuperado.'); }
+        if (r && r.formas && JSON.stringify(this.limpo(r)) !== this.salvo[id]) {
+          // rascunho diferente do salvo: pergunta (antes recuperava sozinho — um rascunho velho, de antes de salvar
+          // noutro aparelho, trazia de volta formas/buffs antigos, ex.: a forma SSJ e a aura velha do Kaioken)
+          const quando = E().rascunho.ler('pers_' + id + '_quando');
+          const fs = (o) => Object.keys(o.formas || {}).join(', ') || '—';
+          const bs = (o) => Object.keys(o.buffs || {}).join(', ') || '—';
+          const txt = 'Há um rascunho NÃO salvo de ' + (base.nome || id) + (quando ? ' (de ' + new Date(quando).toLocaleString('pt-BR') + ')' : ' (antigo, sem data)') + ' diferente do que está salvo no jogo.\n\n' +
+            'Rascunho → formas: ' + fs(r) + ' · buffs: ' + bs(r) + '\nSalvo no jogo → formas: ' + fs(base) + ' · buffs: ' + bs(base);
+          const usar = await E().escolha('Rascunho não salvo', txt, [{ txt: 'Usar o salvo no jogo (descarta o rascunho)', valor: false, cls: 'es-bt-ouro', foco: true }, { txt: 'Usar o rascunho', valor: true }]);
+          if (usar) { this.docs[id] = r; E().aviso('Rascunho de ' + (base.nome || id) + ' aberto — lembre de 💾 Salvar no jogo.'); }
+          else { this.docs[id] = base; E().rascunho.gravar('pers_' + id, null); E().rascunho.gravar('pers_' + id + '_quando', null); }
+        }
         else this.docs[id] = base;
       }
       this.doc = this.docs[id];
@@ -192,7 +203,9 @@
       this.depoisDeMudar(false);
     },
     depoisDeMudar(reconstruir) {
-      E().rascunho.gravar('pers_' + this.pid, this.sujo(this.pid) ? this.doc : null);
+      const sujo = this.sujo(this.pid);
+      E().rascunho.gravar('pers_' + this.pid, sujo ? this.doc : null);
+      E().rascunho.gravar('pers_' + this.pid + '_quando', sujo ? Date.now() : null);
       if (reconstruir) this.renderTudo(); else { this.renderCab(); this.renderRodape(); this.renderBarra(); }
       this._prev = null;
       clearTimeout(this._tLista);

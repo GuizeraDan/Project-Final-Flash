@@ -980,3 +980,8 @@ O importador de banner abre com o modelo inclinado pronto. A mesma máscara guia
 - 08/12: Sons: 🗑 Apagar selecionados (vão para a Lixeira, dá para restaurar).
 - 08/12: Biblioteca de Sons: pastas separam no contador os sons ativos dos que estão na Lixeira. A própria pasta oferece restauração. Mover para pasta ganhou ação direta para os selecionados e abre o destino. Enviar à Lixeira pede confirmação.
 - 08/12: Remover da pasta de sons retira apenas a associação com a pasta aberta. Pastas e subpastas exibem contagens e listas próprias.
+
+## 08/12 — Goku voltou com SSJ / aura velha do Kaioken
+- No GitHub o Goku está certo (sem SSJ desde 03/12; Kaioken editado até 06/12 22:41); nenhum envio de hoje mexeu nele.
+- Causa provável: rascunho local antigo (`ff_estudio_pers_goku`) recuperado sozinho ao abrir o personagem, por ser diferente do salvo — trazia formas/buffs antigos.
+- Correção: Personagens agora pergunta antes de usar um rascunho (mostra data e formas/buffs do rascunho e do salvo; padrão = o salvo, que descarta o rascunho). Rascunhos ganham data (`pers_<id>_quando`).
