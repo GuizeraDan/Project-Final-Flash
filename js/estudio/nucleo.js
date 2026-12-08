@@ -739,12 +739,22 @@ FF.Estudio = {
       FS.menuVarios(btFavSel, [...marcados].map(id => ({ sprite: id, anim: null })), () => { montarFav(); render(); });
     }, 'Favoritar ou pôr numa pasta todos os sons marcados de uma vez');
     if (painel) btFavSel.textContent = 'Organizar selecionados';
-    barraSel.append(txtSel, btTodos, btLimpar, btFavSel);
+    // 🗑 apagar os marcados de uma vez (vão para a Lixeira — dá para restaurar lá; golpes que já usam continuam tocando)
+    const btApagarSel = this.botao('🗑 Apagar selecionados', () => {
+      if (!marcados.size || !SU) return;
+      const n = marcados.size;
+      marcados.forEach(id => SU.apagar(id, true));
+      marcados.clear(); carregarListas(); remontarLado(); render(); pintarSel();
+      this.aviso('🗑 ' + n + (n === 1 ? ' som foi' : ' sons foram') + ' para a Lixeira (dá para restaurar lá).');
+    }, 'Manda todos os marcados para a 🗑 Lixeira (dá para restaurar; golpes que já usam continuam funcionando)');
+    btApagarSel.classList.add('es-bt-perigo');
+    barraSel.append(txtSel, btTodos, btLimpar, btFavSel, btApagarSel);
     if (!painel) barraSel.append(btUsarSel);
     const pintarSel = () => {
       const n = marcados.size;
       txtSel.textContent = painel ? (n ? n + ' sons marcados' : 'Marque sons para organizar em lote (Shift+clique = vários seguidos)') : n ? '☑ ' + n + ' selecionado(s) · o jogo sorteia um a cada vez' : '☐ Marque sons (caixinha ou clique na linha; Shift+clique = vários seguidos; arraste pelas caixinhas) para sortear entre eles';
-      btUsarSel.disabled = !n; btLimpar.disabled = !n; btFavSel.disabled = !n; btTodos.disabled = !listaVis.length;
+      btUsarSel.disabled = !n; btLimpar.disabled = !n; btFavSel.disabled = !n; btApagarSel.disabled = !n || !SU; btTodos.disabled = !listaVis.length;
+      btApagarSel.textContent = n > 1 ? '🗑 Apagar os ' + n : '🗑 Apagar selecionado';
       btUsarSel.textContent = n > 1 ? 'Usar os ' + n + ' (sorteio)' : 'Usar selecionado';
     };
     dir.append(topo, chips, lista, barraSel);
