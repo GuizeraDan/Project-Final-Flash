@@ -975,3 +975,4 @@ O importador de banner abre com o modelo inclinado pronto. A mesma máscara guia
 - 06/12: 🎞 Montar animação no seletor (marcar animações → montar → salvar e pôr na trilha; pasta Montagens) e o seletor abre na última pasta usada.
 - 06/12: Montar animação ganhou a tira de quadros de cada pedaço (clique tira/devolve o quadro).
 - 06/12: Montar animação: "Repetir do quadro" (como na aba Sprites) + atalho "⏸ Parar no último quadro" para animação que fica estática no fim.
+- 08/12: Sons: botão 📂 Mover e arrastar para as pastas também na janela de sons; som numa pasta sai de "Meus sons"/listas dos jogos (fica só na pasta; ★ Todos continua mostrando).

@@ -686,6 +686,18 @@ FF.Estudio = {
     };
     carregarListas();
     const nomeDe = (x) => (SU && SU.nome(x.id)) || x.nome;
+    const emPasta = (id) => !!(FS && FS.pastasDe(id, null).length);
+    // 📂 mover para uma pasta (os marcados, se esta linha estiver marcada); vindo de uma pasta = sai dela
+    const moverSons = (ancora, ids) => {
+      if (!FS) return;
+      const origem = fonte.startsWith('pasta:') ? fonte.slice(6) : '';
+      FS.menuEscolherPasta(ancora, '📂 Mover ' + (ids.length > 1 ? ids.length + ' sons' : 'o som') + ' para a pasta:', (dest) => {
+        if (dest === origem) return;
+        const n = FS.moverItens(ids.map(sprite => ({ sprite, anim: null, origem })), dest, false);
+        if (n) this.aviso('📂 ' + n + (n === 1 ? ' som movido' : ' sons movidos') + ' para "' + FS.folha(dest) + '"');
+        marcados.clear(); remontarLado(); render();
+      });
+    };
     let fonte = vozes ? 'zl3' : (this.rascunho.ler(chaveFonte) || (atual && porId[atual] ? porId[atual].fonte : painel ? 'tudo' : 'zl3'));
     let cat = '';
     const c = this.el('div', 'es-seletor es-sons');
@@ -756,7 +768,7 @@ FF.Estudio = {
         FS.TIPOS.forEach(([t, ic]) => { const n = l.filter(x => x.tipo === t).length; if (n) bt('fav:' + t, '↳ ' + ic + ' ' + FS.plural[t], n, favBox); });
       }
       // 📁 pastas criadas pelo usuário
-      FF.listaPastas(FS, favBox, bt, (nova) => { if (nova) { fonte = nova; this.rascunho.gravar(chaveFonte, nova); } montarFav(); render(); }, () => fonte, () => { fonte = 'tudo'; });
+      FF.listaPastas(FS, favBox, bt, (nova) => { if (nova) { fonte = nova; this.rascunho.gravar(chaveFonte, nova); } remontarLado(); render(); }, () => fonte, () => { fonte = 'tudo'; });
       fontesBt.forEach(([k, el]) => el.classList.toggle('sel', k === fonte));
     };
     const remontarLado = () => {
@@ -764,11 +776,11 @@ FF.Estudio = {
       lado.appendChild(this.el('div', 'es-sub', 'Mostrar'));
       bt('tudo', '★ Todos os sons', todos.length);
       { const nr = this.Recentes ? this.Recentes.lista('sons').length : 0; if (nr) bt('recentes', '🕘 Usados por último', nr); }
-      bt('usr', NOMES.usr, todos.filter(x => x.fonte === 'usr').length);
+      bt('usr', NOMES.usr, todos.filter(x => x.fonte === 'usr' && !emPasta(x.id)).length);
       lado.appendChild(favBox); montarFav();
       lado.appendChild(this.el('div', 'es-sub', 'Jogos'));
-      bt('zl3', NOMES.zl3, todos.filter(x => x.fonte === 'zl3').length);
-      Object.keys(NOMES).filter(k => k !== 'zl3' && k !== 'usr').forEach(k => bt(k, NOMES[k], todos.filter(x => x.fonte === k).length));
+      bt('zl3', NOMES.zl3, todos.filter(x => x.fonte === 'zl3' && !emPasta(x.id)).length);
+      Object.keys(NOMES).filter(k => k !== 'zl3' && k !== 'usr').forEach(k => bt(k, NOMES[k], todos.filter(x => x.fonte === k && !emPasta(x.id)).length));
       const nLix = todosTudo.length - todos.length;
       if (nLix) { lado.appendChild(this.el('div', 'es-sub', ' ')); bt('lixeira', '🗑 Lixeira (excluídos)', nLix); }
     };
@@ -856,7 +868,7 @@ FF.Estudio = {
       else if (fonte === 'recentes') l = (this.Recentes ? this.Recentes.lista('sons') : []).map(id => porId[id]).filter(Boolean);
       else if (/^pasta:/.test(fonte)) l = FS.itensPasta(fonte.slice(6), true).map(v => porId[v.sprite] || { id: v.sprite, nome: v.sprite, fonte: '?' }).filter(x => !(SU && SU.apagado(x.id)));
       else if (/^fav(:|$)/.test(fonte)) l = FS.lista(fonte.slice(4) || null).map(v => porId[v.sprite] || { id: v.sprite, nome: v.sprite, fonte: '?' }).filter(x => !(SU && SU.apagado(x.id)));
-      else l = todos.filter(x => x.fonte === fonte);
+      else l = todos.filter(x => x.fonte === fonte && !emPasta(x.id));   // som posto numa pasta sai da lista de origem (só fica na pasta; ★ Todos ainda mostra)
       if (f) l = l.filter(x => (x.id + ' ' + x.nome + ' ' + nomeDe(x)).toLowerCase().includes(f));
       // chips das categorias (automáticas pelo nome; o favorito vale mais)
       const catDe = (x) => (FS && FS.de(x.id)) || x.cat || null;
@@ -901,7 +913,7 @@ FF.Estudio = {
         const ren = SU && SU.nome(x.id) && SU.nome(x.id) !== x.nome;
         const n = this.el('span', 'es-som-nome'); n.textContent = nomeDe(x); n.title = x.id + (ren ? ' (nome original: ' + x.nome + ')' : ''); n.dataset.id = x.id; r.appendChild(n);
         if (ren) n.classList.add('renomeado');
-        if (painel && !lix) {
+        if (!lix) {
           n.draggable = true;
           n.title += ' · Arraste para uma pasta';
           n.addEventListener('dragstart', (e) => {
@@ -931,7 +943,11 @@ FF.Estudio = {
             inp.onblur = () => fim(true);
           }, 'Renomear (só o nome que aparece aqui; o som continua o mesmo)'));
         }
-        if (FS && !lix) r.appendChild(FS.botao(x.id, null, () => { montarFav(); if (/^(fav|pasta)(:|$)/.test(fonte) || cat) render(); }));
+        if (FS && !lix) {
+          const bm = this.botao('📂', () => moverSons(bm, marcados.has(x.id) ? [...marcados] : [x.id]), 'Mover para uma pasta (sai da lista de onde veio e fica só na pasta). Também dá para arrastar o nome até a pasta; Ctrl = copiar');
+          r.appendChild(bm);
+          r.appendChild(FS.botao(x.id, null, () => { remontarLado(); render(); }));
+        }
         if (SU) r.appendChild(lix
           ? this.botao('↺ Restaurar', () => { SU.apagar(x.id, false); carregarListas(); remontarLado(); render(); }, 'Voltar para a lista')
           : this.botao('🗑', () => { SU.apagar(x.id, true); carregarListas(); remontarLado(); render(); this.aviso('🗑 "' + nomeDe(x) + '" foi para a Lixeira (dá para restaurar lá).'); }, 'Excluir da lista (vai para a Lixeira; golpes que já usam continuam tocando)', 'es-bt-perigo'));
