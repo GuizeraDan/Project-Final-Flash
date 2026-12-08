@@ -728,18 +728,23 @@ FF.Estudio = {
     const barraSel = this.el('div', 'es-sons-sel');
     const txtSel = this.el('span');
     const btLimpar = this.botao('Limpar', () => { marcados.clear(); render(); pintarSel(); }, 'Desmarcar todos');
+    // ☑ marcar vários: "Marcar todos" (a lista que está na tela, com filtro), Shift+clique = intervalo, arrastar pelas caixinhas = pinta
+    let listaVis = [], ultimoIdx = -1, pintando = null;
+    const repintarLinhas = () => lista.querySelectorAll('.es-som[data-i]').forEach(rr => { const on = marcados.has(rr.dataset.id); rr.classList.toggle('marcado', on); const ck = rr.querySelector('.es-som-chk'); if (ck) ck.checked = on; });
+    const btTodos = this.botao('☑ Marcar todos', () => { listaVis.forEach(x => marcados.add(x.id)); repintarLinhas(); pintarSel(); }, 'Marca todos os sons da lista que está na tela (respeita o filtro e a categoria)');
+    document.addEventListener('pointerup', () => { pintando = null; });
     const btUsarSel = this.botao('Usar selecionados', () => { const l = [...marcados]; if (!l.length) return; aoEscolher(l.length === 1 ? l[0] : l); m.fechar(); }, 'Usa todos os marcados: cada vez que tocar, o jogo sorteia um', 'es-bt-ouro');
     const btFavSel = this.botao('⭐ Favoritar selecionados', () => {
       if (!marcados.size || !FS) return;
       FS.menuVarios(btFavSel, [...marcados].map(id => ({ sprite: id, anim: null })), () => { montarFav(); render(); });
     }, 'Favoritar ou pôr numa pasta todos os sons marcados de uma vez');
     if (painel) btFavSel.textContent = 'Organizar selecionados';
-    barraSel.append(txtSel, btLimpar, btFavSel);
+    barraSel.append(txtSel, btTodos, btLimpar, btFavSel);
     if (!painel) barraSel.append(btUsarSel);
     const pintarSel = () => {
       const n = marcados.size;
-      txtSel.textContent = painel ? (n ? n + ' sons marcados' : 'Marque sons para organizar em lote') : n ? '☑ ' + n + ' selecionado(s) · o jogo sorteia um a cada vez' : '☐ Marque um ou mais sons (caixinha ou clique na linha) para sortear entre eles';
-      btUsarSel.disabled = !n; btLimpar.disabled = !n; btFavSel.disabled = !n;
+      txtSel.textContent = painel ? (n ? n + ' sons marcados' : 'Marque sons para organizar em lote (Shift+clique = vários seguidos)') : n ? '☑ ' + n + ' selecionado(s) · o jogo sorteia um a cada vez' : '☐ Marque sons (caixinha ou clique na linha; Shift+clique = vários seguidos; arraste pelas caixinhas) para sortear entre eles';
+      btUsarSel.disabled = !n; btLimpar.disabled = !n; btFavSel.disabled = !n; btTodos.disabled = !listaVis.length;
       btUsarSel.textContent = n > 1 ? 'Usar os ' + n + ' (sorteio)' : 'Usar selecionado';
     };
     dir.append(topo, chips, lista, barraSel);
@@ -890,23 +895,36 @@ FF.Estudio = {
       const maisUm = () => {
         const ate = Math.min(l.length, feitos + LOTE);
         const frag = document.createDocumentFragment();
-        for (; feitos < ate; feitos++) frag.appendChild(linha(l[feitos]));
+        for (; feitos < ate; feitos++) frag.appendChild(linha(l[feitos], feitos));
         fimLista.before(frag);
         if (feitos >= l.length) { observador.disconnect(); fimLista.remove(); }
       };
       lista.appendChild(fimLista);
       observador = new IntersectionObserver((ents) => { if (ents.some(e => e.isIntersecting)) maisUm(); }, { root: lista, rootMargin: '400px' });
-      const linha = (x) => {
+      listaVis = l; ultimoIdx = -1;
+      const linha = (x, i) => {
         const r = this.el('div', 'es-som' + (x.id === atual ? ' sel' : '') + (marcados.has(x.id) ? ' marcado' : ''));
+        r.dataset.i = i; r.dataset.id = x.id;
         if (!lix) {
           const chk = document.createElement('input'); chk.type = 'checkbox'; chk.className = 'es-som-chk'; chk.checked = marcados.has(x.id);
           chk.title = painel ? 'Marcar para organizar' : 'Marcar para sortear entre vários sons';
-          const alternar = () => { if (marcados.has(x.id)) marcados.delete(x.id); else marcados.add(x.id); chk.checked = marcados.has(x.id); r.classList.toggle('marcado', chk.checked); pintarSel(); };
-          chk.onclick = (e) => e.stopPropagation();
-          chk.onchange = () => { if (chk.checked) marcados.add(x.id); else marcados.delete(x.id); r.classList.toggle('marcado', chk.checked); pintarSel(); };
+          const por = (on) => { if (on) marcados.add(x.id); else marcados.delete(x.id); chk.checked = on; r.classList.toggle('marcado', on); };
+          // Shift+clique: marca/desmarca do último clicado até este (mesmo estado deste)
+          const clicar = (e, on) => {
+            if (e.shiftKey && ultimoIdx >= 0 && ultimoIdx !== i) {
+              const [a, b] = ultimoIdx < i ? [ultimoIdx, i] : [i, ultimoIdx];
+              for (let k = a; k <= b; k++) { const id = listaVis[k] && listaVis[k].id; if (id) { if (on) marcados.add(id); else marcados.delete(id); } }
+              repintarLinhas();
+            } else por(on);
+            ultimoIdx = i; pintarSel();
+          };
+          chk.onclick = (e) => { e.stopPropagation(); if (r._pintado) { r._pintado = false; chk.checked = marcados.has(x.id); return; } clicar(e, chk.checked); };
+          // arrastar com o botão apertado por cima das caixinhas pinta todas com o mesmo estado (a 1ª já muda ao apertar)
+          chk.addEventListener('pointerdown', (e) => { if (e.shiftKey || e.button !== 0) return; pintando = !marcados.has(x.id); por(pintando); r._pintado = true; ultimoIdx = i; pintarSel(); });
+          r.addEventListener('pointerenter', () => { if (pintando === null || marcados.has(x.id) === pintando) return; por(pintando); ultimoIdx = i; pintarSel(); });
           r.appendChild(chk);
-          // clique na linha (fora dos botões) também marca
-          r.addEventListener('click', (e) => { if (e.target.closest('button, input:not(.es-som-chk)')) return; alternar(); });
+          // clique na linha (fora dos botões) também marca (Shift = intervalo)
+          r.addEventListener('click', (e) => { if (e.target.closest('button, input')) return; clicar(e, !marcados.has(x.id)); });
         }
         const play = this.botao('▶', () => ouvir(x.id, play), 'Ouvir (clique de novo para parar)');
         r.appendChild(play);
