@@ -150,6 +150,7 @@ Jogo de Dragon Ball por turnos (projeto pessoal, não distribuído), inspirado n
 
 ## Carregamento, tutorial e rascunhos
 O início da luta separa os sprites essenciais dos efeitos emprestados e prepara as habilidades equipadas dos participantes. O tutorial oferece luta guiada e manual na primeira página. As reações específicas em FF.Fighter.reacoes usam a pose equivalente da forma quando necessário e podem ser configuradas na ficha do personagem.
+Rascunho de personagem (`pers_<id>`, com data em `pers_<id>_quando`) diferente do salvo não é mais recuperado sozinho: Personagens pergunta (padrão = o salvo, descarta o rascunho) — 08/12, um rascunho velho trouxe de volta a SSJ do Goku.
 O aviso es-falha-rascunho permite repetir a gravação local de um golpe ou personagem e baixar uma cópia da edição em memória.
 
 Aura corporal dos buffs: FF.Fighter.auraCorporal usa o campo auraCorporal, ativo por padrão no Kaioken. Batalha e prévia de Personagens compartilham desenharEnergia e o cache do Impulso.
