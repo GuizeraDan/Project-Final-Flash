@@ -438,7 +438,7 @@ FF.listaPastas = (F, pai, bt, aoMudar, chaveAtual, aoApagarAtual) => {
     const nome = p.nome;
     if (!visivel(nome)) return;
     // contador: só o que dá para ver; itens de sprites na Lixeira aparecem à parte ("0 +38🗑")
-    const tudoP = F.itensPasta(nome, true);
+    const tudoP = F.itensPasta(nome, F !== FF.FavSons);
     const noLixo = F === FF.FavSons
       ? v => FF.SonsUsr?.apagado(v.sprite)
       : v => FF.Assets?.spriteOculto?.(v.sprite);
@@ -533,11 +533,18 @@ FF.FavSons = FF.criarFavoritos('favSons',
 FF.TIPO_ARRASTO_SPRITES = 'application/x-ff-sprites';
 FF.TIPO_ARRASTO_ANIMS = 'application/x-ff-anims';
 FF.TIPO_ARRASTO_PASTA = 'application/x-ff-pasta';
-// A lista de uma pasta inclui subpastas. Um movimento usa a pasta real de cada som.
+// Cada pasta de sons guarda sua própria seleção de arquivos.
+FF.FavSons.removerDaPasta = function (nome, ids) {
+  const remover = new Set(ids.map(id => this.chave(id, null)));
+  const atuais = this.pastas()[nome] || [];
+  const manter = atuais.filter(id => !remover.has(id));
+  const n = atuais.length - manter.length;
+  if (n) FF.Edicoes.setDepois([this.secao + 'Pastas', nome], manter);
+  return n;
+};
 FF.FavSons.moverSons = function (ids, dest, origem, copiar) {
-  const itens = new Map(origem ? this.itensPasta(origem, true).map(item => [item.sprite, item]) : []);
   return this.moverItens(ids.filter(id => !FF.SonsUsr?.apagado(id)).map(sprite => ({
-    sprite, anim: null, origem: itens.get(sprite)?.pasta,
+    sprite, anim: null, origem,
   })), dest, copiar);
 };
 FF.TIPO_ARRASTO_SONS = 'application/x-ff-sons';

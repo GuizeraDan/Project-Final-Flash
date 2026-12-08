@@ -744,25 +744,37 @@ FF.Estudio = {
       const ativos = [...marcados].filter(id => !SU?.apagado(id));
       if (ativos.length) FS.menuVarios(btFavSel, ativos.map(sprite => ({ sprite, anim: null })), () => { remontarLado(); render(); });
     }, 'Favorita os sons marcados em lote.');
+    const pastaAtual = () => fonte.startsWith('pasta:') ? fonte.slice(6) : '';
     const descartar = async (ids) => {
-      const n = ids.length;
-      if (!n || !await this.confirmar('Enviar à Lixeira', n === 1
-        ? 'Este som vai para a Lixeira da biblioteca inteira. Você poderá restaurá-lo depois.'
-        : n + ' sons vão para a Lixeira da biblioteca inteira. Você poderá restaurá-los depois.', 'Enviar à Lixeira', true)) return;
-      ids.forEach(id => SU.apagar(id, true));
+      const pasta = pastaAtual(), n = ids.length;
+      if (!n) return;
+      if (pasta) {
+        const nome = FS.folha(pasta);
+        if (!await this.confirmar('Remover da pasta', 'Remover ' + n + ' som(ns) de “' + nome + '”?', 'Remover da pasta', false)) return;
+        FS.removerDaPasta(pasta, ids);
+        this.aviso('Pasta “' + nome + '” atualizada.');
+      } else {
+        if (!await this.confirmar('Enviar à Lixeira', n === 1
+          ? 'Este som vai para a Lixeira da biblioteca inteira. Você poderá restaurá-lo depois.'
+          : n + ' sons vão para a Lixeira da biblioteca inteira. Você poderá restaurá-los depois.', 'Enviar à Lixeira', true)) return;
+        ids.forEach(id => SU.apagar(id, true));
+        carregarListas();
+        this.aviso(n === 1 ? 'Som enviado à Lixeira.' : n + ' sons enviados à Lixeira.');
+      }
       ids.forEach(id => marcados.delete(id));
-      carregarListas(); remontarLado(); render();
-      this.aviso(n === 1 ? 'Som enviado à Lixeira.' : n + ' sons enviados à Lixeira.');
+      remontarLado(); render();
     };
     const btApagarSel = this.botao('🗑 Enviar à Lixeira…', () =>
-      descartar(listaVis.filter(x => marcados.has(x.id)).map(x => x.id)),
-      'Envia os sons marcados que estão na lista atual à Lixeira.', 'es-bt-perigo');
+      descartar(listaVis.filter(x => marcados.has(x.id)).map(x => x.id)), null, 'es-bt-perigo');
     barraSel.append(txtSel, btTodos, btLimpar, btMoverSel, btFavSel, btApagarSel);
     if (!painel) barraSel.append(btUsarSel);
     const pintarSel = () => {
       const n = marcados.size;
       txtSel.textContent = painel ? (n ? n + ' sons marcados' : 'Marque sons para organizar em lote (Shift+clique = vários seguidos)') : n ? '☑ ' + n + ' selecionado(s) · o jogo sorteia um a cada vez' : '☐ Marque sons (caixinha ou clique na linha; Shift+clique = vários seguidos; arraste pelas caixinhas) para sortear entre eles';
       btUsarSel.disabled = !n; btLimpar.disabled = !n; btMoverSel.disabled = btFavSel.disabled = !n || !FS; btApagarSel.disabled = !SU || !listaVis.some(x => marcados.has(x.id)); btTodos.disabled = fonte === 'lixeira' || !listaVis.length;
+      const naPasta = !!pastaAtual();
+      btApagarSel.textContent = naPasta ? 'Remover da pasta…' : '🗑 Enviar à Lixeira…';
+      btApagarSel.title = naPasta ? 'Retira os selecionados somente da pasta aberta.' : 'Envia os sons marcados à Lixeira da biblioteca.';
       btUsarSel.textContent = n > 1 ? 'Usar os ' + n + ' (sorteio)' : 'Usar selecionado';
     };
     const recuperacao = this.el('div', 'es-barra es-sons-recuperacao');
@@ -887,7 +899,7 @@ FF.Estudio = {
       const f = busca.value.trim().toLowerCase();
       let l;
       const lix = fonte === 'lixeira';
-      const pasta = fonte.startsWith('pasta:') ? FS?.itensPasta(fonte.slice(6), true) : null;
+      const pasta = pastaAtual() ? FS?.itensPasta(pastaAtual(), false) : null;
       const excluidos = (pasta || []).map(x => x.sprite).filter(id => SU?.apagado(id));
       recuperacao.replaceChildren();
       recuperacao.hidden = !excluidos.length;
@@ -1000,7 +1012,8 @@ FF.Estudio = {
         }
         if (SU) r.appendChild(lix
           ? this.botao('↺ Restaurar', () => { SU.apagar(x.id, false); carregarListas(); remontarLado(); render(); }, 'Voltar para a lista')
-          : this.botao('🗑', () => descartar([x.id]), 'Excluir da lista (vai para a Lixeira; golpes que já usam continuam tocando)', 'es-bt-perigo'));
+          : this.botao(pasta ? 'Remover da pasta' : '🗑', () => descartar([x.id]),
+            pasta ? 'Retira este som somente da pasta aberta.' : 'Enviar à Lixeira da biblioteca', 'es-bt-perigo'));
         if (painel) r.appendChild(this.botao('Analisar', () => inspecionar(x), 'Ver duração, forma de onda e volume'));
         else if (!lix) r.appendChild(this.botao('Usar', () => { aoEscolher(x.id); m.fechar(); }, null, 'es-bt-ouro'));
         return r;
