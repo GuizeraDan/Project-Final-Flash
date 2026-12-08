@@ -148,6 +148,7 @@ FF.EstudioProps = {
         p.appendChild(sel(c, 'camada', 'Camada', [['', 'normal'], ['frente', 'na frente dos outros lutadores'], ['atras', 'atrás dos outros lutadores']], 'Quem fica por cima quando os lutadores se cruzam', ''));
         box.appendChild(p);
         box.appendChild(this.grupoContorno(c, host));
+        if (quem === 'atacante') box.appendChild(this.grupoCarga(c, host));
         if (quem !== 'alvo') {
           const fim = E.grupo('No fim do clipe', true);
           fim.appendChild(chk(c, 'voltarNormal', 'Voltar ao normal no fim', 'Quando o clipe acaba, o lutador volta para a pose parada'));
@@ -782,6 +783,34 @@ FF.EstudioProps = {
   },
 
   // ---------- 🖊 contorno (FF.Pintura.contorno): efeito, projétil, camada, raio e animação de lutador ----------
+  // 🔋 Carregar segurando (estilo Sparking/BT3, FF.Linha.vigiarCarga): o trecho de..ate repete enquanto o jogador segura
+  grupoCarga(c, host) {
+    const E = FF.Estudio;
+    const g = E.grupo('🔋 Carregar segurando', !!c.carga);
+    const corpo = E.el('div');
+    const mostrar = () => { corpo.style.display = c.carga ? '' : 'none'; };
+    g.appendChild(E.campo('check', 'Carregar segurando o botão', !!c.carga, (v) => {
+      if (v) c.carga = { de: c.de || 0, ate: c.ate != null ? c.ate : 0, zona: [0.74, 0.92] }; else delete c.carga;
+      mostrar(); host.mudou('Carregar segurando');
+    }, { dica: 'Quando a animação chega no quadro "Repetir até", a cena para e o trecho repete enquanto o jogador segura Espaço/clique. Ao soltar, o golpe sai; soltar com a barra na faixa verde = potência máxima. No palco toca direto; teste em Simular → Testar na batalha.' }));
+    const cg = () => c.carga || {};
+    const num = (k, rot, dica, o, ler, gravar) => corpo.appendChild(E.campo('numero', rot, ler ? ler() : cg()[k], (v, j) => {
+      if (!c.carga) return;
+      if (gravar) gravar(v); else if (v === undefined || isNaN(v)) delete c.carga[k]; else c.carga[k] = v;
+      host.mudou(rot, j);
+    }, Object.assign({ dica, passo: 'any' }, o)));
+    num('de', 'Repetir do quadro', 'Primeiro quadro do trecho que repete (da animação inteira, 0 = o primeiro)', { min: 0, passo: 1 });
+    num('ate', 'Repetir até o quadro', 'Último quadro do trecho; a cena para quando a animação chega nele', { min: 0, passo: 1 });
+    const z = () => cg().zona || [0.74, 0.92];
+    num('', 'Faixa verde: começo (%)', 'Onde começa a potência máxima na barra (0–100)', { min: 0, max: 100, passo: 1 }, () => Math.round(z()[0] * 100), (v) => { if (v >= 0) c.carga.zona = [Math.min(100, v) / 100, z()[1]]; });
+    num('', 'Faixa verde: fim (%)', 'Onde termina a potência máxima (0–100)', { min: 0, max: 100, passo: 1 }, () => Math.round(z()[1] * 100), (v) => { if (v >= 0) c.carga.zona = [z()[0], Math.min(100, v) / 100]; });
+    num('vel', 'Velocidade da barra', 'Quantas vezes por segundo a barra vai de 0 a 100% (vazio = 0,75; ela sobe e desce)', { min: 0.1, passo: 0.05 });
+    num('max', 'Potência máxima (× dano)', 'Multiplicador na faixa verde (vazio = 1,45). Perto dela ≈ 1/3 do bônus; fora dela 0,85; sem segurar 1', { min: 1, passo: 0.05 });
+    num('limite', 'Tempo máximo (s)', 'Segurando mais que isso, o golpe sai sozinho (vazio = 4)', { min: 0.5, passo: 0.1 });
+    g.appendChild(corpo); mostrar();
+    return g;
+  },
+
   grupoContorno(c, host) {
     const E = FF.Estudio;
     const g = E.grupo('🖊 Contorno', !!c.contorno);

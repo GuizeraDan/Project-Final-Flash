@@ -201,6 +201,7 @@ FF.EstudioPalco = class {
     this._b = b;
     const mv = Object.assign({}, golpe, { roteiro: [{ linha }] });
     b.atk.ki = b.atk.kiMax; b.atk.rage = 100;
+    b.testarCarga = true;   // 🔋 "carregar segurando" funciona no Testar na batalha (no palco a cena toca direto)
     b.forcarDefesa = !!this.opts.defendido;   // 🛡 "Último acerto defendido" vale também no Testar na batalha
     this._fimBatalha = false;
     try { await b.execute(b.atk, b.alvo, mv); }

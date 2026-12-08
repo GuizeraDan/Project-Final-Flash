@@ -676,7 +676,7 @@ FF.Battle = class {
     const alinhou = cena ? false : await this.alinharFileira(actor, target, move);
     // desafio de botão do golpe (só heróis): apertar rápido / 3 anéis / segurar e soltar → multiplica o dano
     actor.desafioMult = 1;
-    if (actor.isHero && move.desafio && target && target !== actor && !this.semDesafios) actor.desafioMult = await this.desafio(actor, move.desafio);
+    if (actor.isHero && move.desafio && target && target !== actor && !this.semDesafios && !FF.Linha.temCarga(move)) actor.desafioMult = await this.desafio(actor, move.desafio);
     // 💀 quem zerar a vida durante o golpe só cai no fim dele (derrubar → resolverKOs)
     this._adiarKO = (this._adiarKO || 0) + 1;
     try {
@@ -845,9 +845,14 @@ FF.Battle = class {
   // "apertar": aperte rápido para encher a barra (1,6 s) · "aneis": 3 anéis seguidos, aperte quando cada um fechar
   // "segurar": segure o botão, a barra sobe e desce; solte na faixa verde. Botão = Espaço/Z/J/Enter, clique ou toque.
   // Devolve o multiplicador de dano (0,85 a 1,45).
-  desafio(actor, tipo) {
+  // 🔋 golpe com "carregar segurando" (FF.Linha.vigiarCarga): só herói, contra alguém, no jogo ou no Testar na batalha
+  cargaLiberada(actor, target, viva) {
+    return !!(actor.isHero && target && target !== actor && !(viva && viva.ko) && (!this.semDesafios || this.testarCarga));
+  }
+  desafio(actor, tipo, cfg) {
     return new Promise(res => {
-      const d = { tipo, actor, t0: FF.Clock.t, valor: 0, acertos: 0, anel: 0, segurando: false, fim: null, txt: '' };
+      const d = { tipo, actor, cfg: cfg || {}, t0: FF.Clock.t, valor: 0, acertos: 0, anel: 0, segurando: false, fim: null, txt: '' };
+      if (tipo === 'carga') { const z = d.cfg.zona || [0.74, 0.92]; d.zona = [Math.min(z[0], z[1]), Math.max(z[0], z[1])]; }
       this.desafioAtual = d;
       const tela = document.getElementById('tela') || window;
       const apertou = () => {
@@ -857,14 +862,15 @@ FF.Battle = class {
         else if (tipo === 'aneis') {
           const alvoT = 0.55 + d.anel * 0.55, dif = Math.abs(t - alvoT);
           if (dif <= 0.13 && !d['ok' + d.anel]) { d['ok' + d.anel] = true; d.acertos++; this.popup(actor, 'BOA!', '#ffd84a', -60); this.audio.play('hit_small-a', 0.6); }
-        } else if (tipo === 'segurar' && !d.segurando) { d.segurando = true; d.tSeg = FF.Clock.t; this.audio.play('carregamentodeki_start', 0.5); }
+        } else if ((tipo === 'segurar' || tipo === 'carga') && !d.segurando) { d.segurando = true; d.tSeg = FF.Clock.t; this.audio.play('carregamentodeki_start', 0.5); }
       };
       const soltou = () => {
-        if (d.fim || tipo !== 'segurar' || !d.segurando) return;
+        if (d.fim || (tipo !== 'segurar' && tipo !== 'carga') || !d.segurando) return;
         terminar();
       };
-      const kd = (e) => { if (e.repeat) return; if (['Space', 'KeyZ', 'KeyJ', 'Enter'].includes(e.code)) { e.preventDefault(); apertou(); } };
-      const ku = (e) => { if (['Space', 'KeyZ', 'KeyJ', 'Enter'].includes(e.code)) soltou(); };
+      const teclas = ['Space', 'KeyZ', 'KeyJ', 'Enter'];
+      const kd = (e) => { if (!teclas.includes(e.code)) return; e.preventDefault(); if (tipo === 'carga') e.stopPropagation(); if (!e.repeat || (tipo === 'carga' && !d.segurando)) apertou(); };
+      const ku = (e) => { if (teclas.includes(e.code)) { if (tipo === 'carga') e.stopPropagation(); soltou(); } };
       const pd = (e) => { e.preventDefault(); apertou(); };
       const pu = () => soltou();
       window.addEventListener('keydown', kd, true); window.addEventListener('keyup', ku, true);
@@ -874,12 +880,17 @@ FF.Battle = class {
         let m;
         if (tipo === 'apertar') m = 0.85 + 0.6 * d.valor;
         else if (tipo === 'aneis') m = 0.85 + 0.2 * d.acertos;
-        else {
+        else if (tipo === 'carga') {
+          // não segurou = potência normal; na zona verde = máxima; perto dela = boa; fora = fraca
+          const v = d.segurando ? this.valorSegurar(d) : -1, z = d.zona, max = d.cfg.max || 1.45;
+          m = v < 0 ? 1 : v >= z[0] && v <= z[1] ? max : v >= z[0] - 0.14 && v <= Math.min(1, z[1] + 0.05) ? 1 + (max - 1) / 3 : 0.85;
+        } else {
           const v = d.segurando ? this.valorSegurar(d) : 0;
           m = v >= 0.74 && v <= 0.92 ? 1.45 : v >= 0.6 && v <= 0.97 ? 1.15 : 0.85;
         }
         d.fim = FF.Clock.t; d.mult = m;
-        d.txt = m >= 1.4 ? 'PERFEITO!' : m >= 1.1 ? 'BOM!' : 'FRACO...';
+        const topo = tipo === 'carga' ? (d.cfg.max || 1.45) : 1.45;
+        d.txt = m >= topo - 0.05 ? (tipo === 'carga' ? 'POTÊNCIA MÁXIMA!' : 'PERFEITO!') : m >= 1.1 ? 'BOM!' : m >= 1 ? 'NORMAL' : 'FRACO...';
         this.popup(actor, d.txt + ' ×' + m.toFixed(2).replace('.', ','), m >= 1.4 ? '#ffd84a' : m >= 1.1 ? '#a0e0ff' : '#bbbbbb', -70);
         if (m >= 1.4) { this.flash(0.2); this.audio.play('decide_charasel', 0.6); }
         window.removeEventListener('keydown', kd, true); window.removeEventListener('keyup', ku, true);
@@ -888,16 +899,17 @@ FF.Battle = class {
       };
       d.terminar = terminar;
       // fim por tempo (vigiado a cada quadro em atualizarDesafio)
-      d.limite = tipo === 'apertar' ? 1.6 : tipo === 'aneis' ? 0.55 + 2 * 0.55 + 0.25 : 3.0;
+      d.limite = tipo === 'apertar' ? 1.6 : tipo === 'aneis' ? 0.55 + 2 * 0.55 + 0.25 : tipo === 'carga' ? (d.cfg.limite || 4) : 3.0;
     });
   }
-  valorSegurar(d) { const t = FF.Clock.t - d.tSeg; return 1 - Math.abs(((t * 0.9) % 2) - 1); }   // sobe e desce (0 → 1 → 0)
+  valorSegurar(d) { const t = FF.Clock.t - d.tSeg, k = d.tipo === 'carga' ? (d.cfg.vel || 0.75) : 0.9; return 1 - Math.abs(((t * k) % 2) - 1); }   // sobe e desce (0 → 1 → 0)
   atualizarDesafio() {
     const d = this.desafioAtual;
     if (!d || d.fim) return;
     const t = FF.Clock.t - d.t0;
     if (d.tipo === 'apertar') d.valor = Math.max(0, d.valor - 0.0035);
     if (d.tipo === 'aneis') d.anel = Math.min(2, Math.floor(Math.max(0, t - 0.28) / 0.55));
+    if (d.tipo === 'carga' && !d.segurando && t >= (d.cfg.espera || 1.5)) { d.terminar(); return; }   // nem apertou: sai com a potência normal
     if (t >= d.limite) d.terminar();
   }
   desenharDesafio(ctx) {
@@ -906,15 +918,17 @@ FF.Battle = class {
     const a = d.actor, p = a.peito(), t = FF.Clock.t - d.t0;
     const H = FF.HUD;
     ctx.save();
-    if (d.tipo === 'apertar' || d.tipo === 'segurar') {
+    if (d.tipo === 'apertar' || d.tipo === 'segurar' || d.tipo === 'carga') {
       const w = 170, h = 16, x = p.x - w / 2, y = p.y - 95;
       ctx.fillStyle = 'rgba(8,10,28,0.85)'; ctx.fillRect(x - 4, y - 4, w + 8, h + 8);
       if (d.tipo === 'segurar') { ctx.fillStyle = 'rgba(80,255,120,0.45)'; ctx.fillRect(x + w * 0.74, y, w * 0.18, h); }
+      if (d.tipo === 'carga') { ctx.fillStyle = 'rgba(80,255,120,0.5)'; ctx.fillRect(x + w * d.zona[0], y, w * (d.zona[1] - d.zona[0]), h); }
       const v = d.tipo === 'apertar' ? d.valor : (d.segurando && !d.fim ? this.valorSegurar(d) : 0);
+      if (d.tipo === 'carga' && d.segurando && !d.fim && v >= d.zona[0] && v <= d.zona[1]) { ctx.shadowColor = '#7dff9a'; ctx.shadowBlur = 14; }
       const g = ctx.createLinearGradient(x, 0, x + w, 0); g.addColorStop(0, '#ffd84a'); g.addColorStop(1, '#ff6a00');
       ctx.fillStyle = g; ctx.fillRect(x, y, w * v, h);
       ctx.strokeStyle = '#fff3a0'; ctx.lineWidth = 2; ctx.strokeRect(x, y, w, h);
-      if (!d.fim) H.text(ctx, d.tipo === 'apertar' ? 'APERTE RÁPIDO!' : (d.segurando ? 'SOLTE NO VERDE!' : 'SEGURE O BOTÃO!'), p.x, y - 14, 16, '#fff27a', 'center');
+      if (!d.fim) H.text(ctx, d.tipo === 'apertar' ? 'APERTE RÁPIDO!' : (d.segurando ? 'SOLTE NO VERDE!' : (d.tipo === 'carga' ? 'SEGURE PARA CARREGAR!' : 'SEGURE O BOTÃO!')), p.x, y - 14, 16, '#fff27a', 'center');
     } else if (d.tipo === 'aneis') {
       for (let i = 0; i < 3; i++) {
         const alvoT = 0.55 + i * 0.55, k = (alvoT - t) / 0.55;

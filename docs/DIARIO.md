@@ -985,3 +985,7 @@ O importador de banner abre com o modelo inclinado pronto. A mesma máscara guia
 - No GitHub o Goku está certo (sem SSJ desde 03/12; Kaioken editado até 06/12 22:41); nenhum envio de hoje mexeu nele.
 - Causa provável: rascunho local antigo (`ff_estudio_pers_goku`) recuperado sozinho ao abrir o personagem, por ser diferente do salvo — trazia formas/buffs antigos.
 - Correção: Personagens agora pergunta antes de usar um rascunho (mostra data e formas/buffs do rascunho e do salvo; padrão = o salvo, que descarta o rascunho). Rascunhos ganham data (`pers_<id>_quando`).
+
+## 08/12 — 🔋 Carregar segurando (estilo Sparking/BT3)
+- Clipe de animação de quem solta ganha `carga`: a cena para no quadro marcado, o trecho repete enquanto o jogador segura Espaço/clique, soltar na faixa verde = ×1,45. Estúdio: grupo "🔋 Carregar segurando" nas props do clipe. Teste `tools/testes/carga.js`.
+- Falta (ideias): efeito/raio maior com potência máxima; IA carregando às vezes; trocar o "segurar" antigo do Piccolo por este.

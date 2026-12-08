@@ -187,6 +187,36 @@ FF.Linha = {
   },
 
   // trecho de uma animação (de/ate, índices inclusive), igual ao passo "anim" do roteiro
+  // 🔋 CARREGAR SEGURANDO (estilo Sparking/BT3): clipe anim de quem solta com c.carga = {de, ate, zona: [a, b], vel, max}
+  // (quadros da animação inteira, 0-based). Quando a animação chega no quadro "ate", a cena para (viva.pausado) e o
+  // trecho de..ate repete enquanto o jogador segura Espaço/clique; ao soltar, a animação segue do quadro seguinte e o
+  // dano do golpe é multiplicado (Battle.desafio 'carga': zona verde = potência máxima). Só heróis no jogo e no
+  // "Testar na batalha" do Estúdio (Battle.cargaLiberada); IA e palco tocam direto, sem parar.
+  vigiarCarga(b, viva, f, c, nome) {
+    const cg = c.carga, base = c.de || 0, an = f.anim;
+    const a = f.sprite.anim(nome); if (!a) return;
+    const n = a.frames.length, ate = Math.max(0, Math.min(n - 1, cg.ate != null ? cg.ate : n - 1)), de = Math.max(0, Math.min(ate, cg.de != null ? cg.de : ate));
+    viva.ativos.push(() => {
+      if (f.anim !== an || viva.acabou) return false;
+      if (an.i + base < ate) return;
+      viva.pausado = true;
+      const fps = c.fps || undefined;
+      f.anim.play(this.trecho(f.sprite, nome, de, ate), { fps, loop: true });
+      b.desafio(f, 'carga', cg).then(m => {
+        f.desafioMult = m; f.cargaMult = m;
+        if (!f.ko) {
+          const fim = c.ate != null ? Math.min(n - 1, c.ate) : n - 1;
+          f.anim.play(this.trecho(f.sprite, nome, Math.min(ate + 1, fim), fim), { fps, loop: ate + 1 <= fim && c.loop != null ? !!c.loop : false });
+        }
+        viva.pausado = false;
+      });
+      return false;
+    });
+  },
+  temCarga(move) {
+    return !!(move && (move.roteiro || []).some(p => p && p.linha && (p.linha.trilhas || []).some(tr => (tr.clipes || []).some(c => c && c.carga))));
+  },
+
   trecho(set, name, de, ate) {
     const a = set && set.anim(name);
     if (!a || (de == null && ate == null)) return name;
@@ -294,6 +324,7 @@ FF.Linha = {
 
     viva.tick = (dt) => {
       if (viva.acabou) return true;
+      if (viva.pausado) return false;   // 🔋 carregando o golpe: a cena espera o botão ser solto (vigiarCarga)
       viva.t += dt;
       while (eventos.length && eventos[0].t <= viva.t) eventos.shift().fn();
       viva.ativos = viva.ativos.filter(a => a(dt, viva.t) !== false);
@@ -419,6 +450,7 @@ FF.Linha = {
           const loop = c.loop != null ? !!c.loop : !!c.d;
           f.anim.play(this.trecho(f.sprite, emprestado ? c.anim : f.animName(c.anim), c.de, c.ate), { fps: c.fps || undefined, loop, hold: (c.segurar || 0) + (segurar || 0) });
           if (c.empurrao) { f.vx = -f.dir * c.empurrao; f.voando = true; }
+          if (c.carga && f === actor && b.cargaLiberada && b.cargaLiberada(actor, target, viva)) this.vigiarCarga(b, viva, f, c, emprestado ? c.anim : f.animName(c.anim));
           // volta ao normal no fim do clipe: marcado no clipe, ou automático no ÚLTIMO clipe de animação de quem
           // não é o alvo (senão uma animação com duração fica repetindo até o fim da cena — ex.: pose com raio)
           const ultimo = tr.quem !== 'alvo' && !(tr.clipes || []).some(o => o !== c && (o.tipo === 'anim' || o.tipo === 'mover' || o.tipo === 'teleporte' || o.tipo === 'caminho') && o.t > c.t);
