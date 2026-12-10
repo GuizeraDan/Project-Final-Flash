@@ -239,7 +239,7 @@ const ok = (c, m) => { console.log((c ? 'OK   ' : 'FALHA ') + m); if (!c) proces
   ok(Math.abs(tr - s2.hy) < 0.6, 'Shift trava o eixo: arrastar na diagonal só move para o lado (y ' + Math.round(s2.hy) + ' → ' + Math.round(tr) + ')');
 
   // ---- favoritos: ☆ no cartão → tipo; aparece em "Meus favoritos"
-  await p.evaluate(() => FF.Estudio.escolherSprite({ inicio: 'fx', aoEscolher: () => {} }));
+  await p.evaluate(() => FF.Estudio.escolherSprite({ inicio: 'fx', forcarInicio: true, aoEscolher: () => {} }));
   await p.waitForSelector('.es-seletor .es-cartao .es-fav-bt', { timeout: 15000 });
   await p.click('.es-seletor .es-cartao .es-fav-bt');
   await p.waitForSelector('.es-fav-menu');
@@ -304,7 +304,7 @@ const ok = (c, m) => { console.log((c ? 'OK   ' : 'FALHA ') + m); if (!c) proces
   ok(/^usr\/meu_grito_teste\.wav$/.test(s.id) && s.nome1 === 'Meu Grito Teste' && s.url === 'blob:' && s.achouRen.includes('Vegeta grito teste') && s.naLix.includes('acervo/uh/explosion1'), 'sons: importar, renomear e excluir para a Lixeira (' + JSON.stringify(s) + ')');
   s = await p.evaluate(async () => {
     FF.Mods.apagar('fx', 'hit1'); FF.Estudio.mudarInfoSprite('zl3_cell', { oculto: true });
-    const m = FF.Estudio.escolherSprite({ inicio: 'lixeira', aoEscolher: () => {} });
+    const m = FF.Estudio.escolherSprite({ inicio: 'lixeira', forcarInicio: true, aoEscolher: () => {} });
     await new Promise(r => setTimeout(r, 300));
     const lix = [...document.querySelectorAll('.es-modal:last-of-type .es-cartao span')].map(x => x.textContent);
     const naLista = !!document.querySelector('.es-modal:last-of-type .es-seletor-fonte[data-fonte="zl3_cell"]');
@@ -316,7 +316,7 @@ const ok = (c, m) => { console.log((c ? 'OK   ' : 'FALHA ') + m); if (!c) proces
 
   // ---- renomear a animação no cartão do seletor de sprites
   s = await p.evaluate(async () => {
-    const m = FF.Estudio.escolherSprite({ inicio: 'fx', aoEscolher: () => {} });
+    const m = FF.Estudio.escolherSprite({ inicio: 'fx', forcarInicio: true, aoEscolher: () => {} });
     await new Promise(r => setTimeout(r, 400));
     const k = [...document.querySelectorAll('.es-modal:last-of-type .es-cartao')].find(c => /^fx · hit_grande/.test(c.title));
     k.querySelector('.es-cartao-ren').click();
@@ -429,6 +429,8 @@ const ok = (c, m) => { console.log((c ? 'OK   ' : 'FALHA ') + m); if (!c) proces
   const q1 = await p.evaluate(() => document.querySelector('.es-aba-golpes .es-mini-anim').title);
   await p.screenshot({ path: OUT + '/0_miniaturas.png' });
   // efeitos do próprio Bills aparecem primeiro no seletor
+  // o seletor reabre na última pasta usada (pedido do usuário, 06/12): esquece a última para ver a ordem de quando não há nenhuma
+  await p.evaluate(() => { const R = FF.Estudio.rascunho; localStorage.removeItem(R.P + 'seletor_fonte'); });
   await p.evaluate(() => [...document.querySelectorAll('.es-aba-golpes .es-campo')].find(c => /Projétil/.test(c.textContent)).querySelector('button').click());
   await p.waitForTimeout(400);
   s = await p.evaluate(() => [...document.querySelectorAll('.es-modal .es-cartao span')].slice(0, 3).map(x => x.textContent));

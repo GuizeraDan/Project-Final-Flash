@@ -95,7 +95,7 @@ window.FF = window.FF || {};
       }
       if (q.get('hab')) await this.abrirHabilidade(q.get('hab'));
       else if (q.get('golpe')) await this.abrirGolpe(q.get('personagem') || this.cfg.atacante, q.get('golpe'));
-      else if (q.get('novo')) { await this.abrirPrimeiro(); this.novo(); }   // ＋ Criar no Estúdio (Batalha Livre → Habilidades)
+      else if (q.get('novo')) { await this.abrirPrimeiro(); this.novoDoZero(); }   // ＋ Criar no Estúdio (Batalha Livre → Habilidades)
       else if (pq) await this.abrirPrimeiro();
       else if (rasc && rasc.doc) {
         await this.aplicarCfg(Object.assign({}, this.cfg, { atacante: rasc.doc.origem.personagem, forma: rasc.doc.origem.forma }));
@@ -109,7 +109,7 @@ window.FF = window.FF || {};
       const f = def.formas[this.cfg.forma] || {};
       const gid = (f.golpes || []).find(g => def.golpes[g]) || Object.keys(def.golpes).find(g => !g.startsWith('hab_'));
       if (gid) return this.abrirGolpe(this.cfg.atacante, gid);
-      this.novo();
+      this.novoDoZero();
     },
 
     mostrar() { FF.W = this.larga ? 1600 : FF.BW; if (this.doc) { this.redesenharTudo(); this.prepararAuraSparking(); } },

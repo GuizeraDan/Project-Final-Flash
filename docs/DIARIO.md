@@ -1013,3 +1013,7 @@ O importador de banner abre com o modelo inclinado pronto. A mesma máscara guia
 - Conserto: ＋ Novo ficava atrás do palco em telas até ~1600 px; caixas de marcar legíveis.
 - Próximo: fase 3 (ficha efetiva "Por que aparece?", posição única, golpes antigos em lotes).
 - Fase 3 começou: ❓ "Por que aparece / está fora?" no ⋯ de cada golpe, com a mesma regra do menu da batalha (teste compara os dois).
+
+## 10/12 — testes que falhavam antes da reformulação
+- Os 4 testes vermelhos passam: transformacoes (dependia da SSJ do Goku, que o usuário tirou), cena_entrada (esperava a faixa antiga, hoje `anuncio`), estudio_melhorias e estudio (seletor que reabre na última pasta; ＋ Novo que agora pergunta).
+- Achados de verdade: o ＋ Criar no Estúdio da Batalha Livre parava na janela de escolha (corrigido: cria direto) e o som importado caía no fim de uma lista de 800 (agora vem no topo, piscando).

@@ -6,7 +6,13 @@
 const { chromium } = require('playwright');
 (async () => {
   const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome' });
-  const p = await (await b.newContext({ viewport: { width: 1500, height: 950 } })).newPage();
+  const ctx = await b.newContext({ viewport: { width: 1500, height: 950 } });
+  // não depende das edições do usuário no Goku (ele tirou a SSJ em 03/12)
+  await ctx.addInitScript(() => {
+    const limpa = (v) => { if (v) { if (v.personagens) { delete v.personagens.goku; delete v.personagens.goku_inicio; } if (v.golpes) delete v.golpes.goku; if (v.estadoGolpes) Object.keys(v.estadoGolpes).forEach(k => { if (/"goku"/.test(k)) delete v.estadoGolpes[k]; }); } return v; };
+    ['FF_EDICOES', 'FF_EDICOES_BASE'].forEach(n => { let val; Object.defineProperty(window, n, { configurable: true, get() { return val; }, set(v) { val = limpa(v); } }); });
+  });
+  const p = await ctx.newPage();
   const erros = []; p.on('pageerror', e => erros.push(e.message));
   await p.route('https://api.github.com/**', r => r.abort());
   await p.goto('file://' + require('path').resolve(__dirname, '..', '..') + '/estudio.html?aba=personagens');

@@ -17,8 +17,8 @@ const { chromium } = require('playwright');
   ok(!ent[0] && ent[1], 'entrada: formação antes do ✂ corte, cena depois ' + JSON.stringify(ent));
   const sai = await p.evaluate(async () => { const G = FF.Estudio.Golpes; G.abrirCena('saida', 'rush', 'padrao'); await new Promise(r => setTimeout(r, 300)); G.irPara(0.02); const a = !!G.palco._b.cena; G.irPara(0.2); return [a, !!G.palco._b.cena]; });
   ok(sai[0] && !sai[1], 'saída: cena antes do ✂ corte, formação depois ' + JSON.stringify(sai));
-  const sup = await p.evaluate(() => { const l = FF.CenaGolpe.linhaDe('entrada', 'supremo', 'padrao'); const tela = l.trilhas.find(t => t.tipo === 'tela').clipes; return [tela.some(c => c.tipo === 'faixa'), tela.some(c => c.tipo === 'corte')]; });
-  ok(sup[0] && sup[1], 'entrada do Supremo = a abertura antiga + corte');
+  const sup = await p.evaluate(() => { const l = FF.CenaGolpe.linhaDe('entrada', 'supremo', 'padrao'); const tela = l.trilhas.find(t => t.tipo === 'tela').clipes; return [tela.some(c => c.tipo === 'faixa' || c.tipo === 'anuncio'), tela.some(c => c.tipo === 'corte')]; });
+  ok(sup[0] && sup[1], 'entrada do Supremo = abertura com anúncio + corte');
   // na luta, com uma entrada própria do Goku para rush (retrato + clarão vermelho + corte)
   await p.evaluate(() => {
     const orig = FF.CenaGolpe.salva.bind(FF.CenaGolpe);

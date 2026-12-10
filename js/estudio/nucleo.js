@@ -725,10 +725,11 @@ FF.Estudio = {
     busca.value = vozes || '';
     const info = this.el('span', 'es-dica');
     // 📥 importar som do computador (vai para "Meus sons"; sobe para o GitHub com as edições)
+    const novos = new Set();   // recém-importados: no topo de "Meus sons" e piscando (com centenas de sons, o novo caía fora da vista)
     const arq = document.createElement('input'); arq.type = 'file'; arq.accept = 'audio/*,.ogg,.mp3,.wav,.m4a'; arq.multiple = true; arq.style.display = 'none';
     arq.onchange = async () => {
-      let ult = null;
-      for (const f of arq.files) { try { ult = await SU.importar(f); } catch (e) { this.aviso(f.name + ': ' + e.message, 'erro'); } }
+      let ult = null; novos.clear();
+      for (const f of arq.files) { try { ult = await SU.importar(f); novos.add(ult); } catch (e) { this.aviso(f.name + ': ' + e.message, 'erro'); } }
       arq.value = '';
       if (ult) { this.aviso('📥 Som importado: ' + ult.replace(/^usr\//, '') + (FF.Edicoes.conectado() ? '' : ' (vale neste aparelho; conecte ☁ para ir para os outros)'), 'ok'); carregarListas(); fonte = 'usr'; cat = ''; busca.value = ''; remontarLado(); render(); if (inspetor) inspecionar(porId[ult]); }
     };
@@ -941,6 +942,7 @@ FF.Estudio = {
         Object.keys(this.CAT_SOM).filter(k => conta[k]).forEach(k => ch(k, this.CAT_SOM[k] + ' ' + (FS ? FS.plural[k] : k) + ' (' + conta[k] + ')'));
       }
       if (cat) l = l.filter(x => catDe(x) === cat);
+      if (novos.size && fonte === 'usr') l = l.filter(x => novos.has(x.id)).concat(l.filter(x => !novos.has(x.id)));
       lista.innerHTML = '';
       info.textContent = l.length + ' som(ns)';
       // 073: as linhas entram conforme a lista rola (antes parava em 400 e pedia filtro): 120 de cada vez
@@ -961,6 +963,7 @@ FF.Estudio = {
       const linha = (x, i) => {
         const r = this.el('div', 'es-som' + (x.id === atual ? ' sel' : '') + (marcados.has(x.id) ? ' marcado' : ''));
         r.dataset.i = i; r.dataset.id = x.id;
+        if (novos.has(x.id) && fonte === 'usr') r.classList.add('es-som-novo');
         if (!lix) {
           const chk = document.createElement('input'); chk.type = 'checkbox'; chk.className = 'es-som-chk'; chk.checked = marcados.has(x.id);
           chk.title = painel ? 'Marcar para organizar' : 'Marcar para sortear entre vários sons';

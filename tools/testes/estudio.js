@@ -25,6 +25,8 @@ const ok = (c, m) => { if (!c) { console.log('FALHOU:', m); process.exitCode = 1
 
   // ---- 1. habilidade nova do zero ----
   await p.click('text=＋ Novo');
+  await p.click('.es-modal button:has-text("Criar do zero")');   // ＋ Novo pergunta: modelo, do zero ou duplicar (10/12)
+  await p.waitForFunction(() => FF.Estudio.Golpes.doc.golpe.nome === 'Golpe novo');
   await p.evaluate(() => {
     const G = FF.Estudio.Golpes;
     G.doc.golpe.nome = 'Rajada Teste';

@@ -132,6 +132,7 @@ Jogo de Dragon Ball por turnos (projeto pessoal, não distribuído), inspirado n
 
 ## Reformulação, fase 3 — ficha efetiva (10/12, em andamento)
 - ❓ `FF.Habilidades.porQue(def, id, {forma, buffs})` → `{aparece, fora, condicoes, ok}` com as mesmas regras do menu da batalha (`FF.UI.visivel/meets/motivo`): lista da forma, Inativos, `mostrar`/`esconder`, trava do buff, transformação para a forma atual/desligada, custos e `requer`. Estúdio: ⋯ do golpe → "❓ Por que aparece / está fora?" (`Golpes.porQue`, para a forma e o buff do palco). Teste `tools/testes/por_que.js` (compara com `FF.UI.visivel` em todos os personagens, formas e buffs). Mudou uma regra do menu? Mude também o `porQue`.
+- 🧪 Testes consertados (10/12): `transformacoes.js` ignora as edições do Goku (personagem, golpes, Inativos, `goku_inicio`); `cena_entrada.js` aceita o clipe `anuncio` (faixa antiga unificada); `estudio_melhorias.js` usa `forcarInicio` e esquece `seletor_fonte`; `estudio.js` escolhe "Criar do zero" no ＋ Novo. Endereço `novo=1` e personagem sem golpes vão direto para `novoDoZero` (a escolha fica só no botão). Seletor de sons: recém-importados no topo de "Meus sons", piscando (`novos`, `.es-som-novo`).
 - Falta: posição única (desenho, alças e luta pela mesma conta) e os 49 golpes antigos para linha do tempo, em lotes com fotos antes/depois.
 
 ## Menu de golpes (batalha)
