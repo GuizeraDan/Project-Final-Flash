@@ -1,237 +1,531 @@
 {
-  "id": "saibaman",
-  "nome": "Saibaman",
-  "formaInicial": "base",
-  "atributos": {
-    "hp": 650,
-    "ataque": 82,
-    "defesa": 40,
-    "kiMax": 100,
-    "kiInicial": 0,
-    "kiPorTurno": 10,
-    "velocidade": 11
-  },
-  "vozes": {},
-  "formas": {
-    "base": {
-      "nome": "Saibaman",
-      "sprite": "saibaman",
-      "animsDerivadas": {
-        "Parado": {
-          "de": "Ataque_1",
-          "quadros": [
-            0,
-            1
-          ],
-          "fps": 4,
-          "loop": true
-        },
-        "Dano": {
-          "de": "Ataque_3",
-          "quadros": [
-            6
-          ]
-        },
-        "Guarda": {
-          "de": "Ataque_2",
-          "quadros": [
-            2
-          ]
-        },
-        "Lancado": {
-          "de": "Ataque_4",
-          "quadros": [
-            5
-          ]
-        },
-        "Caido": {
-          "de": "Ataque_3",
-          "quadros": [
-            6
-          ]
-        }
-      },
-      "anims": {
-        "parado": "Parado",
-        "dano1": "Dano",
-        "dano2": "Dano",
-        "guarda": "Guarda",
-        "lancado": "Lancado",
-        "caido": "Caido",
-        "avancar": "Parado",
-        "recuar": "Parado",
-        "teleporte": "Desaparecer"
-      },
-      "golpes": [
-        "garra",
-        "acido",
-        "autodestruicao"
-      ],
-      "vitoria": [
-        {
-          "anim": "Parado",
-          "duracao": 60
-        }
-      ],
-      "retrato": {
-        "quadro": 46,
-        "banner": 44
-      }
+ "id": "saibaman",
+ "nome": "Saibaman",
+ "formaInicial": "base",
+ "atributos": {
+  "hp": 650,
+  "ataque": 82,
+  "defesa": 40,
+  "kiMax": 100,
+  "kiInicial": 0,
+  "kiPorTurno": 10,
+  "velocidade": 11
+ },
+ "vozes": {},
+ "formas": {
+  "base": {
+   "nome": "Saibaman",
+   "sprite": "saibaman",
+   "animsDerivadas": {
+    "Parado": {
+     "de": "Ataque_1",
+     "quadros": [
+      0,
+      1
+     ],
+     "fps": 4,
+     "loop": true
+    },
+    "Dano": {
+     "de": "Ataque_3",
+     "quadros": [
+      6
+     ]
+    },
+    "Guarda": {
+     "de": "Ataque_2",
+     "quadros": [
+      2
+     ]
+    },
+    "Lancado": {
+     "de": "Ataque_4",
+     "quadros": [
+      5
+     ]
+    },
+    "Caido": {
+     "de": "Ataque_3",
+     "quadros": [
+      6
+     ]
     }
-  },
-  "ia": [
+   },
+   "anims": {
+    "parado": "Parado",
+    "dano1": "Dano",
+    "dano2": "Dano",
+    "guarda": "Guarda",
+    "lancado": "Lancado",
+    "caido": "Caido",
+    "avancar": "Parado",
+    "recuar": "Parado",
+    "teleporte": "Desaparecer"
+   },
+   "golpes": [
+    "garra",
+    "acido",
+    "autodestruicao"
+   ],
+   "vitoria": [
     {
-      "golpe": "garra",
-      "peso": 5
-    },
-    {
-      "golpe": "acido",
-      "peso": 4
-    },
-    {
-      "golpe": "autodestruicao",
-      "peso": 6,
-      "hpAbaixo": 0.3
+     "anim": "Parado",
+     "duracao": 60
     }
-  ],
-  "golpes": {
-    "garra": {
-      "nome": "Garras do Saibaman",
-      "poder": 1.5,
-      "roteiro": [
-        {
-          "irAte": "alvo",
-          "dist": 26,
-          "tempo": 0.25,
-          "som": "nappa_saibaplant_jump"
-        },
-        {
-          "anim": "Ataque_2",
-          "eventos": [
-            {
-              "quadro": 2,
-              "som": "nappa_saibaplant_kick"
-            },
-            {
-              "quadro": 4,
-              "acerto": {
-                "fracao": 0.5,
-                "forca": "media"
-              }
-            }
-          ]
-        },
-        {
-          "anim": "Ataque_3",
-          "eventos": [
-            {
-              "quadro": 2,
-              "som": "nappa_saibaplant_lokick"
-            },
-            {
-              "quadro": 4,
-              "acerto": {
-                "fracao": 0.5,
-                "forca": "forte",
-                "lanca": true
-              }
-            }
-          ]
-        },
-        {
-          "voltar": true,
-          "som": "teletransporte"
-        }
-      ]
-    },
-    "acido": {
-      "nome": "Cuspe Ácido",
-      "descricao": "Ácido que corrói a defesa.",
-      "poder": 2.0,
-      "roteiro": [
-        {
-          "irAte": "alvo",
-          "dist": 34,
-          "tempo": 0.25,
-          "som": "nappa_saibaplant_jump"
-        },
-        {
-          "anim": "Ataque_1",
-          "eventos": [
-            {
-              "quadro": 4,
-              "som": "nappa_saibaplant_ekifire"
-            },
-            {
-              "quadro": 6,
-              "som": "nappa_saibaplant_ekihit"
-            },
-            {
-              "quadro": 6,
-              "acerto": {
-                "fracao": 1.0,
-                "forca": "energia"
-              }
-            }
-          ]
-        },
-        {
-          "voltar": true,
-          "som": "teletransporte"
-        }
-      ]
-    },
-    "autodestruicao": {
-      "nome": "Autodestruição",
-      "descricao": "Agarra o alvo e explode junto.",
-      "poder": 4.2,
-      "roteiro": [
-        {
-          "mensagem": "O Saibaman se agarrou!",
-          "mensagemDur": 1.0
-        },
-        {
-          "irAte": "alvo",
-          "dist": 10,
-          "tempo": 0.3,
-          "som": "nappa_saibaplant_jpmch"
-        },
-        {
-          "anim": "Ataque_4",
-          "eventos": [
-            {
-              "quadro": 3,
-              "som": "nappa_saibaplant_hold"
-            },
-            {
-              "quadro": 7,
-              "tremer": 8
-            },
-            {
-              "quadro": 8,
-              "acerto": {
-                "fracao": 1.0,
-                "forca": "forte",
-                "lanca": true,
-                "empurrao": 600
-              }
-            }
-          ]
-        },
-        {
-          "autoNocaute": true
-        }
-      ]
-    }
-  },
-  "escudos": {
-    "n": 2,
-    "fraquezas": [
-      "corpo",
-      "energia"
-    ]
-  },
-  "falas": {
-    "metade": "Kiiih! Kiiiiih!"
+   ],
+   "retrato": {
+    "quadro": 46,
+    "banner": 44
+   }
   }
+ },
+ "ia": [
+  {
+   "golpe": "garra",
+   "peso": 5
+  },
+  {
+   "golpe": "acido",
+   "peso": 4
+  },
+  {
+   "golpe": "autodestruicao",
+   "peso": 6,
+   "hpAbaixo": 0.3
+  }
+ ],
+ "golpes": {
+  "garra": {
+   "nome": "Garras do Saibaman",
+   "poder": 1.5,
+   "roteiro": [
+    {
+     "linha": {
+      "duracao": 2.45,
+      "trilhas": [
+       {
+        "id": "atacante",
+        "tipo": "lutador",
+        "quem": "atacante",
+        "nome": "Quem solta",
+        "clipes": [
+         {
+          "tipo": "mover",
+          "t": 0,
+          "d": 0.25,
+          "para": "alvo",
+          "dist": 26,
+          "animMov": "avancar",
+          "id": "c1"
+         },
+         {
+          "tipo": "anim",
+          "t": 0.25,
+          "anim": "Ataque_2",
+          "segurar": 0.217,
+          "id": "c2"
+         },
+         {
+          "tipo": "anim",
+          "t": 1.133,
+          "anim": "Ataque_3",
+          "segurar": 0.283,
+          "id": "c3"
+         },
+         {
+          "tipo": "teleporte",
+          "t": 2.083,
+          "para": "casa",
+          "animMov": "teleporte",
+          "id": "c4"
+         }
+        ]
+       },
+       {
+        "id": "alvo",
+        "tipo": "lutador",
+        "quem": "alvo",
+        "nome": "Alvo",
+        "clipes": []
+       },
+       {
+        "id": "efeitos",
+        "tipo": "efeitos",
+        "nome": "Efeitos",
+        "clipes": []
+       },
+       {
+        "id": "projeteis",
+        "tipo": "projeteis",
+        "nome": "Projéteis",
+        "clipes": []
+       },
+       {
+        "id": "camadas",
+        "tipo": "camadas",
+        "nome": "Camadas livres",
+        "clipes": []
+       },
+       {
+        "id": "sons",
+        "tipo": "sons",
+        "nome": "Sons e vozes",
+        "clipes": [
+         {
+          "tipo": "som",
+          "t": 0,
+          "som": "nappa_saibaplant_jump",
+          "id": "c5"
+         },
+         {
+          "tipo": "som",
+          "t": 0.6,
+          "som": "nappa_saibaplant_kick",
+          "id": "c6"
+         },
+         {
+          "tipo": "som",
+          "t": 1.55,
+          "som": "nappa_saibaplant_lokick",
+          "id": "c7"
+         },
+         {
+          "tipo": "som",
+          "t": 2.083,
+          "som": "teletransporte",
+          "id": "c8"
+         }
+        ]
+       },
+       {
+        "id": "acertos",
+        "tipo": "acertos",
+        "nome": "Acertos",
+        "clipes": [
+         {
+          "tipo": "acerto",
+          "t": 0.8,
+          "fracao": 0.5,
+          "forca": "media",
+          "anel": true,
+          "id": "c9"
+         },
+         {
+          "tipo": "acerto",
+          "t": 1.683,
+          "fracao": 0.5,
+          "forca": "forte",
+          "lanca": true,
+          "anel": true,
+          "id": "c10"
+         }
+        ]
+       },
+       {
+        "id": "tela",
+        "tipo": "tela",
+        "nome": "Tela (tremor, flash, câmera)",
+        "clipes": []
+       },
+       {
+        "id": "cutscenes",
+        "tipo": "cutscenes",
+        "nome": "Cutscenes",
+        "clipes": []
+       },
+       {
+        "id": "acoes",
+        "tipo": "acoes",
+        "nome": "Ações (ki, buff, transformar…)",
+        "clipes": []
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "acido": {
+   "nome": "Cuspe Ácido",
+   "descricao": "Ácido que corrói a defesa.",
+   "poder": 2,
+   "roteiro": [
+    {
+     "linha": {
+      "duracao": 1.5,
+      "trilhas": [
+       {
+        "id": "atacante",
+        "tipo": "lutador",
+        "quem": "atacante",
+        "nome": "Quem solta",
+        "clipes": [
+         {
+          "tipo": "mover",
+          "t": 0,
+          "d": 0.25,
+          "para": "alvo",
+          "dist": 34,
+          "animMov": "avancar",
+          "id": "c1"
+         },
+         {
+          "tipo": "anim",
+          "t": 0.25,
+          "anim": "Ataque_1",
+          "segurar": 0.15,
+          "id": "c2"
+         },
+         {
+          "tipo": "teleporte",
+          "t": 1.133,
+          "para": "casa",
+          "animMov": "teleporte",
+          "id": "c3"
+         }
+        ]
+       },
+       {
+        "id": "alvo",
+        "tipo": "lutador",
+        "quem": "alvo",
+        "nome": "Alvo",
+        "clipes": []
+       },
+       {
+        "id": "efeitos",
+        "tipo": "efeitos",
+        "nome": "Efeitos",
+        "clipes": []
+       },
+       {
+        "id": "projeteis",
+        "tipo": "projeteis",
+        "nome": "Projéteis",
+        "clipes": []
+       },
+       {
+        "id": "camadas",
+        "tipo": "camadas",
+        "nome": "Camadas livres",
+        "clipes": []
+       },
+       {
+        "id": "sons",
+        "tipo": "sons",
+        "nome": "Sons e vozes",
+        "clipes": [
+         {
+          "tipo": "som",
+          "t": 0,
+          "som": "nappa_saibaplant_jump",
+          "id": "c4"
+         },
+         {
+          "tipo": "som",
+          "t": 0.667,
+          "som": "nappa_saibaplant_ekifire",
+          "id": "c5"
+         },
+         {
+          "tipo": "som",
+          "t": 0.8,
+          "som": "nappa_saibaplant_ekihit",
+          "id": "c6"
+         },
+         {
+          "tipo": "som",
+          "t": 1.133,
+          "som": "teletransporte",
+          "id": "c7"
+         }
+        ]
+       },
+       {
+        "id": "acertos",
+        "tipo": "acertos",
+        "nome": "Acertos",
+        "clipes": [
+         {
+          "tipo": "acerto",
+          "t": 0.8,
+          "fracao": 1,
+          "forca": "energia",
+          "anel": true,
+          "id": "c8"
+         }
+        ]
+       },
+       {
+        "id": "tela",
+        "tipo": "tela",
+        "nome": "Tela (tremor, flash, câmera)",
+        "clipes": []
+       },
+       {
+        "id": "cutscenes",
+        "tipo": "cutscenes",
+        "nome": "Cutscenes",
+        "clipes": []
+       },
+       {
+        "id": "acoes",
+        "tipo": "acoes",
+        "nome": "Ações (ki, buff, transformar…)",
+        "clipes": []
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "autodestruicao": {
+   "nome": "Autodestruição",
+   "descricao": "Agarra o alvo e explode junto.",
+   "poder": 4.2,
+   "roteiro": [
+    {
+     "linha": {
+      "duracao": 1.675,
+      "trilhas": [
+       {
+        "id": "atacante",
+        "tipo": "lutador",
+        "quem": "atacante",
+        "nome": "Quem solta",
+        "clipes": [
+         {
+          "tipo": "mover",
+          "t": 0,
+          "d": 0.3,
+          "para": "alvo",
+          "dist": 10,
+          "animMov": "avancar",
+          "id": "c1"
+         },
+         {
+          "tipo": "anim",
+          "t": 0.3,
+          "anim": "Ataque_4",
+          "id": "c2"
+         }
+        ]
+       },
+       {
+        "id": "alvo",
+        "tipo": "lutador",
+        "quem": "alvo",
+        "nome": "Alvo",
+        "clipes": []
+       },
+       {
+        "id": "efeitos",
+        "tipo": "efeitos",
+        "nome": "Efeitos",
+        "clipes": []
+       },
+       {
+        "id": "projeteis",
+        "tipo": "projeteis",
+        "nome": "Projéteis",
+        "clipes": []
+       },
+       {
+        "id": "camadas",
+        "tipo": "camadas",
+        "nome": "Camadas livres",
+        "clipes": []
+       },
+       {
+        "id": "sons",
+        "tipo": "sons",
+        "nome": "Sons e vozes",
+        "clipes": [
+         {
+          "tipo": "som",
+          "t": 0,
+          "som": "nappa_saibaplant_jpmch",
+          "id": "c3"
+         },
+         {
+          "tipo": "som",
+          "t": 0.5,
+          "som": "nappa_saibaplant_hold",
+          "id": "c4"
+         }
+        ]
+       },
+       {
+        "id": "acertos",
+        "tipo": "acertos",
+        "nome": "Acertos",
+        "clipes": [
+         {
+          "tipo": "acerto",
+          "t": 1.167,
+          "fracao": 1,
+          "forca": "forte",
+          "lanca": true,
+          "empurrao": 600,
+          "anel": true,
+          "id": "c5"
+         }
+        ]
+       },
+       {
+        "id": "tela",
+        "tipo": "tela",
+        "nome": "Tela (tremor, flash, câmera)",
+        "clipes": [
+         {
+          "tipo": "mensagem",
+          "t": 0,
+          "texto": "O Saibaman se agarrou!",
+          "d": 1,
+          "id": "c6"
+         },
+         {
+          "tipo": "tremer",
+          "t": 1.1,
+          "forca": 8,
+          "id": "c7"
+         }
+        ]
+       },
+       {
+        "id": "cutscenes",
+        "tipo": "cutscenes",
+        "nome": "Cutscenes",
+        "clipes": []
+       },
+       {
+        "id": "acoes",
+        "tipo": "acoes",
+        "nome": "Ações (ki, buff, transformar…)",
+        "clipes": [
+         {
+          "tipo": "acao",
+          "t": 1.433,
+          "passo": {
+           "autoNocaute": true
+          },
+          "id": "c8"
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  }
+ },
+ "escudos": {
+  "n": 2,
+  "fraquezas": [
+   "corpo",
+   "energia"
+  ]
+ },
+ "falas": {
+  "metade": "Kiiih! Kiiiiih!"
+ }
 }

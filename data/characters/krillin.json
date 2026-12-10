@@ -1,1176 +1,1730 @@
 {
-  "id": "krillin",
-  "nome": "Kuririn",
-  "formaInicial": "base",
-  "atributos": {
-    "hp": 880,
-    "ataque": 85,
-    "defesa": 48,
-    "velocidade": 12,
-    "kiMax": 100,
-    "kiInicial": 30,
-    "kiPorTurno": 10
-  },
-  "vozes": {
-    "dano": [
-      "vkrn001",
-      "vkrn002",
-      "vkrn003"
-    ],
-    "lancado": [
-      "vkrn010",
-      "vkrn011",
-      "vkrn012"
-    ]
-  },
-  "formas": {
-    "base": {
-      "nome": "Kuririn",
-      "sprite": "krillin",
-      "anims": {
-        "parado": "Parado",
-        "dano1": "Dano_Chao1",
-        "dano2": "Dano_Chao2",
-        "guarda": "Defesa_Chao",
-        "lancado": "SendoLancado_LADO",
-        "caido": "Caido",
-        "avancar": "MovimentoParaFrente",
-        "recuar": "MovimentoParaTras",
-        "teleporte": "Teletransporte_Chao"
-      },
-      "golpes": [
-        "combo",
-        "kamehameha",
-        "kienzan",
-        "taiyoken",
-        "senzu",
-        "sparking_kuririn_goku",
-        "onda_dispersa",
-        "carregar_ki"
-      ],
-      "vitoria": [
-        {
-          "anim": "Vitoria",
-          "fps": 10,
-          "eventos": [
-            {
-              "quadro": 0,
-              "voz": [
-                "vkrn402",
-                "vkrn403",
-                "vkrn404"
-              ]
-            }
-          ]
-        },
-        {
-          "anim": "Pose_De_Vitoria",
-          "duracao": 60
-        }
-      ],
-      "retrato": {
-        "quadro": 42,
-        "banner": 41
+ "id": "krillin",
+ "nome": "Kuririn",
+ "formaInicial": "base",
+ "atributos": {
+  "hp": 880,
+  "ataque": 85,
+  "defesa": 48,
+  "velocidade": 12,
+  "kiMax": 100,
+  "kiInicial": 30,
+  "kiPorTurno": 10
+ },
+ "vozes": {
+  "dano": [
+   "vkrn001",
+   "vkrn002",
+   "vkrn003"
+  ],
+  "lancado": [
+   "vkrn010",
+   "vkrn011",
+   "vkrn012"
+  ]
+ },
+ "formas": {
+  "base": {
+   "nome": "Kuririn",
+   "sprite": "krillin",
+   "anims": {
+    "parado": "Parado",
+    "dano1": "Dano_Chao1",
+    "dano2": "Dano_Chao2",
+    "guarda": "Defesa_Chao",
+    "lancado": "SendoLancado_LADO",
+    "caido": "Caido",
+    "avancar": "MovimentoParaFrente",
+    "recuar": "MovimentoParaTras",
+    "teleporte": "Teletransporte_Chao"
+   },
+   "golpes": [
+    "combo",
+    "kamehameha",
+    "kienzan",
+    "taiyoken",
+    "senzu",
+    "sparking_kuririn_goku",
+    "onda_dispersa",
+    "carregar_ki"
+   ],
+   "vitoria": [
+    {
+     "anim": "Vitoria",
+     "fps": 10,
+     "eventos": [
+      {
+       "quadro": 0,
+       "voz": [
+        "vkrn402",
+        "vkrn403",
+        "vkrn404"
+       ]
       }
+     ]
+    },
+    {
+     "anim": "Pose_De_Vitoria",
+     "duracao": 60
     }
-  },
-  "golpes": {
-    "combo": {
-      "nome": "Sequência de Golpes",
-      "descricao": "Avança e ataca. Aperte no tempo para crítico.",
-      "tipo": "corpo",
-      "poder": 1.6,
-      "roteiro": [
-        {
-          "irAte": "alvo",
+   ],
+   "retrato": {
+    "quadro": 42,
+    "banner": 41
+   }
+  }
+ },
+ "golpes": {
+  "combo": {
+   "nome": "Sequência de Golpes",
+   "descricao": "Avança e ataca. Aperte no tempo para crítico.",
+   "tipo": "corpo",
+   "poder": 1.6,
+   "desafio": "aneis",
+   "roteiro": [
+    {
+     "linha": {
+      "duracao": 4.292,
+      "trilhas": [
+       {
+        "id": "atacante",
+        "tipo": "lutador",
+        "quem": "atacante",
+        "nome": "Quem solta",
+        "clipes": [
+         {
+          "tipo": "mover",
+          "t": 0,
+          "d": 0.22,
+          "para": "alvo",
           "dist": 24,
-          "tempo": 0.22,
           "animMov": "Dash",
-          "som": "jetdash"
-        },
-        {
+          "id": "c1"
+         },
+         {
+          "tipo": "anim",
+          "t": 0.22,
           "anim": "Attack_Light_1",
-          "eventos": [
-            {
-              "quadro": 0,
-              "voz": [
-                "vkrn100",
-                "vkrn101",
-                "vkrn102"
-              ]
-            },
-            {
-              "quadro": "pico",
-              "som": "movimento_basa"
-            },
-            {
-              "quadro": "pico",
-              "acerto": {
-                "fracao": 0.2,
-                "forca": "leve"
-              }
-            }
-          ]
-        },
-        {
+          "segurar": 0.432,
+          "id": "c2"
+         },
+         {
+          "tipo": "anim",
+          "t": 1.005,
           "anim": "Attack_Light_2",
-          "eventos": [
-            {
-              "quadro": "pico",
-              "acerto": {
-                "fracao": 0.2,
-                "forca": "leve"
-              }
-            }
-          ]
-        },
-        {
+          "segurar": 0.339,
+          "id": "c3"
+         },
+         {
+          "tipo": "anim",
+          "t": 1.871,
           "anim": "Attack_Light_3",
-          "eventos": [
-            {
-              "quadro": 0,
-              "voz": [
-                "vkrn103",
-                "vkrn104"
-              ]
-            },
-            {
-              "quadro": "pico",
-              "acerto": {
-                "fracao": 0.25,
-                "forca": "media"
-              }
-            }
-          ]
-        },
-        {
+          "segurar": 0.287,
+          "id": "c4"
+         },
+         {
+          "tipo": "anim",
+          "t": 2.79,
           "anim": "Attack_Heavy",
-          "eventos": [
-            {
-              "quadro": 0,
-              "voz": [
-                "vkrn105",
-                "vkrn106",
-                "vkrn107"
-              ]
-            },
-            {
-              "quadro": "pico",
-              "acerto": {
-                "fracao": 0.35,
-                "forca": "forte",
-                "lanca": true
-              }
-            }
-          ]
-        },
-        {
-          "voltar": true,
-          "som": "teletransporte"
-        }
-      ],
-      "desafio": "aneis"
-    },
-    "kienzan": {
-      "nome": "Kienzan",
-      "descricao": "Disco cortante de energia. Dano altíssimo.",
-      "tipo": "energia",
-      "custoKi": 40,
-      "poder": 4.0,
-      "roteiro": [
-        {
+          "segurar": 0.197,
+          "id": "c5"
+         },
+         {
+          "tipo": "teleporte",
+          "t": 3.692,
+          "para": "casa",
+          "animMov": "teleporte",
+          "id": "c6"
+         }
+        ]
+       },
+       {
+        "id": "alvo",
+        "tipo": "lutador",
+        "quem": "alvo",
+        "nome": "Alvo",
+        "clipes": []
+       },
+       {
+        "id": "efeitos",
+        "tipo": "efeitos",
+        "nome": "Efeitos",
+        "clipes": []
+       },
+       {
+        "id": "projeteis",
+        "tipo": "projeteis",
+        "nome": "Projéteis",
+        "clipes": []
+       },
+       {
+        "id": "camadas",
+        "tipo": "camadas",
+        "nome": "Camadas livres",
+        "clipes": []
+       },
+       {
+        "id": "sons",
+        "tipo": "sons",
+        "nome": "Sons e vozes",
+        "clipes": [
+         {
+          "tipo": "som",
+          "t": 0,
+          "som": "jetdash",
+          "id": "c7"
+         },
+         {
+          "tipo": "voz",
+          "t": 0.652,
+          "voz": [
+           "vkrn100",
+           "vkrn101",
+           "vkrn102"
+          ],
+          "id": "c8"
+         },
+         {
+          "tipo": "som",
+          "t": 0.77,
+          "som": "movimento_basa",
+          "id": "c9"
+         },
+         {
+          "tipo": "voz",
+          "t": 2.158,
+          "voz": [
+           "vkrn103",
+           "vkrn104"
+          ],
+          "id": "c10"
+         },
+         {
+          "tipo": "voz",
+          "t": 2.987,
+          "voz": [
+           "vkrn105",
+           "vkrn106",
+           "vkrn107"
+          ],
+          "id": "c11"
+         },
+         {
+          "tipo": "som",
+          "t": 3.692,
+          "som": "teletransporte",
+          "id": "c12"
+         }
+        ]
+       },
+       {
+        "id": "acertos",
+        "tipo": "acertos",
+        "nome": "Acertos",
+        "clipes": [
+         {
+          "tipo": "acerto",
+          "t": 0.77,
+          "fracao": 0.2,
+          "forca": "leve",
+          "anel": true,
+          "id": "c13"
+         },
+         {
+          "tipo": "acerto",
+          "t": 1.555,
+          "fracao": 0.2,
+          "forca": "leve",
+          "anel": true,
+          "id": "c14"
+         },
+         {
+          "tipo": "acerto",
+          "t": 2.421,
+          "fracao": 0.25,
+          "forca": "media",
+          "anel": true,
+          "id": "c15"
+         },
+         {
+          "tipo": "acerto",
+          "t": 3.34,
+          "fracao": 0.35,
+          "forca": "forte",
+          "lanca": true,
+          "anel": true,
+          "id": "c16"
+         }
+        ]
+       },
+       {
+        "id": "tela",
+        "tipo": "tela",
+        "nome": "Tela (tremor, flash, câmera)",
+        "clipes": []
+       },
+       {
+        "id": "cutscenes",
+        "tipo": "cutscenes",
+        "nome": "Cutscenes",
+        "clipes": []
+       },
+       {
+        "id": "acoes",
+        "tipo": "acoes",
+        "nome": "Ações (ki, buff, transformar…)",
+        "clipes": []
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "kienzan": {
+   "nome": "Kienzan",
+   "descricao": "Disco cortante de energia. Dano altíssimo.",
+   "tipo": "energia",
+   "custoKi": 40,
+   "poder": 4,
+   "desafio": "segurar",
+   "roteiro": [
+    {
+     "linha": {
+      "duracao": 2.525,
+      "trilhas": [
+       {
+        "id": "atacante",
+        "tipo": "lutador",
+        "quem": "atacante",
+        "nome": "Quem solta",
+        "clipes": [
+         {
+          "tipo": "anim",
+          "t": 0,
           "anim": "Special_DestructoDisc_Pt1",
-          "eventos": [
-            {
-              "quadro": 0,
-              "som": "krillin_kienzan_chrg"
-            },
-            {
-              "quadro": 0,
-              "voz": [
-                "vkrn208",
-                "vkrn209"
-              ]
-            }
-          ]
-        },
-        {
+          "id": "c1"
+         },
+         {
+          "tipo": "anim",
+          "t": 0.353,
           "anim": "Special_DestructoDisc_Pt2",
-          "duracao": 1.0,
-          "eventos": [
-            {
-              "quadro": 0,
-              "som": "krillin_kienzan_born"
-            },
-            {
-              "quadro": 0,
-              "tremer": 3
-            }
-          ]
-        },
-        {
+          "d": 1,
+          "id": "c2"
+         },
+         {
+          "tipo": "anim",
+          "t": 1.353,
           "anim": "Special_DestructoDisc_Pt3",
-          "eventos": [
-            {
-              "quadro": 6,
-              "projetil": {
-                "fx": "Krillin_1",
-                "escala": 0.6,
-                "velocidade": 750,
-                "som": "krillin_kienzan_fire",
-                "impacto": "hit_forte",
-                "impactoEscala": 1.2,
-                "acerto": {
-                  "fracao": 1.0,
-                  "forca": "forte",
-                  "lanca": true
-                }
-              }
-            }
-          ]
-        }
-      ],
-      "desafio": "segurar"
-    },
-    "senzu": {
-      "nome": "Semente dos Deuses",
-      "descricao": "Recupera 30% da vida de todo o time.",
-      "tipo": "suporte",
-      "custoKi": 50,
-      "roteiro": [
-        {
+          "id": "c3"
+         }
+        ]
+       },
+       {
+        "id": "alvo",
+        "tipo": "lutador",
+        "quem": "alvo",
+        "nome": "Alvo",
+        "clipes": []
+       },
+       {
+        "id": "efeitos",
+        "tipo": "efeitos",
+        "nome": "Efeitos",
+        "clipes": []
+       },
+       {
+        "id": "projeteis",
+        "tipo": "projeteis",
+        "nome": "Projéteis",
+        "clipes": [
+         {
+          "tipo": "projetil",
+          "t": 1.706,
+          "fx": "Krillin_1",
+          "escala": 0.6,
+          "velocidade": 750,
+          "som": "krillin_kienzan_fire",
+          "impacto": "hit_forte",
+          "impactoEscala": 1.2,
+          "acerto": {
+           "fracao": 1,
+           "forca": "forte",
+           "lanca": true
+          },
+          "id": "c4"
+         }
+        ]
+       },
+       {
+        "id": "camadas",
+        "tipo": "camadas",
+        "nome": "Camadas livres",
+        "clipes": []
+       },
+       {
+        "id": "sons",
+        "tipo": "sons",
+        "nome": "Sons e vozes",
+        "clipes": [
+         {
+          "tipo": "som",
+          "t": 0,
+          "som": "krillin_kienzan_chrg",
+          "id": "c5"
+         },
+         {
+          "tipo": "voz",
+          "t": 0,
+          "voz": [
+           "vkrn208",
+           "vkrn209"
+          ],
+          "id": "c6"
+         },
+         {
+          "tipo": "som",
+          "t": 0.353,
+          "som": "krillin_kienzan_born",
+          "id": "c7"
+         }
+        ]
+       },
+       {
+        "id": "acertos",
+        "tipo": "acertos",
+        "nome": "Acertos",
+        "clipes": []
+       },
+       {
+        "id": "tela",
+        "tipo": "tela",
+        "nome": "Tela (tremor, flash, câmera)",
+        "clipes": [
+         {
+          "tipo": "tremer",
+          "t": 0.353,
+          "forca": 3,
+          "id": "c8"
+         }
+        ]
+       },
+       {
+        "id": "cutscenes",
+        "tipo": "cutscenes",
+        "nome": "Cutscenes",
+        "clipes": []
+       },
+       {
+        "id": "acoes",
+        "tipo": "acoes",
+        "nome": "Ações (ki, buff, transformar…)",
+        "clipes": []
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "senzu": {
+   "nome": "Semente dos Deuses",
+   "descricao": "Recupera 30% da vida de todo o time.",
+   "tipo": "suporte",
+   "custoKi": 50,
+   "roteiro": [
+    {
+     "linha": {
+      "duracao": 0.806,
+      "trilhas": [
+       {
+        "id": "atacante",
+        "tipo": "lutador",
+        "quem": "atacante",
+        "nome": "Quem solta",
+        "clipes": [
+         {
+          "tipo": "anim",
+          "t": 0,
           "anim": "Special_SenzuBean",
-          "eventos": [
-            {
-              "quadro": 0,
-              "voz": [
-                "vkrn214",
-                "vkrn215"
-              ]
-            },
-            {
-              "quadro": 6,
-              "som": "krillin_senzu_throw"
-            },
-            {
-              "quadro": "fim",
-              "som": "krillin_senzu_hit"
-            }
-          ]
-        },
-        {
-          "curar": {
+          "id": "c1"
+         }
+        ]
+       },
+       {
+        "id": "alvo",
+        "tipo": "lutador",
+        "quem": "alvo",
+        "nome": "Alvo",
+        "clipes": []
+       },
+       {
+        "id": "efeitos",
+        "tipo": "efeitos",
+        "nome": "Efeitos",
+        "clipes": []
+       },
+       {
+        "id": "projeteis",
+        "tipo": "projeteis",
+        "nome": "Projéteis",
+        "clipes": []
+       },
+       {
+        "id": "camadas",
+        "tipo": "camadas",
+        "nome": "Camadas livres",
+        "clipes": []
+       },
+       {
+        "id": "sons",
+        "tipo": "sons",
+        "nome": "Sons e vozes",
+        "clipes": [
+         {
+          "tipo": "voz",
+          "t": 0,
+          "voz": [
+           "vkrn214",
+           "vkrn215"
+          ],
+          "id": "c2"
+         },
+         {
+          "tipo": "som",
+          "t": 0.471,
+          "som": "krillin_senzu_throw",
+          "id": "c3"
+         },
+         {
+          "tipo": "som",
+          "t": 0.647,
+          "som": "krillin_senzu_hit",
+          "id": "c4"
+         }
+        ]
+       },
+       {
+        "id": "acertos",
+        "tipo": "acertos",
+        "nome": "Acertos",
+        "clipes": []
+       },
+       {
+        "id": "tela",
+        "tipo": "tela",
+        "nome": "Tela (tremor, flash, câmera)",
+        "clipes": []
+       },
+       {
+        "id": "cutscenes",
+        "tipo": "cutscenes",
+        "nome": "Cutscenes",
+        "clipes": []
+       },
+       {
+        "id": "acoes",
+        "tipo": "acoes",
+        "nome": "Ações (ki, buff, transformar…)",
+        "clipes": [
+         {
+          "tipo": "acao",
+          "t": 0.706,
+          "passo": {
+           "curar": {
             "fracao": 0.3,
             "todos": true
-          }
-        }
+           }
+          },
+          "id": "c5"
+         }
+        ]
+       }
       ]
-    },
-    "carregar_ki": {
-      "nome": "Carregar Ki",
-      "descricao": "Recupera 40 de ki.",
-      "tipo": "suporte",
-      "roteiro": [
-        {
-          "anim": "CarregandoKi_Stage1",
-          "eventos": [
-            {
-              "quadro": 0,
-              "som": "carregamentodeki_start"
-            }
-          ]
-        },
-        {
-          "anim": "CarregandoKi_Stage2",
-          "duracao": 1.0,
-          "eventos": [
-            {
-              "quadro": 0,
-              "som": "carregamentodeki_loop"
-            },
-            {
-              "quadro": 0,
-              "tremer": 3
-            }
-          ]
-        },
-        {
-          "anim": "CarregandoKi_Stage3"
-        },
-        {
-          "ki": 40
-        }
-      ]
-    },
-    "onda_dispersa": {
-      "nome": "Onda de Energia Dispersa",
-      "descricao": "SUPREMO (Rage cheia): lança rajadas em arco para o céu que se espalham e chovem sobre o alvo.",
-      "tipo": "energia",
-      "supremo": true,
-      "poder": 6.0,
-      "roteiro": [
-        {
-          "linha": {
-            "duracao": 3.8,
-            "trilhas": [
-              {
-                "id": "atacante",
-                "tipo": "lutador",
-                "quem": "atacante",
-                "nome": "Quem solta",
-                "clipes": [
-                  {
-                    "id": "o1",
-                    "tipo": "anim",
-                    "t": 0,
-                    "anim": "Ultimate_ScatteringEnergyWave_Pt1",
-                    "fps": 17
-                  },
-                  {
-                    "id": "o2",
-                    "tipo": "anim",
-                    "t": 0.353,
-                    "anim": "Ultimate_ScatteringEnergyWave_Pt2",
-                    "fps": 15,
-                    "d": 0.9
-                  },
-                  {
-                    "id": "o3",
-                    "tipo": "anim",
-                    "t": 1.253,
-                    "anim": "Ultimate_ScatteringEnergyWave_Pt4",
-                    "fps": 15,
-                    "d": 2.0,
-                    "loop": false
-                  },
-                  {
-                    "id": "o4",
-                    "tipo": "anim",
-                    "t": 3.3,
-                    "anim": "Ultimate_ScatteringEnergyWave_Final",
-                    "fps": 10
-                  }
-                ]
-              },
-              {
-                "id": "alvo",
-                "tipo": "lutador",
-                "quem": "alvo",
-                "nome": "Alvo",
-                "clipes": []
-              },
-              {
-                "id": "efeitos",
-                "tipo": "efeitos",
-                "nome": "Efeitos",
-                "clipes": [
-                  {
-                    "id": "o28",
-                    "tipo": "efeito",
-                    "t": 0.6,
-                    "fx": "genkidama_efeito",
-                    "em": "disparo",
-                    "escala": 0.25,
-                    "d": 0.6
-                  },
-                  {
-                    "id": "o29",
-                    "tipo": "efeito",
-                    "t": 1.86,
-                    "fx": "kiblast_hit",
-                    "em": "alvo",
-                    "dx": -265,
-                    "dy": -300,
-                    "escala": 2.6
-                  }
-                ]
-              },
-              {
-                "id": "projeteis",
-                "tipo": "projeteis",
-                "nome": "Projéteis (subida e chuva)",
-                "clipes": [
-                  {
-                    "id": "o101",
-                    "tipo": "projetil",
-                    "t": 1.27,
-                    "fx": "Krillin_2",
-                    "escala": 0.55,
-                    "velocidade": 950,
-                    "curva": 30,
-                    "alvoDx": -267,
-                    "alvoDy": -290,
-                    "semAcerto": true,
-                    "crescer": false
-                  },
-                  {
-                    "id": "o102",
-                    "tipo": "projetil",
-                    "t": 1.32,
-                    "fx": "Krillin_2",
-                    "escala": 0.4,
-                    "velocidade": 950,
-                    "curva": 90,
-                    "alvoDx": -241,
-                    "alvoDy": -276,
-                    "semAcerto": true,
-                    "crescer": false
-                  },
-                  {
-                    "id": "o103",
-                    "tipo": "projetil",
-                    "t": 1.37,
-                    "fx": "Krillin_2",
-                    "escala": 0.4,
-                    "velocidade": 950,
-                    "curva": 150,
-                    "alvoDx": -266,
-                    "alvoDy": -297,
-                    "semAcerto": true,
-                    "crescer": false
-                  },
-                  {
-                    "id": "o104",
-                    "tipo": "projetil",
-                    "t": 1.42,
-                    "fx": "Krillin_2",
-                    "escala": 0.4,
-                    "velocidade": 950,
-                    "curva": 200,
-                    "alvoDx": -263,
-                    "alvoDy": -288,
-                    "semAcerto": true,
-                    "crescer": false
-                  },
-                  {
-                    "id": "o105",
-                    "tipo": "projetil",
-                    "t": 1.47,
-                    "fx": "Krillin_2",
-                    "escala": 0.4,
-                    "velocidade": 950,
-                    "curva": 120,
-                    "alvoDx": -283,
-                    "alvoDy": -314,
-                    "semAcerto": true,
-                    "crescer": false
-                  },
-                  {
-                    "id": "o106",
-                    "tipo": "projetil",
-                    "t": 2.0,
-                    "fx": "EnergyWave_Effect1",
-                    "escala": 2.2,
-                    "velocidade": 800,
-                    "curva": 25,
-                    "rastro": true,
-                    "crescer": false,
-                    "deAlvo": true,
-                    "deDx": -288,
-                    "deDy": -324,
-                    "alvoDx": 12,
-                    "alvoDy": 9,
-                    "impacto": "EnergyWave_Effect2",
-                    "impactoEscala": 0.45,
-                    "acerto": {
-                      "fracao": 0.08,
-                      "forca": "energia"
-                    },
-                    "som": "krillin_kksne_fire"
-                  },
-                  {
-                    "id": "o107",
-                    "tipo": "projetil",
-                    "t": 2.06,
-                    "fx": "EnergyWave_Effect1",
-                    "escala": 2.2,
-                    "velocidade": 800,
-                    "curva": -7,
-                    "rastro": true,
-                    "crescer": false,
-                    "deAlvo": true,
-                    "deDx": -198,
-                    "deDy": -279,
-                    "alvoDx": 43,
-                    "alvoDy": 30,
-                    "impacto": "EnergyWave_Effect2",
-                    "impactoEscala": 0.45,
-                    "acerto": {
-                      "fracao": 0.08,
-                      "forca": "energia"
-                    }
-                  },
-                  {
-                    "id": "o108",
-                    "tipo": "projetil",
-                    "t": 2.12,
-                    "fx": "EnergyWave_Effect1",
-                    "escala": 2.2,
-                    "velocidade": 800,
-                    "curva": -24,
-                    "rastro": true,
-                    "crescer": false,
-                    "deAlvo": true,
-                    "deDx": -234,
-                    "deDy": -302,
-                    "alvoDx": 38,
-                    "alvoDy": 29,
-                    "impacto": "EnergyWave_Effect2",
-                    "impactoEscala": 0.45,
-                    "acerto": {
-                      "fracao": 0.08,
-                      "forca": "energia"
-                    }
-                  },
-                  {
-                    "id": "o109",
-                    "tipo": "projetil",
-                    "t": 2.18,
-                    "fx": "EnergyWave_Effect1",
-                    "escala": 2.2,
-                    "velocidade": 800,
-                    "curva": -24,
-                    "rastro": true,
-                    "crescer": false,
-                    "deAlvo": true,
-                    "deDx": -332,
-                    "deDy": -277,
-                    "alvoDx": 22,
-                    "alvoDy": -6,
-                    "impacto": "EnergyWave_Effect2",
-                    "impactoEscala": 0.45,
-                    "acerto": {
-                      "fracao": 0.08,
-                      "forca": "energia"
-                    },
-                    "som": "krillin_kksne_fire"
-                  },
-                  {
-                    "id": "o110",
-                    "tipo": "projetil",
-                    "t": 2.24,
-                    "fx": "EnergyWave_Effect1",
-                    "escala": 2.2,
-                    "velocidade": 800,
-                    "curva": -6,
-                    "rastro": true,
-                    "crescer": false,
-                    "deAlvo": true,
-                    "deDx": -287,
-                    "deDy": -274,
-                    "alvoDx": -15,
-                    "alvoDy": 28,
-                    "impacto": "EnergyWave_Effect2",
-                    "impactoEscala": 0.45,
-                    "acerto": {
-                      "fracao": 0.08,
-                      "forca": "energia"
-                    }
-                  },
-                  {
-                    "id": "o111",
-                    "tipo": "projetil",
-                    "t": 2.3,
-                    "fx": "EnergyWave_Effect1",
-                    "escala": 2.2,
-                    "velocidade": 800,
-                    "curva": -29,
-                    "rastro": true,
-                    "crescer": false,
-                    "deAlvo": true,
-                    "deDx": -217,
-                    "deDy": -310,
-                    "alvoDx": 11,
-                    "alvoDy": 27,
-                    "impacto": "EnergyWave_Effect2",
-                    "impactoEscala": 0.45,
-                    "acerto": {
-                      "fracao": 0.08,
-                      "forca": "energia"
-                    }
-                  },
-                  {
-                    "id": "o112",
-                    "tipo": "projetil",
-                    "t": 2.36,
-                    "fx": "EnergyWave_Effect1",
-                    "escala": 2.2,
-                    "velocidade": 800,
-                    "curva": -21,
-                    "rastro": true,
-                    "crescer": false,
-                    "deAlvo": true,
-                    "deDx": -276,
-                    "deDy": -290,
-                    "alvoDx": -8,
-                    "alvoDy": 21,
-                    "impacto": "EnergyWave_Effect2",
-                    "impactoEscala": 0.45,
-                    "acerto": {
-                      "fracao": 0.08,
-                      "forca": "energia"
-                    },
-                    "som": "krillin_kksne_fire"
-                  },
-                  {
-                    "id": "o113",
-                    "tipo": "projetil",
-                    "t": 2.42,
-                    "fx": "EnergyWave_Effect1",
-                    "escala": 2.2,
-                    "velocidade": 800,
-                    "curva": -26,
-                    "rastro": true,
-                    "crescer": false,
-                    "deAlvo": true,
-                    "deDx": -314,
-                    "deDy": -301,
-                    "alvoDx": 38,
-                    "alvoDy": 7,
-                    "impacto": "EnergyWave_Effect2",
-                    "impactoEscala": 0.45,
-                    "acerto": {
-                      "fracao": 0.08,
-                      "forca": "energia"
-                    }
-                  },
-                  {
-                    "id": "o114",
-                    "tipo": "projetil",
-                    "t": 2.48,
-                    "fx": "EnergyWave_Effect1",
-                    "escala": 2.2,
-                    "velocidade": 800,
-                    "curva": 22,
-                    "rastro": true,
-                    "crescer": false,
-                    "deAlvo": true,
-                    "deDx": -314,
-                    "deDy": -285,
-                    "alvoDx": -13,
-                    "alvoDy": 10,
-                    "impacto": "EnergyWave_Effect2",
-                    "impactoEscala": 0.45,
-                    "acerto": {
-                      "fracao": 0.08,
-                      "forca": "energia"
-                    }
-                  },
-                  {
-                    "id": "o115",
-                    "tipo": "projetil",
-                    "t": 2.54,
-                    "fx": "EnergyWave_Effect1",
-                    "escala": 2.2,
-                    "velocidade": 800,
-                    "curva": -21,
-                    "rastro": true,
-                    "crescer": false,
-                    "deAlvo": true,
-                    "deDx": -262,
-                    "deDy": -329,
-                    "alvoDx": -37,
-                    "alvoDy": 26,
-                    "impacto": "EnergyWave_Effect2",
-                    "impactoEscala": 0.45,
-                    "acerto": {
-                      "fracao": 0.08,
-                      "forca": "energia"
-                    },
-                    "som": "krillin_kksne_fire"
-                  },
-                  {
-                    "id": "o116",
-                    "tipo": "projetil",
-                    "t": 2.68,
-                    "fx": "Krillin_2",
-                    "escala": 0.8,
-                    "velocidade": 800,
-                    "curva": 8,
-                    "deAlvo": true,
-                    "deDx": -265,
-                    "deDy": -300,
-                    "crescer": false,
-                    "impacto": "EnergyWave_Effect2",
-                    "impactoEscala": 1.0,
-                    "som": "krillin_kksne_fire",
-                    "tremerImpacto": 10,
-                    "acerto": {
-                      "fracao": 0.2,
-                      "forca": "energia",
-                      "lanca": true,
-                      "empurrao": 650
-                    }
-                  }
-                ]
-              },
-              {
-                "id": "sons",
-                "tipo": "sons",
-                "nome": "Sons e vozes",
-                "clipes": [
-                  {
-                    "id": "o21",
-                    "tipo": "som",
-                    "t": 0,
-                    "som": "krillin_kksne_chrg"
-                  },
-                  {
-                    "id": "o22",
-                    "tipo": "voz",
-                    "t": 0.02,
-                    "voz": [
-                      "vkrn214",
-                      "vkrn215"
-                    ]
-                  },
-                  {
-                    "id": "o23",
-                    "tipo": "som",
-                    "t": 0.36,
-                    "som": "krillin_kksne_hand"
-                  },
-                  {
-                    "id": "o24",
-                    "tipo": "voz",
-                    "t": 1.25,
-                    "voz": [
-                      "vkrn216",
-                      "vkrn217"
-                    ]
-                  },
-                  {
-                    "id": "o25",
-                    "tipo": "som",
-                    "t": 1.27,
-                    "som": "krillin_kksne_fire"
-                  },
-                  {
-                    "id": "o26",
-                    "tipo": "som",
-                    "t": 1.95,
-                    "som": "krillin_kksne_lottafall"
-                  },
-                  {
-                    "id": "o27",
-                    "tipo": "som",
-                    "t": 3.2,
-                    "som": "krillin_kksne_expl"
-                  }
-                ]
-              },
-              {
-                "id": "acertos",
-                "tipo": "acertos",
-                "nome": "Acertos",
-                "clipes": []
-              },
-              {
-                "id": "tela",
-                "tipo": "tela",
-                "nome": "Tela (tremor, flash, câmera)",
-                "clipes": [
-                  {
-                    "id": "o30",
-                    "tipo": "tremer",
-                    "t": 0.55,
-                    "forca": 5
-                  },
-                  {
-                    "id": "o31",
-                    "tipo": "mensagem",
-                    "t": 0.5,
-                    "texto": "Desvia dessa, se for capaz!",
-                    "d": 1.2
-                  },
-                  {
-                    "id": "o32",
-                    "tipo": "flash",
-                    "t": 1.9,
-                    "forca": 0.25
-                  },
-                  {
-                    "id": "o33",
-                    "tipo": "tremer",
-                    "t": 3.2,
-                    "forca": 14
-                  },
-                  {
-                    "id": "o34",
-                    "tipo": "flash",
-                    "t": 3.2,
-                    "forca": 0.3
-                  }
-                ]
-              }
-            ]
-          }
-        }
-      ]
-    },
-    "sparking_kuririn_goku": {
-      "nome": "Sparking: Kienzan + Kamehameha",
-      "descricao": "Combo em dupla com o Goku (30 KI de cada).",
-      "tipo": "energia",
-      "custoKi": 30,
-      "poder": 3.4,
-      "requer": {
-        "parceiro": {
-          "id": "goku",
-          "ki": 30
-        }
-      },
-      "roteiro": [
-        {
-          "mensagem": "SPARKING COMBO!",
-          "mensagemDur": 1.4,
-          "flash": 0.4
-        },
-        {
-          "quem": "goku",
-          "paralelo": [
-            {
-              "anim": "Special_Kamehameha_Chao_Frente",
-              "fps": 12,
-              "eventos": [
-                {
-                  "quadro": 0,
-                  "som": "goku_kamehame_chrg"
-                },
-                {
-                  "quadro": 0,
-                  "voz": [
-                    "vgkn134",
-                    "vgkn206"
-                  ]
-                },
-                {
-                  "quadro": 6,
-                  "som": "goku_kamehame_fire"
-                },
-                {
-                  "quadro": 6,
-                  "tremer": 8
-                },
-                {
-                  "quadro": 9,
-                  "acerto": {
-                    "fracao": 0.4,
-                    "forca": "energia"
-                  }
-                },
-                {
-                  "quadro": 11,
-                  "acerto": {
-                    "fracao": 0.5,
-                    "forca": "energia"
-                  }
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "anim": "Special_DestructoDisc_Pt1",
-          "eventos": [
-            {
-              "quadro": 0,
-              "som": "krillin_kienzan_chrg"
-            },
-            {
-              "quadro": 0,
-              "voz": [
-                "vkrn208",
-                "vkrn209"
-              ]
-            }
-          ]
-        },
-        {
-          "anim": "Special_DestructoDisc_Pt2",
-          "duracao": 0.6,
-          "eventos": [
-            {
-              "quadro": 0,
-              "som": "krillin_kienzan_born"
-            }
-          ]
-        },
-        {
-          "anim": "Special_DestructoDisc_Pt3",
-          "eventos": [
-            {
-              "quadro": 6,
-              "projetil": {
-                "fx": "Krillin_1",
-                "escala": 0.6,
-                "velocidade": 750,
-                "som": "krillin_kienzan_fire",
-                "impacto": "hit_forte",
-                "impactoEscala": 1.2,
-                "acerto": {
-                  "fracao": 0.8,
-                  "forca": "forte",
-                  "lanca": true,
-                  "empurrao": 650
-                }
-              }
-            }
-          ]
-        }
-      ]
-    },
-    "taiyoken": {
-      "nome": "Taiyoken",
-      "descricao": "Clarão que cega o inimigo: ele perde a próxima vez.",
-      "tipo": "suporte",
-      "custoKi": 25,
-      "roteiro": [
-        {
-          "anim": "Special_SolarFlare",
-          "eventos": [
-            {
-              "quadro": 0,
-              "voz": [
-                "vkrn210",
-                "vkrn211"
-              ]
-            },
-            {
-              "quadro": 8,
-              "som": "krillin_taiyouken_fire"
-            },
-            {
-              "quadro": 8,
-              "flash": 1.0
-            },
-            {
-              "quadro": 8,
-              "efeito": {
-                "fx": "flash_branco",
-                "em": "disparo",
-                "escala": 1.2
-              }
-            }
-          ]
-        },
-        {
-          "atordoar": 1
-        },
-        {
-          "esperar": 0.4
-        }
-      ]
-    },
-    "kamehameha": {
-      "nome": "Kamehameha",
-      "descricao": "A onda de energia que aprendeu com o Mestre Kame.",
-      "tipo": "energia",
-      "custoKi": 30,
-      "poder": 2.6,
-      "roteiro": [
-        {
-          "linha": {
-            "duracao": 3.1,
-            "trilhas": [
-              {
-                "id": "atacante",
-                "tipo": "lutador",
-                "quem": "atacante",
-                "nome": "Quem solta",
-                "clipes": [
-                  {
-                    "id": "k1",
-                    "tipo": "anim",
-                    "t": 0,
-                    "anim": "Special_Kamehameha_Chao_Pt1",
-                    "fps": 17
-                  },
-                  {
-                    "id": "k2",
-                    "tipo": "anim",
-                    "t": 0.176,
-                    "anim": "Special_Kamehameha_Chao_Pt2",
-                    "fps": 20,
-                    "d": 1.5
-                  },
-                  {
-                    "id": "k3",
-                    "tipo": "anim",
-                    "t": 1.676,
-                    "anim": "Special_Kamehameha_Chao_Pt3",
-                    "fps": 15
-                  },
-                  {
-                    "id": "k4",
-                    "tipo": "anim",
-                    "t": 1.743,
-                    "anim": "Special_Kamehameha_Chao_Pt4",
-                    "fps": 17
-                  },
-                  {
-                    "id": "k5",
-                    "tipo": "anim",
-                    "t": 1.919,
-                    "anim": "Special_Kamehameha_Chao_Pt5",
-                    "fps": 17,
-                    "d": 0.8
-                  },
-                  {
-                    "id": "k6",
-                    "tipo": "anim",
-                    "t": 2.719,
-                    "anim": "Special_Kamehameha_Chao_Final",
-                    "fps": 17
-                  }
-                ]
-              },
-              {
-                "id": "alvo",
-                "tipo": "lutador",
-                "quem": "alvo",
-                "nome": "Alvo",
-                "clipes": []
-              },
-              {
-                "id": "efeitos",
-                "tipo": "efeitos",
-                "nome": "Efeitos",
-                "clipes": []
-              },
-              {
-                "id": "camadas",
-                "tipo": "camadas",
-                "nome": "Camadas livres (resto do raio)",
-                "clipes": [
-                  {
-                    "id": "kx0",
-                    "tipo": "camada",
-                    "t": 1.919,
-                    "d": 0.9,
-                    "sprite": "krillin",
-                    "anim": "Kamehameha_Raio_Extensao",
-                    "ancora": "atacante",
-                    "px": "sprite",
-                    "x": 319,
-                    "y": 0,
-                    "escala": 1,
-                    "fps": 17,
-                    "chaves": [
-                      {
-                        "t": 0.8,
-                        "alpha": 1
-                      },
-                      {
-                        "t": 0.9,
-                        "alpha": 0
-                      }
-                    ]
-                  },
-                  {
-                    "id": "kx1",
-                    "tipo": "camada",
-                    "t": 1.919,
-                    "d": 0.9,
-                    "sprite": "krillin",
-                    "anim": "Kamehameha_Raio_Extensao",
-                    "ancora": "atacante",
-                    "px": "sprite",
-                    "x": 538,
-                    "y": 0,
-                    "escala": 1,
-                    "fps": 17,
-                    "chaves": [
-                      {
-                        "t": 0.8,
-                        "alpha": 1
-                      },
-                      {
-                        "t": 0.9,
-                        "alpha": 0
-                      }
-                    ]
-                  }
-                ]
-              },
-              {
-                "id": "sons",
-                "tipo": "sons",
-                "nome": "Sons e vozes",
-                "clipes": [
-                  {
-                    "id": "k7",
-                    "tipo": "som",
-                    "t": 0,
-                    "som": "krillin_kmhm_charge"
-                  },
-                  {
-                    "id": "k8",
-                    "tipo": "voz",
-                    "t": 0.05,
-                    "voz": "vkrn134"
-                  },
-                  {
-                    "id": "k9",
-                    "tipo": "som",
-                    "t": 1.743,
-                    "som": "goku_kamehame_fire"
-                  }
-                ]
-              },
-              {
-                "id": "acertos",
-                "tipo": "acertos",
-                "nome": "Acertos",
-                "clipes": [
-                  {
-                    "id": "k10",
-                    "tipo": "acerto",
-                    "t": 1.95,
-                    "fracao": 0.3,
-                    "forca": "energia"
-                  },
-                  {
-                    "id": "k11",
-                    "tipo": "acerto",
-                    "t": 2.2,
-                    "fracao": 0.3,
-                    "forca": "energia"
-                  },
-                  {
-                    "id": "k12",
-                    "tipo": "acerto",
-                    "t": 2.5,
-                    "fracao": 0.4,
-                    "forca": "energia",
-                    "lanca": true
-                  }
-                ]
-              },
-              {
-                "id": "tela",
-                "tipo": "tela",
-                "nome": "Tela (tremor, flash, câmera)",
-                "clipes": [
-                  {
-                    "id": "k13",
-                    "tipo": "tremer",
-                    "t": 1.76,
-                    "forca": 6
-                  }
-                ]
-              }
-            ]
-          }
-        }
-      ],
-      "desafio": "apertar"
+     }
     }
+   ]
   },
-  "escudos": {
-    "n": 3,
-    "fraquezas": [
-      "corpo"
-    ]
+  "carregar_ki": {
+   "nome": "Carregar Ki",
+   "descricao": "Recupera 40 de ki.",
+   "tipo": "suporte",
+   "roteiro": [
+    {
+     "linha": {
+      "duracao": 1.633,
+      "trilhas": [
+       {
+        "id": "atacante",
+        "tipo": "lutador",
+        "quem": "atacante",
+        "nome": "Quem solta",
+        "clipes": [
+         {
+          "tipo": "anim",
+          "t": 0,
+          "anim": "CarregandoKi_Stage1",
+          "id": "c1"
+         },
+         {
+          "tipo": "anim",
+          "t": 0.333,
+          "anim": "CarregandoKi_Stage2",
+          "d": 1,
+          "id": "c2"
+         },
+         {
+          "tipo": "anim",
+          "t": 1.333,
+          "anim": "CarregandoKi_Stage3",
+          "id": "c3"
+         }
+        ]
+       },
+       {
+        "id": "alvo",
+        "tipo": "lutador",
+        "quem": "alvo",
+        "nome": "Alvo",
+        "clipes": []
+       },
+       {
+        "id": "efeitos",
+        "tipo": "efeitos",
+        "nome": "Efeitos",
+        "clipes": []
+       },
+       {
+        "id": "projeteis",
+        "tipo": "projeteis",
+        "nome": "Projéteis",
+        "clipes": []
+       },
+       {
+        "id": "camadas",
+        "tipo": "camadas",
+        "nome": "Camadas livres",
+        "clipes": []
+       },
+       {
+        "id": "sons",
+        "tipo": "sons",
+        "nome": "Sons e vozes",
+        "clipes": [
+         {
+          "tipo": "som",
+          "t": 0,
+          "som": "carregamentodeki_start",
+          "id": "c4"
+         },
+         {
+          "tipo": "som",
+          "t": 0.333,
+          "som": "carregamentodeki_loop",
+          "id": "c5"
+         }
+        ]
+       },
+       {
+        "id": "acertos",
+        "tipo": "acertos",
+        "nome": "Acertos",
+        "clipes": []
+       },
+       {
+        "id": "tela",
+        "tipo": "tela",
+        "nome": "Tela (tremor, flash, câmera)",
+        "clipes": [
+         {
+          "tipo": "tremer",
+          "t": 0.333,
+          "forca": 3,
+          "id": "c6"
+         }
+        ]
+       },
+       {
+        "id": "cutscenes",
+        "tipo": "cutscenes",
+        "nome": "Cutscenes",
+        "clipes": []
+       },
+       {
+        "id": "acoes",
+        "tipo": "acoes",
+        "nome": "Ações (ki, buff, transformar…)",
+        "clipes": [
+         {
+          "tipo": "acao",
+          "t": 1.533,
+          "passo": {
+           "ki": 40
+          },
+          "id": "c7"
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "onda_dispersa": {
+   "nome": "Onda de Energia Dispersa",
+   "descricao": "SUPREMO (Rage cheia): lança rajadas em arco para o céu que se espalham e chovem sobre o alvo.",
+   "tipo": "energia",
+   "supremo": true,
+   "poder": 6,
+   "roteiro": [
+    {
+     "linha": {
+      "duracao": 3.8,
+      "trilhas": [
+       {
+        "id": "atacante",
+        "tipo": "lutador",
+        "quem": "atacante",
+        "nome": "Quem solta",
+        "clipes": [
+         {
+          "id": "o1",
+          "tipo": "anim",
+          "t": 0,
+          "anim": "Ultimate_ScatteringEnergyWave_Pt1",
+          "fps": 17
+         },
+         {
+          "id": "o2",
+          "tipo": "anim",
+          "t": 0.353,
+          "anim": "Ultimate_ScatteringEnergyWave_Pt2",
+          "fps": 15,
+          "d": 0.9
+         },
+         {
+          "id": "o3",
+          "tipo": "anim",
+          "t": 1.253,
+          "anim": "Ultimate_ScatteringEnergyWave_Pt4",
+          "fps": 15,
+          "d": 2,
+          "loop": false
+         },
+         {
+          "id": "o4",
+          "tipo": "anim",
+          "t": 3.3,
+          "anim": "Ultimate_ScatteringEnergyWave_Final",
+          "fps": 10
+         }
+        ]
+       },
+       {
+        "id": "alvo",
+        "tipo": "lutador",
+        "quem": "alvo",
+        "nome": "Alvo",
+        "clipes": []
+       },
+       {
+        "id": "efeitos",
+        "tipo": "efeitos",
+        "nome": "Efeitos",
+        "clipes": [
+         {
+          "id": "o28",
+          "tipo": "efeito",
+          "t": 0.6,
+          "fx": "genkidama_efeito",
+          "em": "disparo",
+          "escala": 0.25,
+          "d": 0.6
+         },
+         {
+          "id": "o29",
+          "tipo": "efeito",
+          "t": 1.86,
+          "fx": "kiblast_hit",
+          "em": "alvo",
+          "dx": -265,
+          "dy": -300,
+          "escala": 2.6
+         }
+        ]
+       },
+       {
+        "id": "projeteis",
+        "tipo": "projeteis",
+        "nome": "Projéteis (subida e chuva)",
+        "clipes": [
+         {
+          "id": "o101",
+          "tipo": "projetil",
+          "t": 1.27,
+          "fx": "Krillin_2",
+          "escala": 0.55,
+          "velocidade": 950,
+          "curva": 30,
+          "alvoDx": -267,
+          "alvoDy": -290,
+          "semAcerto": true,
+          "crescer": false
+         },
+         {
+          "id": "o102",
+          "tipo": "projetil",
+          "t": 1.32,
+          "fx": "Krillin_2",
+          "escala": 0.4,
+          "velocidade": 950,
+          "curva": 90,
+          "alvoDx": -241,
+          "alvoDy": -276,
+          "semAcerto": true,
+          "crescer": false
+         },
+         {
+          "id": "o103",
+          "tipo": "projetil",
+          "t": 1.37,
+          "fx": "Krillin_2",
+          "escala": 0.4,
+          "velocidade": 950,
+          "curva": 150,
+          "alvoDx": -266,
+          "alvoDy": -297,
+          "semAcerto": true,
+          "crescer": false
+         },
+         {
+          "id": "o104",
+          "tipo": "projetil",
+          "t": 1.42,
+          "fx": "Krillin_2",
+          "escala": 0.4,
+          "velocidade": 950,
+          "curva": 200,
+          "alvoDx": -263,
+          "alvoDy": -288,
+          "semAcerto": true,
+          "crescer": false
+         },
+         {
+          "id": "o105",
+          "tipo": "projetil",
+          "t": 1.47,
+          "fx": "Krillin_2",
+          "escala": 0.4,
+          "velocidade": 950,
+          "curva": 120,
+          "alvoDx": -283,
+          "alvoDy": -314,
+          "semAcerto": true,
+          "crescer": false
+         },
+         {
+          "id": "o106",
+          "tipo": "projetil",
+          "t": 2,
+          "fx": "EnergyWave_Effect1",
+          "escala": 2.2,
+          "velocidade": 800,
+          "curva": 25,
+          "rastro": true,
+          "crescer": false,
+          "deAlvo": true,
+          "deDx": -288,
+          "deDy": -324,
+          "alvoDx": 12,
+          "alvoDy": 9,
+          "impacto": "EnergyWave_Effect2",
+          "impactoEscala": 0.45,
+          "acerto": {
+           "fracao": 0.08,
+           "forca": "energia"
+          },
+          "som": "krillin_kksne_fire"
+         },
+         {
+          "id": "o107",
+          "tipo": "projetil",
+          "t": 2.06,
+          "fx": "EnergyWave_Effect1",
+          "escala": 2.2,
+          "velocidade": 800,
+          "curva": -7,
+          "rastro": true,
+          "crescer": false,
+          "deAlvo": true,
+          "deDx": -198,
+          "deDy": -279,
+          "alvoDx": 43,
+          "alvoDy": 30,
+          "impacto": "EnergyWave_Effect2",
+          "impactoEscala": 0.45,
+          "acerto": {
+           "fracao": 0.08,
+           "forca": "energia"
+          }
+         },
+         {
+          "id": "o108",
+          "tipo": "projetil",
+          "t": 2.12,
+          "fx": "EnergyWave_Effect1",
+          "escala": 2.2,
+          "velocidade": 800,
+          "curva": -24,
+          "rastro": true,
+          "crescer": false,
+          "deAlvo": true,
+          "deDx": -234,
+          "deDy": -302,
+          "alvoDx": 38,
+          "alvoDy": 29,
+          "impacto": "EnergyWave_Effect2",
+          "impactoEscala": 0.45,
+          "acerto": {
+           "fracao": 0.08,
+           "forca": "energia"
+          }
+         },
+         {
+          "id": "o109",
+          "tipo": "projetil",
+          "t": 2.18,
+          "fx": "EnergyWave_Effect1",
+          "escala": 2.2,
+          "velocidade": 800,
+          "curva": -24,
+          "rastro": true,
+          "crescer": false,
+          "deAlvo": true,
+          "deDx": -332,
+          "deDy": -277,
+          "alvoDx": 22,
+          "alvoDy": -6,
+          "impacto": "EnergyWave_Effect2",
+          "impactoEscala": 0.45,
+          "acerto": {
+           "fracao": 0.08,
+           "forca": "energia"
+          },
+          "som": "krillin_kksne_fire"
+         },
+         {
+          "id": "o110",
+          "tipo": "projetil",
+          "t": 2.24,
+          "fx": "EnergyWave_Effect1",
+          "escala": 2.2,
+          "velocidade": 800,
+          "curva": -6,
+          "rastro": true,
+          "crescer": false,
+          "deAlvo": true,
+          "deDx": -287,
+          "deDy": -274,
+          "alvoDx": -15,
+          "alvoDy": 28,
+          "impacto": "EnergyWave_Effect2",
+          "impactoEscala": 0.45,
+          "acerto": {
+           "fracao": 0.08,
+           "forca": "energia"
+          }
+         },
+         {
+          "id": "o111",
+          "tipo": "projetil",
+          "t": 2.3,
+          "fx": "EnergyWave_Effect1",
+          "escala": 2.2,
+          "velocidade": 800,
+          "curva": -29,
+          "rastro": true,
+          "crescer": false,
+          "deAlvo": true,
+          "deDx": -217,
+          "deDy": -310,
+          "alvoDx": 11,
+          "alvoDy": 27,
+          "impacto": "EnergyWave_Effect2",
+          "impactoEscala": 0.45,
+          "acerto": {
+           "fracao": 0.08,
+           "forca": "energia"
+          }
+         },
+         {
+          "id": "o112",
+          "tipo": "projetil",
+          "t": 2.36,
+          "fx": "EnergyWave_Effect1",
+          "escala": 2.2,
+          "velocidade": 800,
+          "curva": -21,
+          "rastro": true,
+          "crescer": false,
+          "deAlvo": true,
+          "deDx": -276,
+          "deDy": -290,
+          "alvoDx": -8,
+          "alvoDy": 21,
+          "impacto": "EnergyWave_Effect2",
+          "impactoEscala": 0.45,
+          "acerto": {
+           "fracao": 0.08,
+           "forca": "energia"
+          },
+          "som": "krillin_kksne_fire"
+         },
+         {
+          "id": "o113",
+          "tipo": "projetil",
+          "t": 2.42,
+          "fx": "EnergyWave_Effect1",
+          "escala": 2.2,
+          "velocidade": 800,
+          "curva": -26,
+          "rastro": true,
+          "crescer": false,
+          "deAlvo": true,
+          "deDx": -314,
+          "deDy": -301,
+          "alvoDx": 38,
+          "alvoDy": 7,
+          "impacto": "EnergyWave_Effect2",
+          "impactoEscala": 0.45,
+          "acerto": {
+           "fracao": 0.08,
+           "forca": "energia"
+          }
+         },
+         {
+          "id": "o114",
+          "tipo": "projetil",
+          "t": 2.48,
+          "fx": "EnergyWave_Effect1",
+          "escala": 2.2,
+          "velocidade": 800,
+          "curva": 22,
+          "rastro": true,
+          "crescer": false,
+          "deAlvo": true,
+          "deDx": -314,
+          "deDy": -285,
+          "alvoDx": -13,
+          "alvoDy": 10,
+          "impacto": "EnergyWave_Effect2",
+          "impactoEscala": 0.45,
+          "acerto": {
+           "fracao": 0.08,
+           "forca": "energia"
+          }
+         },
+         {
+          "id": "o115",
+          "tipo": "projetil",
+          "t": 2.54,
+          "fx": "EnergyWave_Effect1",
+          "escala": 2.2,
+          "velocidade": 800,
+          "curva": -21,
+          "rastro": true,
+          "crescer": false,
+          "deAlvo": true,
+          "deDx": -262,
+          "deDy": -329,
+          "alvoDx": -37,
+          "alvoDy": 26,
+          "impacto": "EnergyWave_Effect2",
+          "impactoEscala": 0.45,
+          "acerto": {
+           "fracao": 0.08,
+           "forca": "energia"
+          },
+          "som": "krillin_kksne_fire"
+         },
+         {
+          "id": "o116",
+          "tipo": "projetil",
+          "t": 2.68,
+          "fx": "Krillin_2",
+          "escala": 0.8,
+          "velocidade": 800,
+          "curva": 8,
+          "deAlvo": true,
+          "deDx": -265,
+          "deDy": -300,
+          "crescer": false,
+          "impacto": "EnergyWave_Effect2",
+          "impactoEscala": 1,
+          "som": "krillin_kksne_fire",
+          "tremerImpacto": 10,
+          "acerto": {
+           "fracao": 0.2,
+           "forca": "energia",
+           "lanca": true,
+           "empurrao": 650
+          }
+         }
+        ]
+       },
+       {
+        "id": "sons",
+        "tipo": "sons",
+        "nome": "Sons e vozes",
+        "clipes": [
+         {
+          "id": "o21",
+          "tipo": "som",
+          "t": 0,
+          "som": "krillin_kksne_chrg"
+         },
+         {
+          "id": "o22",
+          "tipo": "voz",
+          "t": 0.02,
+          "voz": [
+           "vkrn214",
+           "vkrn215"
+          ]
+         },
+         {
+          "id": "o23",
+          "tipo": "som",
+          "t": 0.36,
+          "som": "krillin_kksne_hand"
+         },
+         {
+          "id": "o24",
+          "tipo": "voz",
+          "t": 1.25,
+          "voz": [
+           "vkrn216",
+           "vkrn217"
+          ]
+         },
+         {
+          "id": "o25",
+          "tipo": "som",
+          "t": 1.27,
+          "som": "krillin_kksne_fire"
+         },
+         {
+          "id": "o26",
+          "tipo": "som",
+          "t": 1.95,
+          "som": "krillin_kksne_lottafall"
+         },
+         {
+          "id": "o27",
+          "tipo": "som",
+          "t": 3.2,
+          "som": "krillin_kksne_expl"
+         }
+        ]
+       },
+       {
+        "id": "acertos",
+        "tipo": "acertos",
+        "nome": "Acertos",
+        "clipes": []
+       },
+       {
+        "id": "tela",
+        "tipo": "tela",
+        "nome": "Tela (tremor, flash, câmera)",
+        "clipes": [
+         {
+          "id": "o30",
+          "tipo": "tremer",
+          "t": 0.55,
+          "forca": 5
+         },
+         {
+          "id": "o31",
+          "tipo": "mensagem",
+          "t": 0.5,
+          "texto": "Desvia dessa, se for capaz!",
+          "d": 1.2
+         },
+         {
+          "id": "o32",
+          "tipo": "flash",
+          "t": 1.9,
+          "forca": 0.25
+         },
+         {
+          "id": "o33",
+          "tipo": "tremer",
+          "t": 3.2,
+          "forca": 14
+         },
+         {
+          "id": "o34",
+          "tipo": "flash",
+          "t": 3.2,
+          "forca": 0.3
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "sparking_kuririn_goku": {
+   "nome": "Sparking: Kienzan + Kamehameha",
+   "descricao": "Combo em dupla com o Goku (30 KI de cada).",
+   "tipo": "energia",
+   "custoKi": 30,
+   "poder": 3.4,
+   "requer": {
+    "parceiro": {
+     "id": "goku",
+     "ki": 30
+    }
+   },
+   "roteiro": [
+    {
+     "linha": {
+      "duracao": 2.125,
+      "trilhas": [
+       {
+        "id": "atacante",
+        "tipo": "lutador",
+        "quem": "atacante",
+        "nome": "Quem solta",
+        "clipes": [
+         {
+          "tipo": "anim",
+          "t": 0,
+          "anim": "Special_DestructoDisc_Pt1",
+          "id": "c1"
+         },
+         {
+          "tipo": "anim",
+          "t": 0.353,
+          "anim": "Special_DestructoDisc_Pt2",
+          "d": 0.6,
+          "id": "c2"
+         },
+         {
+          "tipo": "anim",
+          "t": 0.953,
+          "anim": "Special_DestructoDisc_Pt3",
+          "id": "c3"
+         }
+        ]
+       },
+       {
+        "id": "p_goku",
+        "tipo": "lutador",
+        "quem": "goku",
+        "nome": "Parceiro: goku",
+        "clipes": [
+         {
+          "tipo": "anim",
+          "t": 0,
+          "anim": "Special_Kamehameha_Chao_Frente",
+          "fps": 12,
+          "id": "c4"
+         }
+        ]
+       },
+       {
+        "id": "alvo",
+        "tipo": "lutador",
+        "quem": "alvo",
+        "nome": "Alvo",
+        "clipes": []
+       },
+       {
+        "id": "efeitos",
+        "tipo": "efeitos",
+        "nome": "Efeitos",
+        "clipes": []
+       },
+       {
+        "id": "projeteis",
+        "tipo": "projeteis",
+        "nome": "Projéteis",
+        "clipes": [
+         {
+          "tipo": "projetil",
+          "t": 1.306,
+          "fx": "Krillin_1",
+          "escala": 0.6,
+          "velocidade": 750,
+          "som": "krillin_kienzan_fire",
+          "impacto": "hit_forte",
+          "impactoEscala": 1.2,
+          "acerto": {
+           "fracao": 0.8,
+           "forca": "forte",
+           "lanca": true,
+           "empurrao": 650
+          },
+          "id": "c5"
+         }
+        ]
+       },
+       {
+        "id": "camadas",
+        "tipo": "camadas",
+        "nome": "Camadas livres",
+        "clipes": []
+       },
+       {
+        "id": "sons",
+        "tipo": "sons",
+        "nome": "Sons e vozes",
+        "clipes": [
+         {
+          "tipo": "som",
+          "t": 0,
+          "som": "goku_kamehame_chrg",
+          "id": "c6"
+         },
+         {
+          "tipo": "voz",
+          "t": 0,
+          "voz": [
+           "vgkn134",
+           "vgkn206"
+          ],
+          "id": "c7"
+         },
+         {
+          "tipo": "som",
+          "t": 0,
+          "som": "goku_kamehame_fire",
+          "id": "c8"
+         },
+         {
+          "tipo": "som",
+          "t": 0,
+          "som": "krillin_kienzan_chrg",
+          "id": "c9"
+         },
+         {
+          "tipo": "voz",
+          "t": 0,
+          "voz": [
+           "vkrn208",
+           "vkrn209"
+          ],
+          "id": "c10"
+         },
+         {
+          "tipo": "som",
+          "t": 0.353,
+          "som": "krillin_kienzan_born",
+          "id": "c11"
+         }
+        ]
+       },
+       {
+        "id": "acertos",
+        "tipo": "acertos",
+        "nome": "Acertos",
+        "clipes": [
+         {
+          "tipo": "acerto",
+          "t": 0,
+          "fracao": 0.4,
+          "forca": "energia",
+          "anel": true,
+          "id": "c12"
+         },
+         {
+          "tipo": "acerto",
+          "t": 0,
+          "fracao": 0.5,
+          "forca": "energia",
+          "anel": false,
+          "id": "c13"
+         }
+        ]
+       },
+       {
+        "id": "tela",
+        "tipo": "tela",
+        "nome": "Tela (tremor, flash, câmera)",
+        "clipes": [
+         {
+          "tipo": "mensagem",
+          "t": 0,
+          "texto": "SPARKING COMBO!",
+          "d": 1.4,
+          "id": "c14"
+         },
+         {
+          "tipo": "flash",
+          "t": 0,
+          "forca": 0.4,
+          "id": "c15"
+         },
+         {
+          "tipo": "tremer",
+          "t": 0,
+          "forca": 8,
+          "id": "c16"
+         }
+        ]
+       },
+       {
+        "id": "cutscenes",
+        "tipo": "cutscenes",
+        "nome": "Cutscenes",
+        "clipes": []
+       },
+       {
+        "id": "acoes",
+        "tipo": "acoes",
+        "nome": "Ações (ki, buff, transformar…)",
+        "clipes": []
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "taiyoken": {
+   "nome": "Taiyoken",
+   "descricao": "Clarão que cega o inimigo: ele perde a próxima vez.",
+   "tipo": "suporte",
+   "custoKi": 25,
+   "roteiro": [
+    {
+     "linha": {
+      "duracao": 0.944,
+      "trilhas": [
+       {
+        "id": "atacante",
+        "tipo": "lutador",
+        "quem": "atacante",
+        "nome": "Quem solta",
+        "clipes": [
+         {
+          "tipo": "anim",
+          "t": 0,
+          "anim": "Special_SolarFlare",
+          "id": "c1"
+         }
+        ]
+       },
+       {
+        "id": "alvo",
+        "tipo": "lutador",
+        "quem": "alvo",
+        "nome": "Alvo",
+        "clipes": []
+       },
+       {
+        "id": "efeitos",
+        "tipo": "efeitos",
+        "nome": "Efeitos",
+        "clipes": [
+         {
+          "tipo": "efeito",
+          "t": 0.444,
+          "em": "disparo",
+          "fx": "flash_branco",
+          "escala": 1.2,
+          "id": "c2"
+         }
+        ]
+       },
+       {
+        "id": "projeteis",
+        "tipo": "projeteis",
+        "nome": "Projéteis",
+        "clipes": []
+       },
+       {
+        "id": "camadas",
+        "tipo": "camadas",
+        "nome": "Camadas livres",
+        "clipes": []
+       },
+       {
+        "id": "sons",
+        "tipo": "sons",
+        "nome": "Sons e vozes",
+        "clipes": [
+         {
+          "tipo": "voz",
+          "t": 0,
+          "voz": [
+           "vkrn210",
+           "vkrn211"
+          ],
+          "id": "c3"
+         },
+         {
+          "tipo": "som",
+          "t": 0.444,
+          "som": "krillin_taiyouken_fire",
+          "id": "c4"
+         }
+        ]
+       },
+       {
+        "id": "acertos",
+        "tipo": "acertos",
+        "nome": "Acertos",
+        "clipes": []
+       },
+       {
+        "id": "tela",
+        "tipo": "tela",
+        "nome": "Tela (tremor, flash, câmera)",
+        "clipes": [
+         {
+          "tipo": "flash",
+          "t": 0.444,
+          "forca": 1,
+          "id": "c5"
+         }
+        ]
+       },
+       {
+        "id": "cutscenes",
+        "tipo": "cutscenes",
+        "nome": "Cutscenes",
+        "clipes": []
+       },
+       {
+        "id": "acoes",
+        "tipo": "acoes",
+        "nome": "Ações (ki, buff, transformar…)",
+        "clipes": [
+         {
+          "tipo": "acao",
+          "t": 0.833,
+          "passo": {
+           "atordoar": 1
+          },
+          "id": "c6"
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "kamehameha": {
+   "nome": "Kamehameha",
+   "descricao": "A onda de energia que aprendeu com o Mestre Kame.",
+   "tipo": "energia",
+   "custoKi": 30,
+   "poder": 2.6,
+   "roteiro": [
+    {
+     "linha": {
+      "duracao": 3.1,
+      "trilhas": [
+       {
+        "id": "atacante",
+        "tipo": "lutador",
+        "quem": "atacante",
+        "nome": "Quem solta",
+        "clipes": [
+         {
+          "id": "k1",
+          "tipo": "anim",
+          "t": 0,
+          "anim": "Special_Kamehameha_Chao_Pt1",
+          "fps": 17
+         },
+         {
+          "id": "k2",
+          "tipo": "anim",
+          "t": 0.176,
+          "anim": "Special_Kamehameha_Chao_Pt2",
+          "fps": 20,
+          "d": 1.5
+         },
+         {
+          "id": "k3",
+          "tipo": "anim",
+          "t": 1.676,
+          "anim": "Special_Kamehameha_Chao_Pt3",
+          "fps": 15
+         },
+         {
+          "id": "k4",
+          "tipo": "anim",
+          "t": 1.743,
+          "anim": "Special_Kamehameha_Chao_Pt4",
+          "fps": 17
+         },
+         {
+          "id": "k5",
+          "tipo": "anim",
+          "t": 1.919,
+          "anim": "Special_Kamehameha_Chao_Pt5",
+          "fps": 17,
+          "d": 0.8
+         },
+         {
+          "id": "k6",
+          "tipo": "anim",
+          "t": 2.719,
+          "anim": "Special_Kamehameha_Chao_Final",
+          "fps": 17
+         }
+        ]
+       },
+       {
+        "id": "alvo",
+        "tipo": "lutador",
+        "quem": "alvo",
+        "nome": "Alvo",
+        "clipes": []
+       },
+       {
+        "id": "efeitos",
+        "tipo": "efeitos",
+        "nome": "Efeitos",
+        "clipes": []
+       },
+       {
+        "id": "camadas",
+        "tipo": "camadas",
+        "nome": "Camadas livres (resto do raio)",
+        "clipes": [
+         {
+          "id": "kx0",
+          "tipo": "camada",
+          "t": 1.919,
+          "d": 0.9,
+          "sprite": "krillin",
+          "anim": "Kamehameha_Raio_Extensao",
+          "ancora": "atacante",
+          "px": "sprite",
+          "x": 319,
+          "y": 0,
+          "escala": 1,
+          "fps": 17,
+          "chaves": [
+           {
+            "t": 0.8,
+            "alpha": 1
+           },
+           {
+            "t": 0.9,
+            "alpha": 0
+           }
+          ]
+         },
+         {
+          "id": "kx1",
+          "tipo": "camada",
+          "t": 1.919,
+          "d": 0.9,
+          "sprite": "krillin",
+          "anim": "Kamehameha_Raio_Extensao",
+          "ancora": "atacante",
+          "px": "sprite",
+          "x": 538,
+          "y": 0,
+          "escala": 1,
+          "fps": 17,
+          "chaves": [
+           {
+            "t": 0.8,
+            "alpha": 1
+           },
+           {
+            "t": 0.9,
+            "alpha": 0
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "id": "sons",
+        "tipo": "sons",
+        "nome": "Sons e vozes",
+        "clipes": [
+         {
+          "id": "k7",
+          "tipo": "som",
+          "t": 0,
+          "som": "krillin_kmhm_charge"
+         },
+         {
+          "id": "k8",
+          "tipo": "voz",
+          "t": 0.05,
+          "voz": "vkrn134"
+         },
+         {
+          "id": "k9",
+          "tipo": "som",
+          "t": 1.743,
+          "som": "goku_kamehame_fire"
+         }
+        ]
+       },
+       {
+        "id": "acertos",
+        "tipo": "acertos",
+        "nome": "Acertos",
+        "clipes": [
+         {
+          "id": "k10",
+          "tipo": "acerto",
+          "t": 1.95,
+          "fracao": 0.3,
+          "forca": "energia"
+         },
+         {
+          "id": "k11",
+          "tipo": "acerto",
+          "t": 2.2,
+          "fracao": 0.3,
+          "forca": "energia"
+         },
+         {
+          "id": "k12",
+          "tipo": "acerto",
+          "t": 2.5,
+          "fracao": 0.4,
+          "forca": "energia",
+          "lanca": true
+         }
+        ]
+       },
+       {
+        "id": "tela",
+        "tipo": "tela",
+        "nome": "Tela (tremor, flash, câmera)",
+        "clipes": [
+         {
+          "id": "k13",
+          "tipo": "tremer",
+          "t": 1.76,
+          "forca": 6
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ],
+   "desafio": "apertar"
   }
+ },
+ "escudos": {
+  "n": 3,
+  "fraquezas": [
+   "corpo"
+  ]
+ }
 }

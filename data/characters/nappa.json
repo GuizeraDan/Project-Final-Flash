@@ -1,414 +1,886 @@
 {
-  "id": "nappa",
-  "nome": "Nappa",
-  "formaInicial": "base",
-  "atributos": {
-    "hp": 2600,
-    "ataque": 120,
-    "defesa": 70,
-    "kiMax": 100,
-    "kiInicial": 30,
-    "kiPorTurno": 10,
-    "velocidade": 7
-  },
-  "vozes": {
-    "dano": [
-      "vnpn003",
-      "vnpn004",
-      "vnpn005"
-    ],
-    "lancado": [
-      "vnpn011",
-      "vnpn012",
-      "vnpn013"
-    ]
-  },
-  "formas": {
-    "base": {
-      "nome": "Nappa",
-      "sprite": "nappa",
-      "anims": {
-        "parado": "Parado",
-        "dano1": "Dano_Chao1",
-        "dano2": "Dano_Chao2",
-        "guarda": "Defesa_Chao",
-        "lancado": "SendoLancado_LADO",
-        "caido": "Caido",
-        "avancar": "MovimentoParaFrente",
-        "recuar": "MovimentoParaTras",
-        "teleporte": "Teletransporte_Chao"
-      },
-      "golpes": [
-        "combo",
-        "tempestade",
-        "braco",
-        "carregar_ki",
-        "break_cannon"
-      ],
-      "vitoria": [
-        {
-          "anim": "Vitoria",
-          "fps": 10,
-          "eventos": [
-            {
-              "quadro": 0,
-              "voz": "vnpn402"
-            }
-          ]
-        },
-        {
-          "anim": "Pose_De_Vitoria",
-          "duracao": 60
-        }
-      ],
-      "retrato": {
-        "quadro": 20,
-        "banner": 20
-      }
-    }
-  },
-  "ia": [
-    {
-      "golpe": "combo",
-      "peso": 5
-    },
-    {
-      "golpe": "tempestade",
-      "peso": 4
-    },
-    {
-      "golpe": "braco",
-      "peso": 3
-    },
-    {
-      "golpe": "carregar_ki",
-      "peso": 3,
-      "kiAbaixo": 25
-    }
+ "id": "nappa",
+ "nome": "Nappa",
+ "formaInicial": "base",
+ "atributos": {
+  "hp": 2600,
+  "ataque": 120,
+  "defesa": 70,
+  "kiMax": 100,
+  "kiInicial": 30,
+  "kiPorTurno": 10,
+  "velocidade": 7
+ },
+ "vozes": {
+  "dano": [
+   "vnpn003",
+   "vnpn004",
+   "vnpn005"
   ],
-  "golpes": {
-    "combo": {
-      "nome": "Fúria de Nappa",
-      "poder": 1.7,
-      "roteiro": [
-        {
-          "irAte": "alvo",
-          "dist": 26,
-          "tempo": 0.25,
-          "animMov": "Dash",
-          "som": "jetdash"
-        },
-        {
-          "anim": "Attack_Light_1",
-          "eventos": [
-            {
-              "quadro": 0,
-              "voz": [
-                "vnpn100",
-                "vnpn101",
-                "vnpn102"
-              ]
-            },
-            {
-              "quadro": "pico",
-              "acerto": {
-                "fracao": 0.2,
-                "forca": "leve"
-              }
-            }
-          ]
-        },
-        {
-          "anim": "Attack_Light_2",
-          "eventos": [
-            {
-              "quadro": "pico",
-              "acerto": {
-                "fracao": 0.2,
-                "forca": "leve"
-              }
-            }
-          ]
-        },
-        {
-          "anim": "Attack_Medium",
-          "eventos": [
-            {
-              "quadro": 0,
-              "voz": [
-                "vnpn103",
-                "vnpn104"
-              ]
-            },
-            {
-              "quadro": "pico",
-              "acerto": {
-                "fracao": 0.25,
-                "forca": "media"
-              }
-            }
-          ]
-        },
-        {
-          "anim": "Attack_Heavy",
-          "eventos": [
-            {
-              "quadro": 0,
-              "voz": [
-                "vnpn105",
-                "vnpn106",
-                "vnpn107"
-              ]
-            },
-            {
-              "quadro": "pico",
-              "acerto": {
-                "fracao": 0.35,
-                "forca": "forte",
-                "lanca": true
-              }
-            }
-          ]
-        },
-        {
-          "voltar": true,
-          "som": "teletransporte"
-        }
-      ]
+  "lancado": [
+   "vnpn011",
+   "vnpn012",
+   "vnpn013"
+  ]
+ },
+ "formas": {
+  "base": {
+   "nome": "Nappa",
+   "sprite": "nappa",
+   "anims": {
+    "parado": "Parado",
+    "dano1": "Dano_Chao1",
+    "dano2": "Dano_Chao2",
+    "guarda": "Defesa_Chao",
+    "lancado": "SendoLancado_LADO",
+    "caido": "Caido",
+    "avancar": "MovimentoParaFrente",
+    "recuar": "MovimentoParaTras",
+    "teleporte": "Teletransporte_Chao"
+   },
+   "golpes": [
+    "combo",
+    "tempestade",
+    "braco",
+    "carregar_ki",
+    "break_cannon"
+   ],
+   "vitoria": [
+    {
+     "anim": "Vitoria",
+     "fps": 10,
+     "eventos": [
+      {
+       "quadro": 0,
+       "voz": "vnpn402"
+      }
+     ]
     },
-    "tempestade": {
-      "nome": "Tempestade Ardente",
-      "descricao": "Explosões erguem o chão sob o alvo.",
-      "tipo": "energia",
-      "custoKi": 25,
-      "poder": 2.4,
-      "roteiro": [
-        {
-          "anim": "Special_BlazingStorm_Chao",
-          "eventos": [
-            {
-              "quadro": 0,
-              "voz": [
-                "vnpn200",
-                "vnpn201"
-              ]
-            },
-            {
-              "quadro": 0,
-              "som": "nappa_kun_kidame"
-            },
-            {
-              "quadro": 4,
-              "som": "nappa_kun_expl"
-            },
-            {
-              "quadro": 4,
-              "tremer": 7
-            },
-            {
-              "quadro": 4,
-              "efeito": {
-                "fx": "Explosao4",
-                "em": "alvo",
-                "escala": 0.9
-              }
-            },
-            {
-              "quadro": 4,
-              "acerto": {
-                "fracao": 0.45,
-                "forca": "energia"
-              }
-            },
-            {
-              "quadro": 6,
-              "acerto": {
-                "fracao": 0.55,
-                "forca": "energia",
-                "lanca": true
-              }
-            }
-          ]
-        }
-      ]
-    },
-    "braco": {
-      "nome": "Quebra-Braço",
-      "descricao": "Investida que esmaga a guarda.",
-      "custoKi": 15,
-      "poder": 2.1,
-      "roteiro": [
-        {
-          "irAte": "alvo",
-          "dist": 28,
-          "tempo": 0.3,
-          "animMov": "Dash",
-          "som": "nappa_armbreak_c_dash"
-        },
-        {
-          "anim": "Special_ArmBreak",
-          "eventos": [
-            {
-              "quadro": 0,
-              "voz": [
-                "vnpn202",
-                "vnpn203"
-              ]
-            },
-            {
-              "quadro": 6,
-              "som": "nappa_armbreak_b1"
-            },
-            {
-              "quadro": 6,
-              "acerto": {
-                "fracao": 0.4,
-                "forca": "media"
-              }
-            },
-            {
-              "quadro": 12,
-              "som": "nappa_armbreak_b2"
-            },
-            {
-              "quadro": 12,
-              "acerto": {
-                "fracao": 0.6,
-                "forca": "forte",
-                "lanca": true
-              }
-            }
-          ]
-        },
-        {
-          "voltar": true,
-          "som": "teletransporte"
-        }
-      ]
-    },
-    "carregar_ki": {
-      "nome": "Carregar Ki",
-      "roteiro": [
-        {
-          "anim": "CarregandoKi_Stage1",
-          "eventos": [
-            {
-              "quadro": 0,
-              "som": "carregamentodeki_start"
-            }
-          ]
-        },
-        {
-          "anim": "CarregandoKi_Stage2",
-          "duracao": 1.0,
-          "eventos": [
-            {
-              "quadro": 0,
-              "som": "carregamentodeki_loop"
-            }
-          ]
-        },
-        {
-          "anim": "CarregandoKi_Stage3"
-        },
-        {
-          "ki": 35
-        }
-      ]
-    },
-    "break_cannon": {
-      "nome": "Break Cannon",
-      "descricao": "SUPREMO: um canhão de energia disparado pela boca.",
-      "tipo": "energia",
-      "supremo": true,
-      "poder": 4.6,
-      "roteiro": [
-        {
-          "anim": "Ultimate_BreakCannon_Pt1",
-          "eventos": [
-            {
-              "quadro": 0,
-              "voz": "vnpn210"
-            },
-            {
-              "quadro": 0,
-              "som": "nappa_kapa_start"
-            }
-          ]
-        },
-        {
-          "anim": "Ultimate_BreakCannon_Pt2",
-          "eventos": [
-            {
-              "quadro": 0,
-              "som": "nappa_kapa_posechrg"
-            },
-            {
-              "quadro": 2,
-              "tremer": 5
-            }
-          ]
-        },
-        {
-          "mensagem": "Nappa: Vou transformar este lugar numa cratera!",
-          "mensagemDur": 1.3
-        },
-        {
-          "anim": "Ultimate_BreakCannon_Pt3",
-          "eventos": [
-            {
-              "quadro": 2,
-              "som": "nappa_kapa_fire"
-            },
-            {
-              "quadro": 2,
-              "flash": 0.3
-            },
-            {
-              "quadro": 4,
-              "projetil": {
-                "fx": "kiblast_amarelo",
-                "escala": 2.0,
-                "velocidade": 760,
-                "impacto": "Explosao15",
-                "impactoEscala": 0.7,
-                "acerto": {
-                  "fracao": 0.6,
-                  "forca": "energia"
-                }
-              }
-            },
-            {
-              "quadro": 10,
-              "projetil": {
-                "fx": "kiblast_amarelo",
-                "escala": 2.2,
-                "velocidade": 760,
-                "impacto": "Explosao4",
-                "impactoEscala": 1.0,
-                "acerto": {
-                  "fracao": 0.4,
-                  "forca": "energia",
-                  "lanca": true,
-                  "empurrao": 650
-                }
-              }
-            }
-          ]
-        },
-        {
-          "anim": "Ultimate_BreakCannon_Final"
-        }
-      ]
+    {
+     "anim": "Pose_De_Vitoria",
+     "duracao": 60
     }
-  },
-  "escudos": {
-    "n": 5,
-    "fraquezas": [
-      "corpo"
-    ]
-  },
-  "falas": {
-    "metade": "Grrr! Chega de brincadeira! Agora eu vou levar isso a sério!"
+   ],
+   "retrato": {
+    "quadro": 20,
+    "banner": 20
+   }
   }
+ },
+ "ia": [
+  {
+   "golpe": "combo",
+   "peso": 5
+  },
+  {
+   "golpe": "tempestade",
+   "peso": 4
+  },
+  {
+   "golpe": "braco",
+   "peso": 3
+  },
+  {
+   "golpe": "carregar_ki",
+   "peso": 3,
+   "kiAbaixo": 25
+  }
+ ],
+ "golpes": {
+  "combo": {
+   "nome": "Fúria de Nappa",
+   "poder": 1.7,
+   "roteiro": [
+    {
+     "linha": {
+      "duracao": 3.593,
+      "trilhas": [
+       {
+        "id": "atacante",
+        "tipo": "lutador",
+        "quem": "atacante",
+        "nome": "Quem solta",
+        "clipes": [
+         {
+          "tipo": "mover",
+          "t": 0,
+          "d": 0.25,
+          "para": "alvo",
+          "dist": 26,
+          "animMov": "Dash",
+          "id": "c1"
+         },
+         {
+          "tipo": "anim",
+          "t": 0.25,
+          "anim": "Attack_Light_1",
+          "segurar": 0.432,
+          "id": "c2"
+         },
+         {
+          "tipo": "anim",
+          "t": 0.918,
+          "anim": "Attack_Light_2",
+          "segurar": 0.315,
+          "id": "c3"
+         },
+         {
+          "tipo": "anim",
+          "t": 1.585,
+          "anim": "Attack_Medium",
+          "segurar": 0.315,
+          "id": "c4"
+         },
+         {
+          "tipo": "anim",
+          "t": 2.371,
+          "anim": "Attack_Heavy",
+          "segurar": 0.432,
+          "id": "c5"
+         },
+         {
+          "tipo": "teleporte",
+          "t": 3.215,
+          "para": "casa",
+          "animMov": "teleporte",
+          "id": "c6"
+         }
+        ]
+       },
+       {
+        "id": "alvo",
+        "tipo": "lutador",
+        "quem": "alvo",
+        "nome": "Alvo",
+        "clipes": []
+       },
+       {
+        "id": "efeitos",
+        "tipo": "efeitos",
+        "nome": "Efeitos",
+        "clipes": []
+       },
+       {
+        "id": "projeteis",
+        "tipo": "projeteis",
+        "nome": "Projéteis",
+        "clipes": []
+       },
+       {
+        "id": "camadas",
+        "tipo": "camadas",
+        "nome": "Camadas livres",
+        "clipes": []
+       },
+       {
+        "id": "sons",
+        "tipo": "sons",
+        "nome": "Sons e vozes",
+        "clipes": [
+         {
+          "tipo": "som",
+          "t": 0,
+          "som": "jetdash",
+          "id": "c7"
+         },
+         {
+          "tipo": "voz",
+          "t": 0.682,
+          "voz": [
+           "vnpn100",
+           "vnpn101",
+           "vnpn102"
+          ],
+          "id": "c8"
+         },
+         {
+          "tipo": "voz",
+          "t": 1.9,
+          "voz": [
+           "vnpn103",
+           "vnpn104"
+          ],
+          "id": "c9"
+         },
+         {
+          "tipo": "voz",
+          "t": 2.803,
+          "voz": [
+           "vnpn105",
+           "vnpn106",
+           "vnpn107"
+          ],
+          "id": "c10"
+         },
+         {
+          "tipo": "som",
+          "t": 3.215,
+          "som": "teletransporte",
+          "id": "c11"
+         }
+        ]
+       },
+       {
+        "id": "acertos",
+        "tipo": "acertos",
+        "nome": "Acertos",
+        "clipes": [
+         {
+          "tipo": "acerto",
+          "t": 0.8,
+          "fracao": 0.2,
+          "forca": "leve",
+          "anel": true,
+          "id": "c12"
+         },
+         {
+          "tipo": "acerto",
+          "t": 1.468,
+          "fracao": 0.2,
+          "forca": "leve",
+          "anel": true,
+          "id": "c13"
+         },
+         {
+          "tipo": "acerto",
+          "t": 2.135,
+          "fracao": 0.25,
+          "forca": "media",
+          "anel": true,
+          "id": "c14"
+         },
+         {
+          "tipo": "acerto",
+          "t": 2.921,
+          "fracao": 0.35,
+          "forca": "forte",
+          "lanca": true,
+          "anel": true,
+          "id": "c15"
+         }
+        ]
+       },
+       {
+        "id": "tela",
+        "tipo": "tela",
+        "nome": "Tela (tremor, flash, câmera)",
+        "clipes": []
+       },
+       {
+        "id": "cutscenes",
+        "tipo": "cutscenes",
+        "nome": "Cutscenes",
+        "clipes": []
+       },
+       {
+        "id": "acoes",
+        "tipo": "acoes",
+        "nome": "Ações (ki, buff, transformar…)",
+        "clipes": []
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "tempestade": {
+   "nome": "Tempestade Ardente",
+   "descricao": "Explosões erguem o chão sob o alvo.",
+   "tipo": "energia",
+   "custoKi": 25,
+   "poder": 2.4,
+   "roteiro": [
+    {
+     "linha": {
+      "duracao": 1.195,
+      "trilhas": [
+       {
+        "id": "atacante",
+        "tipo": "lutador",
+        "quem": "atacante",
+        "nome": "Quem solta",
+        "clipes": [
+         {
+          "tipo": "anim",
+          "t": 0,
+          "anim": "Special_BlazingStorm_Chao",
+          "segurar": 0.315,
+          "id": "c1"
+         }
+        ]
+       },
+       {
+        "id": "alvo",
+        "tipo": "lutador",
+        "quem": "alvo",
+        "nome": "Alvo",
+        "clipes": []
+       },
+       {
+        "id": "efeitos",
+        "tipo": "efeitos",
+        "nome": "Efeitos",
+        "clipes": [
+         {
+          "tipo": "efeito",
+          "t": 0.55,
+          "em": "alvo",
+          "fx": "Explosao4",
+          "escala": 0.9,
+          "id": "c2"
+         }
+        ]
+       },
+       {
+        "id": "projeteis",
+        "tipo": "projeteis",
+        "nome": "Projéteis",
+        "clipes": []
+       },
+       {
+        "id": "camadas",
+        "tipo": "camadas",
+        "nome": "Camadas livres",
+        "clipes": []
+       },
+       {
+        "id": "sons",
+        "tipo": "sons",
+        "nome": "Sons e vozes",
+        "clipes": [
+         {
+          "tipo": "voz",
+          "t": 0.315,
+          "voz": [
+           "vnpn200",
+           "vnpn201"
+          ],
+          "id": "c3"
+         },
+         {
+          "tipo": "som",
+          "t": 0.315,
+          "som": "nappa_kun_kidame",
+          "id": "c4"
+         },
+         {
+          "tipo": "som",
+          "t": 0.55,
+          "som": "nappa_kun_expl",
+          "id": "c5"
+         }
+        ]
+       },
+       {
+        "id": "acertos",
+        "tipo": "acertos",
+        "nome": "Acertos",
+        "clipes": [
+         {
+          "tipo": "acerto",
+          "t": 0.55,
+          "fracao": 0.45,
+          "forca": "energia",
+          "anel": true,
+          "id": "c6"
+         },
+         {
+          "tipo": "acerto",
+          "t": 0.668,
+          "fracao": 0.55,
+          "forca": "energia",
+          "lanca": true,
+          "anel": false,
+          "id": "c7"
+         }
+        ]
+       },
+       {
+        "id": "tela",
+        "tipo": "tela",
+        "nome": "Tela (tremor, flash, câmera)",
+        "clipes": [
+         {
+          "tipo": "tremer",
+          "t": 0.55,
+          "forca": 7,
+          "id": "c8"
+         }
+        ]
+       },
+       {
+        "id": "cutscenes",
+        "tipo": "cutscenes",
+        "nome": "Cutscenes",
+        "clipes": []
+       },
+       {
+        "id": "acoes",
+        "tipo": "acoes",
+        "nome": "Ações (ki, buff, transformar…)",
+        "clipes": []
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "braco": {
+   "nome": "Quebra-Braço",
+   "descricao": "Investida que esmaga a guarda.",
+   "custoKi": 15,
+   "poder": 2.1,
+   "roteiro": [
+    {
+     "linha": {
+      "duracao": 1.993,
+      "trilhas": [
+       {
+        "id": "atacante",
+        "tipo": "lutador",
+        "quem": "atacante",
+        "nome": "Quem solta",
+        "clipes": [
+         {
+          "tipo": "mover",
+          "t": 0,
+          "d": 0.3,
+          "para": "alvo",
+          "dist": 28,
+          "animMov": "Dash",
+          "id": "c1"
+         },
+         {
+          "tipo": "anim",
+          "t": 0.3,
+          "anim": "Special_ArmBreak",
+          "segurar": 0.197,
+          "id": "c2"
+         },
+         {
+          "tipo": "teleporte",
+          "t": 1.615,
+          "para": "casa",
+          "animMov": "teleporte",
+          "id": "c3"
+         }
+        ]
+       },
+       {
+        "id": "alvo",
+        "tipo": "lutador",
+        "quem": "alvo",
+        "nome": "Alvo",
+        "clipes": []
+       },
+       {
+        "id": "efeitos",
+        "tipo": "efeitos",
+        "nome": "Efeitos",
+        "clipes": []
+       },
+       {
+        "id": "projeteis",
+        "tipo": "projeteis",
+        "nome": "Projéteis",
+        "clipes": []
+       },
+       {
+        "id": "camadas",
+        "tipo": "camadas",
+        "nome": "Camadas livres",
+        "clipes": []
+       },
+       {
+        "id": "sons",
+        "tipo": "sons",
+        "nome": "Sons e vozes",
+        "clipes": [
+         {
+          "tipo": "som",
+          "t": 0,
+          "som": "nappa_armbreak_c_dash",
+          "id": "c4"
+         },
+         {
+          "tipo": "voz",
+          "t": 0.497,
+          "voz": [
+           "vnpn202",
+           "vnpn203"
+          ],
+          "id": "c5"
+         },
+         {
+          "tipo": "som",
+          "t": 0.85,
+          "som": "nappa_armbreak_b1",
+          "id": "c6"
+         },
+         {
+          "tipo": "som",
+          "t": 1.203,
+          "som": "nappa_armbreak_b2",
+          "id": "c7"
+         },
+         {
+          "tipo": "som",
+          "t": 1.615,
+          "som": "teletransporte",
+          "id": "c8"
+         }
+        ]
+       },
+       {
+        "id": "acertos",
+        "tipo": "acertos",
+        "nome": "Acertos",
+        "clipes": [
+         {
+          "tipo": "acerto",
+          "t": 0.85,
+          "fracao": 0.4,
+          "forca": "media",
+          "anel": true,
+          "id": "c9"
+         },
+         {
+          "tipo": "acerto",
+          "t": 1.203,
+          "fracao": 0.6,
+          "forca": "forte",
+          "lanca": true,
+          "anel": false,
+          "id": "c10"
+         }
+        ]
+       },
+       {
+        "id": "tela",
+        "tipo": "tela",
+        "nome": "Tela (tremor, flash, câmera)",
+        "clipes": []
+       },
+       {
+        "id": "cutscenes",
+        "tipo": "cutscenes",
+        "nome": "Cutscenes",
+        "clipes": []
+       },
+       {
+        "id": "acoes",
+        "tipo": "acoes",
+        "nome": "Ações (ki, buff, transformar…)",
+        "clipes": []
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "carregar_ki": {
+   "nome": "Carregar Ki",
+   "roteiro": [
+    {
+     "linha": {
+      "duracao": 1.5,
+      "trilhas": [
+       {
+        "id": "atacante",
+        "tipo": "lutador",
+        "quem": "atacante",
+        "nome": "Quem solta",
+        "clipes": [
+         {
+          "tipo": "anim",
+          "t": 0,
+          "anim": "CarregandoKi_Stage1",
+          "id": "c1"
+         },
+         {
+          "tipo": "anim",
+          "t": 0.2,
+          "anim": "CarregandoKi_Stage2",
+          "d": 1,
+          "id": "c2"
+         },
+         {
+          "tipo": "anim",
+          "t": 1.2,
+          "anim": "CarregandoKi_Stage3",
+          "id": "c3"
+         }
+        ]
+       },
+       {
+        "id": "alvo",
+        "tipo": "lutador",
+        "quem": "alvo",
+        "nome": "Alvo",
+        "clipes": []
+       },
+       {
+        "id": "efeitos",
+        "tipo": "efeitos",
+        "nome": "Efeitos",
+        "clipes": []
+       },
+       {
+        "id": "projeteis",
+        "tipo": "projeteis",
+        "nome": "Projéteis",
+        "clipes": []
+       },
+       {
+        "id": "camadas",
+        "tipo": "camadas",
+        "nome": "Camadas livres",
+        "clipes": []
+       },
+       {
+        "id": "sons",
+        "tipo": "sons",
+        "nome": "Sons e vozes",
+        "clipes": [
+         {
+          "tipo": "som",
+          "t": 0,
+          "som": "carregamentodeki_start",
+          "id": "c4"
+         },
+         {
+          "tipo": "som",
+          "t": 0.2,
+          "som": "carregamentodeki_loop",
+          "id": "c5"
+         }
+        ]
+       },
+       {
+        "id": "acertos",
+        "tipo": "acertos",
+        "nome": "Acertos",
+        "clipes": []
+       },
+       {
+        "id": "tela",
+        "tipo": "tela",
+        "nome": "Tela (tremor, flash, câmera)",
+        "clipes": []
+       },
+       {
+        "id": "cutscenes",
+        "tipo": "cutscenes",
+        "nome": "Cutscenes",
+        "clipes": []
+       },
+       {
+        "id": "acoes",
+        "tipo": "acoes",
+        "nome": "Ações (ki, buff, transformar…)",
+        "clipes": [
+         {
+          "tipo": "acao",
+          "t": 1.4,
+          "passo": {
+           "ki": 35
+          },
+          "id": "c6"
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "break_cannon": {
+   "nome": "Break Cannon",
+   "descricao": "SUPREMO: um canhão de energia disparado pela boca.",
+   "tipo": "energia",
+   "supremo": true,
+   "poder": 4.6,
+   "roteiro": [
+    {
+     "linha": {
+      "duracao": 2.041,
+      "trilhas": [
+       {
+        "id": "atacante",
+        "tipo": "lutador",
+        "quem": "atacante",
+        "nome": "Quem solta",
+        "clipes": [
+         {
+          "tipo": "anim",
+          "t": 0,
+          "anim": "Ultimate_BreakCannon_Pt1",
+          "id": "c1"
+         },
+         {
+          "tipo": "anim",
+          "t": 0.176,
+          "anim": "Ultimate_BreakCannon_Pt2",
+          "id": "c2"
+         },
+         {
+          "tipo": "anim",
+          "t": 0.529,
+          "anim": "Ultimate_BreakCannon_Pt3",
+          "id": "c3"
+         },
+         {
+          "tipo": "anim",
+          "t": 1.706,
+          "anim": "Ultimate_BreakCannon_Final",
+          "id": "c4"
+         }
+        ]
+       },
+       {
+        "id": "alvo",
+        "tipo": "lutador",
+        "quem": "alvo",
+        "nome": "Alvo",
+        "clipes": []
+       },
+       {
+        "id": "efeitos",
+        "tipo": "efeitos",
+        "nome": "Efeitos",
+        "clipes": []
+       },
+       {
+        "id": "projeteis",
+        "tipo": "projeteis",
+        "nome": "Projéteis",
+        "clipes": [
+         {
+          "tipo": "projetil",
+          "t": 0.765,
+          "fx": "kiblast_amarelo",
+          "escala": 2,
+          "velocidade": 760,
+          "impacto": "Explosao15",
+          "impactoEscala": 0.7,
+          "acerto": {
+           "fracao": 0.6,
+           "forca": "energia"
+          },
+          "id": "c5"
+         },
+         {
+          "tipo": "projetil",
+          "t": 1.118,
+          "fx": "kiblast_amarelo",
+          "escala": 2.2,
+          "velocidade": 760,
+          "impacto": "Explosao4",
+          "impactoEscala": 1,
+          "acerto": {
+           "fracao": 0.4,
+           "forca": "energia",
+           "lanca": true,
+           "empurrao": 650
+          },
+          "id": "c6"
+         }
+        ]
+       },
+       {
+        "id": "camadas",
+        "tipo": "camadas",
+        "nome": "Camadas livres",
+        "clipes": []
+       },
+       {
+        "id": "sons",
+        "tipo": "sons",
+        "nome": "Sons e vozes",
+        "clipes": [
+         {
+          "tipo": "voz",
+          "t": 0,
+          "voz": "vnpn210",
+          "id": "c7"
+         },
+         {
+          "tipo": "som",
+          "t": 0,
+          "som": "nappa_kapa_start",
+          "id": "c8"
+         },
+         {
+          "tipo": "som",
+          "t": 0.176,
+          "som": "nappa_kapa_posechrg",
+          "id": "c9"
+         },
+         {
+          "tipo": "som",
+          "t": 0.647,
+          "som": "nappa_kapa_fire",
+          "id": "c10"
+         }
+        ]
+       },
+       {
+        "id": "acertos",
+        "tipo": "acertos",
+        "nome": "Acertos",
+        "clipes": []
+       },
+       {
+        "id": "tela",
+        "tipo": "tela",
+        "nome": "Tela (tremor, flash, câmera)",
+        "clipes": [
+         {
+          "tipo": "tremer",
+          "t": 0.294,
+          "forca": 5,
+          "id": "c11"
+         },
+         {
+          "tipo": "mensagem",
+          "t": 0.529,
+          "texto": "Nappa: Vou transformar este lugar numa cratera!",
+          "d": 1.3,
+          "id": "c12"
+         },
+         {
+          "tipo": "flash",
+          "t": 0.647,
+          "forca": 0.3,
+          "id": "c13"
+         }
+        ]
+       },
+       {
+        "id": "cutscenes",
+        "tipo": "cutscenes",
+        "nome": "Cutscenes",
+        "clipes": []
+       },
+       {
+        "id": "acoes",
+        "tipo": "acoes",
+        "nome": "Ações (ki, buff, transformar…)",
+        "clipes": []
+       }
+      ]
+     }
+    }
+   ]
+  }
+ },
+ "escudos": {
+  "n": 5,
+  "fraquezas": [
+   "corpo"
+  ]
+ },
+ "falas": {
+  "metade": "Grrr! Chega de brincadeira! Agora eu vou levar isso a sério!"
+ }
 }

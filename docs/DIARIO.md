@@ -1017,3 +1017,9 @@ O importador de banner abre com o modelo inclinado pronto. A mesma máscara guia
 ## 10/12 — testes que falhavam antes da reformulação
 - Os 4 testes vermelhos passam: transformacoes (dependia da SSJ do Goku, que o usuário tirou), cena_entrada (esperava a faixa antiga, hoje `anuncio`), estudio_melhorias e estudio (seletor que reabre na última pasta; ＋ Novo que agora pergunta).
 - Achados de verdade: o ＋ Criar no Estúdio da Batalha Livre parava na janela de escolha (corrigido: cria direto) e o som importado caía no fim de uma lista de 800 (agora vem no topo, piscando).
+
+## 10/12 — fase 3 concluída
+- Posição única dos efeitos: motor, alças, ⚓ apoio, arrastar e trocar "Preso em" usam `FF.Linha.fotoEfeito/posEfeito/acharDeslocamento`. Antes o editor tinha conta própria, sem câmera, tela larga nem Sparking. Teste de 27 situações; replays regravados (estavam velhos desde 30/11) e o motor antigo dá lutas idênticas.
+- Os 49 golpes antigos dos personagens viraram linha do tempo pelo Estúdio; comparados na luta real com fotos: 45 iguais, 4 com diferença de tempo de até 0,6 s.
+- Achado: o comparador quase acusou a conversão de aumentar o dano em 40% — era ele mesmo que não restaurava os escudos entre rodadas (alvo com guarda quebrada leva ×1,6).
+- Falta (fases 4–7): inspetor gerado com 10 tipos de clipe, cenas e tabela de estados, pontos nomeados e Biblioteca, edições menores e sincronização conferível.

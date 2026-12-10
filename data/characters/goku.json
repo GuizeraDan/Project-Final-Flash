@@ -1,1185 +1,2473 @@
 {
-  "id": "goku",
-  "nome": "Goku",
-  "formaInicial": "base",
-  "atributos": {
-    "hp": 1200,
-    "ataque": 100,
-    "defesa": 60,
-    "kiMax": 100,
-    "kiInicial": 30,
-    "kiPorTurno": 8,
-    "velocidade": 10
+ "id": "goku",
+ "nome": "Goku",
+ "formaInicial": "base",
+ "atributos": {
+  "hp": 1200,
+  "ataque": 100,
+  "defesa": 60,
+  "kiMax": 100,
+  "kiInicial": 30,
+  "kiPorTurno": 8,
+  "velocidade": 10
+ },
+ "vozes": {
+  "dano": [
+   "vgkn002",
+   "vgkn003",
+   "vgkn004"
+  ],
+  "lancado": [
+   "vgkn012",
+   "vgkn013",
+   "vgkn014"
+  ]
+ },
+ "buffs": {
+  "kaioken": {
+   "nome": "Kaioken",
+   "turnos": 4,
+   "multiplicadores": {
+    "ataque": 1.5,
+    "defesa": 0.9
+   },
+   "hpPorTurno": 0.03,
+   "kiPorTurno": 5,
+   "tint": "rgba(255,30,30,$a)",
+   "parado": "Special_Kaioken_Parado",
+   "recolorir": {
+    "anims": [
+     "CarregandoKi_Stage1",
+     "CarregandoKi_Stage2",
+     "CarregandoKi_Stage3"
+    ],
+    "cor": "vermelho"
+   }
+  }
+ },
+ "formas": {
+  "base": {
+   "nome": "Goku",
+   "sprite": "gokubase",
+   "anims": {
+    "parado": "Parado",
+    "dano1": "Dano_Chao1",
+    "dano2": "Dano_Chao2",
+    "guarda": "Defesa_Chao",
+    "lancado": "SendoLancado_LADO",
+    "caido": "Caido",
+    "avancar": "MovimentoParaFrente",
+    "recuar": "MovimentoParaTras",
+    "teleporte": "Teletransporte_Chao"
+   },
+   "golpes": [
+    "combo",
+    "combo_kaioken",
+    "kamehameha",
+    "kamehameha_kaioken",
+    "kaioken",
+    "carregar_ki",
+    "transformar_ssj",
+    "genkidama",
+    "sparking_goku_piccolo"
+   ],
+   "vitoria": [
+    {
+     "anim": "Vitoria_Pt1",
+     "fps": 14,
+     "eventos": [
+      {
+       "quadro": 0,
+       "som": "winstart_effect"
+      },
+      {
+       "quadro": 0,
+       "voz": [
+        "vgkn402",
+        "vgkn403",
+        "vgkn404",
+        "vgkn405"
+       ]
+      }
+     ]
+    },
+    {
+     "anim": "Vitoria_Pt2",
+     "duracao": 60
+    }
+   ],
+   "retrato": {
+    "quadro": 6,
+    "banner": 13
+   }
   },
-  "vozes": {
+  "ssj": {
+   "nome": "Goku Super Saiyajin",
+   "sprite": "gokussj",
+   "multiplicadores": {
+    "ataque": 1.7,
+    "defesa": 1.4
+   },
+   "kiPorTurno": 15,
+   "anims": {
+    "parado": "Parado",
+    "dano1": "Dano_Chao1",
+    "dano2": "Dano_Chao2",
+    "guarda": "Defesa_Chao",
+    "lancado": "SendoLancado_LADO",
+    "caido": "Caido",
+    "avancar": "MovimentoParaFrente",
+    "recuar": "MovimentoParaTras",
+    "teleporte": "Teletransporte_Chao"
+   },
+   "vozes": {
     "dano": [
-      "vgkn002",
-      "vgkn003",
-      "vgkn004"
+     "vgks002",
+     "vgks003",
+     "vgks004"
     ],
     "lancado": [
-      "vgkn012",
-      "vgkn013",
-      "vgkn014"
+     "vgks113",
+     "vgks114"
     ]
-  },
-  "buffs": {
-    "kaioken": {
-      "nome": "Kaioken",
-      "turnos": 4,
-      "multiplicadores": {
-        "ataque": 1.5,
-        "defesa": 0.9
-      },
-      "hpPorTurno": 0.03,
-      "kiPorTurno": 5,
-      "tint": "rgba(255,30,30,$a)",
-      "parado": "Special_Kaioken_Parado",
-      "recolorir": { "anims": ["CarregandoKi_Stage1", "CarregandoKi_Stage2", "CarregandoKi_Stage3"], "cor": "vermelho" }
-    }
-  },
-  "formas": {
-    "base": {
-      "nome": "Goku",
-      "sprite": "gokubase",
-      "anims": {
-        "parado": "Parado",
-        "dano1": "Dano_Chao1",
-        "dano2": "Dano_Chao2",
-        "guarda": "Defesa_Chao",
-        "lancado": "SendoLancado_LADO",
-        "caido": "Caido",
-        "avancar": "MovimentoParaFrente",
-        "recuar": "MovimentoParaTras",
-        "teleporte": "Teletransporte_Chao"
-      },
-      "golpes": [
-        "combo",
-        "combo_kaioken",
-        "kamehameha",
-        "kamehameha_kaioken",
-        "kaioken",
-        "carregar_ki",
-        "transformar_ssj",
-        "genkidama",
-        "sparking_goku_piccolo"
-      ],
-      "vitoria": [
-        {
-          "anim": "Vitoria_Pt1",
-          "fps": 14,
-          "eventos": [
-            {
-              "quadro": 0,
-              "som": "winstart_effect"
-            },
-            {
-              "quadro": 0,
-              "voz": [
-                "vgkn402",
-                "vgkn403",
-                "vgkn404",
-                "vgkn405"
-              ]
-            }
-          ]
-        },
-        {
-          "anim": "Vitoria_Pt2",
-          "duracao": 60
-        }
-      ],
-      "retrato": {
-        "quadro": 6,
-        "banner": 13
-      }
+   },
+   "golpes": [
+    "combo_ssj",
+    "super_kamehameha",
+    "kamehameha_ssj",
+    "carregar_ki",
+    "voltar_base"
+   ],
+   "reverter": [
+    {
+     "mensagem": "O ki acabou!",
+     "esperar": 0.6
     },
-    "ssj": {
-      "nome": "Goku Super Saiyajin",
-      "sprite": "gokussj",
-      "multiplicadores": {
-        "ataque": 1.7,
-        "defesa": 1.4
+    {
+     "anim": "Destransformation_Base",
+     "eventos": [
+      {
+       "quadro": 0,
+       "som": "carregamentodeki_start"
+      }
+     ]
+    },
+    {
+     "transformar": "base"
+    }
+   ],
+   "vitoria": [
+    {
+     "anim": "Pose_De_Vitoria",
+     "duracao": 60,
+     "eventos": [
+      {
+       "quadro": 0,
+       "som": "winstart_effect"
       },
-      "kiPorTurno": 15,
-      "anims": {
-        "parado": "Parado",
-        "dano1": "Dano_Chao1",
-        "dano2": "Dano_Chao2",
-        "guarda": "Defesa_Chao",
-        "lancado": "SendoLancado_LADO",
-        "caido": "Caido",
-        "avancar": "MovimentoParaFrente",
-        "recuar": "MovimentoParaTras",
-        "teleporte": "Teletransporte_Chao"
-      },
-      "vozes": {
-        "dano": [
-          "vgks002",
-          "vgks003",
-          "vgks004"
-        ],
-        "lancado": [
-          "vgks113",
-          "vgks114"
+      {
+       "quadro": 0,
+       "voz": [
+        "vgks402",
+        "vgks403"
+       ]
+      }
+     ]
+    }
+   ],
+   "retrato": {
+    "quadro": 7,
+    "banner": 14
+   }
+  }
+ },
+ "golpes": {
+  "combo": {
+   "nome": "Sequência de Golpes",
+   "descricao": "Avança e ataca. Aperte no tempo para crítico.",
+   "tipo": "corpo",
+   "poder": 1.7,
+   "esconder": {
+    "buff": "kaioken"
+   },
+   "desafio": "aneis",
+   "roteiro": [
+    {
+     "linha": {
+      "duracao": 4.644,
+      "trilhas": [
+       {
+        "id": "atacante",
+        "tipo": "lutador",
+        "quem": "atacante",
+        "nome": "Quem solta",
+        "clipes": [
+         {
+          "tipo": "mover",
+          "t": 0,
+          "d": 0.22,
+          "para": "alvo",
+          "dist": 24,
+          "animMov": "Dash",
+          "id": "c1"
+         },
+         {
+          "tipo": "anim",
+          "t": 0.22,
+          "anim": "Attack_Light_1",
+          "segurar": 0.491,
+          "id": "c2"
+         },
+         {
+          "tipo": "anim",
+          "t": 1.241,
+          "anim": "Attack_Light_2",
+          "segurar": 0.494,
+          "id": "c3"
+         },
+         {
+          "tipo": "anim",
+          "t": 2.346,
+          "anim": "Attack_Light_3",
+          "segurar": 0.197,
+          "id": "c4"
+         },
+         {
+          "tipo": "anim",
+          "t": 3.249,
+          "anim": "Attack_Heavy",
+          "segurar": 0.138,
+          "id": "c5"
+         },
+         {
+          "tipo": "teleporte",
+          "t": 4.211,
+          "para": "casa",
+          "animMov": "teleporte",
+          "id": "c6"
+         }
         ]
-      },
-      "golpes": [
-        "combo_ssj",
-        "super_kamehameha",
-        "kamehameha_ssj",
-        "carregar_ki",
-        "voltar_base"
-      ],
-      "reverter": [
-        {
-          "mensagem": "O ki acabou!",
-          "esperar": 0.6
-        },
-        {
-          "anim": "Destransformation_Base",
-          "eventos": [
-            {
-              "quadro": 0,
-              "som": "carregamentodeki_start"
-            }
-          ]
-        },
-        {
-          "transformar": "base"
-        }
-      ],
-      "vitoria": [
-        {
-          "anim": "Pose_De_Vitoria",
-          "duracao": 60,
-          "eventos": [
-            {
-              "quadro": 0,
-              "som": "winstart_effect"
-            },
-            {
-              "quadro": 0,
-              "voz": [
-                "vgks402",
-                "vgks403"
-              ]
-            }
-          ]
-        }
-      ],
-      "retrato": {
-        "quadro": 7,
-        "banner": 14
-      }
+       },
+       {
+        "id": "alvo",
+        "tipo": "lutador",
+        "quem": "alvo",
+        "nome": "Alvo",
+        "clipes": []
+       },
+       {
+        "id": "efeitos",
+        "tipo": "efeitos",
+        "nome": "Efeitos",
+        "clipes": []
+       },
+       {
+        "id": "projeteis",
+        "tipo": "projeteis",
+        "nome": "Projéteis",
+        "clipes": []
+       },
+       {
+        "id": "camadas",
+        "tipo": "camadas",
+        "nome": "Camadas livres",
+        "clipes": []
+       },
+       {
+        "id": "sons",
+        "tipo": "sons",
+        "nome": "Sons e vozes",
+        "clipes": [
+         {
+          "tipo": "som",
+          "t": 0,
+          "som": "jetdash",
+          "id": "c7"
+         },
+         {
+          "tipo": "voz",
+          "t": 0.711,
+          "voz": [
+           "vgkn100",
+           "vgkn101",
+           "vgkn102"
+          ],
+          "id": "c8"
+         },
+         {
+          "tipo": "som",
+          "t": 0.77,
+          "som": "movimento_basa",
+          "id": "c9"
+         },
+         {
+          "tipo": "voz",
+          "t": 2.543,
+          "voz": [
+           "vgkn105",
+           "vgkn106",
+           "vgkn107"
+          ],
+          "id": "c10"
+         },
+         {
+          "tipo": "voz",
+          "t": 3.681,
+          "voz": [
+           "vgkn103",
+           "vgkn104"
+          ],
+          "id": "c11"
+         },
+         {
+          "tipo": "som",
+          "t": 4.211,
+          "som": "teletransporte",
+          "id": "c12"
+         }
+        ]
+       },
+       {
+        "id": "acertos",
+        "tipo": "acertos",
+        "nome": "Acertos",
+        "clipes": [
+         {
+          "tipo": "acerto",
+          "t": 0.77,
+          "fracao": 0.18,
+          "forca": "leve",
+          "anel": true,
+          "id": "c13"
+         },
+         {
+          "tipo": "acerto",
+          "t": 1.791,
+          "fracao": 0.18,
+          "forca": "leve",
+          "anel": true,
+          "id": "c14"
+         },
+         {
+          "tipo": "acerto",
+          "t": 2.896,
+          "fracao": 0.26,
+          "forca": "media",
+          "anel": true,
+          "id": "c15"
+         },
+         {
+          "tipo": "acerto",
+          "t": 3.799,
+          "fracao": 0.38,
+          "forca": "forte",
+          "lanca": true,
+          "anel": true,
+          "id": "c16"
+         }
+        ]
+       },
+       {
+        "id": "tela",
+        "tipo": "tela",
+        "nome": "Tela (tremor, flash, câmera)",
+        "clipes": []
+       },
+       {
+        "id": "cutscenes",
+        "tipo": "cutscenes",
+        "nome": "Cutscenes",
+        "clipes": []
+       },
+       {
+        "id": "acoes",
+        "tipo": "acoes",
+        "nome": "Ações (ki, buff, transformar…)",
+        "clipes": []
+       }
+      ]
+     }
     }
+   ]
   },
-  "golpes": {
-    "combo": {
-      "nome": "Sequência de Golpes",
-      "descricao": "Avança e ataca. Aperte no tempo para crítico.",
-      "tipo": "corpo",
-      "poder": 1.7,
-      "roteiro": [
-        {
-          "irAte": "alvo",
-          "dist": 24,
-          "tempo": 0.22,
-          "animMov": "Dash",
-          "som": "jetdash"
-        },
-        {
-          "anim": "Attack_Light_1",
-          "eventos": [
-            {
-              "quadro": 0,
-              "voz": [
-                "vgkn100",
-                "vgkn101",
-                "vgkn102"
-              ]
-            },
-            {
-              "quadro": "pico",
-              "som": "movimento_basa"
-            },
-            {
-              "quadro": "pico",
-              "acerto": {
-                "fracao": 0.18,
-                "forca": "leve"
-              }
-            }
-          ]
-        },
-        {
-          "anim": "Attack_Light_2",
-          "eventos": [
-            {
-              "quadro": "pico",
-              "acerto": {
-                "fracao": 0.18,
-                "forca": "leve"
-              }
-            }
-          ]
-        },
-        {
-          "anim": "Attack_Light_3",
-          "eventos": [
-            {
-              "quadro": 0,
-              "voz": [
-                "vgkn105",
-                "vgkn106",
-                "vgkn107"
-              ]
-            },
-            {
-              "quadro": "pico",
-              "acerto": {
-                "fracao": 0.26,
-                "forca": "media"
-              }
-            }
-          ]
-        },
-        {
-          "anim": "Attack_Heavy",
-          "eventos": [
-            {
-              "quadro": 5,
-              "voz": [
-                "vgkn103",
-                "vgkn104"
-              ]
-            },
-            {
-              "quadro": 7,
-              "acerto": {
-                "fracao": 0.38,
-                "forca": "forte",
-                "lanca": true
-              }
-            }
-          ]
-        },
-        {
-          "voltar": true,
-          "som": "teletransporte"
-        }
-      ],
-      "esconder": {
-        "buff": "kaioken"
-      },
-      "desafio": "aneis"
-    },
-    "combo_kaioken": {
-      "nome": "Combo Kaioken",
-      "descricao": "Só com o Kaioken ativo: avança em velocidade e fecha com um golpe pesado. Aperte no tempo para crítico.",
-      "tipo": "corpo",
-      "poder": 2.2,
-      "mostrar": {
-        "buff": "kaioken"
-      },
-      "roteiro": [
-        {
-          "irAte": "alvo",
+  "combo_kaioken": {
+   "nome": "Combo Kaioken",
+   "descricao": "Só com o Kaioken ativo: avança em velocidade e fecha com um golpe pesado. Aperte no tempo para crítico.",
+   "tipo": "corpo",
+   "poder": 2.2,
+   "mostrar": {
+    "buff": "kaioken"
+   },
+   "roteiro": [
+    {
+     "linha": {
+      "duracao": 4.122,
+      "trilhas": [
+       {
+        "id": "atacante",
+        "tipo": "lutador",
+        "quem": "atacante",
+        "nome": "Quem solta",
+        "clipes": [
+         {
+          "tipo": "mover",
+          "t": 0,
+          "d": 0.16,
+          "para": "alvo",
           "dist": 26,
-          "tempo": 0.16,
           "animMov": "Special_Kaioken_EntradaLeve_Pt2",
-          "som": "jetdash"
-        },
-        {
+          "id": "c1"
+         },
+         {
+          "tipo": "anim",
+          "t": 0.16,
           "anim": "Special_Kaioken_EntradaLeve_Final",
-          "eventos": [
-            {
-              "quadro": 0,
-              "voz": [
-                "vgkn100",
-                "vgkn101",
-                "vgkn102"
-              ]
-            },
-            {
-              "quadro": "pico",
-              "som": "goku_kaioken_ab_0"
-            },
-            {
-              "quadro": "pico",
-              "acerto": {
-                "fracao": 0.16,
-                "forca": "leve"
-              }
-            }
-          ]
-        },
-        {
+          "segurar": 0.55,
+          "id": "c2"
+         },
+         {
+          "tipo": "anim",
+          "t": 0.977,
           "anim": "Special_Kaioken_EntradaMedio_Final",
-          "eventos": [
-            {
-              "quadro": "pico",
-              "som": "goku_kaioken_ab_1"
-            },
-            {
-              "quadro": "pico",
-              "acerto": {
-                "fracao": 0.2,
-                "forca": "media"
-              }
-            }
-          ]
-        },
-        {
+          "segurar": 0.417,
+          "id": "c3"
+         },
+         {
+          "tipo": "anim",
+          "t": 1.793,
           "anim": "Special_Kaioken_EntradaBaixoMedio",
-          "eventos": [
-            {
-              "quadro": 0,
-              "voz": [
-                "vgkn105",
-                "vgkn106",
-                "vgkn107"
-              ]
-            },
-            {
-              "quadro": "pico",
-              "acerto": {
-                "fracao": 0.16,
-                "forca": "media"
-              }
-            }
-          ]
-        },
-        {
+          "segurar": 0.483,
+          "id": "c4"
+         },
+         {
+          "tipo": "anim",
+          "t": 2.61,
           "anim": "Special_Kaioken_EntradaPesada_Final",
-          "eventos": [
-            {
-              "quadro": 0,
-              "voz": [
-                "vgkn103",
-                "vgkn104"
-              ]
-            },
-            {
-              "quadro": "pico",
-              "som": "goku_kaioken_ab_2"
-            },
-            {
-              "quadro": "pico",
-              "tremer": 8
-            },
-            {
-              "quadro": "pico",
-              "efeito": {
-                "fx": "hit_forte",
-                "em": "alvo",
-                "escala": 1.2
-              }
-            },
-            {
-              "quadro": "pico",
-              "acerto": {
-                "fracao": 0.36,
-                "forca": "forte",
-                "lanca": true
-              }
-            }
-          ]
-        },
-        {
-          "voltar": true,
-          "som": "teletransporte"
-        }
+          "segurar": 0.55,
+          "id": "c5"
+         },
+         {
+          "tipo": "teleporte",
+          "t": 3.689,
+          "para": "casa",
+          "animMov": "teleporte",
+          "id": "c6"
+         }
+        ]
+       },
+       {
+        "id": "alvo",
+        "tipo": "lutador",
+        "quem": "alvo",
+        "nome": "Alvo",
+        "clipes": []
+       },
+       {
+        "id": "efeitos",
+        "tipo": "efeitos",
+        "nome": "Efeitos",
+        "clipes": [
+         {
+          "tipo": "efeito",
+          "t": 3.16,
+          "em": "alvo",
+          "fx": "hit_forte",
+          "escala": 1.2,
+          "id": "c7"
+         }
+        ]
+       },
+       {
+        "id": "projeteis",
+        "tipo": "projeteis",
+        "nome": "Projéteis",
+        "clipes": []
+       },
+       {
+        "id": "camadas",
+        "tipo": "camadas",
+        "nome": "Camadas livres",
+        "clipes": []
+       },
+       {
+        "id": "sons",
+        "tipo": "sons",
+        "nome": "Sons e vozes",
+        "clipes": [
+         {
+          "tipo": "som",
+          "t": 0,
+          "som": "jetdash",
+          "id": "c8"
+         },
+         {
+          "tipo": "voz",
+          "t": 0.71,
+          "voz": [
+           "vgkn100",
+           "vgkn101",
+           "vgkn102"
+          ],
+          "id": "c9"
+         },
+         {
+          "tipo": "som",
+          "t": 0.71,
+          "som": "goku_kaioken_ab_0",
+          "id": "c10"
+         },
+         {
+          "tipo": "som",
+          "t": 1.527,
+          "som": "goku_kaioken_ab_1",
+          "id": "c11"
+         },
+         {
+          "tipo": "voz",
+          "t": 2.277,
+          "voz": [
+           "vgkn105",
+           "vgkn106",
+           "vgkn107"
+          ],
+          "id": "c12"
+         },
+         {
+          "tipo": "voz",
+          "t": 3.16,
+          "voz": [
+           "vgkn103",
+           "vgkn104"
+          ],
+          "id": "c13"
+         },
+         {
+          "tipo": "som",
+          "t": 3.16,
+          "som": "goku_kaioken_ab_2",
+          "id": "c14"
+         },
+         {
+          "tipo": "som",
+          "t": 3.689,
+          "som": "teletransporte",
+          "id": "c15"
+         }
+        ]
+       },
+       {
+        "id": "acertos",
+        "tipo": "acertos",
+        "nome": "Acertos",
+        "clipes": [
+         {
+          "tipo": "acerto",
+          "t": 0.71,
+          "fracao": 0.16,
+          "forca": "leve",
+          "anel": true,
+          "id": "c16"
+         },
+         {
+          "tipo": "acerto",
+          "t": 1.527,
+          "fracao": 0.2,
+          "forca": "media",
+          "anel": true,
+          "id": "c17"
+         },
+         {
+          "tipo": "acerto",
+          "t": 2.343,
+          "fracao": 0.16,
+          "forca": "media",
+          "anel": true,
+          "id": "c18"
+         },
+         {
+          "tipo": "acerto",
+          "t": 3.16,
+          "fracao": 0.36,
+          "forca": "forte",
+          "lanca": true,
+          "anel": true,
+          "id": "c19"
+         }
+        ]
+       },
+       {
+        "id": "tela",
+        "tipo": "tela",
+        "nome": "Tela (tremor, flash, câmera)",
+        "clipes": [
+         {
+          "tipo": "tremer",
+          "t": 3.16,
+          "forca": 8,
+          "id": "c20"
+         }
+        ]
+       },
+       {
+        "id": "cutscenes",
+        "tipo": "cutscenes",
+        "nome": "Cutscenes",
+        "clipes": []
+       },
+       {
+        "id": "acoes",
+        "tipo": "acoes",
+        "nome": "Ações (ki, buff, transformar…)",
+        "clipes": []
+       }
       ]
-    },
-    "kamehameha": {
-      "nome": "Kamehameha",
-      "descricao": "Onda de energia de longa distância.",
-      "tipo": "energia",
-      "custoKi": 30,
-      "poder": 3.0,
-      "roteiro": [
-        {
+     }
+    }
+   ]
+  },
+  "kamehameha": {
+   "nome": "Kamehameha",
+   "descricao": "Onda de energia de longa distância.",
+   "tipo": "energia",
+   "custoKi": 30,
+   "poder": 3,
+   "esconder": {
+    "buff": "kaioken"
+   },
+   "desafio": "apertar",
+   "roteiro": [
+    {
+     "linha": {
+      "duracao": 1.35,
+      "trilhas": [
+       {
+        "id": "atacante",
+        "tipo": "lutador",
+        "quem": "atacante",
+        "nome": "Quem solta",
+        "clipes": [
+         {
+          "tipo": "anim",
+          "t": 0,
           "anim": "Special_Kamehameha_Chao_Frente",
           "fps": 12,
-          "eventos": [
-            {
-              "quadro": 0,
-              "som": "goku_kamehame_chrg"
-            },
-            {
-              "quadro": 0,
-              "voz": [
-                "vgkn134",
-                "vgkn206"
-              ]
-            },
-            {
-              "quadro": 6,
-              "som": "goku_kamehame_fire"
-            },
-            {
-              "quadro": 6,
-              "tremer": 6
-            },
-            {
-              "quadro": 9,
-              "acerto": {
-                "fracao": 0.3,
-                "forca": "energia"
-              }
-            },
-            {
-              "quadro": 10,
-              "acerto": {
-                "fracao": 0.3,
-                "forca": "energia"
-              }
-            },
-            {
-              "quadro": 11,
-              "acerto": {
-                "fracao": 0.4,
-                "forca": "energia",
-                "lanca": true
-              }
-            }
-          ]
-        }
-      ],
-      "esconder": {
-        "buff": "kaioken"
-      },
-      "desafio": "apertar"
-    },
-    "kamehameha_kaioken": {
-      "nome": "Kamehameha Kaioken",
-      "descricao": "Só com o Kaioken ativo: um Kamehameha turbinado que atravessa a tela.",
-      "tipo": "energia",
-      "custoKi": 40,
-      "poder": 3.8,
-      "mostrar": {
-        "buff": "kaioken"
-      },
-      "roteiro": [
-        {
+          "id": "c1"
+         }
+        ]
+       },
+       {
+        "id": "alvo",
+        "tipo": "lutador",
+        "quem": "alvo",
+        "nome": "Alvo",
+        "clipes": []
+       },
+       {
+        "id": "efeitos",
+        "tipo": "efeitos",
+        "nome": "Efeitos",
+        "clipes": []
+       },
+       {
+        "id": "projeteis",
+        "tipo": "projeteis",
+        "nome": "Projéteis",
+        "clipes": []
+       },
+       {
+        "id": "camadas",
+        "tipo": "camadas",
+        "nome": "Camadas livres",
+        "clipes": []
+       },
+       {
+        "id": "sons",
+        "tipo": "sons",
+        "nome": "Sons e vozes",
+        "clipes": [
+         {
+          "tipo": "som",
+          "t": 0,
+          "som": "goku_kamehame_chrg",
+          "id": "c2"
+         },
+         {
+          "tipo": "voz",
+          "t": 0,
+          "voz": [
+           "vgkn134",
+           "vgkn206"
+          ],
+          "id": "c3"
+         },
+         {
+          "tipo": "som",
+          "t": 0.5,
+          "som": "goku_kamehame_fire",
+          "id": "c4"
+         }
+        ]
+       },
+       {
+        "id": "acertos",
+        "tipo": "acertos",
+        "nome": "Acertos",
+        "clipes": [
+         {
+          "tipo": "acerto",
+          "t": 0.75,
+          "fracao": 0.3,
+          "forca": "energia",
+          "anel": true,
+          "id": "c5"
+         },
+         {
+          "tipo": "acerto",
+          "t": 0.833,
+          "fracao": 0.3,
+          "forca": "energia",
+          "anel": false,
+          "id": "c6"
+         },
+         {
+          "tipo": "acerto",
+          "t": 0.917,
+          "fracao": 0.4,
+          "forca": "energia",
+          "lanca": true,
+          "anel": false,
+          "id": "c7"
+         }
+        ]
+       },
+       {
+        "id": "tela",
+        "tipo": "tela",
+        "nome": "Tela (tremor, flash, câmera)",
+        "clipes": [
+         {
+          "tipo": "tremer",
+          "t": 0.5,
+          "forca": 6,
+          "id": "c8"
+         }
+        ]
+       },
+       {
+        "id": "cutscenes",
+        "tipo": "cutscenes",
+        "nome": "Cutscenes",
+        "clipes": []
+       },
+       {
+        "id": "acoes",
+        "tipo": "acoes",
+        "nome": "Ações (ki, buff, transformar…)",
+        "clipes": []
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "kamehameha_kaioken": {
+   "nome": "Kamehameha Kaioken",
+   "descricao": "Só com o Kaioken ativo: um Kamehameha turbinado que atravessa a tela.",
+   "tipo": "energia",
+   "custoKi": 40,
+   "poder": 3.8,
+   "mostrar": {
+    "buff": "kaioken"
+   },
+   "desafio": "apertar",
+   "roteiro": [
+    {
+     "linha": {
+      "duracao": 3.084,
+      "trilhas": [
+       {
+        "id": "atacante",
+        "tipo": "lutador",
+        "quem": "atacante",
+        "nome": "Quem solta",
+        "clipes": [
+         {
+          "tipo": "anim",
+          "t": 0,
           "anim": "Special_20xKaiokenKamehameha_Pt1",
-          "eventos": [
-            {
-              "quadro": 0,
-              "voz": "vgkn214"
-            },
-            {
-              "quadro": 0,
-              "som": "goku_spkame_charge"
-            },
-            {
-              "quadro": 4,
-              "tremer": 3
-            },
-            {
-              "quadro": 9,
-              "tremer": 4
-            }
-          ]
-        },
-        {
+          "id": "c1"
+         },
+         {
+          "tipo": "anim",
+          "t": 1.067,
           "anim": "Special_20xKaiokenKamehameha_Pt2",
-          "eventos": [
-            {
-              "quadro": 0,
-              "som": "goku_spkame_fire"
-            },
-            {
-              "quadro": 0,
-              "flash": 0.35
-            },
-            {
-              "quadro": 0,
-              "tremer": 10
-            }
-          ]
-        },
-        {
+          "id": "c2"
+         },
+         {
+          "tipo": "anim",
+          "t": 1.267,
           "anim": "Special_20xKaiokenKamehameha_Pt3",
-          "duracao": 0.9,
-          "eventos": [
-            {
-              "quadro": 0,
-              "acerto": {
-                "fracao": 0.25,
-                "forca": "energia"
-              }
-            },
-            {
-              "quadro": 1,
-              "acerto": {
-                "fracao": 0.2,
-                "forca": "energia"
-              }
-            },
-            {
-              "quadro": 2,
-              "acerto": {
-                "fracao": 0.2,
-                "forca": "energia"
-              }
-            },
-            {
-              "quadro": 3,
-              "tremer": 8
-            },
-            {
-              "quadro": 3,
-              "acerto": {
-                "fracao": 0.35,
-                "forca": "energia",
-                "lanca": true
-              }
-            }
-          ]
-        },
-        {
-          "anim": "Special_20xKaiokenKamehameha_Final"
-        }
-      ],
-      "desafio": "apertar"
-    },
-    "kaioken": {
-      "nome": "Kaioken",
-      "descricao": "Ataque x1,5 por 3 turnos. Gasta 3% da vida e 5 de ki por turno.",
-      "tipo": "suporte",
-      "custoKi": 30,
-      "requer": {
-        "semBuff": "kaioken"
-      },
-      "roteiro": [
-        {
+          "d": 0.9,
+          "segurar": 0.55,
+          "id": "c3"
+         },
+         {
+          "tipo": "anim",
+          "t": 2.717,
+          "anim": "Special_20xKaiokenKamehameha_Final",
+          "id": "c4"
+         }
+        ]
+       },
+       {
+        "id": "alvo",
+        "tipo": "lutador",
+        "quem": "alvo",
+        "nome": "Alvo",
+        "clipes": []
+       },
+       {
+        "id": "efeitos",
+        "tipo": "efeitos",
+        "nome": "Efeitos",
+        "clipes": []
+       },
+       {
+        "id": "projeteis",
+        "tipo": "projeteis",
+        "nome": "Projéteis",
+        "clipes": []
+       },
+       {
+        "id": "camadas",
+        "tipo": "camadas",
+        "nome": "Camadas livres",
+        "clipes": []
+       },
+       {
+        "id": "sons",
+        "tipo": "sons",
+        "nome": "Sons e vozes",
+        "clipes": [
+         {
+          "tipo": "voz",
+          "t": 0,
+          "voz": "vgkn214",
+          "id": "c5"
+         },
+         {
+          "tipo": "som",
+          "t": 0,
+          "som": "goku_spkame_charge",
+          "id": "c6"
+         },
+         {
+          "tipo": "som",
+          "t": 1.067,
+          "som": "goku_spkame_fire",
+          "id": "c7"
+         }
+        ]
+       },
+       {
+        "id": "acertos",
+        "tipo": "acertos",
+        "nome": "Acertos",
+        "clipes": [
+         {
+          "tipo": "acerto",
+          "t": 1.817,
+          "fracao": 0.25,
+          "forca": "energia",
+          "anel": true,
+          "id": "c8"
+         },
+         {
+          "tipo": "acerto",
+          "t": 1.883,
+          "fracao": 0.2,
+          "forca": "energia",
+          "anel": false,
+          "id": "c9"
+         },
+         {
+          "tipo": "acerto",
+          "t": 1.95,
+          "fracao": 0.2,
+          "forca": "energia",
+          "anel": false,
+          "id": "c10"
+         },
+         {
+          "tipo": "acerto",
+          "t": 2.017,
+          "fracao": 0.35,
+          "forca": "energia",
+          "lanca": true,
+          "anel": false,
+          "id": "c11"
+         }
+        ]
+       },
+       {
+        "id": "tela",
+        "tipo": "tela",
+        "nome": "Tela (tremor, flash, câmera)",
+        "clipes": [
+         {
+          "tipo": "tremer",
+          "t": 0.267,
+          "forca": 3,
+          "id": "c12"
+         },
+         {
+          "tipo": "tremer",
+          "t": 0.6,
+          "forca": 4,
+          "id": "c13"
+         },
+         {
+          "tipo": "flash",
+          "t": 1.067,
+          "forca": 0.35,
+          "id": "c14"
+         },
+         {
+          "tipo": "tremer",
+          "t": 1.067,
+          "forca": 10,
+          "id": "c15"
+         },
+         {
+          "tipo": "tremer",
+          "t": 2.017,
+          "forca": 8,
+          "id": "c16"
+         }
+        ]
+       },
+       {
+        "id": "cutscenes",
+        "tipo": "cutscenes",
+        "nome": "Cutscenes",
+        "clipes": []
+       },
+       {
+        "id": "acoes",
+        "tipo": "acoes",
+        "nome": "Ações (ki, buff, transformar…)",
+        "clipes": []
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "kaioken": {
+   "nome": "Kaioken",
+   "descricao": "Ataque x1,5 por 3 turnos. Gasta 3% da vida e 5 de ki por turno.",
+   "tipo": "suporte",
+   "custoKi": 30,
+   "requer": {
+    "semBuff": "kaioken"
+   },
+   "roteiro": [
+    {
+     "linha": {
+      "duracao": 1.571,
+      "trilhas": [
+       {
+        "id": "atacante",
+        "tipo": "lutador",
+        "quem": "atacante",
+        "nome": "Quem solta",
+        "clipes": [
+         {
+          "tipo": "anim",
+          "t": 0,
           "anim": "Special_Kaioken_Start",
-          "eventos": [
-            {
-              "quadro": 0,
-              "voz": [
-                "vgkn211",
-                "vgkn213"
-              ]
-            },
-            {
-              "quadro": 2,
-              "som": "goku_kaioken_2a"
-            },
-            {
-              "quadro": 2,
-              "flash": 0.35
-            },
-            {
-              "quadro": 2,
-              "tremer": 6
-            }
-          ]
-        },
-        {
-          "aplicar": "kaioken"
-        }
+          "id": "c1"
+         }
+        ]
+       },
+       {
+        "id": "alvo",
+        "tipo": "lutador",
+        "quem": "alvo",
+        "nome": "Alvo",
+        "clipes": []
+       },
+       {
+        "id": "efeitos",
+        "tipo": "efeitos",
+        "nome": "Efeitos",
+        "clipes": []
+       },
+       {
+        "id": "projeteis",
+        "tipo": "projeteis",
+        "nome": "Projéteis",
+        "clipes": []
+       },
+       {
+        "id": "camadas",
+        "tipo": "camadas",
+        "nome": "Camadas livres",
+        "clipes": []
+       },
+       {
+        "id": "sons",
+        "tipo": "sons",
+        "nome": "Sons e vozes",
+        "clipes": [
+         {
+          "tipo": "voz",
+          "t": 0,
+          "voz": [
+           "vgkn211",
+           "vgkn213"
+          ],
+          "id": "c2"
+         },
+         {
+          "tipo": "som",
+          "t": 0.118,
+          "som": "goku_kaioken_2a",
+          "id": "c3"
+         }
+        ]
+       },
+       {
+        "id": "acertos",
+        "tipo": "acertos",
+        "nome": "Acertos",
+        "clipes": []
+       },
+       {
+        "id": "tela",
+        "tipo": "tela",
+        "nome": "Tela (tremor, flash, câmera)",
+        "clipes": [
+         {
+          "tipo": "flash",
+          "t": 0.118,
+          "forca": 0.35,
+          "id": "c4"
+         },
+         {
+          "tipo": "tremer",
+          "t": 0.118,
+          "forca": 6,
+          "id": "c5"
+         }
+        ]
+       },
+       {
+        "id": "cutscenes",
+        "tipo": "cutscenes",
+        "nome": "Cutscenes",
+        "clipes": []
+       },
+       {
+        "id": "acoes",
+        "tipo": "acoes",
+        "nome": "Ações (ki, buff, transformar…)",
+        "clipes": [
+         {
+          "tipo": "acao",
+          "t": 1.471,
+          "passo": {
+           "aplicar": "kaioken"
+          },
+          "id": "c6"
+         }
+        ]
+       }
       ]
-    },
-    "carregar_ki": {
-      "nome": "Carregar Ki",
-      "descricao": "Recupera 40 de ki.",
-      "tipo": "suporte",
-      "roteiro": [
-        {
+     }
+    }
+   ]
+  },
+  "carregar_ki": {
+   "nome": "Carregar Ki",
+   "descricao": "Recupera 40 de ki.",
+   "tipo": "suporte",
+   "roteiro": [
+    {
+     "linha": {
+      "duracao": 1.667,
+      "trilhas": [
+       {
+        "id": "atacante",
+        "tipo": "lutador",
+        "quem": "atacante",
+        "nome": "Quem solta",
+        "clipes": [
+         {
+          "tipo": "anim",
+          "t": 0,
           "anim": "CarregandoKi_Stage1",
-          "eventos": [
-            {
-              "quadro": 0,
-              "som": "carregamentodeki_start"
-            }
-          ]
-        },
-        {
+          "id": "c1"
+         },
+         {
+          "tipo": "anim",
+          "t": 0.267,
           "anim": "CarregandoKi_Stage2",
-          "duracao": 1.1,
-          "eventos": [
-            {
-              "quadro": 0,
-              "som": "carregamentodeki_loop"
-            },
-            {
-              "quadro": 0,
-              "tremer": 3
-            }
-          ]
-        },
-        {
-          "anim": "CarregandoKi_Stage3"
-        },
-        {
-          "ki": 40
-        }
+          "d": 1.1,
+          "id": "c2"
+         },
+         {
+          "tipo": "anim",
+          "t": 1.367,
+          "anim": "CarregandoKi_Stage3",
+          "id": "c3"
+         }
+        ]
+       },
+       {
+        "id": "alvo",
+        "tipo": "lutador",
+        "quem": "alvo",
+        "nome": "Alvo",
+        "clipes": []
+       },
+       {
+        "id": "efeitos",
+        "tipo": "efeitos",
+        "nome": "Efeitos",
+        "clipes": []
+       },
+       {
+        "id": "projeteis",
+        "tipo": "projeteis",
+        "nome": "Projéteis",
+        "clipes": []
+       },
+       {
+        "id": "camadas",
+        "tipo": "camadas",
+        "nome": "Camadas livres",
+        "clipes": []
+       },
+       {
+        "id": "sons",
+        "tipo": "sons",
+        "nome": "Sons e vozes",
+        "clipes": [
+         {
+          "tipo": "som",
+          "t": 0,
+          "som": "carregamentodeki_start",
+          "id": "c4"
+         },
+         {
+          "tipo": "som",
+          "t": 0.267,
+          "som": "carregamentodeki_loop",
+          "id": "c5"
+         }
+        ]
+       },
+       {
+        "id": "acertos",
+        "tipo": "acertos",
+        "nome": "Acertos",
+        "clipes": []
+       },
+       {
+        "id": "tela",
+        "tipo": "tela",
+        "nome": "Tela (tremor, flash, câmera)",
+        "clipes": [
+         {
+          "tipo": "tremer",
+          "t": 0.267,
+          "forca": 3,
+          "id": "c6"
+         }
+        ]
+       },
+       {
+        "id": "cutscenes",
+        "tipo": "cutscenes",
+        "nome": "Cutscenes",
+        "clipes": []
+       },
+       {
+        "id": "acoes",
+        "tipo": "acoes",
+        "nome": "Ações (ki, buff, transformar…)",
+        "clipes": [
+         {
+          "tipo": "acao",
+          "t": 1.567,
+          "passo": {
+           "ki": 40
+          },
+          "id": "c7"
+         }
+        ]
+       }
       ]
-    },
-    "transformar_ssj": {
-      "nome": "Super Saiyajin",
-      "descricao": "Teste do motor: transforma no meio da luta. Gasta ki a cada turno.",
-      "tipo": "transformacao",
-      "custoKi": 50,
-      "requer": {
-        "semBuff": "kaioken"
-      },
-      "roteiro": [
-        {
+     }
+    }
+   ]
+  },
+  "transformar_ssj": {
+   "nome": "Super Saiyajin",
+   "descricao": "Teste do motor: transforma no meio da luta. Gasta ki a cada turno.",
+   "tipo": "transformacao",
+   "custoKi": 50,
+   "requer": {
+    "semBuff": "kaioken"
+   },
+   "roteiro": [
+    {
+     "linha": {
+      "duracao": 4.62,
+      "trilhas": [
+       {
+        "id": "atacante",
+        "tipo": "lutador",
+        "quem": "atacante",
+        "nome": "Quem solta",
+        "clipes": [
+         {
+          "tipo": "anim",
+          "t": 0,
           "anim": "Transformation_Pt1",
-          "eventos": [
-            {
-              "quadro": 0,
-              "som": "carregamentodeki_start"
-            },
-            {
-              "quadro": 0,
-              "voz": "vgks401"
-            }
-          ]
-        },
-        {
+          "id": "c1"
+         },
+         {
+          "tipo": "anim",
+          "t": 2.4,
           "anim": "Transformation_Pt2",
-          "duracao": 1.8,
-          "eventos": [
-            {
-              "quadro": 0,
-              "som": "carregamentodeki_loop"
-            },
-            {
-              "quadro": 0,
-              "tremer": 8
-            }
-          ]
-        },
-        {
+          "d": 1.8,
+          "id": "c2"
+         },
+         {
+          "tipo": "anim",
+          "t": 4.2,
           "anim": "Transformation_Final",
-          "eventos": [
-            {
-              "quadro": 0,
-              "flash": 0.8
-            },
-            {
-              "quadro": 0,
-              "som": "sprkngbrst_expl"
-            }
-          ]
-        },
-        {
-          "transformar": "ssj"
-        }
+          "id": "c3"
+         }
+        ]
+       },
+       {
+        "id": "alvo",
+        "tipo": "lutador",
+        "quem": "alvo",
+        "nome": "Alvo",
+        "clipes": []
+       },
+       {
+        "id": "efeitos",
+        "tipo": "efeitos",
+        "nome": "Efeitos",
+        "clipes": []
+       },
+       {
+        "id": "projeteis",
+        "tipo": "projeteis",
+        "nome": "Projéteis",
+        "clipes": []
+       },
+       {
+        "id": "camadas",
+        "tipo": "camadas",
+        "nome": "Camadas livres",
+        "clipes": []
+       },
+       {
+        "id": "sons",
+        "tipo": "sons",
+        "nome": "Sons e vozes",
+        "clipes": [
+         {
+          "tipo": "som",
+          "t": 0,
+          "som": "carregamentodeki_start",
+          "id": "c4"
+         },
+         {
+          "tipo": "voz",
+          "t": 0,
+          "voz": "vgks401",
+          "id": "c5"
+         },
+         {
+          "tipo": "som",
+          "t": 2.4,
+          "som": "carregamentodeki_loop",
+          "id": "c6"
+         },
+         {
+          "tipo": "som",
+          "t": 4.2,
+          "som": "sprkngbrst_expl",
+          "id": "c7"
+         }
+        ]
+       },
+       {
+        "id": "acertos",
+        "tipo": "acertos",
+        "nome": "Acertos",
+        "clipes": []
+       },
+       {
+        "id": "tela",
+        "tipo": "tela",
+        "nome": "Tela (tremor, flash, câmera)",
+        "clipes": [
+         {
+          "tipo": "tremer",
+          "t": 2.4,
+          "forca": 8,
+          "id": "c8"
+         },
+         {
+          "tipo": "flash",
+          "t": 4.2,
+          "forca": 0.8,
+          "id": "c9"
+         }
+        ]
+       },
+       {
+        "id": "cutscenes",
+        "tipo": "cutscenes",
+        "nome": "Cutscenes",
+        "clipes": []
+       },
+       {
+        "id": "acoes",
+        "tipo": "acoes",
+        "nome": "Ações (ki, buff, transformar…)",
+        "clipes": [
+         {
+          "tipo": "acao",
+          "t": 4.467,
+          "passo": {
+           "transformar": "ssj"
+          },
+          "id": "c10"
+         }
+        ]
+       }
       ]
-    },
-    "combo_ssj": {
-      "nome": "Sequência Saiyajin",
-      "descricao": "Golpes mais fortes na forma Super Saiyajin.",
-      "tipo": "corpo",
-      "poder": 1.7,
-      "roteiro": [
-        {
-          "irAte": "alvo",
+     }
+    }
+   ]
+  },
+  "combo_ssj": {
+   "nome": "Sequência Saiyajin",
+   "descricao": "Golpes mais fortes na forma Super Saiyajin.",
+   "tipo": "corpo",
+   "poder": 1.7,
+   "desafio": "aneis",
+   "roteiro": [
+    {
+     "linha": {
+      "duracao": 4.738,
+      "trilhas": [
+       {
+        "id": "atacante",
+        "tipo": "lutador",
+        "quem": "atacante",
+        "nome": "Quem solta",
+        "clipes": [
+         {
+          "tipo": "mover",
+          "t": 0,
+          "d": 0.18,
+          "para": "alvo",
           "dist": 24,
-          "tempo": 0.18,
           "animMov": "Dash",
-          "som": "jetdash"
-        },
-        {
+          "id": "c1"
+         },
+         {
+          "tipo": "anim",
+          "t": 0.18,
           "anim": "Attack_Light_1",
-          "eventos": [
-            {
-              "quadro": 0,
-              "voz": [
-                "vgks200",
-                "vgks201"
-              ]
-            },
-            {
-              "quadro": "pico",
-              "acerto": {
-                "fracao": 0.18,
-                "forca": "leve"
-              }
-            }
-          ]
-        },
-        {
+          "segurar": 0.491,
+          "id": "c2"
+         },
+         {
+          "tipo": "anim",
+          "t": 1.142,
           "anim": "Attack_Light_2",
-          "eventos": [
-            {
-              "quadro": "pico",
-              "acerto": {
-                "fracao": 0.18,
-                "forca": "leve"
-              }
-            }
-          ]
-        },
-        {
+          "segurar": 0.491,
+          "id": "c3"
+         },
+         {
+          "tipo": "anim",
+          "t": 2.162,
           "anim": "Attack_Light_3",
-          "eventos": [
-            {
-              "quadro": "pico",
-              "acerto": {
-                "fracao": 0.26,
-                "forca": "media"
-              }
-            }
-          ]
-        },
-        {
+          "segurar": 0.315,
+          "id": "c4"
+         },
+         {
+          "tipo": "anim",
+          "t": 3.065,
           "anim": "Attack_Heavy",
-          "eventos": [
-            {
-              "quadro": 0,
-              "voz": [
-                "vgks200",
-                "vgks201"
-              ]
-            },
-            {
-              "quadro": "pico",
-              "acerto": {
-                "fracao": 0.38,
-                "forca": "forte",
-                "lanca": true
-              }
-            }
-          ]
-        },
-        {
-          "voltar": true,
-          "som": "teletransporte"
-        }
-      ],
-      "desafio": "aneis"
-    },
-    "kamehameha_ssj": {
-      "nome": "Kamehameha",
-      "descricao": "Onda de energia rápida.",
-      "tipo": "energia",
-      "custoKi": 25,
-      "poder": 3.0,
-      "roteiro": [
-        {
+          "segurar": 0.217,
+          "id": "c5"
+         },
+         {
+          "tipo": "teleporte",
+          "t": 4.082,
+          "para": "casa",
+          "animMov": "teleporte",
+          "id": "c6"
+         }
+        ]
+       },
+       {
+        "id": "alvo",
+        "tipo": "lutador",
+        "quem": "alvo",
+        "nome": "Alvo",
+        "clipes": []
+       },
+       {
+        "id": "efeitos",
+        "tipo": "efeitos",
+        "nome": "Efeitos",
+        "clipes": []
+       },
+       {
+        "id": "projeteis",
+        "tipo": "projeteis",
+        "nome": "Projéteis",
+        "clipes": []
+       },
+       {
+        "id": "camadas",
+        "tipo": "camadas",
+        "nome": "Camadas livres",
+        "clipes": []
+       },
+       {
+        "id": "sons",
+        "tipo": "sons",
+        "nome": "Sons e vozes",
+        "clipes": [
+         {
+          "tipo": "som",
+          "t": 0,
+          "som": "jetdash",
+          "id": "c7"
+         },
+         {
+          "tipo": "voz",
+          "t": 0.671,
+          "voz": [
+           "vgks200",
+           "vgks201"
+          ],
+          "id": "c8"
+         },
+         {
+          "tipo": "voz",
+          "t": 3.282,
+          "voz": [
+           "vgks200",
+           "vgks201"
+          ],
+          "id": "c9"
+         },
+         {
+          "tipo": "som",
+          "t": 4.082,
+          "som": "teletransporte",
+          "id": "c10"
+         }
+        ]
+       },
+       {
+        "id": "acertos",
+        "tipo": "acertos",
+        "nome": "Acertos",
+        "clipes": [
+         {
+          "tipo": "acerto",
+          "t": 0.73,
+          "fracao": 0.18,
+          "forca": "leve",
+          "anel": true,
+          "id": "c11"
+         },
+         {
+          "tipo": "acerto",
+          "t": 1.692,
+          "fracao": 0.18,
+          "forca": "leve",
+          "anel": true,
+          "id": "c12"
+         },
+         {
+          "tipo": "acerto",
+          "t": 2.712,
+          "fracao": 0.26,
+          "forca": "media",
+          "anel": true,
+          "id": "c13"
+         },
+         {
+          "tipo": "acerto",
+          "t": 3.615,
+          "fracao": 0.38,
+          "forca": "forte",
+          "lanca": true,
+          "anel": true,
+          "id": "c14"
+         }
+        ]
+       },
+       {
+        "id": "tela",
+        "tipo": "tela",
+        "nome": "Tela (tremor, flash, câmera)",
+        "clipes": []
+       },
+       {
+        "id": "cutscenes",
+        "tipo": "cutscenes",
+        "nome": "Cutscenes",
+        "clipes": []
+       },
+       {
+        "id": "acoes",
+        "tipo": "acoes",
+        "nome": "Ações (ki, buff, transformar…)",
+        "clipes": []
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "kamehameha_ssj": {
+   "nome": "Kamehameha",
+   "descricao": "Onda de energia rápida.",
+   "tipo": "energia",
+   "custoKi": 25,
+   "poder": 3,
+   "desafio": "apertar",
+   "roteiro": [
+    {
+     "linha": {
+      "duracao": 1.433,
+      "trilhas": [
+       {
+        "id": "atacante",
+        "tipo": "lutador",
+        "quem": "atacante",
+        "nome": "Quem solta",
+        "clipes": [
+         {
+          "tipo": "anim",
+          "t": 0,
           "anim": "Special_Kamehameha_Chao_Frente",
           "fps": 12,
-          "eventos": [
-            {
-              "quadro": 0,
-              "som": "goku_kamehame_chrg"
-            },
-            {
-              "quadro": 0,
-              "voz": [
-                "vgks206",
-                "vgks207"
-              ]
-            },
-            {
-              "quadro": 6,
-              "som": "goku_kamehame_fire"
-            },
-            {
-              "quadro": 6,
-              "tremer": 6
-            },
-            {
-              "quadro": 9,
-              "acerto": {
-                "fracao": 0.3,
-                "forca": "energia"
-              }
-            },
-            {
-              "quadro": 10,
-              "acerto": {
-                "fracao": 0.3,
-                "forca": "energia"
-              }
-            },
-            {
-              "quadro": 11,
-              "acerto": {
-                "fracao": 0.4,
-                "forca": "energia",
-                "lanca": true
-              }
-            }
-          ]
-        }
-      ],
-      "desafio": "apertar"
-    },
-    "super_kamehameha": {
-      "nome": "Super Kamehameha",
-      "descricao": "A onda mais forte do Goku.",
-      "tipo": "energia",
-      "custoKi": 40,
-      "poder": 4.4,
-      "roteiro": [
-        {
+          "id": "c1"
+         }
+        ]
+       },
+       {
+        "id": "alvo",
+        "tipo": "lutador",
+        "quem": "alvo",
+        "nome": "Alvo",
+        "clipes": []
+       },
+       {
+        "id": "efeitos",
+        "tipo": "efeitos",
+        "nome": "Efeitos",
+        "clipes": []
+       },
+       {
+        "id": "projeteis",
+        "tipo": "projeteis",
+        "nome": "Projéteis",
+        "clipes": []
+       },
+       {
+        "id": "camadas",
+        "tipo": "camadas",
+        "nome": "Camadas livres",
+        "clipes": []
+       },
+       {
+        "id": "sons",
+        "tipo": "sons",
+        "nome": "Sons e vozes",
+        "clipes": [
+         {
+          "tipo": "som",
+          "t": 0,
+          "som": "goku_kamehame_chrg",
+          "id": "c2"
+         },
+         {
+          "tipo": "voz",
+          "t": 0,
+          "voz": [
+           "vgks206",
+           "vgks207"
+          ],
+          "id": "c3"
+         },
+         {
+          "tipo": "som",
+          "t": 0.5,
+          "som": "goku_kamehame_fire",
+          "id": "c4"
+         }
+        ]
+       },
+       {
+        "id": "acertos",
+        "tipo": "acertos",
+        "nome": "Acertos",
+        "clipes": [
+         {
+          "tipo": "acerto",
+          "t": 0.75,
+          "fracao": 0.3,
+          "forca": "energia",
+          "anel": true,
+          "id": "c5"
+         },
+         {
+          "tipo": "acerto",
+          "t": 0.833,
+          "fracao": 0.3,
+          "forca": "energia",
+          "anel": false,
+          "id": "c6"
+         },
+         {
+          "tipo": "acerto",
+          "t": 0.917,
+          "fracao": 0.4,
+          "forca": "energia",
+          "lanca": true,
+          "anel": false,
+          "id": "c7"
+         }
+        ]
+       },
+       {
+        "id": "tela",
+        "tipo": "tela",
+        "nome": "Tela (tremor, flash, câmera)",
+        "clipes": [
+         {
+          "tipo": "tremer",
+          "t": 0.5,
+          "forca": 6,
+          "id": "c8"
+         }
+        ]
+       },
+       {
+        "id": "cutscenes",
+        "tipo": "cutscenes",
+        "nome": "Cutscenes",
+        "clipes": []
+       },
+       {
+        "id": "acoes",
+        "tipo": "acoes",
+        "nome": "Ações (ki, buff, transformar…)",
+        "clipes": []
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "super_kamehameha": {
+   "nome": "Super Kamehameha",
+   "descricao": "A onda mais forte do Goku.",
+   "tipo": "energia",
+   "custoKi": 40,
+   "poder": 4.4,
+   "desafio": "apertar",
+   "roteiro": [
+    {
+     "linha": {
+      "duracao": 2.243,
+      "trilhas": [
+       {
+        "id": "atacante",
+        "tipo": "lutador",
+        "quem": "atacante",
+        "nome": "Quem solta",
+        "clipes": [
+         {
+          "tipo": "anim",
+          "t": 0,
           "anim": "Special_SuperKamehameha_Chao_Frente",
           "fps": 14,
-          "eventos": [
-            {
-              "quadro": 0,
-              "som": "goku_sprkameha_chrg"
-            },
-            {
-              "quadro": 0,
-              "voz": "vgks209"
-            },
-            {
-              "quadro": 3,
-              "tremer": 4
-            },
-            {
-              "quadro": 17,
-              "som": "goku_sprkameha_fire"
-            },
-            {
-              "quadro": 17,
-              "flash": 0.3
-            },
-            {
-              "quadro": 17,
-              "tremer": 10
-            },
-            {
-              "quadro": 20,
-              "acerto": {
-                "fracao": 0.2,
-                "forca": "energia"
-              }
-            },
-            {
-              "quadro": 22,
-              "acerto": {
-                "fracao": 0.2,
-                "forca": "energia"
-              }
-            },
-            {
-              "quadro": 24,
-              "acerto": {
-                "fracao": 0.25,
-                "forca": "energia"
-              }
-            },
-            {
-              "quadro": 26,
-              "acerto": {
-                "fracao": 0.35,
-                "forca": "energia",
-                "lanca": true
-              }
-            }
-          ]
-        }
-      ],
-      "desafio": "apertar"
-    },
-    "genkidama": {
-      "nome": "Genki Dama",
-      "descricao": "SUPREMO (Rage cheia): a energia de todos os seres vivos.",
-      "tipo": "energia",
-      "supremo": true,
-      "poder": 7.0,
-      "roteiro": [
-        {
+          "id": "c1"
+         }
+        ]
+       },
+       {
+        "id": "alvo",
+        "tipo": "lutador",
+        "quem": "alvo",
+        "nome": "Alvo",
+        "clipes": []
+       },
+       {
+        "id": "efeitos",
+        "tipo": "efeitos",
+        "nome": "Efeitos",
+        "clipes": []
+       },
+       {
+        "id": "projeteis",
+        "tipo": "projeteis",
+        "nome": "Projéteis",
+        "clipes": []
+       },
+       {
+        "id": "camadas",
+        "tipo": "camadas",
+        "nome": "Camadas livres",
+        "clipes": []
+       },
+       {
+        "id": "sons",
+        "tipo": "sons",
+        "nome": "Sons e vozes",
+        "clipes": [
+         {
+          "tipo": "som",
+          "t": 0,
+          "som": "goku_sprkameha_chrg",
+          "id": "c2"
+         },
+         {
+          "tipo": "voz",
+          "t": 0,
+          "voz": "vgks209",
+          "id": "c3"
+         },
+         {
+          "tipo": "som",
+          "t": 1.214,
+          "som": "goku_sprkameha_fire",
+          "id": "c4"
+         }
+        ]
+       },
+       {
+        "id": "acertos",
+        "tipo": "acertos",
+        "nome": "Acertos",
+        "clipes": [
+         {
+          "tipo": "acerto",
+          "t": 1.429,
+          "fracao": 0.2,
+          "forca": "energia",
+          "anel": true,
+          "id": "c5"
+         },
+         {
+          "tipo": "acerto",
+          "t": 1.571,
+          "fracao": 0.2,
+          "forca": "energia",
+          "anel": false,
+          "id": "c6"
+         },
+         {
+          "tipo": "acerto",
+          "t": 1.714,
+          "fracao": 0.25,
+          "forca": "energia",
+          "anel": false,
+          "id": "c7"
+         },
+         {
+          "tipo": "acerto",
+          "t": 1.857,
+          "fracao": 0.35,
+          "forca": "energia",
+          "lanca": true,
+          "anel": false,
+          "id": "c8"
+         }
+        ]
+       },
+       {
+        "id": "tela",
+        "tipo": "tela",
+        "nome": "Tela (tremor, flash, câmera)",
+        "clipes": [
+         {
+          "tipo": "tremer",
+          "t": 0.214,
+          "forca": 4,
+          "id": "c9"
+         },
+         {
+          "tipo": "flash",
+          "t": 1.214,
+          "forca": 0.3,
+          "id": "c10"
+         },
+         {
+          "tipo": "tremer",
+          "t": 1.214,
+          "forca": 10,
+          "id": "c11"
+         }
+        ]
+       },
+       {
+        "id": "cutscenes",
+        "tipo": "cutscenes",
+        "nome": "Cutscenes",
+        "clipes": []
+       },
+       {
+        "id": "acoes",
+        "tipo": "acoes",
+        "nome": "Ações (ki, buff, transformar…)",
+        "clipes": []
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "genkidama": {
+   "nome": "Genki Dama",
+   "descricao": "SUPREMO (Rage cheia): a energia de todos os seres vivos.",
+   "tipo": "energia",
+   "supremo": true,
+   "poder": 7,
+   "roteiro": [
+    {
+     "linha": {
+      "duracao": 5.956,
+      "trilhas": [
+       {
+        "id": "atacante",
+        "tipo": "lutador",
+        "quem": "atacante",
+        "nome": "Quem solta",
+        "clipes": [
+         {
+          "tipo": "anim",
+          "t": 0,
           "anim": "Special_EveryoneLendMeYourEnergy",
+          "ate": 9,
           "fps": 12,
-          "eventos": [
-            {
-              "quadro": 0,
-              "som": "goku_gnkdm_start"
-            },
-            {
-              "quadro": 0,
-              "voz": "vgkn201demo"
-            },
-            {
-              "quadro": 1,
-              "tremer": 5
-            },
-            {
-              "quadro": 5,
-              "som": "gnkdm_charge"
-            }
-          ],
-          "ate": 9
-        },
-        {
-          "objeto": {
-            "id": "gd",
-            "fx": "genkidama",
-            "dy": -78,
-            "escala": [
-              0.03,
-              0.32
-            ],
-            "tempo": 2.4,
-            "particulas": "genkidama_efeito"
-          },
-          "som": "goku_gnkdm_charge",
-          "mensagem": "Montanhas, mares, florestas... me emprestem sua energia!",
-          "mensagemDur": 2.4
-        },
-        {
-          "tremer": 7
-        },
-        {
+          "id": "c1"
+         },
+         {
+          "tipo": "anim",
+          "t": 0.833,
           "anim": "Ultimate_SuperSpiritBomb",
           "de": 3,
           "ate": 7,
           "fps": 6,
-          "loop": true,
-          "duracao": 2.5
-        },
-        {
+          "d": 2.5,
+          "id": "c2"
+         },
+         {
+          "tipo": "anim",
+          "t": 3.333,
           "anim": "Ultimate_SuperSpiritBomb",
           "de": 7,
           "ate": 10,
           "fps": 9,
-          "eventos": [
-            {
-              "quadro": 0,
-              "voz": "vgkn209"
-            },
-            {
-              "quadro": 2,
-              "som": "goku_gnkdm_fire"
-            },
-            {
-              "quadro": 2,
-              "tremer": 10
-            },
-            {
-              "quadro": 2,
-              "lancarObjeto": {
-                "id": "gd",
-                "tempo": 1.1,
-                "som": "goku_gnkdm_tosky",
-                "flash": 1.0,
-                "tremer": 20,
-                "intervalo": 0.22,
-                "somImpacto": [
-                  "goku_gnkdm_impct",
-                  "goku_s_gnkdm_expl"
-                ],
-                "impacto": [
-                  {
-                    "fx": "genkidama_chao",
-                    "chao": true,
-                    "escala": 0.5,
-                    "duracao": 1.2
-                  },
-                  {
-                    "fx": "genkidama_explosao",
-                    "escala": 0.45,
-                    "duracao": 1.0
-                  },
-                  {
-                    "fx": "Explosao15",
-                    "escala": 0.7,
-                    "dy": 40
-                  }
-                ],
-                "acertos": [
-                  {
-                    "fracao": 0.15,
-                    "forca": "energia"
-                  },
-                  {
-                    "fracao": 0.15,
-                    "forca": "energia"
-                  },
-                  {
-                    "fracao": 0.2,
-                    "forca": "energia"
-                  },
-                  {
-                    "fracao": 0.2,
-                    "forca": "energia"
-                  },
-                  {
-                    "fracao": 0.3,
-                    "forca": "energia",
-                    "lanca": true,
-                    "empurrao": 700
-                  }
-                ]
-              }
-            }
-          ]
-        }
+          "id": "c3"
+         }
+        ]
+       },
+       {
+        "id": "alvo",
+        "tipo": "lutador",
+        "quem": "alvo",
+        "nome": "Alvo",
+        "clipes": []
+       },
+       {
+        "id": "efeitos",
+        "tipo": "efeitos",
+        "nome": "Efeitos",
+        "clipes": [
+         {
+          "id": "cmxhwdipq3nm",
+          "tipo": "efeito",
+          "t": 4.656,
+          "fx": "genkidama_chao",
+          "em": "alvoPes",
+          "prende": "c15",
+          "extra": 0,
+          "escala": 0.5,
+          "d": 1.2
+         },
+         {
+          "id": "cmxhwdipq3sj",
+          "tipo": "efeito",
+          "t": 4.656,
+          "fx": "genkidama_explosao",
+          "em": "alvo",
+          "prende": "c15",
+          "extra": 0,
+          "escala": 0.45,
+          "d": 1
+         },
+         {
+          "id": "cmxhwdipq6wo",
+          "tipo": "efeito",
+          "t": 4.656,
+          "fx": "Explosao15",
+          "em": "alvo",
+          "prende": "c15",
+          "extra": 0,
+          "dy": 40,
+          "escala": 0.7
+         }
+        ]
+       },
+       {
+        "id": "projeteis",
+        "tipo": "projeteis",
+        "nome": "Projéteis",
+        "clipes": []
+       },
+       {
+        "id": "camadas",
+        "tipo": "camadas",
+        "nome": "Camadas livres",
+        "clipes": []
+       },
+       {
+        "id": "sons",
+        "tipo": "sons",
+        "nome": "Sons e vozes",
+        "clipes": [
+         {
+          "tipo": "som",
+          "t": 0,
+          "som": "goku_gnkdm_start",
+          "id": "c4"
+         },
+         {
+          "tipo": "voz",
+          "t": 0,
+          "voz": "vgkn201demo",
+          "id": "c5"
+         },
+         {
+          "tipo": "som",
+          "t": 0.417,
+          "som": "gnkdm_charge",
+          "id": "c6"
+         },
+         {
+          "tipo": "som",
+          "t": 0.833,
+          "som": "goku_gnkdm_charge",
+          "id": "c7"
+         },
+         {
+          "tipo": "voz",
+          "t": 3.333,
+          "voz": "vgkn209",
+          "id": "c8"
+         },
+         {
+          "tipo": "som",
+          "t": 3.556,
+          "som": "goku_gnkdm_fire",
+          "id": "c9"
+         }
+        ]
+       },
+       {
+        "id": "acertos",
+        "tipo": "acertos",
+        "nome": "Acertos",
+        "clipes": []
+       },
+       {
+        "id": "tela",
+        "tipo": "tela",
+        "nome": "Tela (tremor, flash, câmera)",
+        "clipes": [
+         {
+          "tipo": "tremer",
+          "t": 0.083,
+          "forca": 5,
+          "id": "c10"
+         },
+         {
+          "tipo": "mensagem",
+          "t": 0.833,
+          "texto": "Montanhas, mares, florestas... me emprestem sua energia!",
+          "d": 2.4,
+          "id": "c11"
+         },
+         {
+          "tipo": "tremer",
+          "t": 0.833,
+          "forca": 7,
+          "id": "c12"
+         },
+         {
+          "tipo": "tremer",
+          "t": 3.556,
+          "forca": 10,
+          "id": "c13"
+         }
+        ]
+       },
+       {
+        "id": "cutscenes",
+        "tipo": "cutscenes",
+        "nome": "Cutscenes",
+        "clipes": []
+       },
+       {
+        "id": "acoes",
+        "tipo": "acoes",
+        "nome": "Ações (ki, buff, transformar…)",
+        "clipes": [
+         {
+          "tipo": "acao",
+          "t": 0.833,
+          "passo": {
+           "objeto": {
+            "id": "gd",
+            "fx": "genkidama",
+            "dy": -78,
+            "escala": [
+             0.03,
+             0.32
+            ],
+            "tempo": 2.4,
+            "particulas": "genkidama_efeito"
+           }
+          },
+          "id": "c14"
+         },
+         {
+          "tipo": "acao",
+          "t": 3.556,
+          "passo": {
+           "lancarObjeto": {
+            "id": "gd",
+            "tempo": 1.1,
+            "som": "goku_gnkdm_tosky",
+            "flash": 1,
+            "tremer": 20,
+            "intervalo": 0.22,
+            "somImpacto": [
+             "goku_gnkdm_impct",
+             "goku_s_gnkdm_expl"
+            ],
+            "impacto": [],
+            "acertos": [
+             {
+              "fracao": 0.15,
+              "forca": "energia"
+             },
+             {
+              "fracao": 0.15,
+              "forca": "energia"
+             },
+             {
+              "fracao": 0.2,
+              "forca": "energia"
+             },
+             {
+              "fracao": 0.2,
+              "forca": "energia"
+             },
+             {
+              "fracao": 0.3,
+              "forca": "energia",
+              "lanca": true,
+              "empurrao": 700
+             }
+            ]
+           }
+          },
+          "id": "c15"
+         }
+        ]
+       }
       ]
-    },
-    "sparking_goku_piccolo": {
-      "nome": "Sparking: Kamehameha + Makankosappo",
-      "descricao": "Combo em dupla com o Piccolo (30 KI de cada).",
-      "tipo": "energia",
-      "custoKi": 30,
-      "poder": 3.4,
-      "requer": {
-        "parceiro": {
-          "id": "piccolo",
-          "ki": 30
-        }
-      },
-      "roteiro": [
-        {
-          "mensagem": "SPARKING COMBO!",
-          "mensagemDur": 1.4,
-          "flash": 0.4
-        },
-        {
-          "quem": "piccolo",
-          "paralelo": [
-            {
-              "anim": "Special_SpecialBeamCannon_Pt1",
-              "eventos": [
-                {
-                  "quadro": 0,
-                  "som": "makankou_charg"
-                },
-                {
-                  "quadro": 0,
-                  "voz": [
-                    "vpcn206",
-                    "vpcn207"
-                  ]
-                }
-              ]
-            },
-            {
-              "anim": "Special_SpecialBeamCannon_Pt2",
-              "duracao": 0.5,
-              "eventos": [
-                {
-                  "quadro": 0,
-                  "som": "makankou_max"
-                }
-              ]
-            },
-            {
-              "anim": "Special_SpecialBeamCannon_Final",
-              "fps": 12,
-              "eventos": [
-                {
-                  "quadro": 4,
-                  "som": "makankou_fire"
-                },
-                {
-                  "quadro": 4,
-                  "tremer": 10
-                },
-                {
-                  "quadro": 4,
-                  "efeito": {
-                    "fx": "Pt1",
-                    "em": "disparo",
-                    "escala": 0.45
-                  }
-                },
-                {
-                  "quadro": 5,
-                  "efeito": {
-                    "fx": "Pt2",
-                    "em": "disparo",
-                    "escala": 0.45,
-                    "duracao": 0.6
-                  }
-                },
-                {
-                  "quadro": 5,
-                  "acerto": {
-                    "fracao": 0.5,
-                    "forca": "energia"
-                  }
-                }
-              ]
-            }
-          ]
-        },
-        {
+     }
+    }
+   ]
+  },
+  "sparking_goku_piccolo": {
+   "nome": "Sparking: Kamehameha + Makankosappo",
+   "descricao": "Combo em dupla com o Piccolo (30 KI de cada).",
+   "tipo": "energia",
+   "custoKi": 30,
+   "poder": 3.4,
+   "requer": {
+    "parceiro": {
+     "id": "piccolo",
+     "ki": 30
+    }
+   },
+   "roteiro": [
+    {
+     "linha": {
+      "duracao": 1.5,
+      "trilhas": [
+       {
+        "id": "atacante",
+        "tipo": "lutador",
+        "quem": "atacante",
+        "nome": "Quem solta",
+        "clipes": [
+         {
+          "tipo": "anim",
+          "t": 0,
           "anim": "Special_Kamehameha_Chao_Frente",
           "fps": 12,
-          "eventos": [
-            {
-              "quadro": 0,
-              "som": "goku_kamehame_chrg"
-            },
-            {
-              "quadro": 0,
-              "voz": [
-                "vgkn134",
-                "vgkn206"
-              ]
-            },
-            {
-              "quadro": 6,
-              "som": "goku_kamehame_fire"
-            },
-            {
-              "quadro": 6,
-              "tremer": 8
-            },
-            {
-              "quadro": 9,
-              "acerto": {
-                "fracao": 0.4,
-                "forca": "energia"
-              }
-            },
-            {
-              "quadro": 10,
-              "acerto": {
-                "fracao": 0.4,
-                "forca": "energia"
-              }
-            },
-            {
-              "quadro": 11,
-              "acerto": {
-                "fracao": 0.7,
-                "forca": "energia",
-                "lanca": true,
-                "empurrao": 650
-              }
-            }
-          ]
-        }
+          "id": "c1"
+         }
+        ]
+       },
+       {
+        "id": "p_piccolo",
+        "tipo": "lutador",
+        "quem": "piccolo",
+        "nome": "Parceiro: piccolo",
+        "clipes": [
+         {
+          "tipo": "anim",
+          "t": 0,
+          "anim": "Special_SpecialBeamCannon_Pt1",
+          "id": "c2"
+         },
+         {
+          "tipo": "anim",
+          "t": 0,
+          "anim": "Special_SpecialBeamCannon_Pt2",
+          "d": 0.5,
+          "id": "c3"
+         },
+         {
+          "tipo": "anim",
+          "t": 0.5,
+          "anim": "Special_SpecialBeamCannon_Final",
+          "fps": 12,
+          "id": "c4"
+         }
+        ]
+       },
+       {
+        "id": "alvo",
+        "tipo": "lutador",
+        "quem": "alvo",
+        "nome": "Alvo",
+        "clipes": []
+       },
+       {
+        "id": "efeitos",
+        "tipo": "efeitos",
+        "nome": "Efeitos",
+        "clipes": [
+         {
+          "tipo": "efeito",
+          "t": 0.5,
+          "em": "disparo",
+          "fx": "Pt1",
+          "escala": 0.45,
+          "id": "c5"
+         },
+         {
+          "tipo": "efeito",
+          "t": 0.5,
+          "em": "disparo",
+          "fx": "Pt2",
+          "escala": 0.45,
+          "duracao": 0.6,
+          "id": "c6"
+         }
+        ]
+       },
+       {
+        "id": "projeteis",
+        "tipo": "projeteis",
+        "nome": "Projéteis",
+        "clipes": []
+       },
+       {
+        "id": "camadas",
+        "tipo": "camadas",
+        "nome": "Camadas livres",
+        "clipes": []
+       },
+       {
+        "id": "sons",
+        "tipo": "sons",
+        "nome": "Sons e vozes",
+        "clipes": [
+         {
+          "tipo": "som",
+          "t": 0,
+          "som": "makankou_charg",
+          "id": "c7"
+         },
+         {
+          "tipo": "voz",
+          "t": 0,
+          "voz": [
+           "vpcn206",
+           "vpcn207"
+          ],
+          "id": "c8"
+         },
+         {
+          "tipo": "som",
+          "t": 0,
+          "som": "makankou_max",
+          "id": "c9"
+         },
+         {
+          "tipo": "som",
+          "t": 0.5,
+          "som": "makankou_fire",
+          "id": "c10"
+         },
+         {
+          "tipo": "som",
+          "t": 0,
+          "som": "goku_kamehame_chrg",
+          "id": "c11"
+         },
+         {
+          "tipo": "voz",
+          "t": 0,
+          "voz": [
+           "vgkn134",
+           "vgkn206"
+          ],
+          "id": "c12"
+         },
+         {
+          "tipo": "som",
+          "t": 0.5,
+          "som": "goku_kamehame_fire",
+          "id": "c13"
+         }
+        ]
+       },
+       {
+        "id": "acertos",
+        "tipo": "acertos",
+        "nome": "Acertos",
+        "clipes": [
+         {
+          "tipo": "acerto",
+          "t": 0.5,
+          "fracao": 0.5,
+          "forca": "energia",
+          "anel": true,
+          "id": "c14"
+         },
+         {
+          "tipo": "acerto",
+          "t": 0.75,
+          "fracao": 0.4,
+          "forca": "energia",
+          "anel": true,
+          "id": "c15"
+         },
+         {
+          "tipo": "acerto",
+          "t": 0.833,
+          "fracao": 0.4,
+          "forca": "energia",
+          "anel": false,
+          "id": "c16"
+         },
+         {
+          "tipo": "acerto",
+          "t": 0.917,
+          "fracao": 0.7,
+          "forca": "energia",
+          "lanca": true,
+          "empurrao": 650,
+          "anel": false,
+          "id": "c17"
+         }
+        ]
+       },
+       {
+        "id": "tela",
+        "tipo": "tela",
+        "nome": "Tela (tremor, flash, câmera)",
+        "clipes": [
+         {
+          "tipo": "mensagem",
+          "t": 0,
+          "texto": "SPARKING COMBO!",
+          "d": 1.4,
+          "id": "c18"
+         },
+         {
+          "tipo": "flash",
+          "t": 0,
+          "forca": 0.4,
+          "id": "c19"
+         },
+         {
+          "tipo": "tremer",
+          "t": 0.5,
+          "forca": 10,
+          "id": "c20"
+         },
+         {
+          "tipo": "tremer",
+          "t": 0.5,
+          "forca": 8,
+          "id": "c21"
+         }
+        ]
+       },
+       {
+        "id": "cutscenes",
+        "tipo": "cutscenes",
+        "nome": "Cutscenes",
+        "clipes": []
+       },
+       {
+        "id": "acoes",
+        "tipo": "acoes",
+        "nome": "Ações (ki, buff, transformar…)",
+        "clipes": []
+       }
       ]
-    },
-    "voltar_base": {
-      "nome": "Destransformar",
-      "descricao": "Volta à forma normal.",
-      "tipo": "transformacao",
-      "anuncio": false,
-      "roteiro": [
-        {
-          "anim": "Destransformation_Base",
-          "eventos": [
-            {
-              "quadro": 0,
-              "som": "carregamentodeki_start"
-            }
-          ]
-        },
-        {
-          "transformar": "base"
-        }
-      ]
+     }
     }
+   ]
   },
-  "escudos": {
-    "n": 4,
-    "fraquezas": [
-      "energia"
-    ]
+  "voltar_base": {
+   "nome": "Destransformar",
+   "descricao": "Volta à forma normal.",
+   "tipo": "transformacao",
+   "anuncio": false,
+   "roteiro": [
+    {
+     "linha": {
+      "duracao": 0.767,
+      "trilhas": [
+       {
+        "id": "atacante",
+        "tipo": "lutador",
+        "quem": "atacante",
+        "nome": "Quem solta",
+        "clipes": [
+         {
+          "tipo": "anim",
+          "t": 0,
+          "anim": "Destransformation_Base",
+          "id": "c1"
+         }
+        ]
+       },
+       {
+        "id": "alvo",
+        "tipo": "lutador",
+        "quem": "alvo",
+        "nome": "Alvo",
+        "clipes": []
+       },
+       {
+        "id": "efeitos",
+        "tipo": "efeitos",
+        "nome": "Efeitos",
+        "clipes": []
+       },
+       {
+        "id": "projeteis",
+        "tipo": "projeteis",
+        "nome": "Projéteis",
+        "clipes": []
+       },
+       {
+        "id": "camadas",
+        "tipo": "camadas",
+        "nome": "Camadas livres",
+        "clipes": []
+       },
+       {
+        "id": "sons",
+        "tipo": "sons",
+        "nome": "Sons e vozes",
+        "clipes": [
+         {
+          "tipo": "som",
+          "t": 0,
+          "som": "carregamentodeki_start",
+          "id": "c2"
+         }
+        ]
+       },
+       {
+        "id": "acertos",
+        "tipo": "acertos",
+        "nome": "Acertos",
+        "clipes": []
+       },
+       {
+        "id": "tela",
+        "tipo": "tela",
+        "nome": "Tela (tremor, flash, câmera)",
+        "clipes": []
+       },
+       {
+        "id": "cutscenes",
+        "tipo": "cutscenes",
+        "nome": "Cutscenes",
+        "clipes": []
+       },
+       {
+        "id": "acoes",
+        "tipo": "acoes",
+        "nome": "Ações (ki, buff, transformar…)",
+        "clipes": [
+         {
+          "tipo": "acao",
+          "t": 0.667,
+          "passo": {
+           "transformar": "base"
+          },
+          "id": "c3"
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ]
   }
+ },
+ "escudos": {
+  "n": 4,
+  "fraquezas": [
+   "energia"
+  ]
+ }
 }
