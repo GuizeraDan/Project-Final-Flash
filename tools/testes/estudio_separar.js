@@ -24,7 +24,7 @@ const ok = (c, m) => { console.log((c ? 'OK   ' : 'FALHA ') + m); if (!c) proces
   await p.click('.es-separar .es-escolha-bts button:has-text("⇱ Separar")');
   await p.waitForFunction((A) => FF.Estudio.Sprites.st.id.startsWith('sep_'), A, { timeout: 15000 });
   const r = await p.evaluate(async ([A, N]) => {
-    const st = FF.Estudio.Sprites.st, id = st.id, nov = FF.Edicoes.dados().spritesNovos[id], info = FF.Assets.infoSprite(id), P = FF.Edicoes.dados().favoritosPastas;
+    const st = FF.Estudio.Sprites.st, id = st.id, nov = FF.Assets.defNovo(id), info = FF.Assets.infoSprite(id), P = FF.Edicoes.dados().favoritosPastas;
     const orig = await FF.Assets.loadSprite(A);
     const px = (set, f) => { const c = document.createElement('canvas'); c.width = 300; c.height = 300; FF.drawFrame(c.getContext('2d'), set, f, 150, 200, 1, false); return Array.from(c.getContext('2d').getImageData(0, 0, 300, 300).data).join(); };
     const a = st.set.def.anims[N], o = orig.def.anims[N];

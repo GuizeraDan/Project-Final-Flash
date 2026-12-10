@@ -473,7 +473,51 @@ window.FF = window.FF || {};
       const l = FF.Linha.converter(r, this.ctxConversao());
       return l;
     },
-    novo() {
+    // ＋ Novo (fase 2, 10/12): três caminhos com nomes claros — do zero, de um modelo, ou cópia do golpe aberto
+    async novo() {
+      const op = [{ txt: '🔋 Começar com modelo: Golpe carregado', valor: 'carregado', cls: 'es-bt-ouro', foco: true }, { txt: '✚ Criar do zero', valor: 'zero' }];
+      if (this.doc && this.doc.origem && !['ko', 'cena', 'sparking'].includes(this.doc.origem.tipo)) op.push({ txt: '⧉ Duplicar este golpe (' + ((this.doc.golpe && this.doc.golpe.nome) || 'aberto') + ')', valor: 'dup' });
+      const v = await E.escolha('Golpe novo', 'Como você quer começar?\n\nO modelo "Golpe carregado" já vem com a pose, a energia na mão, a carga (segurar e soltar), o raio e o acerto: você só troca as peças.', op);
+      if (v === 'zero') return this.novoDoZero();
+      if (v === 'dup') return this.duplicarGolpe();
+      if (v === 'carregado') return this.novoCarregado();
+    },
+    // 🔋 modelo Golpe carregado: 1) pose escolhida na biblioteca; 2) carga no penúltimo quadro (a energia na mão
+    // repete enquanto o jogador segura); 3) o último quadro solta o raio; 4) acerto de energia com 5 contatos
+    novoCarregado() {
+      const s0 = this.spriteDe('atacante'), pid = s0 && (s0.def.id || Object.keys(FF.Assets.sprites).find(k => FF.Assets.sprites[k] === s0));
+      FF.Estudio.escolherSprite({ titulo: '🔋 Golpe carregado · escolha a pose (carregar e soltar)', inicio: pid, forcarInicio: true,
+        aoEscolher: async (anim, sid) => {
+          const set = sid && sid !== pid ? await FF.Assets.loadSprite(sid).catch(() => null) : s0;
+          const a = set && set.anim(anim);
+          if (!a) return E.aviso('Não consegui abrir essa animação.', 'erro');
+          const n = a.frames.length, ate = n >= 3 ? n - 2 : n - 1;
+          const fps = a.fps || 10, dq = (i) => (a.frames[i] && a.frames[i][7] || 1) / fps;
+          let tCarga = 0; for (let i = 0; i <= ate; i++) tCarga += dq(i);
+          const tSolta = tCarga + (ate + 1 < n ? dq(ate + 1) : 0.05);
+          const pose = { id: novoId(), tipo: 'anim', t: 0, anim, carga: { de: ate, ate, zona: [0.74, 0.92] } };
+          if (sid && sid !== pid) pose.sprite = sid;
+          const energia = { id: novoId(), tipo: 'efeito', t: Math.max(0, tCarga - 0.25), d: 1.2, fx: 'Efeito3_Loop', em: 'disparo', junto: true, escala: 0.6, cor: 200, corModo: 'brilho' };
+          pose.carga.efeito = energia.id;
+          const raio = Object.assign(this.novoRaio(), { id: novoId(), t: tSolta, d: 1.1 });
+          const acerto = { id: novoId(), tipo: 'acerto', t: tSolta + 0.25, d: 0.7, hits: 5, fracao: 1, forca: 'energia', lanca: true };
+          const linha = { duracao: Math.round((tSolta + 1.6) * 100) / 100, trilhas: this.trilhasPadrao() };
+          const tr = (id) => linha.trilhas.find(t => t.id === id);
+          tr('atacante').clipes.push(pose);
+          tr('efeitos').clipes.push(energia, raio);
+          tr('acertos').clipes.push(acerto);
+          const mostrar = { forma: this.cfg.forma };
+          if (this.cfg.buff) mostrar.buff = this.cfg.buff;
+          this.confirmarTroca(() => {
+            this.abrirDoc({ origem: { tipo: 'novo', personagem: this.cfg.atacante, forma: this.cfg.forma }, golpe: { nome: 'Golpe carregado', descricao: 'Segure para carregar; solte na faixa verde para a potência máxima.', tipo: 'energia', custoKi: 30, poder: 2.4, mostrar }, linha });
+            this.sujo = true;
+            const t0 = this.doc.linha.trilhas.find(t => t.id === 'atacante');
+            this.selecionar(pose.id, t0); this.irPara(Math.max(0, tCarga - 0.05));
+            E.aviso('🔋 Golpe carregado criado. Troque a energia (clipe laranja) e as peças do raio; teste com 🎮 Testar controles.', 'ok');
+          });
+        } });
+    },
+    novoDoZero() {
       this.confirmarTroca(() => {
         const s = this.spriteDe('atacante');
         const anims = s ? Object.keys(s.def.anims) : [];
@@ -1201,8 +1245,26 @@ window.FF = window.FF || {};
       this.pintarLado = () => { if (this.btLado) this.btLado.textContent = (this.cfg && this.cfg.lado === 'inimigo') ? '⬅ Solta da direita' : '➡ Solta da esquerda'; };
       this.pintarLado();
       teste.painel.appendChild(this.btLado);
+      teste.painel.appendChild(E.botao('🎮 Testar controles', () => this.testarControles(), 'Só o golpe, aqui no palco: segure e solte na carga, aperte nos anéis. Volta ao mesmo instante.'));
       teste.painel.appendChild(E.botao('Testar na batalha', () => this.naBatalha(), 'Roda o golpe completo na batalha real (dano, anéis de guarda/crítico). Espaço/clique = apertar no anel.'));
       b.appendChild(E.botao('＋ Trilha', () => this.novaTrilha(), 'Nova trilha (efeitos, sons, parceiro…)'));
+      b.appendChild(E.botao('🎮 Testar controles', () => this.testarControles(), 'Só o golpe, aqui no palco: segure e solte na carga (Espaço ou clique), aperte nos anéis. Volta ao mesmo instante e diz o dano.', 'es-bt-testar'));
+    },
+
+    // 🎮 fase 2 (10/12): o golpe em edição tocado com os controles de verdade, sem entrada/cartão/saída, e de volta
+    // ao instante e ao clipe em que você estava
+    testarControles() {
+      if (!this.doc || this.palco.modo === 'batalha') return;
+      this.pausar();
+      const t0 = this.t, sel = this.sel, golpe = this.golpeAtual();
+      const temCarga = FF.Linha.temCarga({ roteiro: [{ linha: this.doc.linha }] });
+      E.aviso(temCarga ? '🎮 Segure Espaço (ou o clique) quando a carga começar e solte na faixa verde.' : '🎮 Aperte Espaço (ou clique) quando o anel fechar.');
+      this.palco.naBatalha(golpe, this.doc.linha, (b) => {
+        const dano = b.alvo.hpMax - b.alvo.hp, mult = b.atk.cargaMult;
+        E.aviso('🎮 ' + dano + ' de dano em ' + b.alvo.nome + (mult && mult !== 1 ? ' · carga ×' + String(mult.toFixed(2)).replace('.', ',') : '') + (b.alvo.ko ? ' (nocaute!)' : '') + '.', 'ok');
+        if (sel) this.sel = sel;
+        this.irPara(t0);
+      }, { soGolpe: true });
     },
 
     async trocarLado() {
@@ -1566,8 +1628,46 @@ window.FF = window.FF || {};
       }
       return L;
     },
+    // ⚓ onde o efeito escolhido está preso (fase 2 da reformulação, 10/12): nome do ponto de apoio e, se ele está
+    // preso em um lutador mas desenhado em cima do outro, o aviso (o caso do Kamehameha na mão do Goku preso no
+    // peito do Raditz: coincidia nesta formação e saía do lugar em outra)
+    NOMES_APOIO: { atacante: 'pés de quem solta', peito: 'peito de quem solta', disparo: 'mão de quem solta', alvo: 'peito do alvo', alvoPes: 'pés do alvo', tela: 'tela' },
+    apoioEfeito(c) {
+      const r = (this.palco.ref || {})[c && c.id], b = this.palco._b;
+      if (!c || c.tipo !== 'efeito' || !r || !r.p || !b) return null;
+      const em = c.em || 'atacante', P = r.pontos || {};
+      const q = this.pontoEfeito(r, this.xEfeito(c, r, c.dx, r.dir || b.atk.dir), r.p.y + (c.dy || 0));
+      const a0 = em === 'tela' ? null : this.pontoEfeito(r, r.p.x, r.p.y);
+      // perto da mão/peito do OUTRO lutador (ou de algum lutador, se preso na tela)?
+      const doAtk = ['atacante', 'peito', 'disparo'].includes(em), doAlvo = em === 'alvo' || em === 'alvoPes';
+      const cand = doAlvo ? ['disparo', 'peito'] : doAtk ? ['alvo'] : ['disparo', 'peito', 'alvo'];
+      let sugere = null, melhor = 48;
+      for (const k of cand) { const p = P[k]; if (!p) continue; const d = Math.hypot(p.x - q.x, p.y - q.y); if (d < melhor) { melhor = d; sugere = k; } }
+      return { em, nome: this.NOMES_APOIO[em] || em, q, a0, sugere, nomeSugere: sugere && this.NOMES_APOIO[sugere] };
+    },
+    desenharApoio(ctx) {
+      const ap = this.apoioEfeito(this.clipe());
+      if (!ap) return;
+      ctx.save();
+      ctx.font = 'bold 15px sans-serif'; ctx.lineWidth = 2;
+      if (ap.a0) {
+        ctx.strokeStyle = ap.sugere ? '#ffae42' : 'rgba(108,200,255,0.95)'; ctx.setLineDash([5, 4]);
+        ctx.beginPath(); ctx.moveTo(ap.a0.x, ap.a0.y); ctx.lineTo(ap.q.x, ap.q.y); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = ctx.strokeStyle; ctx.beginPath(); ctx.moveTo(ap.a0.x, ap.a0.y - 7); ctx.lineTo(ap.a0.x + 7, ap.a0.y); ctx.lineTo(ap.a0.x, ap.a0.y + 7); ctx.lineTo(ap.a0.x - 7, ap.a0.y); ctx.closePath(); ctx.fill();
+      }
+      const txt = '⚓ preso em: ' + ap.nome + (ap.sugere ? '  ·  ⚠ está em cima da ' + ap.nomeSugere : '');
+      const lx = 8, ly = 42;   // fixo no canto (não cobre as alças do efeito)
+      ctx.fillStyle = 'rgba(10,8,20,0.82)'; ctx.fillRect(lx - 5, ly - 16, ctx.measureText(txt).width + 10, 22);
+      ctx.fillStyle = ap.sugere ? '#ffd27a' : '#cfeaff'; ctx.fillText(txt, lx, ly);
+      // efeitos não têm chaves por instante: arrastar muda a posição do efeito inteiro (dito na tela, pedido do estudo)
+      const t2 = 'arrastar move o efeito inteiro (o tempo todo)';
+      ctx.font = '13px sans-serif'; ctx.fillStyle = 'rgba(10,8,20,0.7)'; ctx.fillRect(lx - 5, ly + 8, ctx.measureText(t2).width + 10, 18);
+      ctx.fillStyle = '#b9c8de'; ctx.fillText(t2, lx, ly + 22);
+      ctx.restore();
+    },
     desenharSelecao(ctx) {
       if (this.larga) return;   // 📱 tela larga: só para ver
+      this.desenharApoio(ctx);
       const L = this.alcas();
       ctx.save();
       const proj = L.filter(h => (h.k === 'de' || h.k === 'ate') && !h.caixa);
@@ -1668,7 +1768,9 @@ window.FF = window.FF || {};
       if (P && P[velho] && P[novo]) {
         const dir = r.dir || 1, d0 = velho === 'tela' ? 1 : dir, d1 = novo === 'tela' ? 1 : dir;
         const k0 = velho === 'tela' ? 1 : (r.kf || 1), k1 = novo === 'tela' ? 1 : (r.kf || 1);
-        const x = P[velho].x + (c.dx || 0) * d0 * k0, y = P[velho].y + (c.dy || 0) * k0;
+        let x = P[velho].x + (c.dx || 0) * d0 * k0, y = P[velho].y + (c.dy || 0) * k0;
+        // onde ele está desenhado de verdade (na diagonal, o motor leva o efeito pela perspectiva: r.mapa)
+        if (r.mapa && r.p && (novo === 'alvo' || novo === 'alvoPes')) { const q = this.pontoEfeito(r, this.xEfeito(c, r, c.dx, dir), r.p.y + (c.dy || 0)); x = q.x; y = q.y; }
         c.dx = Math.round((x - P[novo].x) / (d1 * k1)); c.dy = Math.round((y - P[novo].y) / k1);
         if (!c.dx) delete c.dx; if (!c.dy) delete c.dy;
       }

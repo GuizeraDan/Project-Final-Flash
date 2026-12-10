@@ -633,3 +633,13 @@ body.estudio {
 .ess-anim > small { margin-left: 0; flex: none; }
 .ess-anim > .ess-anim-apagar, .ess-anim > .es-fav-bt:not(.on) { display: none; }
 .ess-anim:is(:hover, :focus-within, .sel) > .ess-anim-apagar, .ess-anim:is(:hover, :focus-within, .sel) > .es-fav-bt { display: inline-flex; }
+.es-aviso-apoio { margin: 6px 0; padding: 8px; border: 1px solid #c9822b; border-radius: var(--raio); background: rgba(255,174,66,0.10); display: grid; gap: 6px; }
+.es-aviso-apoio p { margin: 0; color: #ffd8a0; font-size: 12px; line-height: 1.35; }
+/* caixas de marcar: a caixa na frente e o texto em toda a largura (antes o texto longo virava uma coluna estreita) */
+.es-campo-check { flex-direction: row-reverse; justify-content: flex-end; align-items: flex-start; }
+.es-campo-check > .es-rot { width: auto; flex: 1 1 auto; color: var(--texto); line-height: 1.35; padding-top: 1px; }
+.es-campo-check > input[type="checkbox"] { flex: none; margin: 2px 0 0; }
+/* títulos das colunas com vários botões (ex.: Golpes · Inativos · Todos · ＋ Novo): quebram linha em vez de passar
+   por baixo do palco (10/12: o ＋ Novo ficava atrás do canvas em telas de até ~1600 px) */
+.es-lado .es-titulo { flex-wrap: wrap; row-gap: 4px; }
+.es-lado { min-width: 0; }

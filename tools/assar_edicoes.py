@@ -66,6 +66,39 @@ def main():
     fp = os.path.join(FONTES, 'sep.json')
     if os.path.exists(fp):
         ficha = json.load(open(fp, encoding='utf-8'))
+    # separados por referência (10/12): monta a cópia a partir do original antes do passo 2 tirar a animação de lá
+    for id_, d in list(seps.items()):
+        if d.get('anims') or not d.get('ref'):
+            continue
+        o, a = d['ref'].split('#', 1)
+        try:
+            od = ler_acervo(o)
+        except FileNotFoundError:
+            od = {}
+        an = (od.get('anims') or {}).get(a)
+        if not an:
+            print('aviso: referência sem original', id_, d['ref'])
+            continue
+        usados, mapa = [], {}
+        for f in an['frames']:
+            if f[0] not in mapa:
+                mapa[f[0]] = len(usados)
+                usados.append(od['atlases'][f[0]])
+        quadros = []
+        for f in an['frames']:
+            q = list(f)
+            q[0] = mapa[f[0]]
+            if len(q) > 7 and q[7] is None:
+                q[7] = 1
+            quadros.append(q)
+        nd = {'id': id_, 'atlases': usados, 'anims': {a: dict(an, frames=quadros, pingpong=False)}, 'separadoDe': d['ref']}
+        esc = d.get('escala', od.get('escala'))
+        if esc:
+            nd['escala'] = esc
+        for k in ('espelhar', 'tipo'):
+            if d.get(k) or od.get(k):
+                nd[k] = d.get(k) or od.get(k)
+        seps[id_] = nd
     for id_, d in seps.items():
         orig = (d.get('separadoDe') or '').split('#')[0]
         tipo = (indice.get(orig) or {}).get('tipo') or 'efeitos'

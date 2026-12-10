@@ -1004,3 +1004,11 @@ O importador de banner abre com o modelo inclinado pronto. A mesma máscara guia
 - Controles com 3 tamanhos (26/22/20 px), lista de animações legível, auditoria de telas em 4 resoluções, aviso de zoom em 2K.
 - Testes que já falhavam antes: estudio_melhorias (importar som), cena_entrada, transformacoes, estudio.js (tempo). estudio_separar consertado (o sprite que ele usava ficou sem animações).
 - Próximo: Separar por referência; fase 2 (piloto do golpe carregado).
+
+## 10/12 — Fase 1 (fim) e fase 2 (piloto do golpe carregado)
+- ⇱ Separar grava referência (~80 bytes) em vez da cópia; editar vira cópia; o assar materializa.
+- ⚓ ponto de apoio visível no palco + aviso e conserto em 1 clique quando o efeito está em cima do outro lutador.
+- 🎮 Testar controles: só o golpe, no palco, volta ao mesmo instante.
+- ＋ Novo com modelo "Golpe carregado", do zero ou duplicar.
+- Conserto: ＋ Novo ficava atrás do palco em telas até ~1600 px; caixas de marcar legíveis.
+- Próximo: fase 3 (ficha efetiva "Por que aparece?", posição única, golpes antigos em lotes).

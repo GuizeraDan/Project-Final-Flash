@@ -43,7 +43,15 @@ const LEVANTAR = () => {
     const x = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left), y = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
     if (x > 4 && y > 4) sobre.push((a.el.textContent || '').trim().slice(0, 14) + ' × ' + (b.el.textContent || '').trim().slice(0, 14));
   }
-  return { botoes: botoes.length, estilos: Object.fromEntries(Object.entries(estilos).sort((a, b) => b[1].length - a[1].length).map(([k, v]) => [k, v.length + ': ' + [...new Set(v)].slice(0, 6).join(' | ')])), fora: [...new Set(fora)].slice(0, 15), cortados: cortados.slice(0, 15), sobre: sobre.slice(0, 15), rolagemPagina: document.documentElement.scrollWidth > W + 1 || document.documentElement.scrollHeight > H + 1 };
+  // botões escondidos atrás de um canvas (palco, linha do tempo): o clique cai no canvas
+  const cobertos = [];
+  for (const { el, r } of botoes) {
+    const x = r.left + r.width / 2, y = r.top + r.height / 2;
+    if (x < 0 || y < 0 || x > W || y > H) continue;
+    const hit = document.elementFromPoint(x, y);
+    if (hit && hit.tagName === 'CANVAS' && !el.contains(hit)) cobertos.push((el.textContent || el.title || '').trim().slice(0, 20));
+  }
+  return { cobertos, botoes: botoes.length, estilos: Object.fromEntries(Object.entries(estilos).sort((a, b) => b[1].length - a[1].length).map(([k, v]) => [k, v.length + ': ' + [...new Set(v)].slice(0, 6).join(' | ')])), fora: [...new Set(fora)].slice(0, 15), cortados: cortados.slice(0, 15), sobre: sobre.slice(0, 15), rolagemPagina: document.documentElement.scrollWidth > W + 1 || document.documentElement.scrollHeight > H + 1 };
 };
 
 (async () => {
@@ -78,6 +86,7 @@ const LEVANTAR = () => {
     if (v.fora.length) console.log('  fora da janela:', v.fora.join('; '));
     if (v.cortados.length) console.log('  cortados:', v.cortados.join('; '));
     if (v.sobre.length) console.log('  sobrepostos:', v.sobre.join('; '));
+    if (v.cobertos.length) console.log('  ATRÁS DE CANVAS:', v.cobertos.join('; '));
   }
   await b.close();
 })();

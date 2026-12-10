@@ -34,10 +34,19 @@
     const frames = a.frames.map(f => { const q = copia(f); q[0] = mapa.get(f[0]); if (q[7] == null) q[7] = 1; return q; });
     const nomeVis = FF.Assets.nomeAnim(sprite, anim);
     const id = idLivre(slug(nomeVis));
-    const def = { id, atlases: usados, anims: { [anim]: { fps: a.fps || 0, loop: !!a.loop, repeatTo: a.repeatTo || 0, pingpong: false, frames } }, separadoDe: sprite + '#' + anim };
+    let def = { id, atlases: usados, anims: { [anim]: { fps: a.fps || 0, loop: !!a.loop, repeatTo: a.repeatTo || 0, pingpong: false, frames } }, separadoDe: sprite + '#' + anim };
     if (set.def.escala) def.escala = set.def.escala;
     if (set.def.espelhar) def.espelhar = true;
     if (set.def.tipo) def.tipo = set.def.tipo;
+    // 10/12: do acervo e sem quadros editados → só a referência (uns 60 bytes no edicoes.js, em vez da cópia);
+    // o sprite é montado do original na hora (FF.Assets.defDeRef). Editar depois transforma em cópia.
+    const od = FF.Assets.defCru(sprite), base = set.def._atlasBase;
+    const cru = od && od.anims && od.anims[anim];
+    const extras = base != null && a.frames.some(f => f[0] >= base);
+    if (FF.Assets.doAcervo(sprite) && cru && !FF.Mods.alterada(sprite, anim) && !extras && JSON.stringify(cru.frames) === JSON.stringify(a.frames)) {
+      def = { ref: sprite + '#' + anim, separadoDe: sprite + '#' + anim };
+      if (set.def.escala && set.def.escala !== od.escala) def.escala = set.def.escala;
+    }
     FF.Edicoes.set(['spritesNovos', id], def);
 
     // pastas: o atalho da animação vira o sprite novo

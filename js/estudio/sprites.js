@@ -485,7 +485,7 @@
     nomes = nomes.filter(n => def.anims[n]);
     if (!nomes.length) return;
     if (nomes.length === 1) { st.marcA.clear(); return apagarAnim(nomes[0]); }
-    const novoSprite = (FF.Edicoes.dados().spritesNovos || {})[st.id];
+    const novoSprite = FF.Assets.defNovo(st.id);
     if (novoSprite && nomes.length >= Object.keys(def.anims).length) {
       if (await confirmar('Todas as animações', 'Estas são todas as animações de "' + st.id + '". Apagar o sprite inteiro?', '🗑 Apagar sprite', true)) apagarSprite(st.id, true);
       return;
@@ -498,7 +498,7 @@
       (originais ? '\n\n' + originais + ' são do jogo original: ficam em "Apagadas" e dá para trazer de volta.' : '');
     if (!(await confirmar('🗑 Apagar animações', txt, '🗑 Apagar ' + nomes.length, true))) return;
     nomes.forEach(n => {
-      if (novoSprite && FF.Edicoes.dados().spritesNovos[st.id].anims[n]) A().apagarAnimImportada(st.id, n);
+      if (novoSprite && FF.Assets.defNovo(st.id).anims[n]) A().apagarAnimImportada(st.id, n);
       else if (FF.Mods.criada(st.id, n)) FF.Mods.restaurar(st.id, n);
       else FF.Mods.apagar(st.id, n);
     });
@@ -518,7 +518,7 @@
       E.rascunho.gravar(RASC, null); st.novo = false; st.anim = null;
       return abrirAnim(Object.keys(def.anims)[0], { forcar: true });
     }
-    const novoSprite = (FF.Edicoes.dados().spritesNovos || {})[st.id];
+    const novoSprite = FF.Assets.defNovo(st.id);
     const doImportado = novoSprite && novoSprite.anims && novoSprite.anims[nome];
     const criada = FF.Mods.criada(st.id, nome);
     if (novoSprite && Object.keys(def.anims).length <= 1) {
@@ -551,7 +551,7 @@
     n = n.trim().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9_]+/g, '_').replace(/^_+|_+$/g, '');
     if (!n || n === nome) return;
     if (st.set.def.anims[n]) return E.aviso('Já existe uma animação "' + n + '" neste sprite.', 'erro');
-    const ns = (FF.Edicoes.dados().spritesNovos || {})[st.id];
+    const ns = FF.Assets.defNovo(st.id);
     if (ns && ns.anims && ns.anims[nome]) {
       const def = copia(ns), novo = {};
       Object.keys(def.anims).forEach(k => { novo[k === nome ? n : k] = def.anims[k]; });   // mantém a ordem
@@ -1386,7 +1386,7 @@
     try {
       const imgs = st.set.images.map(im => { const c = document.createElement('canvas'); c.width = im.naturalWidth || im.width; c.height = im.naturalHeight || im.height; c.getContext('2d', { willReadFrequently: true }).drawImage(im, 0, 0); return I.deCanvas(c); });
       const anims = imp.quadrosDoSprite({ anims: st.set.def.anims }, imgs);
-      const atual = (FF.Edicoes.dados().spritesNovos || {})[st.id], extra = {};
+      const atual = FF.Assets.defNovo(st.id), extra = {};
       ['escala', 'tipo', 'nome'].forEach(k => { if (atual[k] !== undefined) extra[k] = atual[k]; });
       Object.keys(FF.Mods.ler()[st.id] || {}).forEach(n => FF.Edicoes.set(['sprites', st.id, n], null));   // já entram no atlas novo
       const r = await imp.gravarSprite(st.id, anims, extra);

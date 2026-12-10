@@ -641,7 +641,9 @@ FF.Battle = class {
     this.cartaoAtk = null; this._entradaSemAnuncio = false; this._anuncioFeito = null;
     this._anuncioNoRoteiro = (move.roteiro || []).some(p => p.linha && FF.Linha.clipes(p.linha, target).some(({ c }) =>
       FF.Linha.ehAnuncio(c) && (c.t || 0) <= (p.linha.duracao || 1))) ? move : null;
-    if (vaiCena || move.supremo) {
+    // 🎮 Testar controles do Estúdio (b.soGolpe): só o golpe, já na cena — sem entrada, anúncio nem saída
+    if (this.soGolpe) { if (vaiCena) { this.entrarCena(actor, target, move, true); cena = this.cena; } }
+    else if (vaiCena || move.supremo) {
       try { await FF.CenaGolpe.tocar(this, 'entrada', vaiCena ? tipoCena : 'supremo', actor, target, move, vaiCena ? () => { this.entrarCena(actor, target, move, true); } : null, (l) => { this._entradaSemAnuncio = !!l.semAnuncio; }); }
       catch (e) { console.error(e); if (vaiCena && !this.cena) this.entrarCena(actor, target, move, true); }
       cena = vaiCena ? this.cena : null;
@@ -653,7 +655,7 @@ FF.Battle = class {
     this._contraFeito = false;
     this._furou = false; this._guardaIAVista = new Set(); this._defForcadaVista = new Set();
     const n = actor.boost || 0;
-    if (!this._entradaSemAnuncio && this._anuncioFeito !== move && this._anuncioNoRoteiro !== move) {
+    if (!this.soGolpe && !this._entradaSemAnuncio && this._anuncioFeito !== move && this._anuncioNoRoteiro !== move) {
       const ofensivo = target && target !== actor && FF.Battle.ofensivo(move);
       this.anunciarGolpe(actor, move, { preferirNome: !ofensivo && !move.habId && move.exibirCartao !== true, usarTempoLegado: true });
     }
@@ -702,7 +704,7 @@ FF.Battle = class {
     await Promise.all(this.cenasKO || []);   // espera a cena de KO de quem caiu terminar
     this.cenasKO = [];
     // 🎬 saída da cena (editável como a entrada): o "corte" volta para a formação
-    if (cena) {
+    if (cena && !this.soGolpe) {
       try { await FF.CenaGolpe.tocar(this, 'saida', tipoCena, actor, target, move, () => { this.sairCena(cena, true); }); }
       catch (e) { console.error(e); }
       if (this.cena === cena) this.sairCena(cena, true);

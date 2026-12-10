@@ -151,7 +151,7 @@ FF.EstudioRepetidas = (function () {
   // quantas animações o sprite tem (sem baixar imagens): índice do acervo, sprite importado/separado ou já carregado
   function nAnims(id) {
     const ac = (window.FF_ACERVO_ANIMS || {})[id]; if (ac) return Object.keys(ac).filter(a => !apagada(id, a)).length;
-    const nv = (FF.Edicoes.dados().spritesNovos || {})[id]; if (nv && nv.anims) return Object.keys(nv.anims).length;
+    const nv = (FF.Edicoes.dados().spritesNovos || {})[id]; if (nv && nv.ref && !nv.anims) return 1; if (nv && nv.anims) return Object.keys(nv.anims).length;
     const s = FF.Assets.sprites[id]; return s ? Object.keys(s.def.anims).length : 99;
   }
   // dá para tirar da pasta: atalho de animação, ou sprite inteiro que só tem essa animação (ex.: os ⇱ separados)

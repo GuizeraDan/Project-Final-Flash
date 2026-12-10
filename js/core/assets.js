@@ -169,8 +169,37 @@ FF.Assets = {
     }
     return this._carregando[id];
   },
+  // ⇱ Separar por referência (10/12): spritesNovos[id] = {ref: "orig#anim", separadoDe, escala?, espelhar?, tipo?}
+  // — sem cópia dos quadros; o sprite é montado do original do acervo (o arquivo cru, antes das edições: a
+  // animação separada costuma estar apagada no original). defNovo = a ficha completa, se o original já carregou.
+  defDeRef(id, n) {
+    const [orig, anim] = String(n.ref).split('#');
+    const od = this.defCru(orig), a = od && od.anims && od.anims[anim];
+    if (!a || !a.frames || !a.frames.length) return null;
+    const usados = [], mapa = new Map();
+    a.frames.forEach(f => { if (!mapa.has(f[0])) { mapa.set(f[0], usados.length); usados.push(od.atlases[f[0]]); } });
+    const frames = a.frames.map(f => { const q = f.slice(); q[0] = mapa.get(f[0]); if (q[7] == null) q[7] = 1; return q; });
+    const def = { id, atlases: usados, anims: { [anim]: { fps: a.fps || 0, loop: !!a.loop, repeatTo: a.repeatTo || 0, pingpong: false, frames } }, separadoDe: n.ref };
+    ['cor', 'corModo', 'corForca', 'corLuz', 'corSat', 'corSolido', 'corDetalhe', 'tags'].forEach(k => { if (a[k] != null) def.anims[anim][k] = JSON.parse(JSON.stringify(a[k])); });
+    const esc = n.escala != null ? n.escala : od.escala;
+    if (esc) def.escala = esc;
+    if (n.espelhar || od.espelhar) def.espelhar = true;
+    if (n.tipo || od.tipo) def.tipo = n.tipo || od.tipo;
+    return def;
+  },
+  defCru(id) { return this.json['data/sprites/' + id + '.json'] || this._acervoDefs[id] || null; },   // ficha do acervo já baixada, sem edições
+  defNovo(id) {
+    const n = FF.Edicoes && (FF.Edicoes.dados().spritesNovos || {})[id];
+    if (!n || !n.ref || n.anims) return n;
+    return this.defDeRef(id, n) || Object.assign({ atlases: [], anims: {} }, n);
+  },
   async _loadSprite(id) {
-    const novo = FF.Edicoes && (FF.Edicoes.dados().spritesNovos || {})[id];
+    let novo = FF.Edicoes && (FF.Edicoes.dados().spritesNovos || {})[id];
+    if (novo && novo.ref && !novo.anims) {
+      await this.defAcervo(String(novo.ref).split('#')[0]).catch(() => null);
+      novo = this.defDeRef(id, novo);
+      if (!novo) throw new Error('A animação original de "' + id + '" não foi encontrada.');
+    }
     // cópia: as edições do usuário são aplicadas por cima e o original do JSON fica intacto
     // fora do bundle = acervo (o jogo não carrega o índice do acervo: tenta direto data/acervo/<id>.js)
     const noBundle = !!(window.FF_BUNDLE && FF_BUNDLE['data/sprites/' + id + '.json']);

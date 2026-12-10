@@ -194,7 +194,8 @@ FF.EstudioPalco = class {
   }
 
   // ---------- batalha real ----------
-  async naBatalha(golpe, linha, aoFim) {
+  // o.soGolpe (🎮 Testar controles): só o golpe, já na cena (sem entrada, cartão nem saída), com carga e anéis
+  async naBatalha(golpe, linha, aoFim, o) {
     clearTimeout(this._fimTimer);   // a luta anterior não pode tirar esta do modo batalha
     this.modo = 'batalha';
     this.zerarRelogio();
@@ -202,6 +203,7 @@ FF.EstudioPalco = class {
     this._b = b;
     const mv = Object.assign({}, golpe, { roteiro: [{ linha }] });
     b.atk.ki = b.atk.kiMax; b.atk.rage = 100;
+    b.soGolpe = !!(o && o.soGolpe);
     b.testarCarga = true;   // 🔋 "carregar segurando" funciona no Testar na batalha (no palco a cena toca direto)
     b.forcarDefesa = !!this.opts.defendido;   // 🛡 "Último acerto defendido" vale também no Testar na batalha
     this._fimBatalha = false;

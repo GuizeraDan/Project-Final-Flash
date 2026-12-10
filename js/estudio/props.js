@@ -269,6 +269,14 @@ FF.EstudioProps = {
         g.appendChild(this.campoEfeito(c, 'fx', 'Efeito', host));
         g.appendChild(E.campo('select', 'Preso em', c.em || 'atacante', (v) => { if (host.trocarAncora) host.trocarAncora(c, v); else { c.em = v; host.mudou('Preso em'); } },
           { lista: this.EM, dica: 'Em quem o efeito fica preso. Trocar aqui não tira o efeito do lugar: X/Y são recalculados. Poeira e linhas atrás de quem solta: use "pés/peito de quem solta" (a distância até o alvo muda de uma luta para outra).' }));
+        // ⚓ aviso de âncora suspeita (10/12): desenhado em cima de um ponto de outro lutador → um clique prende lá
+        const ap = host.apoioEfeito ? host.apoioEfeito(c) : null;
+        if (ap && ap.sugere) {
+          const av = E.el('div', 'es-aviso-apoio');
+          av.appendChild(E.el('p', null, '⚠ Este efeito está desenhado em cima da ' + ap.nomeSugere + ', mas preso em ' + ap.nome + '. Nesta formação coincide; com o alvo mais longe, do outro lado ou em tela larga ele sai do lugar.'));
+          av.appendChild(E.botao('⚓ Prender na ' + ap.nomeSugere + ' (fica no mesmo lugar)', () => host.trocarAncora(c, ap.sugere), 'Troca o ponto de apoio sem mover o efeito', 'es-bt-ouro'));
+          g.appendChild(av);
+        }
         g.appendChild(chk(c, 'fixar', '📌 Fixar no começo do golpe (não muda de lugar ao mover o clipe na trilha)'));
         g.appendChild(chk(c, 'seguir', 'Acompanha o lutador (anda junto quando ele se move)'));
         if (c.em !== 'tela') g.appendChild(E.campo('check', '📍 Ficar junto do lutador (sem diagonal)', FF.Linha.efeitoJunto(c), (v) => { c.junto = !!v; if (c.junto === !!c.seguir) delete c.junto; host.mudou('Ficar junto do lutador'); },

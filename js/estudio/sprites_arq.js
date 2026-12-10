@@ -27,7 +27,7 @@
     const blob = await C.canvasParaPng(I.paraCanvas(pk));
     await FF.ImagensUsr.gravar(caminho, blob, false);
     if (importado(id)) {
-      const def = copia(novos()[id]);
+      const def = copia(FF.Assets.defNovo(id));
       def.atlases = (def.atlases || []).concat(caminho);
       FF.Edicoes.set(['spritesNovos', id], def);
     } else {
@@ -46,7 +46,7 @@
   function salvarAnim(id, nome, anim) {
     const limpo = limpaAnim(anim);
     if (importado(id)) {
-      const def = copia(novos()[id]);
+      const def = copia(FF.Assets.defNovo(id));   // separado por referência: vira cópia ao ser editado
       def.anims = def.anims || {};
       def.anims[nome] = limpo;
       FF.Edicoes.set(['spritesNovos', id], def);
@@ -59,7 +59,7 @@
 
   // tira uma animação de um sprite importado (também a alteração antiga, se houver)
   function apagarAnimImportada(id, nome) {
-    const def = copia(novos()[id]);
+    const def = copia(FF.Assets.defNovo(id));
     delete def.anims[nome];
     FF.Edicoes.set(['spritesNovos', id], def);
     if (FF.Mods.alterada(id, nome)) FF.Edicoes.set(['sprites', id, nome], null);
