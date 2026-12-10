@@ -1540,21 +1540,8 @@ window.FF = window.FF || {};
       if (b) this.infoPalco.textContent = (this.palco.modo === 'batalha' ? '⚔ BATALHA REAL · ' : '') + 't = ' + this.t.toFixed(3).replace('.', ',') + ' s · ' + (b.atk.anim.name || '') + ' q' + (b.atk.anim.i || 0) + (b.alvo ? ' · alvo: ' + Math.ceil(b.alvo.hp) + '/' + b.alvo.hpMax : '');
     },
 
-    // ponto (x, y) antes da perspectiva → onde o motor desenha o efeito
-    pontoEfeito(r, x, y) { return r && r.mapa ? r.mapa(x, y) : { x, y }; },
-    // movimento na tela (dx, dy) → movimento antes da perspectiva, em volta de (x, y) (a conta é linear por partes)
-    // x na tela (antes da perspectiva) de um efeito com deslocamento dx: na tela, espelhado se quem solta está à direita
-    xEfeito(c, r, dx, dir) {
-      if (c.em === 'tela') return r.p.x + FF.Linha.xTela(dx || 0, FF.Linha.ladoTela(this.palco._b && this.palco._b.atk, c));
-      return r.p.x + (dx || 0) * dir;
-    },
-    desfazerMapa(r, x, y, dx, dy) {
-      const h = 10, m0 = r.mapa(x, y), mx = r.mapa(x + h, y), my = r.mapa(x, y + h);
-      const a = (mx.x - m0.x) / h, b = (my.x - m0.x) / h, c = (mx.y - m0.y) / h, d = (my.y - m0.y) / h;
-      const det = a * d - b * c;
-      if (!isFinite(det) || Math.abs(det) < 1e-4) return { x: dx, y: dy };
-      return { x: (d * dx - b * dy) / det, y: (-c * dx + a * dy) / det };
-    },
+    // 📍 onde o motor desenha o efeito (a mesma conta do motor: FF.Linha.posEfeito sobre a foto gravada pelo palco)
+    posEf(c, r, dx, dy) { return r && r.s && this.palco._b ? FF.Linha.posEfeito(this.palco._b, r.s, c, dx, dy) : null; },
     // alças do clipe escolhido; devolve a lista para o ponteiro
     alcas() {
       const a = this.achar(this.sel), b = this.palco._b;
@@ -1562,11 +1549,11 @@ window.FF = window.FF || {};
       const c = a.c, r = this.palco.ref[c.id] || {};
       const dir = r.dir || b.atk.dir;
       const L = [];
-      if (c.tipo === 'efeito' && r.p) {
-        // onde o efeito é desenhado de verdade (perspectiva: palco.js r.mapa) e no tamanho da fileira (r.kp);
+      if (c.tipo === 'efeito' && r.s) {
+        // onde o efeito é desenhado de verdade (FF.Linha.posEfeito: perspectiva, câmera, tela larga) e no tamanho da fileira (q.kp);
         // na tela, com quem solta à direita, espelhado no meio (FF.Linha.ladoTela)
-        const q = this.pontoEfeito(r, this.xEfeito(c, r, c.dx, dir), r.p.y + (c.dy || 0)), x = q.x, y = q.y;
-        const raio = 30 * (c.escala || 1) * (r.kp || 1);
+        const q = this.posEf(c, r), x = q.x, y = q.y;
+        const raio = 30 * (c.escala || 1) * (q.kp || 1);
         L.push({ k: 'mover', x, y, cor: '#fff', raio }, { k: 'escala', x: x + raio, y: y + raio, cor: '#ffd84a', cx: x, cy: y, r0: raio }, { k: 'giro', x, y: y - raio - 16, cor: '#6cc8ff', cx: x, cy: y });
       }
       if (c.tipo === 'projetil' && r.de) {
@@ -1651,10 +1638,10 @@ window.FF = window.FF || {};
     NOMES_APOIO: { atacante: 'pés de quem solta', peito: 'peito de quem solta', disparo: 'mão de quem solta', alvo: 'peito do alvo', alvoPes: 'pés do alvo', tela: 'tela' },
     apoioEfeito(c) {
       const r = (this.palco.ref || {})[c && c.id], b = this.palco._b;
-      if (!c || c.tipo !== 'efeito' || !r || !r.p || !b) return null;
+      if (!c || c.tipo !== 'efeito' || !r || !r.s || !b) return null;
       const em = c.em || 'atacante', P = r.pontos || {};
-      const q = this.pontoEfeito(r, this.xEfeito(c, r, c.dx, r.dir || b.atk.dir), r.p.y + (c.dy || 0));
-      const a0 = em === 'tela' ? null : this.pontoEfeito(r, r.p.x, r.p.y);
+      const q = this.posEf(c, r);
+      const a0 = em === 'tela' ? null : this.posEf(c, r, 0, 0);
       // perto da mão/peito do OUTRO lutador (ou de algum lutador, se preso na tela)?
       const doAtk = ['atacante', 'peito', 'disparo'].includes(em), doAlvo = em === 'alvo' || em === 'alvoPes';
       const cand = doAlvo ? ['disparo', 'peito'] : doAtk ? ['alvo'] : ['disparo', 'peito', 'alvo'];
@@ -1781,14 +1768,14 @@ window.FF = window.FF || {};
     trocarAncora(c, novo) {
       const velho = c.em || 'atacante';
       if (novo === velho) return;
-      const r = (this.palco.ref || {})[c.id] || {}, P = r.pontos;
-      if (P && P[velho] && P[novo]) {
-        const dir = r.dir || 1, d0 = velho === 'tela' ? 1 : dir, d1 = novo === 'tela' ? 1 : dir;
-        const k0 = velho === 'tela' ? 1 : (r.kf || 1), k1 = novo === 'tela' ? 1 : (r.kf || 1);
-        let x = P[velho].x + (c.dx || 0) * d0 * k0, y = P[velho].y + (c.dy || 0) * k0;
-        // onde ele está desenhado de verdade (na diagonal, o motor leva o efeito pela perspectiva: r.mapa)
-        if (r.mapa && r.p && (novo === 'alvo' || novo === 'alvoPes')) { const q = this.pontoEfeito(r, this.xEfeito(c, r, c.dx, dir), r.p.y + (c.dy || 0)); x = q.x; y = q.y; }
-        c.dx = Math.round((x - P[novo].x) / (d1 * k1)); c.dy = Math.round((y - P[novo].y) / k1);
+      const r = (this.palco.ref || {})[c.id] || {}, P = r.pontos, b = this.palco._b;
+      if (r.s && b && P && P[velho] && P[novo]) {
+        // fica onde está desenhado: acha o dx/dy do apoio novo pela mesma conta do motor
+        const c2 = Object.assign({}, c, { em: novo });
+        if (['atacante', 'peito', 'disparo'].includes(novo) && c.junto == null && !c.seguir && ['alvo', 'alvoPes', 'tela'].includes(velho)) c2.junto = true;
+        const q = this.posEf(c, r);
+        const v = FF.Linha.acharDeslocamento(b, r.s, c2, q.x, q.y, 0, 0);
+        c.dx = Math.round(v.dx); c.dy = Math.round(v.dy);
         if (!c.dx) delete c.dx; if (!c.dy) delete c.dy;
       }
       c.em = novo;
@@ -1938,11 +1925,13 @@ window.FF = window.FF || {};
         const R = (v) => Math.round(v);
         switch (h.k) {
           case 'mover': case 'acerto': {
+            // efeito: o desenho segue o mouse 1 para 1 — acha o dx/dy pela mesma conta do motor (perspectiva, câmera, tela larga)
+            if (c.tipo === 'efeito' && r.s && this.palco._b) {
+              const q0 = this.posEf(c, r, o.dx || 0, o.dy || 0), v = FF.Linha.acharDeslocamento(this.palco._b, r.s, c, q0.x + dx, q0.y + dy, o.dx || 0, o.dy || 0);
+              c.dx = R(v.dx); c.dy = R(v.dy); break;
+            }
             const d = c.em === 'tela' ? FF.Linha.ladoTela(this.palco._b && this.palco._b.atk, c) : dir;
-            let mx = dx, my = dy;
-            // efeito com perspectiva: desfaz a conta da diagonal para o desenho seguir o mouse 1 para 1
-            if (c.tipo === 'efeito' && r.mapa && r.p) { const v = this.desfazerMapa(r, this.xEfeito(c, r, o.dx, dir), r.p.y + (o.dy || 0), dx, dy); mx = v.x; my = v.y; }
-            c.dx = R((o.dx || 0) + mx * d); c.dy = R((o.dy || 0) + my); break;
+            c.dx = R((o.dx || 0) + dx * d); c.dy = R((o.dy || 0) + dy); break;
           }
           case 'raio': { const B = this.palco._b, dd = B && B.atk ? B.atk.dir : 1, kf = (B && B.fov) || 1; c.dx = R((o.dx || 0) + dx * dd / kf); c.dy = R((o.dy || 0) + dy / kf); if (!c.dx) delete c.dx; if (!c.dy) delete c.dy; break; }
           case 'lutador': { const dd = r.f ? r.f.dir : dir; c.dx = R((o.dx || 0) + dx * dd); c.dy = R((o.dy || 0) + dy); break; }

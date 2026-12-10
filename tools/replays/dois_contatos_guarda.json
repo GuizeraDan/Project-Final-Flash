@@ -1,5 +1,5 @@
 {
- "versaoRegras": 1,
+ "versaoRegras": 2,
  "cenario": {
   "nome": "dois_contatos_guarda",
   "herois": [
@@ -51,7 +51,7 @@
    "tipo": "contato",
    "ator": "Goku",
    "alvo": "Raditz",
-   "dano": 29,
+   "dano": 42,
    "guarda": null,
    "qte": "critico:perfeito",
    "escudos": 4
@@ -117,8 +117,44 @@
    "tipo": "acao",
    "ator": "Goku",
    "alvo": "Raditz",
-   "golpe": "Carregar Ki",
+   "golpe": "Sequência de Golpes",
    "impulso": 0
+  },
+  {
+   "tipo": "contato",
+   "ator": "Goku",
+   "alvo": "Raditz",
+   "dano": 31,
+   "guarda": null,
+   "qte": "critico:perfeito",
+   "escudos": 4
+  },
+  {
+   "tipo": "contato",
+   "ator": "Goku",
+   "alvo": "Raditz",
+   "dano": 9,
+   "guarda": "bom",
+   "qte": "critico:bom",
+   "escudos": 4
+  },
+  {
+   "tipo": "contato",
+   "ator": "Goku",
+   "alvo": "Raditz",
+   "dano": 11,
+   "guarda": "bom",
+   "qte": "critico:nada",
+   "escudos": 4
+  },
+  {
+   "tipo": "contato",
+   "ator": "Goku",
+   "alvo": "Raditz",
+   "dano": 62,
+   "guarda": null,
+   "qte": "critico:perfeito",
+   "escudos": 4
   },
   {
    "tipo": "acao",
@@ -126,6 +162,97 @@
    "alvo": "Goku",
    "golpe": "Rajada de Energia",
    "impulso": 0
+  },
+  {
+   "tipo": "contato",
+   "ator": "Raditz",
+   "alvo": "Goku",
+   "dano": 27,
+   "guarda": "bom",
+   "qte": "guarda:bom",
+   "escudos": null
+  },
+  {
+   "tipo": "contato",
+   "ator": "Raditz",
+   "alvo": "Goku",
+   "dano": 76,
+   "guarda": null,
+   "qte": "guarda:nada",
+   "escudos": null
+  },
+  {
+   "tipo": "ia",
+   "ator": "Raditz",
+   "golpe": "combo"
+  },
+  {
+   "tipo": "acao",
+   "ator": "Goku",
+   "alvo": "Raditz",
+   "golpe": "Sequência de Golpes",
+   "impulso": 0
+  },
+  {
+   "tipo": "contato",
+   "ator": "Goku",
+   "alvo": "Raditz",
+   "dano": 30,
+   "guarda": null,
+   "qte": "critico:perfeito",
+   "escudos": 4
+  },
+  {
+   "tipo": "contato",
+   "ator": "Goku",
+   "alvo": "Raditz",
+   "dano": 25,
+   "guarda": null,
+   "qte": "critico:bom",
+   "escudos": 4
+  },
+  {
+   "tipo": "contato",
+   "ator": "Goku",
+   "alvo": "Raditz",
+   "dano": 22,
+   "guarda": null,
+   "qte": "critico:nada",
+   "escudos": 4
+  },
+  {
+   "tipo": "contato",
+   "ator": "Goku",
+   "alvo": "Raditz",
+   "dano": 69,
+   "guarda": null,
+   "qte": "critico:perfeito",
+   "escudos": 4
+  },
+  {
+   "tipo": "acao",
+   "ator": "Raditz",
+   "alvo": "Goku",
+   "golpe": "Ataque de Raditz",
+   "impulso": 0
+  },
+  {
+   "tipo": "contato",
+   "ator": "Raditz",
+   "alvo": "Goku",
+   "dano": 9,
+   "guarda": "bom",
+   "qte": "guarda:bom",
+   "escudos": null
+  },
+  {
+   "tipo": "contato",
+   "ator": "Raditz",
+   "alvo": "Goku",
+   "dano": 22,
+   "guarda": null,
+   "qte": "guarda:nada",
+   "escudos": null
   },
   {
    "tipo": "contato",
@@ -140,65 +267,10 @@
    "tipo": "contato",
    "ator": "Raditz",
    "alvo": "Goku",
-   "dano": 28,
+   "dano": 15,
    "guarda": "bom",
    "qte": "guarda:bom",
    "escudos": null
-  },
-  {
-   "tipo": "ia",
-   "ator": "Raditz",
-   "golpe": "carregar_ki"
-  },
-  {
-   "tipo": "acao",
-   "ator": "Raditz",
-   "alvo": "Goku",
-   "golpe": "Carregar Ki",
-   "impulso": 0
-  },
-  {
-   "tipo": "acao",
-   "ator": "Goku",
-   "alvo": "Raditz",
-   "golpe": "Sequência de Golpes",
-   "impulso": 0
-  },
-  {
-   "tipo": "contato",
-   "ator": "Goku",
-   "alvo": "Raditz",
-   "dano": 15,
-   "guarda": null,
-   "qte": "critico:nada",
-   "escudos": 4
-  },
-  {
-   "tipo": "contato",
-   "ator": "Goku",
-   "alvo": "Raditz",
-   "dano": 29,
-   "guarda": null,
-   "qte": "critico:perfeito",
-   "escudos": 4
-  },
-  {
-   "tipo": "contato",
-   "ator": "Goku",
-   "alvo": "Raditz",
-   "dano": 22,
-   "guarda": null,
-   "qte": "critico:bom",
-   "escudos": 4
-  },
-  {
-   "tipo": "contato",
-   "ator": "Goku",
-   "alvo": "Raditz",
-   "dano": 37,
-   "guarda": null,
-   "qte": "critico:nada",
-   "escudos": 4
   },
   {
    "tipo": "ia",
@@ -209,14 +281,14 @@
  "final": [
   {
    "id": "goku",
-   "hp": 1104,
-   "ki": 58,
+   "hp": 983,
+   "ki": 99,
    "ko": false
   },
   {
    "id": "raditz",
-   "hp": 1331,
-   "ki": 73,
+   "hp": 1162,
+   "ki": 80,
    "escudos": 4,
    "ko": false
   }

@@ -10,7 +10,7 @@ const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const RAIZ = path.resolve(__dirname, '..', '..'), DIR = path.join(RAIZ, 'tools', 'replays');
 const args = process.argv.slice(2), GRAVAR = args.includes('--gravar'), SO = args.includes('--so') ? args[args.indexOf('--so') + 1] : null;
-const VERSAO_REGRAS = 1;   // suba quando mudar as regras de propósito (e regrave)
+const VERSAO_REGRAS = 2;   // 2 = 10/12: carga, buffs, rajadas e cartão desde 30/11; jogo sem as edições do usuário   // suba quando mudar as regras de propósito (e regrave)
 
 // toques: para cada anel, 'p' = perfeito, 'b' = dentro da janela, '-' = não aperta (repete o padrão)
 const CENARIOS = [
@@ -31,6 +31,8 @@ async function rodar(b, c) {
     sessionStorage.setItem('ff_livre_def', JSON.stringify({ id: 'livre', saga: 'livre', titulo: 'Replay', cenario: 'campo', musica: 'tournament_theme', escala: 2.5,
       posicoes: { herois: [170], inimigos: [915] }, herois: c.herois, inimigos: c.inimigos, ajustes: {}, semente: c.semente }));
   }, [c]);
+  // as regras não dependem das edições do usuário no Estúdio (nome, atributos, golpes salvos): o jogo sem elas
+  await p.addInitScript(() => { let val; Object.defineProperty(window, 'FF_EDICOES', { configurable: true, get() { return val; }, set(v) { val = { versao: v && v.versao, formato: v && v.formato }; } }); });
   await p.goto('file://' + RAIZ + '/index.html?livre=1');
   await p.waitForFunction(() => window.FF && FF.battle && FF.battle.heroes.length, null, { timeout: 60000 });
   await p.evaluate(([c]) => {

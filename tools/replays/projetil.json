@@ -1,5 +1,5 @@
 {
- "versaoRegras": 1,
+ "versaoRegras": 2,
  "cenario": {
   "nome": "projetil",
   "herois": [
@@ -21,7 +21,7 @@
   {
    "tipo": "ia",
    "ator": "Raditz",
-   "golpe": "carregar_ki"
+   "golpe": "rajada"
   },
   {
    "tipo": "acao",
@@ -34,27 +34,17 @@
    "tipo": "acao",
    "ator": "Raditz",
    "alvo": "Goku",
-   "golpe": "Carregar Ki",
+   "golpe": "Rajada de Energia",
    "impulso": 0
   },
   {
-   "tipo": "ia",
-   "ator": "Raditz",
-   "golpe": "hab_aqui_vai_um_presentinho_akka"
-  },
-  {
-   "tipo": "acao",
-   "ator": "Goku",
-   "alvo": "Raditz",
-   "golpe": "Kaioken",
-   "impulso": 0
-  },
-  {
-   "tipo": "acao",
+   "tipo": "contato",
    "ator": "Raditz",
    "alvo": "Goku",
-   "golpe": "Aqui vai um presentinho",
-   "impulso": 0
+   "dano": 0,
+   "guarda": "perfeito",
+   "qte": "guarda:perfeito",
+   "escudos": null
   },
   {
    "tipo": "contato",
@@ -68,7 +58,71 @@
   {
    "tipo": "ia",
    "ator": "Raditz",
-   "golpe": "carregar_ki"
+   "golpe": "combo"
+  },
+  {
+   "tipo": "acao",
+   "ator": "Raditz",
+   "alvo": "Goku",
+   "golpe": "Ataque de Raditz",
+   "impulso": 0
+  },
+  {
+   "tipo": "contato",
+   "ator": "Raditz",
+   "alvo": "Goku",
+   "dano": 0,
+   "guarda": "perfeito",
+   "qte": "guarda:perfeito",
+   "escudos": null
+  },
+  {
+   "tipo": "contato",
+   "ator": "Goku",
+   "alvo": "Raditz",
+   "dano": 56,
+   "guarda": null,
+   "qte": null,
+   "escudos": 4
+  },
+  {
+   "tipo": "contato",
+   "ator": "Raditz",
+   "alvo": "Goku",
+   "dano": 0,
+   "guarda": "perfeito",
+   "qte": "guarda:perfeito",
+   "escudos": null
+  },
+  {
+   "tipo": "contato",
+   "ator": "Raditz",
+   "alvo": "Goku",
+   "dano": 0,
+   "guarda": "perfeito",
+   "qte": "guarda:perfeito",
+   "escudos": null
+  },
+  {
+   "tipo": "contato",
+   "ator": "Raditz",
+   "alvo": "Goku",
+   "dano": 0,
+   "guarda": "perfeito",
+   "qte": "guarda:perfeito",
+   "escudos": null
+  },
+  {
+   "tipo": "acao",
+   "ator": "Goku",
+   "alvo": "Raditz",
+   "golpe": "Kaioken",
+   "impulso": 0
+  },
+  {
+   "tipo": "ia",
+   "ator": "Raditz",
+   "golpe": "rajada"
   },
   {
    "tipo": "acao",
@@ -81,7 +135,7 @@
    "tipo": "contato",
    "ator": "Goku",
    "alvo": "Raditz",
-   "dano": 60,
+   "dano": 61,
    "guarda": null,
    "qte": "critico:perfeito",
    "escudos": 4
@@ -90,7 +144,7 @@
    "tipo": "contato",
    "ator": "Goku",
    "alvo": "Raditz",
-   "dano": 74,
+   "dano": 77,
    "guarda": null,
    "qte": "critico:perfeito",
    "escudos": 4
@@ -99,7 +153,16 @@
    "tipo": "contato",
    "ator": "Goku",
    "alvo": "Raditz",
-   "dano": 60,
+   "dano": 58,
+   "guarda": null,
+   "qte": "critico:perfeito",
+   "escudos": 4
+  },
+  {
+   "tipo": "contato",
+   "ator": "Goku",
+   "alvo": "Raditz",
+   "dano": 150,
    "guarda": null,
    "qte": "critico:perfeito",
    "escudos": 4
@@ -108,26 +171,44 @@
    "tipo": "acao",
    "ator": "Raditz",
    "alvo": "Goku",
-   "golpe": "Carregar Ki",
+   "golpe": "Rajada de Energia",
    "impulso": 0
+  },
+  {
+   "tipo": "contato",
+   "ator": "Raditz",
+   "alvo": "Goku",
+   "dano": 0,
+   "guarda": "perfeito",
+   "qte": "guarda:perfeito",
+   "escudos": null
+  },
+  {
+   "tipo": "contato",
+   "ator": "Raditz",
+   "alvo": "Goku",
+   "dano": 0,
+   "guarda": "perfeito",
+   "qte": "guarda:perfeito",
+   "escudos": null
   },
   {
    "tipo": "ia",
    "ator": "Raditz",
-   "golpe": "combo"
+   "golpe": "rajada"
   }
  ],
  "final": [
   {
    "id": "goku",
    "hp": 1128,
-   "ki": 79,
+   "ki": 81,
    "ko": false
   },
   {
    "id": "raditz",
-   "hp": 1306,
-   "ki": 74,
+   "hp": 1098,
+   "ki": 36,
    "escudos": 4,
    "ko": false
   }

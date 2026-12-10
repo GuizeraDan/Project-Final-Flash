@@ -560,28 +560,11 @@ FF.Linha = {
       case 'raio': { FF.Raio.criar(b, viva, actor, target, c); return; }
       case 'efeito': {
         if (c._emCarga) return;
-        const fx = c.fixar && viva.foto ? viva.foto : null;   // "Fixar no começo do golpe"
-        const A0 = fx ? fx.actor || actor : actor, T0 = fx ? fx.target || target : target;
-        const p = fx ? this.pontoFoto(fx, c.em, b) : this.ponto(b, actor, target, c.em);
-        // na tela: o lado vem de ladoTela (posição, espelho e giro; "↔ Não espelhar" fica igual dos dois lados)
-        const dir = c.em === 'tela' ? this.ladoTela(actor, c) : actor ? actor.dir : 1;
-        // perspectiva: efeito preso em alguém acompanha o tamanho dele (fileira de trás = menor)
-        const dono = c.em === 'tela' ? null : (c.em === 'alvo' || c.em === 'alvoPes') ? T0 : A0;
-        const kp = dono && dono.scale && b.scale ? dono.scale / b.scale : 1;
-        // ⚡ cena do próprio lutador (Sparking): a distância também encolhe com ele, para cair no mesmo ponto do corpo em qualquer fileira
-        const kf = c.em === 'tela' ? 1 : viva.proprio ? kp : (b.fov || 1);
-        // 📱 tela larga: a distância na horizontal (dx) se espalha junto com os lutadores — o efeito cai no mesmo ponto
-        // relativo da cena (ex.: preso no alvo com dx -599 = na frente de quem solta, em qualquer largura)
-        const kl = c.em === 'tela' || this.efeitoJunto(c) ? 1 : this.esticar(b);
-        let ex = p.x + (c.em === 'tela' ? this.xTela(c.dx || 0, dir) : (c.dx || 0) * dir * kf * kl), ey = p.y + (c.dy || 0) * kf;
-        if (c.em === 'tela') ex = this.telaX(b, ex);
-        // perspectiva: efeitos presos em quem solta ou na tela vão para o lugar certo entre ele e o alvo
-        // (os de tela bem no alto, como faixas e brilhos de tela cheia, ficam onde estão)
-        let inclina = 0;
-        // "Ficar junto do lutador": sem a diagonal nem a inclinação automática (padrão: ligado se "Acompanha o lutador")
-        const junto = this.efeitoJunto(c);
-        if (!junto && !viva.proprio && c.em !== 'alvo' && c.em !== 'alvoPes' && !(c.em === 'tela' && ey < 140)) {
-          ({ x: ex, y: ey } = this.mapaPersp(b, A0, T0, ex, ey, c.em === 'tela'));
+        // 📍 posição: a MESMA conta das alças e do ⚓ apoio no Estúdio (fotoEfeito + posEfeito)
+        const P = this.posEfeito(b, this.fotoEfeito(b, viva, actor, target, c), c);
+        const dir = P.dir, kp = P.kp, ex = P.x, ey = P.y;
+        let inclina = 0;   // "Ficar junto do lutador" (efeitoJunto) não inclina: vem em P.persp
+        if (P.persp) {   // mesma condição da diagonal (antes repetida aqui)
           // raios e rajadas presos na mão inclinam na direção do alvo (fileiras em alturas diferentes)
           if (c.em !== 'tela' && target && actor && target !== actor && target.homeG != null && actor.homeG != null) { const bx = actor.base ? actor.base.x : actor.homeX, bg = actor.base ? actor.base.g - 4 : actor.homeG; if (Math.abs(target.homeX - bx) > 20) inclina = Math.atan2(target.homeG - bg, Math.abs(target.homeX - bx)) * 180 / Math.PI; }
         }
@@ -796,6 +779,53 @@ FF.Linha = {
   },
 
   // efeito que fica junto do lutador (não vai pela diagonal até o alvo nem inclina sozinho)
+  // 📍 posição de um efeito (fase 3, 10/12): UMA conta para o motor (onde nasce), as alças do Estúdio, o ⚓ apoio,
+  // o arrastar e o trocar "Preso em". fotoEfeito = o instante em que ele nasce (pontos de apoio, perspectiva, câmera);
+  // posEfeito = onde ele fica com um dx/dy (e o "em" do clipe); acharDeslocamento = o dx/dy que põe ele num ponto da tela.
+  fotoEfeito(b, viva, actor, target, c, todos) {
+    const fx = c.fixar && viva && viva.foto ? viva.foto : null;
+    const A0 = fx ? fx.actor || actor : actor, T0 = fx ? fx.target || target : target;
+    const copia = (f) => f ? { latX: f.latX, latG: f.latG, homeX: f.homeX, homeG: f.homeG, base: f.base ? { x: f.base.x, g: f.base.g } : null, scale: f.scale } : null;
+    const pt = (em) => { try { return Object.assign({}, fx ? this.pontoFoto(fx, em, b) : this.ponto(b, actor, target, em)); } catch (e) { return null; } };
+    const pontos = {};
+    (todos ? ['atacante', 'peito', 'disparo', 'alvo', 'alvoPes', 'tela'] : [c.em || 'atacante']).forEach(em => { const q = pt(em); if (q) pontos[em] = q; });
+    return { pontos, A: copia(A0), T: copia(T0), dir: actor ? actor.dir : 1, proprio: !!(viva && viva.proprio), bs: b.scale, fov: b.fov || 1, kl: this.esticar(b), outro: !!(A0 && T0 && A0 !== T0) };
+  },
+  posEfeito(b, s, c, dx, dy) {
+    const em = c.em || 'atacante', tela = em === 'tela';
+    if (dx == null) dx = c.dx || 0; if (dy == null) dy = c.dy || 0;
+    const p = s.pontos[em] || s.pontos.atacante || { x: FF.W / 2, y: b ? b.groundY : FF.H / 2 };
+    // na tela: o lado vem de ladoTela (posição, espelho e giro; "↔ Não espelhar" fica igual dos dois lados)
+    const dir = tela ? (s.dir < 0 && !c.naoEspelhar ? -1 : 1) : s.dir;
+    // perspectiva: efeito preso em alguém acompanha o tamanho dele (fileira de trás = menor)
+    const dono = tela ? null : (em === 'alvo' || em === 'alvoPes') ? s.T : s.A;
+    const kp = dono && dono.scale && s.bs ? dono.scale / s.bs : 1;
+    // ⚡ cena do próprio lutador (Sparking): a distância também encolhe com ele, para cair no mesmo ponto do corpo em qualquer fileira
+    const kf = tela ? 1 : s.proprio ? kp : s.fov;
+    // 📱 tela larga: a distância na horizontal (dx) se espalha junto com os lutadores — o efeito cai no mesmo ponto
+    // relativo da cena (ex.: preso no alvo com dx -599 = na frente de quem solta, em qualquer largura)
+    const junto = this.efeitoJunto(c), kl = tela || junto ? 1 : s.kl;
+    let x = p.x + (tela ? this.xTela(dx, dir) : dx * dir * kf * kl), y = p.y + dy * kf;
+    if (tela) x = this.telaX(b, x);
+    // perspectiva: efeitos presos em quem solta ou na tela vão para o lugar certo entre ele e o alvo
+    // (os de tela bem no alto, como faixas e brilhos de tela cheia, ficam onde estão)
+    const persp = !junto && !s.proprio && em !== 'alvo' && em !== 'alvoPes' && !(tela && y < 140) && s.outro;
+    if (persp) ({ x, y } = this.mapaPersp(b, s.A, s.T, x, y, tela));
+    return { x, y, dir, kp, persp, ancora: p };
+  },
+  // o dx/dy que leva o efeito até (x, y) na tela (a conta é linear por partes: 3 passos de Newton bastam)
+  acharDeslocamento(b, s, c, x, y, dx0, dy0) {
+    let dx = dx0 != null ? dx0 : c.dx || 0, dy = dy0 != null ? dy0 : c.dy || 0;
+    for (let i = 0; i < 4; i++) {
+      const h = 8, q = this.posEfeito(b, s, c, dx, dy), qx = this.posEfeito(b, s, c, dx + h, dy), qy = this.posEfeito(b, s, c, dx, dy + h);
+      const a = (qx.x - q.x) / h, bb = (qy.x - q.x) / h, cc = (qx.y - q.y) / h, d = (qy.y - q.y) / h, det = a * d - bb * cc;
+      const ex = x - q.x, ey = y - q.y;
+      if (Math.abs(ex) < 0.05 && Math.abs(ey) < 0.05) break;
+      if (!isFinite(det) || Math.abs(det) < 1e-6) break;
+      dx += (d * ex - bb * ey) / det; dy += (-cc * ex + a * ey) / det;
+    }
+    return { dx, dy };
+  },
   efeitoJunto(c) { return c.em !== 'tela' && (c.junto != null ? !!c.junto : !!c.seguir); },
 
   // foto de um lutador no começo do golpe (posição, pontos do quadro, dados da perspectiva)

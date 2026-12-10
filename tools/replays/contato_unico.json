@@ -1,5 +1,5 @@
 {
- "versaoRegras": 1,
+ "versaoRegras": 2,
  "cenario": {
   "nome": "contato_unico",
   "herois": [
@@ -50,7 +50,7 @@
    "tipo": "contato",
    "ator": "Goku",
    "alvo": "Raditz",
-   "dano": 30,
+   "dano": 43,
    "guarda": null,
    "qte": "critico:perfeito",
    "escudos": 4
@@ -119,21 +119,75 @@
   {
    "tipo": "ia",
    "ator": "Raditz",
-   "golpe": "rajada"
+   "golpe": "combo"
   },
   {
    "tipo": "acao",
    "ator": "Goku",
    "alvo": "Raditz",
-   "golpe": "Carregar Ki",
+   "golpe": "Sequência de Golpes",
    "impulso": 0
+  },
+  {
+   "tipo": "contato",
+   "ator": "Goku",
+   "alvo": "Raditz",
+   "dano": 32,
+   "guarda": null,
+   "qte": "critico:perfeito",
+   "escudos": 4
+  },
+  {
+   "tipo": "contato",
+   "ator": "Goku",
+   "alvo": "Raditz",
+   "dano": 28,
+   "guarda": null,
+   "qte": "critico:perfeito",
+   "escudos": 4
+  },
+  {
+   "tipo": "contato",
+   "ator": "Goku",
+   "alvo": "Raditz",
+   "dano": 40,
+   "guarda": null,
+   "qte": "critico:perfeito",
+   "escudos": 4
+  },
+  {
+   "tipo": "contato",
+   "ator": "Goku",
+   "alvo": "Raditz",
+   "dano": 63,
+   "guarda": null,
+   "qte": "critico:perfeito",
+   "escudos": 4
   },
   {
    "tipo": "acao",
    "ator": "Raditz",
    "alvo": "Goku",
-   "golpe": "Rajada de Energia",
+   "golpe": "Ataque de Raditz",
    "impulso": 0
+  },
+  {
+   "tipo": "contato",
+   "ator": "Raditz",
+   "alvo": "Goku",
+   "dano": 0,
+   "guarda": "perfeito",
+   "qte": "guarda:perfeito",
+   "escudos": null
+  },
+  {
+   "tipo": "contato",
+   "ator": "Raditz",
+   "alvo": "Goku",
+   "dano": 0,
+   "guarda": "perfeito",
+   "qte": "guarda:perfeito",
+   "escudos": null
   },
   {
    "tipo": "contato",
@@ -156,20 +210,20 @@
   {
    "tipo": "ia",
    "ator": "Raditz",
-   "golpe": "carregar_ki"
+   "golpe": "rajada"
   }
  ],
  "final": [
   {
    "id": "goku",
    "hp": 1200,
-   "ki": 71,
+   "ki": 76,
    "ko": false
   },
   {
    "id": "raditz",
-   "hp": 1286,
-   "ki": 19,
+   "hp": 1110,
+   "ki": 84,
    "escudos": 4,
    "ko": false
   }

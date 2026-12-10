@@ -1,5 +1,5 @@
 {
- "versaoRegras": 1,
+ "versaoRegras": 2,
  "cenario": {
   "nome": "ko",
   "herois": [
@@ -51,7 +51,7 @@
    "tipo": "contato",
    "ator": "Goku",
    "alvo": "Raditz",
-   "dano": 31,
+   "dano": 45,
    "guarda": null,
    "qte": "critico:perfeito",
    "escudos": 4
@@ -70,13 +70,13 @@
   {
    "id": "goku",
    "hp": 1200,
-   "ki": 0,
+   "ki": 30,
    "ko": false
   },
   {
    "id": "raditz",
    "hp": 0,
-   "ki": 34,
+   "ki": 35,
    "escudos": 4,
    "ko": true
   }

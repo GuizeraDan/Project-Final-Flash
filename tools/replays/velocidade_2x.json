@@ -1,5 +1,5 @@
 {
- "versaoRegras": 1,
+ "versaoRegras": 2,
  "cenario": {
   "nome": "velocidade_2x",
   "herois": [
@@ -52,7 +52,7 @@
    "tipo": "contato",
    "ator": "Goku",
    "alvo": "Raditz",
-   "dano": 32,
+   "dano": 47,
    "guarda": null,
    "qte": "critico:perfeito",
    "escudos": 4
@@ -121,7 +121,7 @@
   {
    "tipo": "ia",
    "ator": "Raditz",
-   "golpe": "carregar_ki"
+   "golpe": "rajada"
   },
   {
    "tipo": "acao",
@@ -134,26 +134,7 @@
    "tipo": "acao",
    "ator": "Raditz",
    "alvo": "Goku",
-   "golpe": "Carregar Ki",
-   "impulso": 0
-  },
-  {
-   "tipo": "ia",
-   "ator": "Raditz",
-   "golpe": "hab_aqui_vai_um_presentinho_akka"
-  },
-  {
-   "tipo": "acao",
-   "ator": "Goku",
-   "alvo": "Raditz",
-   "golpe": "Carregar Ki",
-   "impulso": 0
-  },
-  {
-   "tipo": "acao",
-   "ator": "Raditz",
-   "alvo": "Goku",
-   "golpe": "Aqui vai um presentinho",
+   "golpe": "Rajada de Energia",
    "impulso": 0
   },
   {
@@ -166,22 +147,86 @@
    "escudos": null
   },
   {
+   "tipo": "contato",
+   "ator": "Raditz",
+   "alvo": "Goku",
+   "dano": 27,
+   "guarda": "bom",
+   "qte": "guarda:bom",
+   "escudos": null
+  },
+  {
    "tipo": "ia",
    "ator": "Raditz",
    "golpe": "combo"
+  },
+  {
+   "tipo": "acao",
+   "ator": "Raditz",
+   "alvo": "Goku",
+   "golpe": "Ataque de Raditz",
+   "impulso": 0
+  },
+  {
+   "tipo": "contato",
+   "ator": "Raditz",
+   "alvo": "Goku",
+   "dano": 0,
+   "guarda": "perfeito",
+   "qte": "guarda:perfeito",
+   "escudos": null
+  },
+  {
+   "tipo": "contato",
+   "ator": "Raditz",
+   "alvo": "Goku",
+   "dano": 9,
+   "guarda": "bom",
+   "qte": "guarda:bom",
+   "escudos": null
+  },
+  {
+   "tipo": "contato",
+   "ator": "Raditz",
+   "alvo": "Goku",
+   "dano": 0,
+   "guarda": "perfeito",
+   "qte": "guarda:perfeito",
+   "escudos": null
+  },
+  {
+   "tipo": "contato",
+   "ator": "Raditz",
+   "alvo": "Goku",
+   "dano": 14,
+   "guarda": "bom",
+   "qte": "guarda:bom",
+   "escudos": null
+  },
+  {
+   "tipo": "acao",
+   "ator": "Goku",
+   "alvo": "Raditz",
+   "golpe": "Carregar Ki",
+   "impulso": 0
+  },
+  {
+   "tipo": "ia",
+   "ator": "Raditz",
+   "golpe": "rajada"
   }
  ],
  "final": [
   {
    "id": "goku",
-   "hp": 1176,
+   "hp": 1126,
    "ki": 100,
    "ko": false
   },
   {
    "id": "raditz",
-   "hp": 1309,
-   "ki": 23,
+   "hp": 1294,
+   "ki": 58,
    "escudos": 4,
    "ko": false
   }
