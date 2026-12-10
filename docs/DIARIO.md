@@ -997,3 +997,10 @@ O importador de banner abre com o modelo inclinado pronto. A mesma máscara guia
 - A ficha abre a entrada no Sparking do personagem e da forma em edição. A prévia da cena aplica a Fúria cheia e carrega a aura da ficha.
 - Carga de golpes: sem trecho personalizado, segura o último quadro e mantém em loop o efeito de energia escolhido até a continuação do golpe.
 - O Kamehameha do Goku (Início) usa o atacante como referência para a energia. Novos efeitos livres começam no ponto de disparo. Habilidades do Estúdio podem mostrar cartão mesmo antes de receberem acertos.
+
+## 10/12 — Reformulação, fase 1 (faxina dos dados + telas)
+- Ponto de restauração: ramo `restauracao-2026-12-10` (951f5332).
+- `data/edicoes.js` 3.475 KB → 197 KB: 5.378 `sep_` para o acervo, 5.337 apagadas tiradas de verdade, 7.523 apagadas do acervo para a organização (Lixeira continua), 5.996 fichas de organização. Repetidas refeitas.
+- Controles com 3 tamanhos (26/22/20 px), lista de animações legível, auditoria de telas em 4 resoluções, aviso de zoom em 2K.
+- Testes que já falhavam antes: estudio_melhorias (importar som), cena_entrada, transformacoes, estudio.js (tempo). estudio_separar consertado (o sprite que ele usava ficou sem animações).
+- Próximo: Separar por referência; fase 2 (piloto do golpe carregado).

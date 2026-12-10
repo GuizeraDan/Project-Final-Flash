@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_s64",{"id":"sep_s64","atlases":["assets/img/acervo/mc_bigbang2_0.png"],"anims":{"S64":{"fps":8,"loop":true,"repeatTo":0,"pingpong":false,"frames":[[0,961,137,100,109,70,54,1],[0,1303,137,107,107,78,53,1]]}},"separadoDe":"mc_bigbang2#S64","acervo":{"nome":"S64","fonte":"Separados no Estúdio","tipo":"personagens","origem":"mc_bigbang2#S64"}});

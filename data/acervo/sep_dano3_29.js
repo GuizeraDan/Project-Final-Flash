@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_dano3_29",{"id":"sep_dano3_29","atlases":["assets/img/acervo/mc_b_26f1_0.png"],"anims":{"Dano3":{"fps":8,"loop":false,"repeatTo":0,"pingpong":false,"frames":[[0,710,148,75,27,38,27,1]]}},"separadoDe":"mc_b_26f1#Dano3","acervo":{"nome":"Dano3","fonte":"Separados no Estúdio","tipo":"personagens","origem":"mc_b_26f1#Dano3"}});

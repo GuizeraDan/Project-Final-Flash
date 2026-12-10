@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_frente_18",{"id":"sep_frente_18","atlases":["assets/img/acervo/uh_android17_0.png"],"anims":{"Frente":{"fps":5,"loop":false,"repeatTo":0,"pingpong":false,"frames":[[0,1724,0,37,42,19,42,1]]}},"separadoDe":"uh_android17#Frente","acervo":{"nome":"Frente","fonte":"Separados no Estúdio","tipo":"personagens","origem":"uh_android17#Frente"}});

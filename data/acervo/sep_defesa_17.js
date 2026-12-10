@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_defesa_17",{"id":"sep_defesa_17","atlases":["assets/img/acervo/swz_android_17_bot_0.png"],"anims":{"defesa":{"fps":100,"loop":false,"repeatTo":0,"pingpong":false,"frames":[[0,1809,201,200,200,84,84,1]]}},"separadoDe":"swz_android_17_bot#defesa","acervo":{"nome":"defesa","fonte":"Separados no Estúdio","tipo":"personagens","origem":"swz_android_17_bot#defesa"}});

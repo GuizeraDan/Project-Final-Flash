@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_pulo_16",{"id":"sep_pulo_16","atlases":["assets/img/acervo/ast_saibaman_0.png"],"anims":{"Pulo":{"fps":0,"loop":false,"repeatTo":0,"pingpong":false,"frames":[[0,721,0,19,37,10,37,1]]}},"separadoDe":"ast_saibaman#Pulo","acervo":{"nome":"Pulo","fonte":"Separados no Estúdio","tipo":"personagens","origem":"ast_saibaman#Pulo"}});

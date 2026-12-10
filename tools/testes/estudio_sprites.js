@@ -126,6 +126,7 @@ const ok = (c, m) => { console.log((c ? 'OK   ' : 'FALHA ') + m); if (!c) proces
   await p.waitForFunction(() => FF.Edicoes.dados().spritesNovos.teste_spr.atlases.length === 1, null, { timeout: 10000 });
   s = await p.evaluate(() => FF.Edicoes.dados().spritesNovos.teste_spr.anims.Parado_Dois.frames[0].slice(0, 7));
   ok(s[0] === 0 && s[3] === 30 && s[4] === 60, 'juntar imagens mantém o tamanho (' + s + ')');
+  await p.hover('.ess-anim[data-anim="Parado"]');   // os ícones da linha aparecem ao passar o mouse (10/12)
   await p.click('.ess-anim[data-anim="Parado"] .ess-anim-apagar:not(.ess-anim-ren)');
   await p.click('.es-modal .es-bt-perigo');
   await p.waitForFunction(() => Object.keys(FF.Edicoes.dados().spritesNovos.teste_spr.anims).join() === 'Parado_Dois');

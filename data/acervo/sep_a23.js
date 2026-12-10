@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_a23",{"id":"sep_a23","atlases":["assets/img/acervo/mc_blastki_0.png"],"anims":{"A23":{"fps":8,"loop":false,"repeatTo":0,"pingpong":false,"frames":[[0,1923,67,34,11,17,6,1],[0,1958,67,34,11,24,5,1]]}},"separadoDe":"mc_blastki#A23","acervo":{"nome":"A23","fonte":"Separados no Estúdio","tipo":"personagens","origem":"mc_blastki#A23"}});

@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_air_move",{"id":"sep_air_move","atlases":["assets/img/acervo/twiss_pcell_0.png"],"anims":{"air_move":{"fps":12,"loop":true,"repeatTo":0,"pingpong":false,"frames":[[0,825,0,35,45,17,45,1]]}},"separadoDe":"twiss_pcell#air_move","acervo":{"nome":"air_move","fonte":"Separados no Estúdio","tipo":"personagens","origem":"twiss_pcell#air_move"}});

@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_endfinal",{"id":"sep_endfinal","atlases":["assets/img/acervo/mc_b_45_0.png"],"anims":{"EndFinal":{"fps":8,"loop":false,"repeatTo":0,"pingpong":false,"frames":[[0,250,0,124,115,56,90,1]]}},"separadoDe":"mc_b_45#EndFinal","acervo":{"nome":"EndFinal","fonte":"Separados no Estúdio","tipo":"personagens","origem":"mc_b_45#EndFinal"}});

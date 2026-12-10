@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_pre_ki",{"id":"sep_pre_ki","atlases":["assets/img/acervo/swz_android_18_bot_0.png"],"anims":{"pre ki":{"fps":20,"loop":false,"repeatTo":0,"pingpong":false,"frames":[[0,1005,402,200,200,84,84,1]]}},"separadoDe":"swz_android_18_bot#pre ki","acervo":{"nome":"pre ki","fonte":"Separados no Estúdio","tipo":"personagens","origem":"swz_android_18_bot#pre ki"}});

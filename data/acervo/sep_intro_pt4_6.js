@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_intro_pt4_6",{"id":"sep_intro_pt4_6","atlases":["assets/img/acervo/zl3_gohanssj2_1.png"],"anims":{"Intro_Pt4":{"fps":5,"loop":false,"repeatTo":0,"pingpong":false,"frames":[[0,275,750,27,51,15,51,1]]}},"separadoDe":"zl3_gohanssj2#Intro_Pt4","acervo":{"nome":"Intro_Pt4","fonte":"Separados no Estúdio","tipo":"personagens","origem":"zl3_gohanssj2#Intro_Pt4"}});

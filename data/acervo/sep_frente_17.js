@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_frente_17",{"id":"sep_frente_17","atlases":["assets/img/acervo/swz_android_17_bot_0.png"],"anims":{"frente":{"fps":100,"loop":false,"repeatTo":0,"pingpong":false,"frames":[[0,603,201,200,200,84,84,1]]}},"separadoDe":"swz_android_17_bot#frente","acervo":{"nome":"frente","fonte":"Separados no Estúdio","tipo":"personagens","origem":"swz_android_17_bot#frente"}});

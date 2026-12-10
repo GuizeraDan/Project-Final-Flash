@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_stand",{"id":"sep_stand","atlases":["assets/img/acervo/twiss_pcell_0.png"],"anims":{"stand":{"fps":12,"loop":true,"repeatTo":0,"pingpong":false,"frames":[[0,491,0,28,52,16,52,1]]}},"separadoDe":"twiss_pcell#stand","acervo":{"nome":"stand","fonte":"Separados no Estúdio","tipo":"personagens","origem":"twiss_pcell#stand"}});

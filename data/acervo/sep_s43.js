@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_s43",{"id":"sep_s43","atlases":["assets/img/acervo/mc_bigbang2_0.png"],"anims":{"S43":{"fps":8,"loop":false,"repeatTo":0,"pingpong":false,"frames":[[0,1143,545,93,65,80,31,1]]}},"separadoDe":"mc_bigbang2#S43","acervo":{"nome":"S43","fonte":"Separados no Estúdio","tipo":"personagens","origem":"mc_bigbang2#S43"}});

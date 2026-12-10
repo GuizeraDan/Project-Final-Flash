@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_a16",{"id":"sep_a16","atlases":["assets/img/acervo/mc_blastki_0.png"],"anims":{"A16":{"fps":8,"loop":true,"repeatTo":0,"pingpong":false,"frames":[[0,1234,0,52,31,29,15,1],[0,1698,0,51,25,28,13,1]]}},"separadoDe":"mc_blastki#A16","acervo":{"nome":"A16","fonte":"Separados no Estúdio","tipo":"personagens","origem":"mc_blastki#A16"}});

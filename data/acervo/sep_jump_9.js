@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_jump_9",{"id":"sep_jump_9","atlases":["assets/img/acervo/spw_goku1_9_0.png"],"anims":{"Jump":{"fps":0,"loop":false,"repeatTo":0,"pingpong":false,"frames":[[0,867,0,32,56,18,34,1],[0,838,0,28,57,15,34,1]]}},"separadoDe":"spw_goku1_9#Jump","acervo":{"nome":"Jump","fonte":"Separados no Estúdio","tipo":"personagens","origem":"spw_goku1_9#Jump"}});

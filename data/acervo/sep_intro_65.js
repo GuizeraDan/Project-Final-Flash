@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_intro_65",{"id":"sep_intro_65","atlases":["assets/img/acervo/mc_b_38_0.png"],"anims":{"Intro":{"fps":7,"loop":false,"repeatTo":0,"pingpong":false,"frames":[[0,910,0,47,66,23,66,2],[0,666,0,66,66,31,66,1]]}},"separadoDe":"mc_b_38#Intro","acervo":{"nome":"Intro","fonte":"Separados no Estúdio","tipo":"personagens","origem":"mc_b_38#Intro"}});

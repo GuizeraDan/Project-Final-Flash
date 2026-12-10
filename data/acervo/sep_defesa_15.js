@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_defesa_15",{"id":"sep_defesa_15","atlases":["assets/img/acervo/uh_android18t1_0.png"],"anims":{"Defesa":{"fps":10,"loop":true,"repeatTo":0,"pingpong":false,"frames":[[0,1427,0,27,46,13,46,1,[[7,-24]]]]}},"separadoDe":"uh_android18t1#Defesa","acervo":{"nome":"Defesa","fonte":"Separados no Estúdio","tipo":"personagens","origem":"uh_android18t1#Defesa"}});

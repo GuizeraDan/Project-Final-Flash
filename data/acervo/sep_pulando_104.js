@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_pulando_104",{"id":"sep_pulando_104","atlases":["assets/img/acervo/mc_p_goku_kaioken_0.png"],"anims":{"Pulando":{"fps":5,"loop":false,"repeatTo":0,"pingpong":false,"frames":[[0,103,0,34,54,17,54,1]]}},"separadoDe":"mc_p_goku_kaioken#Pulando","acervo":{"nome":"Pulando","fonte":"Separados no Estúdio","tipo":"personagens","origem":"mc_p_goku_kaioken#Pulando"}});

@@ -47,6 +47,9 @@ FF.Edicoes = {
     // fica por baixo; o edicoes.js manda por cima, campo a campo (null = campo tirado)
     const B = window.FF_EDICOES_BASE;
     if (B && B.spritesInfo) o.spritesInfo = this.juntarInfo(B.spritesInfo, o.spritesInfo);
+    // animações apagadas de sprites do acervo (Lixeira do Estúdio) também moram na organização assada (10/12);
+    // o edicoes.js manda por cima ({"apagada": false} = restaurada, ver valorSprite)
+    if (B && B.sprites) for (const [id, m] of Object.entries(B.sprites)) o.sprites[id] = Object.assign({}, m, o.sprites[id] || {});
     return o;
   },
   juntarInfo(b, e) {
@@ -92,8 +95,23 @@ FF.Edicoes = {
 
   // estado atual = publicado + pendentes deste aparelho
   dados() {
-    if (!this._cache) this._cache = this.aplicarLista(JSON.parse(JSON.stringify(this.base())), this.pendentes());
+    if (!this._cache) {
+      const d = this.aplicarLista(JSON.parse(JSON.stringify(this.base())), this.pendentes());
+      // {"apagada": false} só serve para cancelar a marca da organização assada: some daqui
+      for (const [id, m] of Object.entries(d.sprites || {})) {
+        for (const n of Object.keys(m)) if (m[n] && m[n].apagada === false) delete m[n];
+        if (!Object.keys(m).length) delete d.sprites[id];
+      }
+      this._cache = d;
+    }
     return this._cache;
+  },
+  // tirar uma edição de animação (null) que a organização assada marca como apagada: grava {"apagada": false}
+  // (senão a marca de baixo voltaria e a animação restaurada sumiria de novo)
+  valorSprite(caminho, valor) {
+    if (caminho[0] !== 'sprites' || caminho.length !== 3 || valor != null) return valor;
+    const b = (((window.FF_EDICOES_BASE || {}).sprites || {})[caminho[1]] || {})[caminho[2]];
+    return b && b.apagada ? { apagada: false } : valor;
   },
 
   estadoGolpe(caminho) { return this.dados().estadoGolpes[JSON.stringify(caminho)]; },
@@ -101,6 +119,7 @@ FF.Edicoes = {
 
   // registra uma mudança (vale na hora aqui) e tenta enviar ao GitHub
   set(caminho, valor) {
+    valor = this.valorSprite(caminho, valor);
     const chave = JSON.stringify(caminho);
     const l = this.pendentes().filter(m => JSON.stringify(m.c) !== chave);   // mesma coisa salva de novo: fica só a última
     l.push({ c: caminho, v: valor === undefined ? null : valor, t: Date.now() });
@@ -112,6 +131,7 @@ FF.Edicoes = {
 
   // como set, mas espera um pouco antes de enviar (cliques seguidos, ex.: favoritar vários sprites, viram um commit só)
   setDepois(caminho, valor, ms = 4000) {
+    valor = this.valorSprite(caminho, valor);
     const chave = JSON.stringify(caminho);
     const l = this.pendentes().filter(m => JSON.stringify(m.c) !== chave);
     l.push({ c: caminho, v: valor === undefined ? null : valor, t: Date.now() });

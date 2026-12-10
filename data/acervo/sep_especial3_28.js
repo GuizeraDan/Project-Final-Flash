@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_especial3_28",{"id":"sep_especial3_28","atlases":["assets/img/acervo/mc_b_28_0.png"],"anims":{"Especial3":{"fps":5,"loop":false,"repeatTo":0,"pingpong":false,"frames":[[0,0,0,150,136,27,115,3]]}},"separadoDe":"mc_b_28#Especial3","acervo":{"nome":"Especial3","fonte":"Separados no Estúdio","tipo":"personagens","origem":"mc_b_28#Especial3"}});

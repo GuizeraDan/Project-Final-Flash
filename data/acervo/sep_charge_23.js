@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_charge_23",{"id":"sep_charge_23","atlases":["assets/img/acervo/uh_android21_0.png"],"anims":{"Charge":{"fps":8,"loop":true,"repeatTo":0,"pingpong":false,"frames":[[0,1566,0,42,52,26,52,1],[0,535,0,44,54,28,54,1]]}},"separadoDe":"uh_android21#Charge","acervo":{"nome":"Charge","fonte":"Separados no Estúdio","tipo":"personagens","origem":"uh_android21#Charge"}});

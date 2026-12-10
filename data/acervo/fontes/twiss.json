@@ -581,10 +581,6 @@
 "s_face_locked": 1,
 "s_hud_item_back": 2,
 "s_hud_item2_back": 3,
-"s_semilla_aura_roja": 4,
-"s_semilla_aura_azul": 4,
-"s_semilla_aura_amarilla": 4,
-"s_semilla_aura_violeta": 4,
 "s_shop_vida1": 1,
 "s_shop_vida2": 1,
 "s_shop_vida3": 1,
@@ -1323,27 +1319,8 @@
 "s_pcell_teleport"
 ],
 "anims": {
-"aura2": 4,
 "bola": 1,
-"bola2": 1,
-"face": 1,
-"stand": 1,
-"move": 1,
-"jump": 1,
-"fall": 1,
-"charge": 2,
-"shoot": 3,
-"teleport": 1,
-"block": 2,
-"dead": 1,
-"hurt": 3,
-"air_stand": 1,
-"air_move": 1,
-"combo1": 1,
-"combo2": 2,
-"combo3": 1,
-"combo4": 2,
-"skill1": 1
+"bola2": 1
 }
 },
 "twiss_czamasu": {

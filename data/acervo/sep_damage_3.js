@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_damage_3",{"id":"sep_damage_3","atlases":["assets/img/acervo/spw_a17_1_0.png"],"anims":{"Damage":{"fps":0,"loop":false,"repeatTo":0,"pingpong":false,"frames":[[0,1608,0,28,32,7,17,1]]}},"separadoDe":"spw_a17_1#Damage","acervo":{"nome":"Damage","fonte":"Separados no Estúdio","tipo":"personagens","origem":"spw_a17_1#Damage"}});

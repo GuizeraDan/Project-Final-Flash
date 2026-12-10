@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_dano_35",{"id":"sep_dano_35","atlases":["assets/img/acervo/uh_gokut31_0.png"],"anims":{"Dano":{"fps":5,"loop":false,"repeatTo":0,"pingpong":false,"frames":[[0,375,91,33,39,14,41,1,[[3,-21]]]]}},"separadoDe":"uh_gokut31#Dano","acervo":{"nome":"Dano","fonte":"Separados no Estúdio","tipo":"personagens","origem":"uh_gokut31#Dano"}});

@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_fall",{"id":"sep_fall","atlases":["assets/img/acervo/twiss_pcell_0.png"],"anims":{"fall":{"fps":12,"loop":true,"repeatTo":0,"pingpong":false,"frames":[[0,588,0,30,50,15,50,1]]}},"separadoDe":"twiss_pcell#fall","acervo":{"nome":"fall","fonte":"Separados no Estúdio","tipo":"personagens","origem":"twiss_pcell#fall"}});

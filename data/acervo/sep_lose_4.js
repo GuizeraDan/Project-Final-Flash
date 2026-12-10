@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_lose_4",{"id":"sep_lose_4","atlases":["assets/img/acervo/spw_goku1_9_0.png"],"anims":{"Lose":{"fps":0,"loop":false,"repeatTo":0,"pingpong":false,"frames":[[0,426,144,55,29,32,17,1]]}},"separadoDe":"spw_goku1_9#Lose","acervo":{"nome":"Lose","fonte":"Separados no Estúdio","tipo":"personagens","origem":"spw_goku1_9#Lose"}});

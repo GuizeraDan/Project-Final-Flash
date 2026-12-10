@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_stand_3",{"id":"sep_stand_3","atlases":["assets/img/acervo/spw_a17_0_0.png"],"anims":{"Stand":{"fps":0,"loop":false,"repeatTo":0,"pingpong":false,"frames":[[0,722,0,21,44,13,27,1],[0,744,0,21,44,14,27,1]]}},"separadoDe":"spw_a17_0#Stand","acervo":{"nome":"Stand","fonte":"Separados no Estúdio","tipo":"personagens","origem":"spw_a17_0#Stand"}});

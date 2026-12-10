@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_dano_34",{"id":"sep_dano_34","atlases":["assets/img/acervo/uh_android21t1_0.png"],"anims":{"Dano":{"fps":5,"loop":false,"repeatTo":0,"pingpong":false,"frames":[[0,723,67,40,40,17,40,1,[[4,-20]]]]}},"separadoDe":"uh_android21t1#Dano","acervo":{"nome":"Dano","fonte":"Separados no Estúdio","tipo":"personagens","origem":"uh_android21t1#Dano"}});

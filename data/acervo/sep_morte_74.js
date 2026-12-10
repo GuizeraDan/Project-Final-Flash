@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_morte_74",{"id":"sep_morte_74","atlases":["assets/img/acervo/mc_p_goku_kaioken_0.png"],"anims":{"Morte":{"fps":8,"loop":false,"repeatTo":0,"pingpong":false,"frames":[[0,1500,58,54,30,27,25,1]]}},"separadoDe":"mc_p_goku_kaioken#Morte","acervo":{"nome":"Morte","fonte":"Separados no Estúdio","tipo":"personagens","origem":"mc_p_goku_kaioken#Morte"}});

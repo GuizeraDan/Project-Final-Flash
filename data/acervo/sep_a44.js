@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_a44",{"id":"sep_a44","atlases":["assets/img/acervo/mc_blastki_0.png"],"anims":{"A44":{"fps":12,"loop":true,"repeatTo":0,"pingpong":false,"frames":[[0,1402,67,67,13,34,6,1],[0,1656,67,71,11,36,6,1]]}},"separadoDe":"mc_blastki#A44","acervo":{"nome":"A44","fonte":"Separados no Estúdio","tipo":"personagens","origem":"mc_blastki#A44"}});

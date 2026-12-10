@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_grupo_34",{"id":"sep_grupo_34","atlases":["assets/img/acervo/lw_yamcha_0.png"],"anims":{"grupo":{"fps":10,"loop":true,"repeatTo":0,"pingpong":false,"frames":[[0,199,59,51,29,26,29,1],[0,251,59,51,22,26,22,1]]}},"separadoDe":"lw_yamcha#grupo","acervo":{"nome":"grupo","fonte":"Separados no Estúdio","tipo":"personagens","origem":"lw_yamcha#grupo"}});

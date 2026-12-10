@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_retrato_16",{"id":"sep_retrato_16","atlases":["assets/img/acervo/kaw_broly_2.png"],"anims":{"Retrato":{"fps":0,"loop":false,"repeatTo":0,"pingpong":false,"frames":[[0,931,1436,13,13,0,0,1],[0,1682,941,61,71,0,0,1]]}},"separadoDe":"kaw_broly#Retrato","acervo":{"nome":"Retrato","fonte":"Separados no Estúdio","tipo":"personagens","origem":"kaw_broly#Retrato"}});

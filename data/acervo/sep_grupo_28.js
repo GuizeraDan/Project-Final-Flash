@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_grupo_28",{"id":"sep_grupo_28","atlases":["assets/img/acervo/lw_radiz_0.png"],"anims":{"grupo":{"fps":10,"loop":true,"repeatTo":0,"pingpong":false,"frames":[[0,1467,0,51,26,26,26,1],[0,1519,0,50,21,25,21,1]]}},"separadoDe":"lw_radiz#grupo","acervo":{"nome":"grupo","fonte":"Separados no Estúdio","tipo":"personagens","origem":"lw_radiz#grupo"}});

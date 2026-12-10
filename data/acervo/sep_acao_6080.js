@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_acao_6080",{"id":"sep_acao_6080","atlases":["assets/img/acervo/kaw_beerus_2.png"],"anims":{"Acao_6080":{"fps":60,"loop":true,"repeatTo":0,"pingpong":false,"frames":[[0,823,1568,27,35,13,17,1]]}},"separadoDe":"kaw_beerus#Acao_6080","acervo":{"nome":"Acao_6080","fonte":"Separados no Estúdio","tipo":"personagens","origem":"kaw_beerus#Acao_6080"}});

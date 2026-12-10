@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_morte_24",{"id":"sep_morte_24","atlases":["assets/img/acervo/mc_b_12f1_0.png"],"anims":{"Morte":{"fps":5,"loop":false,"repeatTo":0,"pingpong":false,"frames":[[0,1618,163,79,33,41,33,5]]}},"separadoDe":"mc_b_12f1#Morte","acervo":{"nome":"Morte","fonte":"Separados no Estúdio","tipo":"personagens","origem":"mc_b_12f1#Morte"}});

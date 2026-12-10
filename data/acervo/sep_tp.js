@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_tp",{"id":"sep_tp","atlases":["assets/img/acervo/swz_android_18_bot_0.png"],"anims":{"tp":{"fps":10,"loop":false,"repeatTo":0,"pingpong":false,"frames":[[0,0,603,200,200,84,84,1],[0,201,603,200,200,84,84,1]]}},"separadoDe":"swz_android_18_bot#tp","acervo":{"nome":"tp","fonte":"Separados no Estúdio","tipo":"personagens","origem":"swz_android_18_bot#tp"}});

@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_dash_36",{"id":"sep_dash_36","atlases":["assets/img/acervo/dlz_android_18_0.png"],"anims":{"Dash":{"fps":10,"loop":true,"repeatTo":0,"pingpong":false,"frames":[[0,1171,0,50,29,25,29,1],[0,1344,0,51,22,26,22,1]]}},"separadoDe":"dlz_android_18#Dash","acervo":{"nome":"Dash","fonte":"Separados no Estúdio","tipo":"personagens","origem":"dlz_android_18#Dash"}});

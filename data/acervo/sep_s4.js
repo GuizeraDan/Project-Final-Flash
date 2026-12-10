@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_s4",{"id":"sep_s4","atlases":["assets/img/acervo/mc_bigbang2_0.png"],"anims":{"S4":{"fps":10,"loop":true,"repeatTo":0,"pingpong":false,"frames":[[0,942,545,66,66,33,33,1,[[33,0]]],[0,244,666,66,34,33,17,1,[[33,0]]]]}},"separadoDe":"mc_bigbang2#S4","acervo":{"nome":"S4","fonte":"Separados no Estúdio","tipo":"personagens","origem":"mc_bigbang2#S4"}});

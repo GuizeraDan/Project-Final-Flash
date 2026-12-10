@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_s82",{"id":"sep_s82","atlases":["assets/img/acervo/mc_bigbang2_0.png"],"anims":{"S82":{"fps":12,"loop":true,"repeatTo":0,"pingpong":false,"frames":[[0,1337,666,45,21,35,10,1],[0,1383,666,45,21,35,11,1]]}},"separadoDe":"mc_bigbang2#S82","acervo":{"nome":"S82","fonte":"Separados no Estúdio","tipo":"personagens","origem":"mc_bigbang2#S82"}});

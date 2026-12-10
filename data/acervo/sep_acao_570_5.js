@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_acao_570_5",{"id":"sep_acao_570_5","atlases":["assets/img/acervo/kaw_ginyu_1.png"],"anims":{"Acao_570":{"fps":6,"loop":true,"repeatTo":0,"pingpong":false,"frames":[[0,954,214,204,204,102,102,1]]}},"separadoDe":"kaw_ginyu#Acao_570","acervo":{"nome":"Acao_570","fonte":"Separados no Estúdio","tipo":"personagens","origem":"kaw_ginyu#Acao_570"}});

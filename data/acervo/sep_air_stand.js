@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_air_stand",{"id":"sep_air_stand","atlases":["assets/img/acervo/twiss_pcell_0.png"],"anims":{"air_stand":{"fps":12,"loop":true,"repeatTo":0,"pingpong":false,"frames":[[0,491,0,28,52,16,52,1]]}},"separadoDe":"twiss_pcell#air_stand","acervo":{"nome":"air_stand","fonte":"Separados no Estúdio","tipo":"personagens","origem":"twiss_pcell#air_stand"}});

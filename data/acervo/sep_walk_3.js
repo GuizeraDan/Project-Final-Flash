@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_walk_3",{"id":"sep_walk_3","atlases":["assets/img/acervo/spw_a17_1_0.png"],"anims":{"Walk":{"fps":0,"loop":false,"repeatTo":0,"pingpong":false,"frames":[[0,970,0,43,40,21,23,1],[0,402,0,29,46,11,26,1]]}},"separadoDe":"spw_a17_1#Walk","acervo":{"nome":"Walk","fonte":"Separados no Estúdio","tipo":"personagens","origem":"spw_a17_1#Walk"}});

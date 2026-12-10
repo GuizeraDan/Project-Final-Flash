@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_dead",{"id":"sep_dead","atlases":["assets/img/acervo/twiss_pcell_0.png"],"anims":{"dead":{"fps":12,"loop":true,"repeatTo":0,"pingpong":false,"frames":[[0,1134,0,56,24,28,18,1]]}},"separadoDe":"twiss_pcell#dead","acervo":{"nome":"dead","fonte":"Separados no Estúdio","tipo":"personagens","origem":"twiss_pcell#dead"}});

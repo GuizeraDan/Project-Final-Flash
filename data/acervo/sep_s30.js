@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_s30",{"id":"sep_s30","atlases":["assets/img/acervo/mc_bigbang2_0.png"],"anims":{"S30":{"fps":8,"loop":true,"repeatTo":0,"pingpong":false,"frames":[[0,180,614,51,51,25,25,1],[0,1482,545,57,56,27,29,1]]}},"separadoDe":"mc_bigbang2#S30","acervo":{"nome":"S30","fonte":"Separados no Estúdio","tipo":"personagens","origem":"mc_bigbang2#S30"}});

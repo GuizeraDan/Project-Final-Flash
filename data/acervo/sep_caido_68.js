@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_caido_68",{"id":"sep_caido_68","atlases":["assets/img/acervo/ast_saibaman_0.png"],"anims":{"Caido":{"fps":0,"loop":false,"repeatTo":0,"pingpong":false,"frames":[[0,1196,0,28,33,14,33,1]]}},"separadoDe":"ast_saibaman#Caido","acervo":{"nome":"Caido","fonte":"Separados no Estúdio","tipo":"personagens","origem":"ast_saibaman#Caido"}});

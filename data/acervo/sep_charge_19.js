@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_charge_19",{"id":"sep_charge_19","atlases":["assets/img/acervo/spw_a17_1_0.png"],"anims":{"Charge":{"fps":8,"loop":true,"repeatTo":0,"pingpong":false,"frames":[[0,465,0,30,44,17,27,1]]}},"separadoDe":"spw_a17_1#Charge","acervo":{"nome":"Charge","fonte":"Separados no Estúdio","tipo":"personagens","origem":"spw_a17_1#Charge"}});

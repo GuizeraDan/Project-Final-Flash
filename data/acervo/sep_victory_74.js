@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_victory_74",{"id":"sep_victory_74","atlases":["assets/img/acervo/mc_p_goku_kaioken_0.png"],"anims":{"Victory":{"fps":5,"loop":false,"repeatTo":0,"pingpong":false,"frames":[[0,716,0,32,51,16,51,1]]}},"separadoDe":"mc_p_goku_kaioken#Victory","acervo":{"nome":"Victory","fonte":"Separados no Estúdio","tipo":"personagens","origem":"mc_p_goku_kaioken#Victory"}});

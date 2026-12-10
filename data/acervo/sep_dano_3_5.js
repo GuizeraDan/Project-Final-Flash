@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_dano_3_5",{"id":"sep_dano_3_5","atlases":["assets/img/acervo/swz_android_17_bot_0.png"],"anims":{"dano 3":{"fps":100,"loop":false,"repeatTo":0,"pingpong":false,"frames":[[0,402,1608,200,200,84,84,1]]}},"separadoDe":"swz_android_17_bot#dano 3","acervo":{"nome":"dano 3","fonte":"Separados no Estúdio","tipo":"personagens","origem":"swz_android_17_bot#dano 3"}});

@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_s26",{"id":"sep_s26","atlases":["assets/img/acervo/mc_bigbang2_0.png"],"anims":{"S26":{"fps":8,"loop":true,"repeatTo":0,"pingpong":false,"frames":[[0,1460,0,122,128,61,62,1],[0,698,0,126,131,64,64,1]]}},"separadoDe":"mc_bigbang2#S26","acervo":{"nome":"S26","fonte":"Separados no Estúdio","tipo":"personagens","origem":"mc_bigbang2#S26"}});

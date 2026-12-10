@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_tras_3",{"id":"sep_tras_3","atlases":["assets/img/acervo/swz_android_18_player_0.png"],"anims":{"tras":{"fps":100,"loop":false,"repeatTo":0,"pingpong":false,"frames":[[0,402,201,200,200,84,84,1]]}},"separadoDe":"swz_android_18_player#tras","acervo":{"nome":"tras","fonte":"Separados no Estúdio","tipo":"personagens","origem":"swz_android_18_player#tras"}});

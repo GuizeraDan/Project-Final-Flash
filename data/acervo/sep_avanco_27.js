@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_avanco_27",{"id":"sep_avanco_27","atlases":["assets/img/acervo/ast_saibaman_0.png"],"anims":{"Avanco":{"fps":0,"loop":false,"repeatTo":0,"pingpong":false,"frames":[[0,1377,0,29,32,14,32,1]]}},"separadoDe":"ast_saibaman#Avanco","acervo":{"nome":"Avanco","fonte":"Separados no Estúdio","tipo":"personagens","origem":"ast_saibaman#Avanco"}});

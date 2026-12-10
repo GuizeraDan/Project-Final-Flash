@@ -323,11 +323,7 @@
 "objs": [
 "642f234797b0d0441a643b1e5312e406"
 ],
-"anims": {
-"Todos": 78,
-"grupo": 3,
-"bado": 75
-}
+"anims": {}
 },
 "dw_beam_fight_02": {
 "nome": "beam_fight_02",
@@ -390,12 +386,7 @@
 "objs": [
 "75f0bbe36d9c86b43a1cb750940ab975"
 ],
-"anims": {
-"Todos": 61,
-"grupo": 2,
-"yamcha": 58,
-"yamcha_22": 1
-}
+"anims": {}
 },
 "dw_zoku_sj5": {
 "nome": "zoku_sj5",

@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_investida_7",{"id":"sep_investida_7","atlases":["assets/img/acervo/ast_saibaman_0.png"],"anims":{"Investida":{"fps":0,"loop":false,"repeatTo":0,"pingpong":false,"frames":[[0,1095,0,39,33,20,33,1]]}},"separadoDe":"ast_saibaman#Investida","acervo":{"nome":"Investida","fonte":"Separados no Estúdio","tipo":"personagens","origem":"ast_saibaman#Investida"}});

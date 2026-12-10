@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_acao_6083_2",{"id":"sep_acao_6083_2","atlases":["assets/img/acervo/kaw_broly_2.png"],"anims":{"Acao_6083":{"fps":6,"loop":true,"repeatTo":0,"pingpong":false,"frames":[[0,211,1436,14,16,7,8,1]]}},"separadoDe":"kaw_broly#Acao_6083","acervo":{"nome":"Acao_6083","fonte":"Separados no Estúdio","tipo":"personagens","origem":"kaw_broly#Acao_6083"}});

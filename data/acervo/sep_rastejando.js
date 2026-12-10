@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_rastejando",{"id":"sep_rastejando","atlases":["assets/img/acervo/ast_saibaman_0.png"],"anims":{"Rastejando":{"fps":0,"loop":false,"repeatTo":0,"pingpong":false,"frames":[[0,1725,0,34,22,17,22,1]]}},"separadoDe":"ast_saibaman#Rastejando","acervo":{"nome":"Rastejando","fonte":"Separados no Estúdio","tipo":"personagens","origem":"ast_saibaman#Rastejando"}});

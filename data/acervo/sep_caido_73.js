@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_caido_73",{"id":"sep_caido_73","atlases":["assets/img/acervo/zl3_gohanbeast_2.png"],"anims":{"Caido":{"fps":5,"loop":false,"repeatTo":0,"pingpong":false,"frames":[[0,1193,1387,65,27,26,24,1]]}},"separadoDe":"zl3_gohanbeast#Caido","acervo":{"nome":"Caido","fonte":"Separados no Estúdio","tipo":"personagens","origem":"zl3_gohanbeast#Caido"}});

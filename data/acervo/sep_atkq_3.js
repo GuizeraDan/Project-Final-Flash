@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_atkq_3",{"id":"sep_atkq_3","atlases":["assets/img/acervo/uh_android18_0.png"],"anims":{"AtkQ":{"fps":12,"loop":false,"repeatTo":0,"pingpong":false,"frames":[[0,1347,0,21,46,11,46,1]]}},"separadoDe":"uh_android18#AtkQ","acervo":{"nome":"AtkQ","fonte":"Separados no Estúdio","tipo":"personagens","origem":"uh_android18#AtkQ"}});

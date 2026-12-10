@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_dano_chao1_21",{"id":"sep_dano_chao1_21","atlases":["assets/img/acervo/zl3_nappa_0.png"],"anims":{"Dano_Chao1":{"fps":0,"loop":false,"repeatTo":0,"pingpong":false,"frames":[[0,1814,563,48,52,22,52,1]]}},"separadoDe":"zl3_nappa#Dano_Chao1","acervo":{"nome":"Dano_Chao1","fonte":"Separados no Estúdio","tipo":"personagens","origem":"zl3_nappa#Dano_Chao1"}});

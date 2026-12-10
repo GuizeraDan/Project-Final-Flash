@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_def_4",{"id":"sep_def_4","atlases":["assets/img/acervo/spw_goku1_9_0.png"],"anims":{"Def":{"fps":0,"loop":false,"repeatTo":0,"pingpong":false,"frames":[[0,1807,0,31,49,15,32,1]]}},"separadoDe":"spw_goku1_9#Def","acervo":{"nome":"Def","fonte":"Separados no Estúdio","tipo":"personagens","origem":"spw_goku1_9#Def"}});

@@ -875,9 +875,7 @@
 "objs": [
 "sharedassets1.assets"
 ],
-"anims": {
-"Todos": 44
-}
+"anims": {}
 },
 "dlz_cooler_base": {
 "nome": "Cooler Base",
@@ -1404,9 +1402,7 @@
 "objs": [
 "sharedassets1.assets"
 ],
-"anims": {
-"Todos": 38
-}
+"anims": {}
 },
 "dlz_broly_base": {
 "nome": "Broly Base",

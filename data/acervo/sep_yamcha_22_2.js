@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_yamcha_22_2",{"id":"sep_yamcha_22_2","atlases":["assets/img/acervo/lw_yamcha_0.png"],"anims":{"yamcha_22":{"fps":10,"loop":true,"repeatTo":0,"pingpong":false,"frames":[[0,1693,0,34,46,17,42,1]]}},"separadoDe":"lw_yamcha#yamcha_22","acervo":{"nome":"yamcha_22","fonte":"Separados no Estúdio","tipo":"personagens","origem":"lw_yamcha#yamcha_22"}});

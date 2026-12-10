@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_block",{"id":"sep_block","atlases":["assets/img/acervo/twiss_pcell_0.png"],"anims":{"block":{"fps":12,"loop":true,"repeatTo":0,"pingpong":false,"frames":[[0,703,0,29,47,14,47,1],[0,703,0,29,47,14,47,1]]}},"separadoDe":"twiss_pcell#block","acervo":{"nome":"block","fonte":"Separados no Estúdio","tipo":"personagens","origem":"twiss_pcell#block"}});

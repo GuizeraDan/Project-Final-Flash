@@ -9,7 +9,9 @@ const { chromium } = require('playwright'); const fs = require('fs'); const path
   const raiz = path.resolve(__dirname, '..', '..');
   const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--allow-file-access-from-files'] });
   const ctx = await b.newContext({ viewport: { width: 1280, height: 800 } });
-  const txt = fs.readFileSync(raiz + '/data/edicoes.js', 'utf8'); let gravado = null, blobQuebrado = false;
+  // 10/12: o edicoes.js real caiu para ~200 KB (tools/assar_edicoes.py); o teste engorda a cópia com um comentário para
+  // continuar no caso que quebrou (acima de 1 MB a API de contents não manda o conteúdo)
+  const txt = fs.readFileSync(raiz + '/data/edicoes.js', 'utf8') + '\n// ' + 'x'.repeat(1100 * 1024) + '\n'; let gravado = null, blobQuebrado = false;
   const tam = Buffer.byteLength(txt), grande = tam > 1024 * 1024;
   const ficha = JSON.stringify({ name: 'edicoes.js', path: 'data/edicoes.js', sha: 'abc', size: tam, type: 'file', content: grande ? '' : Buffer.from(txt).toString('base64'), encoding: grande ? 'none' : 'base64', _links: { self: 'https://api.github.com/repos/x/y/contents/data/edicoes.js', git: 'g', html: 'h' } });
   await ctx.route('https://api.github.com/**', async r => {

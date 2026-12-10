@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_grupo_26",{"id":"sep_grupo_26","atlases":["assets/img/acervo/lw_vegito_ssj_0.png"],"anims":{"grupo":{"fps":10,"loop":true,"repeatTo":0,"pingpong":false,"frames":[[0,590,65,26,51,13,51,1]]}},"separadoDe":"lw_vegito_ssj#grupo","acervo":{"nome":"grupo","fonte":"Separados no Estúdio","tipo":"personagens","origem":"lw_vegito_ssj#grupo"}});

@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_s5_2",{"id":"sep_s5_2","atlases":["assets/img/acervo/mc_superbigbang_0.png"],"anims":{"S5":{"fps":8,"loop":true,"repeatTo":0,"pingpong":false,"frames":[[0,1064,0,885,167,790,89,1],[0,0,0,1063,205,911,118,1]]}},"separadoDe":"mc_superbigbang#S5","acervo":{"nome":"S5","fonte":"Separados no Estúdio","tipo":"cenarios","origem":"mc_superbigbang#S5"}});

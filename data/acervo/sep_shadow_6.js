@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_shadow_6",{"id":"sep_shadow_6","atlases":["assets/img/acervo/lw_and17_cell_0.png"],"anims":{"shadow":{"fps":10,"loop":true,"repeatTo":0,"pingpong":false,"frames":[[0,1709,0,52,15,26,8,1]]}},"separadoDe":"lw_and17_cell#shadow","acervo":{"nome":"shadow","fonte":"Separados no Estúdio","tipo":"personagens","origem":"lw_and17_cell#shadow"}});

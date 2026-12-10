@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_walk_4",{"id":"sep_walk_4","atlases":["assets/img/acervo/spw_goku1_9_0.png"],"anims":{"Walk":{"fps":0,"loop":false,"repeatTo":0,"pingpong":false,"frames":[[0,378,144,47,37,22,27,1],[0,900,0,36,53,17,35,1]]}},"separadoDe":"spw_goku1_9#Walk","acervo":{"nome":"Walk","fonte":"Separados no Estúdio","tipo":"personagens","origem":"spw_goku1_9#Walk"}});

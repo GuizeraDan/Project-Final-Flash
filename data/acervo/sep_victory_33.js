@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_victory_33",{"id":"sep_victory_33","atlases":["assets/img/acervo/mc_b_16_0.png"],"anims":{"Victory":{"fps":8,"loop":false,"repeatTo":0,"pingpong":false,"frames":[[0,778,54,39,32,20,32,10]]}},"separadoDe":"mc_b_16#Victory","acervo":{"nome":"Victory","fonte":"Separados no Estúdio","tipo":"personagens","origem":"mc_b_16#Victory"}});

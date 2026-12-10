@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_damage_4",{"id":"sep_damage_4","atlases":["assets/img/acervo/spw_goku1_9_0.png"],"anims":{"Damage":{"fps":0,"loop":false,"repeatTo":0,"pingpong":false,"frames":[[0,1072,0,30,52,19,30,1]]}},"separadoDe":"spw_goku1_9#Damage","acervo":{"nome":"Damage","fonte":"Separados no Estúdio","tipo":"personagens","origem":"spw_goku1_9#Damage"}});

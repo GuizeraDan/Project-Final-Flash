@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_combo3",{"id":"sep_combo3","atlases":["assets/img/acervo/twiss_pcell_0.png"],"anims":{"combo3":{"fps":12,"loop":true,"repeatTo":0,"pingpong":false,"frames":[[0,861,0,35,45,17,45,1]]}},"separadoDe":"twiss_pcell#combo3","acervo":{"nome":"combo3","fonte":"Separados no Estúdio","tipo":"personagens","origem":"twiss_pcell#combo3"}});

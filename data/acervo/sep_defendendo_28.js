@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_defendendo_28",{"id":"sep_defendendo_28","atlases":["assets/img/acervo/mc_b_28_0.png"],"anims":{"Defendendo":{"fps":5,"loop":false,"repeatTo":0,"pingpong":false,"frames":[[0,517,183,30,39,16,39,1]]}},"separadoDe":"mc_b_28#Defendendo","acervo":{"nome":"Defendendo","fonte":"Separados no Estúdio","tipo":"personagens","origem":"mc_b_28#Defendendo"}});

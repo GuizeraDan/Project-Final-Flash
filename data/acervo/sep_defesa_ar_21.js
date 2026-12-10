@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_defesa_ar_21",{"id":"sep_defesa_ar_21","atlases":["assets/img/acervo/zl3_nappa_0.png"],"anims":{"Defesa_Ar":{"fps":5,"loop":false,"repeatTo":0,"pingpong":false,"frames":[[0,773,563,48,53,23,53,1]]}},"separadoDe":"zl3_nappa#Defesa_Ar","acervo":{"nome":"Defesa_Ar","fonte":"Separados no Estúdio","tipo":"personagens","origem":"zl3_nappa#Defesa_Ar"}});

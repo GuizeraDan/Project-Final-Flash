@@ -131,6 +131,23 @@ def main():
             del info[id_]
     print('organização assada:', len(base), '| continuam no edicoes.js (atlas/escala):', len(info))
 
+    # ---- 4. Lixeira do acervo (animações apagadas que sobraram) → organizacao.js (10/12) ----
+    # o jogo só usa animações que os golpes pedem; quem lista as apagadas é o Estúdio, que carrega a organização.
+    # Sprites do jogo (data/sprites) e importados continuam com a marca no edicoes.js.
+    lixo = {}
+    for o, marcas in list(sprites.items()):
+        if not os.path.exists(os.path.join(DAC, o + '.js')):
+            continue
+        ap = {a: v for a, v in marcas.items() if isinstance(v, dict) and v.get('apagada') is True}
+        if not ap:
+            continue
+        lixo[o] = ap
+        for a in ap:
+            del marcas[a]
+        if not marcas:
+            del sprites[o]
+    print('apagadas do acervo levadas para a organização:', sum(len(v) for v in lixo.values()))
+
     E['rev'] = int(time.time() * 1000)
     novo_txt = CAB + 'window.FF_EDICOES = ' + json.dumps(E, ensure_ascii=False, separators=(',', ':')) + ';\n'
     print('edicoes.js: %.0f KB → %.0f KB' % (antes / 1024, len(novo_txt.encode('utf-8')) / 1024))
@@ -145,15 +162,27 @@ def main():
             json.dump(fi, fh, ensure_ascii=False, indent=0)
     # organização: junta com a já assada antes (se rodar de novo)
     org_p = os.path.join(DAC, 'organizacao.js')
+    ant_sprites = {}
     if os.path.exists(org_p):
-        _, ant = ler_js(org_p, 'window.FF_EDICOES_BASE = ')
-        ant = ant.get('spritesInfo', {})
-        ant.update(base)
+        _, antigo = ler_js(org_p, 'window.FF_EDICOES_BASE = ')
+        ant = antigo.get('spritesInfo', {})
+        ant_sprites = antigo.get('sprites', {})
+        # junta campo a campo (null no edicoes.js = campo tirado; antes um update trocava a ficha inteira)
+        for id_, v in base.items():
+            m = dict(ant.get(id_) or {})
+            m.update(v)
+            m = {k: x for k, x in m.items() if x is not None}
+            if m:
+                ant[id_] = m
+            else:
+                ant.pop(id_, None)
         base = ant
+    for o, ap in lixo.items():
+        ant_sprites.setdefault(o, {}).update(ap)
     with open(org_p, 'w', encoding='utf-8') as fh:
         fh.write('// Gerado por tools/assar_edicoes.py — organização do acervo no Estúdio (nomes, pastas, Lixeira) que saiu do\n'
                  '// data/edicoes.js. Só o Estúdio carrega. O edicoes.js manda por cima ({} = sem organização).\n')
-        fh.write('window.FF_EDICOES_BASE = ' + json.dumps({'spritesInfo': base}, ensure_ascii=False, separators=(',', ':')) + ';\n')
+        fh.write('window.FF_EDICOES_BASE = ' + json.dumps({'spritesInfo': base, 'sprites': ant_sprites}, ensure_ascii=False, separators=(',', ':')) + ';\n')
     with open(ARQ, 'w', encoding='utf-8') as fh:
         fh.write(novo_txt)
     acervo_comum.recompor(RAIZ)

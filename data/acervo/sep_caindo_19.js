@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_caindo_19",{"id":"sep_caindo_19","atlases":["assets/img/acervo/mc_b_23_0.png"],"anims":{"Caindo":{"fps":9,"loop":false,"repeatTo":0,"pingpong":false,"frames":[[0,231,0,27,55,14,55,1]]}},"separadoDe":"mc_b_23#Caindo","acervo":{"nome":"Caindo","fonte":"Separados no Estúdio","tipo":"personagens","origem":"mc_b_23#Caindo"}});

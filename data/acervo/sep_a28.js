@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_a28",{"id":"sep_a28","atlases":["assets/img/acervo/mc_blastki_0.png"],"anims":{"A28":{"fps":8,"loop":false,"repeatTo":0,"pingpong":false,"frames":[[0,1120,0,56,31,43,16,1]]}},"separadoDe":"mc_blastki#A28","acervo":{"nome":"A28","fonte":"Separados no Estúdio","tipo":"personagens","origem":"mc_blastki#A28"}});

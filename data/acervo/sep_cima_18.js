@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_cima_18",{"id":"sep_cima_18","atlases":["assets/img/acervo/uh_gokut31_0.png"],"anims":{"Cima":{"fps":5,"loop":false,"repeatTo":0,"pingpong":false,"frames":[[0,468,0,34,58,19,58,1]]}},"separadoDe":"uh_gokut31#Cima","acervo":{"nome":"Cima","fonte":"Separados no Estúdio","tipo":"personagens","origem":"uh_gokut31#Cima"}});

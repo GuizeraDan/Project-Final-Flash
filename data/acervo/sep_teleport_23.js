@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_teleport_23",{"id":"sep_teleport_23","atlases":["assets/img/acervo/twiss_pcell_0.png"],"anims":{"teleport":{"fps":12,"loop":true,"repeatTo":0,"pingpong":false,"frames":[[0,520,0,24,52,12,52,1]]}},"separadoDe":"twiss_pcell#teleport","acervo":{"nome":"teleport","fonte":"Separados no Estúdio","tipo":"personagens","origem":"twiss_pcell#teleport"}});

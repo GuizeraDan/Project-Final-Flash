@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_der2_10",{"id":"sep_der2_10","atlases":["assets/img/acervo/uh_android18_bot_0.png"],"anims":{"Der2":{"fps":5,"loop":false,"repeatTo":0,"pingpong":false,"frames":[[0,201,103,50,25,22,20,1]]}},"separadoDe":"uh_android18_bot#Der2","acervo":{"nome":"Der2","fonte":"Separados no Estúdio","tipo":"personagens","origem":"uh_android18_bot#Der2"}});

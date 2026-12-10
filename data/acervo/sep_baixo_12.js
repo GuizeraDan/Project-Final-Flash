@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_baixo_12",{"id":"sep_baixo_12","atlases":["assets/img/acervo/uh_android18t1_0.png"],"anims":{"Baixo":{"fps":5,"loop":false,"repeatTo":0,"pingpong":false,"frames":[[0,849,0,24,51,9,51,1]]}},"separadoDe":"uh_android18t1#Baixo","acervo":{"nome":"Baixo","fonte":"Separados no Estúdio","tipo":"personagens","origem":"uh_android18t1#Baixo"}});

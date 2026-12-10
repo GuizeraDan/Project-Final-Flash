@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_s20",{"id":"sep_s20","atlases":["assets/img/acervo/mc_bigbang2_0.png"],"anims":{"S20":{"fps":9,"loop":false,"repeatTo":0,"pingpong":false,"frames":[[0,1468,666,21,20,10,10,1]]}},"separadoDe":"mc_bigbang2#S20","acervo":{"nome":"S20","fonte":"Separados no Estúdio","tipo":"personagens","origem":"mc_bigbang2#S20"}});

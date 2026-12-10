@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_explosao_15",{"id":"sep_explosao_15","atlases":["assets/img/acervo/ast_gotenks_base_0.png"],"anims":{"Explosao":{"fps":0,"loop":false,"repeatTo":0,"pingpong":false,"frames":[[0,0,0,95,96,48,96,1]]}},"separadoDe":"ast_gotenks_base#Explosao","acervo":{"nome":"Explosao","fonte":"Separados no Estúdio","tipo":"personagens","origem":"ast_gotenks_base#Explosao"}});

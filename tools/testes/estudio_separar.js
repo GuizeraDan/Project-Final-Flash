@@ -13,7 +13,7 @@ const ok = (c, m) => { console.log((c ? 'OK   ' : 'FALHA ') + m); if (!c) proces
   await p.goto('file://' + RAIZ + '/estudio.html?aba=sprites&sprite=bills&anim=Parado');
   await p.waitForFunction(() => FF.Estudio && FF.Estudio.pronto && FF.Estudio.Sprites.st.set, null, { timeout: 20000 });
   // pasta de teste com a animação do Androide 18 (e ⭐)
-  const A = 'zl3_android18', N = await p.evaluate(async (A) => { const s = await FF.Assets.loadSprite(A); return Object.keys(s.def.anims).find(n => s.def.anims[n].frames.length > 3); }, A);
+  const A = 'bjus_goku_efeitos', N = await p.evaluate(async (A) => { const s = await FF.Assets.loadSprite(A); return Object.keys(s.def.anims).find(n => s.def.anims[n].frames.length > 3); }, A);
   await p.evaluate(([A, N]) => { FF.Edicoes.set(['favoritosPastas', 'ZZ Rajadas'], [A + '#' + N]); FF.Edicoes.set(['favoritosPastas', 'ZZ Outra'], [A + '#' + N]); FF.Edicoes.set(['favoritos', A + '#' + N], 'efeitos'); }, [A, N]);
   await p.fill('.ess-busca >> nth=0', N);
   const linha = p.locator('.es-nav-anim[data-sprite="' + A + '"][data-anim="' + N + '"]').first();

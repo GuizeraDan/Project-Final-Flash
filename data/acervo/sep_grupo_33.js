@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_grupo_33",{"id":"sep_grupo_33","atlases":["assets/img/acervo/dw_yacha_0.png"],"anims":{"grupo":{"fps":10,"loop":true,"repeatTo":0,"pingpong":false,"frames":[[0,499,60,51,29,26,29,1],[0,551,60,51,22,26,22,1]]}},"separadoDe":"dw_yacha#grupo","acervo":{"nome":"grupo","fonte":"Separados no Estúdio","tipo":"personagens","origem":"dw_yacha#grupo"}});

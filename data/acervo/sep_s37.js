@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_s37",{"id":"sep_s37","atlases":["assets/img/acervo/mc_bigbang2_0.png"],"anims":{"S37":{"fps":11,"loop":true,"repeatTo":0,"pingpong":false,"frames":[[0,0,266,104,106,52,53,1],[0,361,465,79,75,39,37,1]]}},"separadoDe":"mc_bigbang2#S37","acervo":{"nome":"S37","fonte":"Separados no Estúdio","tipo":"personagens","origem":"mc_bigbang2#S37"}});

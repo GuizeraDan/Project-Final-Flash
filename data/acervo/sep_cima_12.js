@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_cima_12",{"id":"sep_cima_12","atlases":["assets/img/acervo/uh_android18t1_0.png"],"anims":{"Cima":{"fps":5,"loop":false,"repeatTo":0,"pingpong":false,"frames":[[0,936,0,25,50,14,50,1]]}},"separadoDe":"uh_android18t1#Cima","acervo":{"nome":"Cima","fonte":"Separados no Estúdio","tipo":"personagens","origem":"uh_android18t1#Cima"}});

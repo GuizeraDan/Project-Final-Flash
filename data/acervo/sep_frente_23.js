@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_frente_23",{"id":"sep_frente_23","atlases":["assets/img/acervo/uh_gokut31_0.png"],"anims":{"Frente":{"fps":5,"loop":false,"repeatTo":0,"pingpong":false,"frames":[[0,325,91,49,39,25,39,1]]}},"separadoDe":"uh_gokut31#Frente","acervo":{"nome":"Frente","fonte":"Separados no Estúdio","tipo":"personagens","origem":"uh_gokut31#Frente"}});

@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_carregarki_67",{"id":"sep_carregarki_67","atlases":["assets/img/acervo/mc_b_31_0.png"],"anims":{"CarregarKi":{"fps":12,"loop":true,"repeatTo":0,"pingpong":false,"frames":[[0,681,99,34,49,17,49,1]]}},"separadoDe":"mc_b_31#CarregarKi","acervo":{"nome":"CarregarKi","fonte":"Separados no Estúdio","tipo":"personagens","origem":"mc_b_31#CarregarKi"}});

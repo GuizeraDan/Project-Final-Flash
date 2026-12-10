@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_acao_1552",{"id":"sep_acao_1552","atlases":["assets/img/acervo/kaw_black_frieza_1.png"],"anims":{"Acao_1552":{"fps":6,"loop":true,"repeatTo":0,"pingpong":false,"frames":[[0,381,275,16,14,8,8,1]]}},"separadoDe":"kaw_black_frieza#Acao_1552","acervo":{"nome":"Acao_1552","fonte":"Separados no Estúdio","tipo":"personagens","origem":"kaw_black_frieza#Acao_1552"}});

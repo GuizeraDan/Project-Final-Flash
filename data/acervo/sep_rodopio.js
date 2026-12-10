@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_rodopio",{"id":"sep_rodopio","atlases":["assets/img/acervo/ast_saibaman_0.png"],"anims":{"Rodopio":{"fps":0,"loop":false,"repeatTo":0,"pingpong":false,"frames":[[0,1585,0,31,29,16,29,1]]}},"separadoDe":"ast_saibaman#Rodopio","acervo":{"nome":"Rodopio","fonte":"Separados no Estúdio","tipo":"personagens","origem":"ast_saibaman#Rodopio"}});

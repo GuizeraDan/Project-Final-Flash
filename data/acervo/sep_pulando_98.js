@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_pulando_98",{"id":"sep_pulando_98","atlases":["assets/img/acervo/mc_b_47_0.png"],"anims":{"Pulando":{"fps":8,"loop":false,"repeatTo":0,"pingpong":false,"frames":[[0,1800,0,29,35,15,35,1]]}},"separadoDe":"mc_b_47#Pulando","acervo":{"nome":"Pulando","fonte":"Separados no Estúdio","tipo":"personagens","origem":"mc_b_47#Pulando"}});

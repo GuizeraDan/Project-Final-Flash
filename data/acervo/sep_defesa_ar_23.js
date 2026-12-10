@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_defesa_ar_23",{"id":"sep_defesa_ar_23","atlases":["assets/img/acervo/zl3_android18_0.png"],"anims":{"Defesa_Ar":{"fps":5,"loop":false,"repeatTo":0,"pingpong":false,"frames":[[0,542,447,22,44,8,44,1]]}},"separadoDe":"zl3_android18#Defesa_Ar","acervo":{"nome":"Defesa_Ar","fonte":"Separados no Estúdio","tipo":"personagens","origem":"zl3_android18#Defesa_Ar"}});

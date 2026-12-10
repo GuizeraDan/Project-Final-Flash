@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_s65",{"id":"sep_s65","atlases":["assets/img/acervo/mc_bigbang2_0.png"],"anims":{"S65":{"fps":8,"loop":false,"repeatTo":0,"pingpong":false,"frames":[[0,1967,614,20,36,10,18,1]]}},"separadoDe":"mc_bigbang2#S65","acervo":{"nome":"S65","fonte":"Separados no Estúdio","tipo":"personagens","origem":"mc_bigbang2#S65"}});

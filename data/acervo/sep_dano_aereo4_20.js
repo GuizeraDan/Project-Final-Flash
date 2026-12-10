@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_dano_aereo4_20",{"id":"sep_dano_aereo4_20","atlases":["assets/img/acervo/zl3_nappa_0.png"],"anims":{"Dano_Aereo4":{"fps":0,"loop":false,"repeatTo":0,"pingpong":false,"frames":[[0,1456,670,47,45,20,48,1]]}},"separadoDe":"zl3_nappa#Dano_Aereo4","acervo":{"nome":"Dano_Aereo4","fonte":"Separados no Estúdio","tipo":"personagens","origem":"zl3_nappa#Dano_Aereo4"}});

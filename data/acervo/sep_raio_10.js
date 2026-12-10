@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_raio_10",{"id":"sep_raio_10","atlases":["assets/img/acervo/ast_saibaman_0.png"],"anims":{"Raio":{"fps":0,"loop":false,"repeatTo":0,"pingpong":false,"frames":[[0,971,0,33,34,16,34,1]]}},"separadoDe":"ast_saibaman#Raio","acervo":{"nome":"Raio","fonte":"Separados no Estúdio","tipo":"personagens","origem":"ast_saibaman#Raio"}});

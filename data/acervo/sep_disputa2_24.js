@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_disputa2_24",{"id":"sep_disputa2_24","atlases":["assets/img/acervo/mc_b_12f1_0.png"],"anims":{"Disputa2":{"fps":8,"loop":true,"repeatTo":0,"pingpong":false,"frames":[[0,751,93,63,67,22,67,1,[[37,-35]]]]}},"separadoDe":"mc_b_12f1#Disputa2","acervo":{"nome":"Disputa2","fonte":"Separados no Estúdio","tipo":"personagens","origem":"mc_b_12f1#Disputa2"}});

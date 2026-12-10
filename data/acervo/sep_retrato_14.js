@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_retrato_14",{"id":"sep_retrato_14","atlases":["assets/img/acervo/kaw_beerus_2.png"],"anims":{"Retrato":{"fps":0,"loop":false,"repeatTo":0,"pingpong":false,"frames":[[0,315,1005,87,101,0,0,1]]}},"separadoDe":"kaw_beerus#Retrato","acervo":{"nome":"Retrato","fonte":"Separados no Estúdio","tipo":"personagens","origem":"kaw_beerus#Retrato"}});

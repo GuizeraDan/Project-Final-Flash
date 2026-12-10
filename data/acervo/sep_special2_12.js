@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_special2_12",{"id":"sep_special2_12","atlases":["assets/img/acervo/uh_android17_0.png"],"anims":{"Special2":{"fps":10,"loop":false,"repeatTo":0,"pingpong":false,"frames":[[0,1532,0,37,44,15,44,1]]}},"separadoDe":"uh_android17#Special2","acervo":{"nome":"Special2","fonte":"Separados no Estúdio","tipo":"personagens","origem":"uh_android17#Special2"}});

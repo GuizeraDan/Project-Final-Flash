@@ -119,11 +119,7 @@
 "objs": [
 "resources.assets"
 ],
-"anims": {
-"Todos": 55,
-"grupo": 3,
-"and18_dbs": 52
-}
+"anims": {}
 },
 "lw_and17_dbs": {
 "nome": "and17_dbs",
@@ -134,12 +130,7 @@
 "objs": [
 "resources.assets"
 ],
-"anims": {
-"Todos": 56,
-"grupo": 2,
-"and17_dbs": 53,
-"and17_dbs_66": 1
-}
+"anims": {}
 },
 "lw_broly_dbs_base": {
 "nome": "broly_dbs_base",
@@ -172,13 +163,7 @@
 "objs": [
 "resources.assets"
 ],
-"anims": {
-"Todos": 50,
-"grupo": 3,
-"and17_cell2": 12,
-"and17_cell": 34,
-"shadow": 1
-}
+"anims": {}
 },
 "lw_and18_cell": {
 "nome": "and18_cell",
@@ -190,9 +175,6 @@
 "resources.assets"
 ],
 "anims": {
-"Todos": 57,
-"grupo": 3,
-"and18_cell": 53,
 "shadow": 1
 }
 },
@@ -244,12 +226,7 @@
 "objs": [
 "resources.assets"
 ],
-"anims": {
-"Todos": 15,
-"gotenks": 3,
-"gotenks_intro": 11,
-"shadow": 1
-}
+"anims": {}
 },
 "lw_gotenks_xeno": {
 "nome": "gotenks_xeno",
@@ -447,10 +424,7 @@
 "resources.assets"
 ],
 "anims": {
-"Todos": 46,
-"grupo": 2,
-"gotenks": 34,
-"gotenks_base": 10
+"grupo": 2
 }
 },
 "lw_caulifla_ssj": {
@@ -1022,11 +996,7 @@
 "objs": [
 "resources.assets"
 ],
-"anims": {
-"Todos": 83,
-"grupo": 1,
-"vgito_sj1": 82
-}
+"anims": {}
 },
 "lw_goku_ssj_blue_kaioken": {
 "nome": "goku_ssj_blue_kaioken",
@@ -1144,11 +1114,7 @@
 "objs": [
 "resources.assets"
 ],
-"anims": {
-"Todos": 54,
-"mecha_freeza": 51,
-"mecha_frieza": 3
-}
+"anims": {}
 },
 "lw_cui": {
 "nome": "cui",
@@ -1466,11 +1432,7 @@
 "objs": [
 "resources.assets"
 ],
-"anims": {
-"Todos": 69,
-"grupo": 2,
-"ghan_teen": 67
-}
+"anims": {}
 },
 "lw_ki_explosion_blue_00": {
 "nome": "ki_explosion_blue_00",
@@ -1494,11 +1456,7 @@
 "objs": [
 "resources.assets"
 ],
-"anims": {
-"Todos": 36,
-"grupo": 2,
-"radiizz": 34
-}
+"anims": {}
 },
 "lw_vegeta_ssj_blue": {
 "nome": "vegeta_ssj_blue",
@@ -2284,12 +2242,7 @@
 "objs": [
 "resources.assets"
 ],
-"anims": {
-"Todos": 55,
-"grupo": 2,
-"yamcha": 52,
-"yamcha_22": 1
-}
+"anims": {}
 },
 "lw_gohan_kid": {
 "nome": "gohan_kid",

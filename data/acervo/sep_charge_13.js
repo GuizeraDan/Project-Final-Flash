@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_charge_13",{"id":"sep_charge_13","atlases":["assets/img/acervo/twiss_pcell_0.png"],"anims":{"charge":{"fps":12,"loop":true,"repeatTo":0,"pingpong":false,"frames":[[0,897,0,38,44,20,44,1],[0,897,0,38,44,20,44,1]]}},"separadoDe":"twiss_pcell#charge","acervo":{"nome":"charge","fonte":"Separados no Estúdio","tipo":"personagens","origem":"twiss_pcell#charge"}});

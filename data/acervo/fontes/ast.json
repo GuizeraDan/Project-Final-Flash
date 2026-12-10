@@ -1306,22 +1306,6 @@
 "ANDROIDES/Androide 17"
 ],
 "anims": {
-"Parado": 1,
-"Postura": 3,
-"Avanco": 1,
-"Teletransporte": 2,
-"Soco": 2,
-"Chute": 2,
-"Pulo": 1,
-"Rastro_Dash": 2,
-"Rajada_Ki": 3,
-"Caido": 1,
-"Efeito_Rajada": 3,
-"Rajada_Dupla": 1,
-"Raio": 1,
-"Barreira_Carga": 4,
-"Barreira": 4,
-"Variados": 10,
 "Todos": 41
 }
 },
@@ -1335,21 +1319,6 @@
 "ANDROIDES/Androide 18"
 ],
 "anims": {
-"Parado": 3,
-"Postura": 2,
-"Avanco": 1,
-"Voando": 1,
-"Rastro_Dash": 1,
-"Teletransporte": 1,
-"Soco": 1,
-"Dano": 9,
-"Chute": 4,
-"Golpe": 2,
-"Golpe_Giratorio": 2,
-"Caido": 1,
-"Rajada_Ki": 1,
-"Kienzan_Discos": 2,
-"Variados": 16,
 "Todos": 47
 }
 },
@@ -2218,26 +2187,7 @@
 "objs": [
 "GOHAN fases/Teen Gohan SSJ2"
 ],
-"anims": {
-"Parado": 6,
-"Avanco": 1,
-"Rastro_Teleporte": 4,
-"Rastro_Dash": 2,
-"Combo": 16,
-"Corte": 1,
-"Dano": 4,
-"Caido": 1,
-"Poses": 10,
-"Projetil_Ki": 4,
-"Carregar_Ki": 3,
-"Disparo": 1,
-"Masenko_Carga": 2,
-"Masenko": 1,
-"Kamehameha": 1,
-"Esfera": 1,
-"Kamehameha_Pose": 1,
-"Todos": 59
-}
+"anims": {}
 },
 "ast_goku_black_formas_goku_black": {
 "nome": "Goku Black (folha)",
@@ -2845,23 +2795,7 @@
 "objs": [
 "GOKU fases/Goku kaioken"
 ],
-"anims": {
-"Goku_Base": 2,
-"Transformacao": 4,
-"Parado": 4,
-"Avanco": 1,
-"Carregar_Ki": 3,
-"Soco": 7,
-"Golpe_Giratorio": 5,
-"Rodopio": 2,
-"Chute": 3,
-"Investida": 3,
-"Caido": 1,
-"Kamehameha_Raio": 6,
-"Kamehameha": 7,
-"Variados": 19,
-"Todos": 67
-}
+"anims": {}
 },
 "ast_gogeta": {
 "nome": "Gogeta",
@@ -3325,24 +3259,7 @@
 "Gotenks Base"
 ],
 "anims": {
-"Goten": 11,
-"Trunks": 11,
-"Silhueta_Fusao": 2,
-"Explosao_Fusao": 5,
-"Parado": 7,
-"Rastro_Dash": 2,
-"Rastro_Teleporte": 2,
-"Golpes": 27,
-"Corte": 3,
-"Caido": 4,
-"Rajada_Socos": 4,
-"Poses": 13,
-"Projetil_Ki": 3,
-"Carregar_Ki": 3,
-"Investida_Kamikaze": 2,
-"Fantasmas_Kamikaze": 8,
-"Explosao": 1,
-"Todos": 108
+"Rastro_Teleporte": 2
 }
 },
 "ast_hitto_hitto": {
@@ -3744,25 +3661,7 @@
 "objs": [
 "MIRAI TRUNKS fases/Mirai Trunks"
 ],
-"anims": {
-"Parado": 6,
-"Golpe_Espada": 29,
-"Rastro_Dash": 3,
-"Aura": 2,
-"Poses": 31,
-"Avanco": 3,
-"Aura_Chao": 1,
-"Caido": 3,
-"Golpes": 14,
-"Rajada": 3,
-"Masenko": 1,
-"Esfera_Roxa": 1,
-"Esfera": 1,
-"Mafuba_Texto": 1,
-"Mafuba": 3,
-"Com_Mai": 4,
-"Todos": 108
-}
+"anims": {}
 },
 "ast_mirai_trunks_fases_super_mirai_trunks": {
 "nome": "Trunks do Futuro SSJ",
@@ -3876,29 +3775,7 @@
 "objs": [
 "Saibaman"
 ],
-"anims": {
-"Parado": 3,
-"Rastejando": 1,
-"Avanco": 1,
-"Pulo": 1,
-"Rastro_Dash": 1,
-"Teletransporte": 1,
-"Garra": 4,
-"Rodopio": 1,
-"Investida": 1,
-"Dano": 6,
-"Caido": 1,
-"Rajada_Ki": 3,
-"Efeito_Rajada": 2,
-"Carregar_Ki": 3,
-"Raio": 1,
-"Acido": 3,
-"Autodestruicao": 1,
-"Explosao": 2,
-"Poses": 9,
-"Outros": 1,
-"Todos": 46
-}
+"anims": {}
 },
 "ast_sr_kaioh": {
 "nome": "Sr. Kaioh",
@@ -4296,25 +4173,7 @@
 "objs": [
 "VEGITO fases/Vegito Ssj1"
 ],
-"anims": {
-"Parado": 6,
-"Avanco": 2,
-"Rastro_Dash": 1,
-"Golpes": 33,
-"Rastro_Teleporte": 1,
-"Corte": 2,
-"Caido": 2,
-"Carregar_Ki": 3,
-"Poses": 41,
-"Projetil_Ki": 4,
-"Espada_Espiritual": 4,
-"Kamehameha": 1,
-"Escudo": 1,
-"Raio_Roxo": 1,
-"Esfera": 4,
-"Rajada": 3,
-"Todos": 109
-}
+"anims": {}
 },
 "ast_vegito_fases_vegito_ssj2": {
 "nome": "Vegito SSJ2",
@@ -4613,30 +4472,7 @@
 "objs": [
 "Xeno Goku/Xeno goku hd ULSW"
 ],
-"anims": {
-"Retrato": 3,
-"Rastro_Teleporte": 2,
-"Parado": 11,
-"Avanco": 3,
-"Rastro_Dash": 2,
-"Poses": 31,
-"Golpes": 48,
-"Caido": 3,
-"Esfera_Dupla": 1,
-"Disparo": 2,
-"Carregar_Ki": 6,
-"Esfera": 4,
-"Kamehameha": 3,
-"Silhueta": 3,
-"Kamehameha_Carga": 2,
-"SSJ": 5,
-"SSJ4": 3,
-"Aura": 6,
-"Ultra_Instinto": 1,
-"Transformacao": 1,
-"Separador": 1,
-"Todos": 141
-}
+"anims": {}
 },
 "ast_xeno_goku_xeno_goku_super_saiyajin_xeno_goku_super_saiyajin": {
 "nome": "Goku Xeno SSJ",

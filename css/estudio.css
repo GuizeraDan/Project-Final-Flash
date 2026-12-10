@@ -610,3 +610,26 @@ body.estudio {
 .es-mont-item { border-bottom: 0 !important; }
 
 .es-sons-recuperacao[hidden] { display: none; }
+
+/* ───────── Sistema de controles (10/12, fase 1 da reformulação) ─────────
+   Três tamanhos para todo o Estúdio (antes havia 16, 17, 18, 19, 22, 24, 25, 27 e 28 px misturados):
+   --ctl (26 px) barras e campos · --ctl-sm (22 px) botões de título · --ctl-xs (20 px) ícones de linha.
+   As abas do topo (30 px) e as linhas de lista ficam fora: são navegação, não botões. */
+:root { --ctl: 26px; --ctl-sm: 22px; --ctl-xs: 20px; --raio: 5px; }
+.es-campo select, .es-campo-select select, .es-campo > select { height: var(--ctl); box-sizing: border-box; }
+.es-aba-golpes .es-centro > .es-barra > button { min-height: var(--ctl); height: var(--ctl); box-sizing: border-box; }
+.es-menu > summary { min-height: var(--ctl); height: var(--ctl); box-sizing: border-box; line-height: calc(var(--ctl) - 8px); }
+.es-titulo .es-lado-bt, .es-sub .es-lado-bt, .ep-cab .es-lado-bt,
+.es-titulo .es-mais, .es-inativos-btn, .es-todos-golpes, .es-sons-sel button, .es-item-gerenciavel > .es-acoes-golpe, .ess-esc, .es-ordem {
+  height: var(--ctl-sm); min-width: var(--ctl-sm); box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; line-height: 1; border-radius: var(--raio);
+}
+.es-ordem { display: inline-block; padding-top: 0; padding-bottom: 0; }
+.es-titulo > button { flex: none; }
+.es-fav-bt, .ess-anim-apagar, .es-favs-tit button, .es-tl-nome:not(.compacto) button, .ess-cat-bt, .ess-div-bt {
+  height: var(--ctl-xs); min-width: var(--ctl-xs); box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; line-height: 1; border-radius: var(--raio);
+}
+/* lista de animações (aba Sprites): o nome numa linha só, com reticências; os ícones aparecem ao passar o mouse */
+.ess-anim .ess-anim-nome { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ess-anim > small { margin-left: 0; flex: none; }
+.ess-anim > .ess-anim-apagar, .ess-anim > .es-fav-bt:not(.on) { display: none; }
+.ess-anim:is(:hover, :focus-within, .sel) > .ess-anim-apagar, .ess-anim:is(:hover, :focus-within, .sel) > .es-fav-bt { display: inline-flex; }

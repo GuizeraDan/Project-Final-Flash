@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_s53",{"id":"sep_s53","atlases":["assets/img/acervo/mc_bigbang2_0.png"],"anims":{"S53":{"fps":10,"loop":true,"repeatTo":0,"pingpong":false,"frames":[[0,1672,266,123,91,101,46,1],[0,1478,266,119,93,98,47,1]]}},"separadoDe":"mc_bigbang2#S53","acervo":{"nome":"S53","fonte":"Separados no Estúdio","tipo":"personagens","origem":"mc_bigbang2#S53"}});

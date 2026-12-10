@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_atraz_17",{"id":"sep_atraz_17","atlases":["assets/img/acervo/uh_gokut31_0.png"],"anims":{"Atraz":{"fps":5,"loop":false,"repeatTo":0,"pingpong":false,"frames":[[0,755,0,33,53,19,53,1]]}},"separadoDe":"uh_gokut31#Atraz","acervo":{"nome":"Atraz","fonte":"Separados no Estúdio","tipo":"personagens","origem":"uh_gokut31#Atraz"}});

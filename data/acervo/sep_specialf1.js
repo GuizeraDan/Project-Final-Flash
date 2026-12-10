@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_specialf1",{"id":"sep_specialf1","atlases":["assets/img/acervo/uh_gokut31_0.png"],"anims":{"SpecialF1":{"fps":12,"loop":false,"repeatTo":0,"pingpong":false,"frames":[[0,1061,0,33,52,17,52,1,[[269,-501]]]]}},"separadoDe":"uh_gokut31#SpecialF1","acervo":{"nome":"SpecialF1","fonte":"Separados no Estúdio","tipo":"personagens","origem":"uh_gokut31#SpecialF1"}});

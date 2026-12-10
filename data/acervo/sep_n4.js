@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_n4",{"id":"sep_n4","atlases":["assets/img/acervo/spw_blast_0.png"],"anims":{"n4":{"fps":8,"loop":true,"repeatTo":0,"pingpong":false,"frames":[[0,692,137,66,34,57,16,1],[0,1326,0,66,66,57,33,1]]}},"separadoDe":"spw_blast#n4","acervo":{"nome":"n4","fonte":"Separados no Estúdio","tipo":"personagens","origem":"spw_blast#n4"}});

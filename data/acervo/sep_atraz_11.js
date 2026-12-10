@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_atraz_11",{"id":"sep_atraz_11","atlases":["assets/img/acervo/uh_android18t1_0.png"],"anims":{"Atraz":{"fps":5,"loop":false,"repeatTo":0,"pingpong":false,"frames":[[0,1739,0,35,44,18,44,1]]}},"separadoDe":"uh_android18t1#Atraz","acervo":{"nome":"Atraz","fonte":"Separados no Estúdio","tipo":"personagens","origem":"uh_android18t1#Atraz"}});

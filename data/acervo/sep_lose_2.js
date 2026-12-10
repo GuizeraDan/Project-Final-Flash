@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_lose_2",{"id":"sep_lose_2","atlases":["assets/img/acervo/spw_a17_0_0.png"],"anims":{"Lose":{"fps":0,"loop":false,"repeatTo":0,"pingpong":false,"frames":[[0,1290,0,47,20,27,10,1]]}},"separadoDe":"spw_a17_0#Lose","acervo":{"nome":"Lose","fonte":"Separados no Estúdio","tipo":"personagens","origem":"spw_a17_0#Lose"}});

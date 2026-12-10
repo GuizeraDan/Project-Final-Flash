@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_caido_74",{"id":"sep_caido_74","atlases":["assets/img/acervo/zl3_android21_0.png"],"anims":{"Caido":{"fps":0,"loop":false,"repeatTo":0,"pingpong":false,"frames":[[0,307,871,59,24,27,22,1]]}},"separadoDe":"zl3_android21#Caido","acervo":{"nome":"Caido","fonte":"Separados no Estúdio","tipo":"personagens","origem":"zl3_android21#Caido"}});

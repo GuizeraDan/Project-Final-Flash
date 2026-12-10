@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_especial2_26",{"id":"sep_especial2_26","atlases":["assets/img/acervo/mc_b_19_0.png"],"anims":{"Especial2":{"fps":8,"loop":false,"repeatTo":0,"pingpong":false,"frames":[[0,359,0,41,54,20,54,1,[[19,-28]]]]}},"separadoDe":"mc_b_19#Especial2","acervo":{"nome":"Especial2","fonte":"Separados no Estúdio","tipo":"personagens","origem":"mc_b_19#Especial2"}});

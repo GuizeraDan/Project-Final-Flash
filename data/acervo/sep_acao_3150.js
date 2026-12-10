@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_acao_3150",{"id":"sep_acao_3150","atlases":["assets/img/acervo/kaw_beerus_1.png"],"anims":{"Acao_3150":{"fps":6,"loop":true,"repeatTo":0,"pingpong":false,"frames":[[0,1439,199,187,184,93,92,1]]}},"separadoDe":"kaw_beerus#Acao_3150","acervo":{"nome":"Acao_3150","fonte":"Separados no Estúdio","tipo":"personagens","origem":"kaw_beerus#Acao_3150"}});

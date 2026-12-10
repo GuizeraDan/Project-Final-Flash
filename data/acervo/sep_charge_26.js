@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_charge_26",{"id":"sep_charge_26","atlases":["assets/img/acervo/uh_gokut31_0.png"],"anims":{"Charge":{"fps":8,"loop":true,"repeatTo":0,"pingpong":false,"frames":[[0,722,0,32,54,16,54,1],[0,789,0,32,53,16,53,1]]}},"separadoDe":"uh_gokut31#Charge","acervo":{"nome":"Charge","fonte":"Separados no Estúdio","tipo":"personagens","origem":"uh_gokut31#Charge"}});

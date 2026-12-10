@@ -77,6 +77,7 @@ FF.Estudio = {
     // tenta mandar o que ficou pendente de outra vez
     if (FF.Edicoes.conectado()) FF.Edicoes.enviar();
     this.pronto = true;
+    this.dicaEscala();
     // ⚡ com o Estúdio já na tela e parado: baixa os nomes das animações do acervo (1,6 MB, usados pelo seletor de
     // sprites e pela busca) — a primeira vez que o seletor abre não espera mais por eles
     const ocioso = window.requestIdleCallback || ((fn) => setTimeout(fn, 1));
@@ -261,6 +262,17 @@ FF.Estudio = {
   },
 
   // ---------- avisos ----------
+  // 🔍 monitor 2K/4K com o Windows em 100%: a interface fica pequena. O tamanho certo vem do zoom do navegador
+  // (Ctrl e +), que o Estúdio acompanha sem erro de clique — o layout é conferido em 2048 px (2K a 125%,
+  // tools/testes/auditoria_telas.js). Avisa uma vez por aparelho.
+  dicaEscala() {
+    try {
+      const largura = screen.width * (window.devicePixelRatio || 1);
+      if (largura < 2400 || (window.devicePixelRatio || 1) >= 1.2 || this.rascunho.ler('dica_escala')) return;
+      this.rascunho.gravar('dica_escala', 1);
+      setTimeout(() => this.aviso('🔍 Monitor grande: para a interface ficar maior, use Ctrl e + no navegador (125% fica bom em 2K). O Estúdio guarda o tamanho.'), 1500);
+    } catch (e) { /* sem tela */ }
+  },
   aviso(msg, tipo) {
     const box = document.getElementById('es-avisos');
     const d = document.createElement('div');

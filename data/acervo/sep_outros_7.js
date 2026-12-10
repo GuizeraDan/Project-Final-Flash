@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_outros_7",{"id":"sep_outros_7","atlases":["assets/img/acervo/ast_saibaman_0.png"],"anims":{"Outros":{"fps":10,"loop":false,"repeatTo":0,"pingpong":false,"frames":[[0,671,0,49,38,24,38,1]]}},"separadoDe":"ast_saibaman#Outros","acervo":{"nome":"Outros","fonte":"Separados no Estúdio","tipo":"personagens","origem":"ast_saibaman#Outros"}});

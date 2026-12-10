@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_agachado_27",{"id":"sep_agachado_27","atlases":["assets/img/acervo/zl3_android17_0.png"],"anims":{"Agachado":{"fps":8,"loop":false,"repeatTo":0,"pingpong":false,"frames":[[0,1215,422,24,34,9,34,1]]}},"separadoDe":"zl3_android17#Agachado","acervo":{"nome":"Agachado","fonte":"Separados no Estúdio","tipo":"personagens","origem":"zl3_android17#Agachado"}});

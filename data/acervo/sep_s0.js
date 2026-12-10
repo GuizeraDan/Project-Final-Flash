@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_s0",{"id":"sep_s0","atlases":["assets/img/acervo/mc_superbeam_0.png"],"anims":{"S0":{"fps":8,"loop":true,"repeatTo":0,"pingpong":false,"frames":[[0,1297,0,648,163,3,82,1],[0,0,0,649,175,3,88,1]]}},"separadoDe":"mc_superbeam#S0","tipo":"efeito","acervo":{"nome":"S0","fonte":"Separados no Estúdio","tipo":"efeitos","origem":"mc_superbeam#S0"}});

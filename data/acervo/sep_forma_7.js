@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_forma_7",{"id":"sep_forma_7","atlases":["assets/img/acervo/mc_b_49_0.png"],"anims":{"Forma":{"fps":6,"loop":false,"repeatTo":0,"pingpong":false,"frames":[[0,556,158,39,49,20,49,1,[[18,-26]]]]}},"separadoDe":"mc_b_49#Forma","acervo":{"nome":"Forma","fonte":"Separados no Estúdio","tipo":"personagens","origem":"mc_b_49#Forma"}});

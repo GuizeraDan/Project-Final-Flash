@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_defesa_chao_21",{"id":"sep_defesa_chao_21","atlases":["assets/img/acervo/zl3_nappa_0.png"],"anims":{"Defesa_Chao":{"fps":5,"loop":false,"repeatTo":0,"pingpong":false,"frames":[[0,1863,563,48,52,24,52,1]]}},"separadoDe":"zl3_nappa#Defesa_Chao","acervo":{"nome":"Defesa_Chao","fonte":"Separados no Estúdio","tipo":"personagens","origem":"zl3_nappa#Defesa_Chao"}});

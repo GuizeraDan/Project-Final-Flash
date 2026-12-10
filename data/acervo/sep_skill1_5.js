@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_skill1_5",{"id":"sep_skill1_5","atlases":["assets/img/acervo/twiss_pcell_0.png"],"anims":{"skill1":{"fps":12,"loop":true,"repeatTo":0,"pingpong":false,"frames":[[0,733,0,42,46,19,46,1]]}},"separadoDe":"twiss_pcell#skill1","acervo":{"nome":"skill1","fonte":"Separados no Estúdio","tipo":"personagens","origem":"twiss_pcell#skill1"}});

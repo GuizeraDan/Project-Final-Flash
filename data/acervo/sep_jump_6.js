@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_jump_6",{"id":"sep_jump_6","atlases":["assets/img/acervo/spw_a16_0_0.png"],"anims":{"Jump":{"fps":0,"loop":false,"repeatTo":0,"pingpong":false,"frames":[[0,1015,0,46,68,26,39,1]]}},"separadoDe":"spw_a16_0#Jump","acervo":{"nome":"Jump","fonte":"Separados no Estúdio","tipo":"personagens","origem":"spw_a16_0#Jump"}});

@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_def",{"id":"sep_def","atlases":["assets/img/acervo/spw_a16_0_0.png"],"anims":{"Def":{"fps":0,"loop":false,"repeatTo":0,"pingpong":false,"frames":[[0,1556,0,38,66,16,37,1]]}},"separadoDe":"spw_a16_0#Def","acervo":{"nome":"Def","fonte":"Separados no Estúdio","tipo":"personagens","origem":"spw_a16_0#Def"}});

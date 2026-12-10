@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_der2_17",{"id":"sep_der2_17","atlases":["assets/img/acervo/uh_gokut31_0.png"],"anims":{"Der2":{"fps":5,"loop":false,"repeatTo":0,"pingpong":false,"frames":[[0,451,91,57,31,30,27,1,[[176,718]]]]}},"separadoDe":"uh_gokut31#Der2","acervo":{"nome":"Der2","fonte":"Separados no Estúdio","tipo":"personagens","origem":"uh_gokut31#Der2"}});

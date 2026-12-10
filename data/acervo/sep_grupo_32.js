@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_grupo_32",{"id":"sep_grupo_32","atlases":["assets/img/acervo/lw_and17_dbs_0.png"],"anims":{"grupo":{"fps":10,"loop":true,"repeatTo":0,"pingpong":false,"frames":[[0,1777,0,51,29,26,26,1],[0,1829,0,51,22,26,20,1]]}},"separadoDe":"lw_and17_dbs#grupo","acervo":{"nome":"grupo","fonte":"Separados no Estúdio","tipo":"personagens","origem":"lw_and17_dbs#grupo"}});

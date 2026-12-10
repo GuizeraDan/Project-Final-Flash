@@ -1,0 +1,1 @@
+FF_ACERVO_DEF("sep_dano2_74",{"id":"sep_dano2_74","atlases":["assets/img/acervo/mc_p_goku_kaioken_0.png"],"anims":{"Dano2":{"fps":5,"loop":false,"repeatTo":0,"pingpong":false,"frames":[[0,947,58,48,44,24,44,1]]}},"separadoDe":"mc_p_goku_kaioken#Dano2","acervo":{"nome":"Dano2","fonte":"Separados no Estúdio","tipo":"personagens","origem":"mc_p_goku_kaioken#Dano2"}});
