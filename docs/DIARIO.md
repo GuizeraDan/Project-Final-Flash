@@ -989,3 +989,6 @@ O importador de banner abre com o modelo inclinado pronto. A mesma máscara guia
 ## 08/12 — 🔋 Carregar segurando (estilo Sparking/BT3)
 - Clipe de animação de quem solta ganha `carga`: a cena para no quadro marcado, o trecho repete enquanto o jogador segura Espaço/clique, soltar na faixa verde = ×1,45. Estúdio: grupo "🔋 Carregar segurando" nas props do clipe. Teste `tools/testes/carga.js`.
 - Falta (ideias): efeito/raio maior com potência máxima; IA carregando às vezes; trocar o "segurar" antigo do Piccolo por este.
+
+## 10/12 — Prévia do Sparking em Personagens
+- Anim "⚡ Sparking" na barra da prévia: animações de quem solta da Entrada no Sparking + pose parada do Sparking com a aura, repetindo.

@@ -289,7 +289,7 @@
       const b = this.barra;
       b.innerHTML = '';
       const f = this.forma() || {};
-      const lAnim = ANIMS.map(a => [a[0], a[1]]).concat(Object.keys(FF.Fighter.reacoes).map(n => [n, n]), [['vitoria', 'Vitória']]);
+      const lAnim = ANIMS.map(a => [a[0], a[1]]).concat(Object.keys(FF.Fighter.reacoes).map(n => [n, n]), [['vitoria', 'Vitória'], ['sparking', '⚡ Sparking']]);
       const sa = E().campo('select', 'Anim', this.animSel, (v) => { this.animSel = v; this._prev = null; }, { lista: lAnim });
       const fs = E().campo('select', 'Forma', this.formaSel, (v) => { this.formaSel = v; this._prev = null; if (this.sub === 'formas') this.renderPainel(); }, { lista: Object.entries(this.doc.formas || {}).map(([k, x]) => [k, x.nome || k]) });
       const bs = E().campo('select', 'Buff', this.buffPrev, (v) => { this.buffPrev = v; this._prev = null; }, { lista: [['', '(nenhum)']].concat(Object.entries(this.doc.buffs || {}).map(([k, x]) => [k, x.nome || k])) });
@@ -1172,17 +1172,32 @@
       if (this.animSel === 'vitoria') {
         const ps = (f.vitoria || []).map(s => ({ a: s.anim, set: s.sprite && s.sprite !== f.sprite ? FF.Assets.sprites[s.sprite] : set })).filter(x => x.a && x.set && x.set.has(x.a));
         seq = ps.map(x => x.a); sets = ps.map(x => x.set);
+      } else if (this.animSel === 'sparking') {
+        // ⚡ ao encher a Fúria: as animações de quem solta na "Entrada no Sparking" (aba Golpes) e depois a pose
+        // parada do Sparking com a aura dele (Atributos → ⚡ Sparking), repetindo — como no jogo
+        const v = (FF.Sparking && FF.Sparking.visual(this.pid)) || {};
+        const linha = FF.Sparking ? FF.Sparking.linhaDe(this.pid, true) : null;
+        const tr = linha && (linha.trilhas || []).find(t => t.tipo === 'lutador' && (!t.quem || t.quem === 'atacante'));
+        const clipes = (tr ? tr.clipes || [] : []).filter(c => c.tipo === 'anim' && c.anim).sort((a, b2) => (a.t || 0) - (b2.t || 0));
+        const faltam = clipes.map(c => c.sprite).concat(v.aura && v.aura.sprite).filter(id => id && !FF.Assets.sprites[id]);
+        if (faltam.length && !this._carregandoSpk) { this._carregandoSpk = true; Promise.all(faltam.map(id => FF.Assets.loadSprite(id).catch(() => null))).then(() => { this._carregandoSpk = false; if (this.animSel === 'sparking') this._prev = null; }); }
+        const ps = clipes.map(c => c.sprite ? { a: c.anim, set: FF.Assets.sprites[c.sprite] } : { a: FF.Fighter.nomeAnimacao(f, set, c.anim) || c.anim, set }).filter(x => x.set && x.set.has(x.a));
+        const par = v.parado && set.has(v.parado) ? v.parado : FF.Fighter.nomeAnimacao(f, set, 'parado');
+        if (par && set.has(par)) ps.push({ a: par, set });
+        seq = ps.map(x => x.a); sets = ps.map(x => x.set);
+        var spark = { aura: v.aura && v.aura.anim ? Object.assign({ fx: v.aura.anim }, v.aura) : null, ultimo: ps.length - 1 };
       } else {
         let n = FF.Fighter.nomeAnimacao(f, set, this.animSel);
         if (this.animSel === 'parado' && b && b.parado && !(b.animsBiblioteca && b.animsBiblioteca.parado) && set.has(b.parado)) n = b.parado;
         seq = n && set.has(n) ? [n] : [];
       }
       const s0 = (sets && sets[0]) || set;
-      const p = { set: s0, sets, seq, i: 0, a: new FF.Animator(s0), buff: b || null, espera: 0, aura: null, t: 0 };
+      const p = { set: s0, sets, seq, i: 0, a: new FF.Animator(s0), buff: b || null, espera: 0, aura: null, t: 0, spark: spark || null };
       if (seq.length) p.a.play(seq[0], { loop: seq.length === 1 });
-      if (b && b.aura && b.aura.fx) {
-        const fs = (b.aura.sprite && FF.Assets.sprites[b.aura.sprite]) || this.fxSet(b.aura.fx);
-        if (fs) { const a = new FF.Animator(fs); a.play(b.aura.fx, { loop: true, fps: b.aura.fps }); p.aura = { set: fs, a }; }
+      const au = (spark && spark.aura) || (b && b.aura && b.aura.fx ? b.aura : null);
+      if (au) {
+        const fs = (au.sprite && FF.Assets.sprites[au.sprite]) || this.fxSet(au.fx);
+        if (fs && fs.has(au.fx)) { const a = new FF.Animator(fs); a.play(au.fx, { loop: true, fps: au.fps }); p.aura = { set: fs, a, cfg: au }; }
       }
       return p;
     },
@@ -1207,9 +1222,12 @@
       p.t += dt;
       if (!p.seq.length) { this.info.textContent = 'sem animação "' + this.animSel + '" nesta forma'; return; }
       p.a.update(dt);
-      if (p.a.done && p.seq.length > 1) {
-        const troca = (i) => { if (p.sets && p.sets[i] !== p.set) { p.set = p.sets[i]; p.a = new FF.Animator(p.set); } };
-        if (p.i < p.seq.length - 1) { p.i++; troca(p.i); p.a.play(p.seq[p.i], { loop: false }); }
+      const troca = (i) => { if (p.sets && p.sets[i] !== p.set) { p.set = p.sets[i]; p.a = new FF.Animator(p.set); } };
+      if (p.spark && p.seq.length > 1 && p.i === p.spark.ultimo) {   // ⚡ pose do Sparking repete um pouco e recomeça
+        p.espera += dt;
+        if (p.espera > 3) { p.espera = 0; p.i = 0; troca(0); p.a.play(p.seq[0], { loop: false }); }
+      } else if (p.a.done && p.seq.length > 1) {
+        if (p.i < p.seq.length - 1) { p.i++; troca(p.i); p.a.play(p.seq[p.i], { loop: !!(p.spark && p.i === p.spark.ultimo) }); }
         else { p.espera += dt; if (p.espera > 1.2) { p.espera = 0; p.i = 0; troca(0); p.a.play(p.seq[0]); } }
       }
       if (p.aura) p.aura.a.update(dt);
@@ -1217,12 +1235,12 @@
       const fx = FF.Assets.sprites.fx;
       const sombra = fx && fx.anim('sombra');
       if (sombra) FF.drawFrame(ctx, fx, sombra.frames[1], x, y + 2, esc, false, { alpha: 0.45 });
-      const au = p.buff && p.buff.aura;
+      const au = p.aura && p.aura.cfg;
       const aura = (frente) => {
         if (p.buff && FF.Fighter.auraCorporal(this.buffPrev, p.buff)) {
           FF.Fighter.desenharEnergia(ctx, frente, 3, p.set, p.a.frame(), x, y, esc, false, 1, p.t);
         }
-        if (!p.aura || !!au.frente !== frente) return;
+        if (!p.aura || !!au.frente !== frente || (p.spark && p.i !== p.spark.ultimo)) return;
         const by = au.em === 'peito' ? y - 26 * esc : y;
         FF.drawFrame(ctx, p.aura.set, p.aura.a.frame(), x + (au.dx || 0), by + (au.dy || 0), esc * (au.escala || 1) * (p.aura.set.def.escala || 1), false, { alpha: au.alpha != null ? au.alpha : 1 });
       };
@@ -1231,7 +1249,7 @@
       if (p.buff && p.buff.tint) tint = p.buff.tint.replace('$a', (0.18 + 0.2 * (0.5 + 0.5 * Math.sin(p.t * 10))).toFixed(3));
       FF.drawFrame(ctx, p.set, p.a.frame(), x, y, esc, false, { tint });
       aura(true);
-      this.info.textContent = (this.forma().nome || this.formaSel) + ' · ' + (p.seq[p.i] || '') + ' ' + (p.a.i + 1) + '/' + (p.a.a ? p.a.a.frames.length : 0) + (p.buff ? ' · ' + (p.buff.nome || this.buffPrev) : '');
+      this.info.textContent = (this.forma().nome || this.formaSel) + ' · ' + (p.seq[p.i] || '') + ' ' + (p.a.i + 1) + '/' + (p.a.a ? p.a.a.frames.length : 0) + (p.buff ? ' · ' + (p.buff.nome || this.buffPrev) : '') + (p.spark ? ' · ⚡ Sparking' + (p.i === p.spark.ultimo ? '' : ' (entrada)') : '');
     },
   };
 
