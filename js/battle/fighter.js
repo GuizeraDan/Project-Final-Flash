@@ -347,7 +347,18 @@ FF.Fighter = class {
   }
 
   // Ponto do corpo usado para efeitos/projéteis (mais ou menos o peito).
-  peito() { return { x: this.x, y: this.y - 26 * this.scale }; }
+  // 📍 fase 6 (10/12): pontos com nome marcados no sprite (aba Sprites → 🎯 Pontos: Mão, Peito, Boca). A animação guarda
+  // em nomesPontos o índice de cada nome na lista de pontos do quadro (f[8]); sem o ponto, vale o jeito antigo.
+  pontoNomeado(nome) {
+    const a = this.anim && this.anim.a, f = this.anim && this.anim.frame();
+    const idx = nome === 'mao' ? ((a && a.nomesPontos && a.nomesPontos.mao) || 0) : a && a.nomesPontos ? a.nomesPontos[nome] : undefined;
+    const pt = idx != null && f && f[8] && f[8][idx];
+    if (!pt) return null;
+    const x = this.x + (this.offX || 0), y = this.y + (this.offY || 0), sc = this.scale * (this.escExtra || 1);
+    return { x: x + pt[0] * sc * this.dir, y: y + pt[1] * sc };
+  }
+  peito() { return this.pontoNomeado('peito') || { x: this.x, y: this.y - 26 * this.scale }; }
+  boca() { return this.pontoNomeado('boca') || { x: this.x + 6 * this.scale * this.dir, y: this.y - 34 * this.scale }; }
 
   // Ponto de disparo do quadro atual (image point do Construct), em coordenadas de tela.
   pontoDisparo() {

@@ -690,3 +690,19 @@ th.ep-est-buff { color: #ffae42; } th.ep-est-sparking { color: #ffd84a; }
 .es-cena-estado { font-size: 11px; opacity: 0.7; white-space: nowrap; }
 .es-cena-ligada.propria .es-cena-estado { color: #ffd84a; opacity: 1; }
 .es-cena-ligada button { height: var(--ctl-sm); padding: 0 8px; font-size: 11px; }
+
+/* ⚓ fase 6: origens dos efeitos para revisar */
+.es-origens { display: flex; flex-direction: column; gap: 4px; max-height: 50vh; overflow: auto; }
+.es-origem { display: flex; align-items: center; gap: 8px; padding: 4px 6px; border-left: 3px solid #ffae42; background: rgba(255, 174, 66, 0.07); font-size: 12px; }
+.es-origem span { flex: 1; min-width: 0; }
+
+/* 🔎 fase 6: Ir para… (Ctrl+K) */
+#es-irpara { font-size: 12px; padding: 0 10px; }
+.es-irpara { width: min(640px, 86vw); }
+.es-irpara-busca { width: 100%; box-sizing: border-box; height: 34px; font-size: 15px; margin-bottom: 8px; }
+.es-irpara-lista { max-height: 58vh; overflow: auto; display: flex; flex-direction: column; gap: 2px; }
+.es-irpara-item { display: flex; align-items: center; gap: 8px; text-align: left; height: auto; min-height: 30px; padding: 4px 8px; border-radius: var(--raio); }
+.es-irpara-item.sel, .es-irpara-item:hover { background: rgba(255, 216, 74, 0.16); outline: 1px solid rgba(255, 216, 74, 0.5); }
+.es-irpara-item .ic { width: 20px; text-align: center; }
+.es-irpara-item .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.es-irpara-item .tp { font-size: 11px; opacity: 0.65; white-space: nowrap; max-width: 45%; overflow: hidden; text-overflow: ellipsis; }

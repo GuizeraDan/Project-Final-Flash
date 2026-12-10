@@ -17,7 +17,7 @@
   function novos() { return FF.Edicoes.dados().spritesNovos || {}; }
   function importado(id) { return !!novos()[id]; }
 
-  function limpaAnim(a) { const o = { fps: a.fps || 0, loop: !!a.loop, repeatTo: a.repeatTo || 0, pingpong: false, frames: copia(a.frames || []) }; ['tags', 'cor', 'corModo', 'corForca', 'corLuz', 'corSat', 'corSolido', 'corDetalhe'].forEach(k => { if (a[k] != null && !(Array.isArray(a[k]) && !a[k].length)) o[k] = copia(a[k]); }); return o; }
+  function limpaAnim(a) { const o = { fps: a.fps || 0, loop: !!a.loop, repeatTo: a.repeatTo || 0, pingpong: false, frames: copia(a.frames || []) }; ['tags', 'cor', 'corModo', 'corForca', 'corLuz', 'corSat', 'corSolido', 'corDetalhe', 'nomesPontos'].forEach(k => { if (a[k] != null && !(Array.isArray(a[k]) && !a[k].length)) o[k] = copia(a[k]); }); return o; }
 
   async function adicionarImagens(id, imgs) {
     if (!imgs.length) throw new Error('Nenhuma imagem para adicionar.');

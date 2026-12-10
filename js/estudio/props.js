@@ -5,7 +5,7 @@ window.FF = window.FF || {};
 
 FF.EstudioProps = {
   FORCAS: [['leve', 'leve'], ['media', 'média'], ['forte', 'forte'], ['energia', 'energia']],
-  EM: [['atacante', 'pés de quem solta'], ['peito', 'peito de quem solta'], ['disparo', 'ponto de disparo'], ['alvo', 'peito do alvo'], ['alvoPes', 'pés do alvo'], ['tela', 'tela (fixo)']],
+  EM: [['atacante', 'pés de quem solta'], ['peito', 'peito de quem solta'], ['disparo', 'mão de quem solta (ponto de disparo)'], ['boca', 'boca de quem solta'], ['alvo', 'peito do alvo'], ['alvoPes', 'pés do alvo'], ['tela', 'tela (fixo)']],
   BASICAS: ['parado', 'dano1', 'dano2', 'guarda', 'lancado', 'caido', 'avancar', 'recuar', 'teleporte'],
 
   // campos fáceis para as ações mais usadas (o JSON continua logo abaixo para o resto)

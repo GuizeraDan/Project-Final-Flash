@@ -1035,3 +1035,11 @@ O importador de banner abre com o modelo inclinado pronto. A mesma máscara guia
 - O golpe aberto mostra as cenas ligadas a ele (entrada, saída, KO do alvo), com padrão/própria e abrir direto.
 - Portão: tabela = luta = prévia em 216 casos. Observação: no projeto do usuário o Goku está sem SSJ e sem Kaioken (edições dele), por isso a parte do buff é testada com o Goku do arquivo.
 - Falta: fases 6 (pontos com nome, coluna Projeto, Biblioteca) e 7 (edições pequenas e salvamento verificável).
+
+## 10/12 — fase 6 (pontos com nome, Ir para…, Biblioteca)
+- Sprites: Mão/Peito/Boca por quadro (nomesPontos); o motor e os efeitos usam peito/boca quando marcados. "Preso em: boca de quem solta" novo.
+- Golpes: ⚓ Revisar origens dos efeitos (lista o que está desenhado em cima de outro lutador, para revisar).
+- 🔎 Ir para… (Ctrl+K): uma busca para tudo, em qualquer aba. A "coluna Projeto única" do plano virou esta busca — trocar todas as colunas seria uma mudança grande e arriscada para pouco ganho a mais.
+- Sprites: salvar animação usada em vários lugares pergunta antes (mudar em todos ou criar cópia).
+- Portão na cópia do projeto: restaurar, mover entre pastas, trocar retrato — tudo volta idêntico.
+- Falta: fase 7 (edições pequenas e salvamento verificável).

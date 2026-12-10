@@ -788,7 +788,7 @@ FF.Linha = {
     const copia = (f) => f ? { latX: f.latX, latG: f.latG, homeX: f.homeX, homeG: f.homeG, base: f.base ? { x: f.base.x, g: f.base.g } : null, scale: f.scale } : null;
     const pt = (em) => { try { return Object.assign({}, fx ? this.pontoFoto(fx, em, b) : this.ponto(b, actor, target, em)); } catch (e) { return null; } };
     const pontos = {};
-    (todos ? ['atacante', 'peito', 'disparo', 'alvo', 'alvoPes', 'tela'] : [c.em || 'atacante']).forEach(em => { const q = pt(em); if (q) pontos[em] = q; });
+    (todos ? ['atacante', 'peito', 'disparo', 'boca', 'alvo', 'alvoPes', 'tela'] : [c.em || 'atacante']).forEach(em => { const q = pt(em); if (q) pontos[em] = q; });
     return { pontos, A: copia(A0), T: copia(T0), dir: actor ? actor.dir : 1, proprio: !!(viva && viva.proprio), bs: b.scale, fov: b.fov || 1, kl: this.esticar(b), outro: !!(A0 && T0 && A0 !== T0) };
   },
   posEfeito(b, s, c, dx, dy) {
@@ -834,7 +834,8 @@ FF.Linha = {
     let peito = null, disparo = null;
     try { peito = f.peito(); } catch (e) { peito = { x: f.x, y: f.groundY - 40 }; }
     try { disparo = f.pontoDisparo(); } catch (e) { disparo = peito; }
-    return { x: f.x, groundY: f.groundY, peito, disparo, scale: f.scale, dir: f.dir, latX: f.latX, latG: f.latG, homeX: f.homeX, homeG: f.homeG, base: f.base ? { x: f.base.x, g: f.base.g } : null };
+    let boca = null; try { boca = f.boca ? f.boca() : peito; } catch (e) { boca = peito; }
+    return { x: f.x, groundY: f.groundY, peito, disparo, boca, scale: f.scale, dir: f.dir, latX: f.latX, latG: f.latG, homeX: f.homeX, homeG: f.homeG, base: f.base ? { x: f.base.x, g: f.base.g } : null };
   },
   pontoFoto(foto, em, b) {
     const a = foto.actor, t = foto.target;
@@ -842,6 +843,7 @@ FF.Linha = {
     if (em === 'alvo' && t) return Object.assign({}, t.peito);
     if (em === 'alvoPes' && t) return { x: t.x, y: t.groundY };
     if (em === 'disparo' && a) return Object.assign({}, a.disparo);
+    if (em === 'boca' && a) return Object.assign({}, a.boca || a.peito);
     if (em === 'peito' && a) return Object.assign({}, a.peito);
     if (a) return { x: a.x, y: a.groundY };
     return { x: FF.W / 2, y: b ? b.groundY : FF.H / 2 };
@@ -854,6 +856,7 @@ FF.Linha = {
     if (em === 'alvoPes' && target) return { x: target.x, y: target.groundY };
     if (em === 'disparo' && actor) return actor.pontoDisparo();
     if (em === 'peito' && actor) return actor.peito();
+    if (em === 'boca' && actor) return actor.boca();
     if (actor) return { x: actor.x, y: actor.groundY };
     return { x: FF.W / 2, y: b.groundY };
   },

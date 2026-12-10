@@ -1246,6 +1246,7 @@ window.FF = window.FF || {};
       this.pintarLado();
       teste.painel.appendChild(this.btLado);
       teste.painel.appendChild(E.botao('🎮 Testar controles', () => this.testarControles(), 'Só o golpe, aqui no palco: segure e solte na carga, aperte nos anéis. Volta ao mesmo instante.'));
+      teste.painel.appendChild(E.botao('⚓ Revisar origens dos efeitos', () => this.revisarOrigens(), 'Passa por todos os golpes deste personagem e lista os efeitos desenhados em cima da mão/peito de outro lutador mas presos em outro ponto. Nada muda sozinho.'));
       teste.painel.appendChild(E.botao('Testar na batalha', () => this.naBatalha(), 'Roda o golpe completo na batalha real (dano, anéis de guarda/crítico). Espaço/clique = apertar no anel.'));
       b.appendChild(E.botao('＋ Trilha', () => this.novaTrilha(), 'Nova trilha (efeitos, sons, parceiro…)'));
       b.appendChild(E.botao('🎮 Testar controles', () => this.testarControles(), 'Só o golpe, aqui no palco: segure e solte na carga (Espaço ou clique), aperte nos anéis. Volta ao mesmo instante e diz o dano.', 'es-bt-testar'));
@@ -1635,7 +1636,42 @@ window.FF = window.FF || {};
     // ⚓ onde o efeito escolhido está preso (fase 2 da reformulação, 10/12): nome do ponto de apoio e, se ele está
     // preso em um lutador mas desenhado em cima do outro, o aviso (o caso do Kamehameha na mão do Goku preso no
     // peito do Raditz: coincidia nesta formação e saía do lugar em outra)
-    NOMES_APOIO: { atacante: 'pés de quem solta', peito: 'peito de quem solta', disparo: 'mão de quem solta', alvo: 'peito do alvo', alvoPes: 'pés do alvo', tela: 'tela' },
+
+    // ⚓ fase 6 (10/12): origens duvidosas — simula cada golpe do personagem (e as ⭐ habilidades dele) até o fim e junta os
+    // efeitos que o ⚓ apoio acusa (desenhados em cima de um ponto de outro lutador). Lista para revisar; nada troca sozinho.
+    async revisarOrigens() {
+      const pid = this.cfg.atacante, def = this.defs[pid];
+      if (!def) return;
+      const volta = this.doc && { origem: this.doc.origem }, achados = [];
+      const aviso = E.aviso('⚓ Conferindo os golpes de ' + (def.nome || pid) + '…');
+      const itens = Object.keys(def.golpes || {}).filter(g => !g.startsWith('hab_')).map(g => ['golpe', g]).concat(FF.Habilidades.listar(pid).map(h => ['hab', h.id]));
+      for (const [tipo, id] of itens) {
+        try { if (tipo === 'golpe') await this.abrirGolpe(pid, id); else await this.abrirHabilidade(id); } catch (e) { continue; }
+        if (!this.doc || !this.doc.linha) continue;
+        this.irPara(this.doc.linha.duracao || 0);
+        for (const tr of this.doc.linha.trilhas) for (const c of tr.clipes) {
+          if (c.tipo !== 'efeito') continue;
+          const ap = this.apoioEfeito(c);
+          if (ap && ap.sugere) achados.push({ tipo, id, nome: (this.doc.golpe && this.doc.golpe.nome) || id, clipe: c.id, fx: c.fx || '(efeito)', t: c.t || 0, ap });
+        }
+        this.sujo = false;
+      }
+      if (aviso && aviso.remove) aviso.remove();
+      if (volta && volta.origem) { try { if (volta.origem.tipo === 'golpe') await this.abrirGolpe(volta.origem.personagem, volta.origem.id); else if (volta.origem.tipo === 'habilidade') await this.abrirHabilidade(volta.origem.id); } catch (e) { /* fica no último */ } }
+      const c = E.el('div');
+      c.appendChild(E.el('p', 'es-dica', achados.length ? achados.length + ' efeito(s) desenhado(s) em cima de um ponto de outro lutador, mas preso(s) em outro lugar. Nesta formação coincide; com o alvo mais longe, do outro lado ou em tela larga, sai do lugar. Abra e decida (o inspetor oferece "⚓ Prender na …").' : 'Nenhum efeito suspeito nos golpes de ' + (def.nome || pid) + '. ✔'));
+      const ul = E.el('div', 'es-origens');
+      achados.forEach(a => {
+        const ln = E.el('div', 'es-origem');
+        ln.appendChild(E.el('span', null, a.nome + ' · ' + a.fx + ' · ' + a.t.toFixed(2).replace('.', ',') + ' s — preso em ' + a.ap.nome + ', desenhado na ' + a.ap.nomeSugere));
+        ln.appendChild(E.botao('Abrir', async () => { m.fechar(); if (a.tipo === 'golpe') await this.abrirGolpe(pid, a.id); else await this.abrirHabilidade(a.id); const tr = this.doc.linha.trilhas.find(t => t.clipes.some(x => x.id === a.clipe)); if (tr) { this.irPara(a.t + 0.05); this.selecionar(a.clipe, tr); } }, 'Abre o golpe com o efeito escolhido'));
+        ul.appendChild(ln);
+      });
+      c.appendChild(ul);
+      const m = E.modal('⚓ Origens dos efeitos — ' + (def.nome || pid), c);
+      return achados;
+    },
+    NOMES_APOIO: { atacante: 'pés de quem solta', peito: 'peito de quem solta', disparo: 'mão de quem solta', boca: 'boca de quem solta', alvo: 'peito do alvo', alvoPes: 'pés do alvo', tela: 'tela' },
     apoioEfeito(c) {
       const r = (this.palco.ref || {})[c && c.id], b = this.palco._b;
       if (!c || c.tipo !== 'efeito' || !r || !r.s || !b) return null;
@@ -1643,7 +1679,7 @@ window.FF = window.FF || {};
       const q = this.posEf(c, r);
       const a0 = em === 'tela' ? null : this.posEf(c, r, 0, 0);
       // perto da mão/peito do OUTRO lutador (ou de algum lutador, se preso na tela)?
-      const doAtk = ['atacante', 'peito', 'disparo'].includes(em), doAlvo = em === 'alvo' || em === 'alvoPes';
+      const doAtk = ['atacante', 'peito', 'disparo', 'boca'].includes(em), doAlvo = em === 'alvo' || em === 'alvoPes';
       const cand = doAlvo ? ['disparo', 'peito'] : doAtk ? ['alvo'] : ['disparo', 'peito', 'alvo'];
       let sugere = null, melhor = 48;
       for (const k of cand) { const p = P[k]; if (!p) continue; const d = Math.hypot(p.x - q.x, p.y - q.y); if (d < melhor) { melhor = d; sugere = k; } }
@@ -1772,14 +1808,14 @@ window.FF = window.FF || {};
       if (r.s && b && P && P[velho] && P[novo]) {
         // fica onde está desenhado: acha o dx/dy do apoio novo pela mesma conta do motor
         const c2 = Object.assign({}, c, { em: novo });
-        if (['atacante', 'peito', 'disparo'].includes(novo) && c.junto == null && !c.seguir && ['alvo', 'alvoPes', 'tela'].includes(velho)) c2.junto = true;
+        if (['atacante', 'peito', 'disparo', 'boca'].includes(novo) && c.junto == null && !c.seguir && ['alvo', 'alvoPes', 'tela'].includes(velho)) c2.junto = true;
         const q = this.posEf(c, r);
         const v = FF.Linha.acharDeslocamento(b, r.s, c2, q.x, q.y, 0, 0);
         c.dx = Math.round(v.dx); c.dy = Math.round(v.dy);
         if (!c.dx) delete c.dx; if (!c.dy) delete c.dy;
       }
       c.em = novo;
-      if (['atacante', 'peito', 'disparo'].includes(novo) && c.junto == null && !c.seguir && ['alvo', 'alvoPes', 'tela'].includes(velho)) c.junto = true;
+      if (['atacante', 'peito', 'disparo', 'boca'].includes(novo) && c.junto == null && !c.seguir && ['alvo', 'alvoPes', 'tela'].includes(velho)) c.junto = true;
       this.mudou('Preso em');
       this.renderProps();
     },

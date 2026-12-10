@@ -35,6 +35,20 @@
   const copia = (o) => E.copia(o);
   const limitar = (v, a, b) => Math.max(a, Math.min(b, v));
   const frames = () => (st.anim ? st.anim.frames : []);
+  // 📍 fase 6: pontos com nome (Mão, Peito, Boca). nomesPontos guarda o índice de cada nome em f[8]; a mão é o 0 (o antigo
+  // ponto de disparo). Peito e boca ganham índices livres (depois dos pontos sem nome que vieram do jogo original).
+  const PONTOS = [['mao', '✋ Mão (disparo)', '#ffd84a'], ['peito', '💗 Peito', '#ff7ab8'], ['boca', '👄 Boca', '#6cf0ff']];
+  const idxPonto = (nome, criar) => {
+    const a = st.anim; if (!a) return null;
+    if (nome === 'mao') return (a.nomesPontos && a.nomesPontos.mao) || 0;
+    if (a.nomesPontos && a.nomesPontos[nome] != null) return a.nomesPontos[nome];
+    if (!criar) return null;
+    let n = 1; (a.frames || []).forEach(q => { if (q[8]) n = Math.max(n, q[8].length); });
+    Object.values(a.nomesPontos || {}).forEach(v => { n = Math.max(n, v + 1); });
+    a.nomesPontos = Object.assign({}, a.nomesPontos, { [nome]: n });
+    return n;
+  };
+  const porPonto = (q, i, v) => { q[8] = q[8] || []; for (let k = 0; k < i; k++) if (q[8][k] === undefined) q[8][k] = null; q[8][i] = v; };
   const fpsDe = (a) => (a && a.fps > 0 ? a.fps : 10);
   const escolhidos = () => {
     const n = frames().length;
@@ -48,7 +62,7 @@
     if (!st.sel.size && n) st.sel.add(st.i);
     if (st.anim && st.anim.repeatTo >= n) st.anim.repeatTo = Math.max(0, n - 1);
   }
-  function limpa(a) { const o = { fps: a.fps || 0, loop: !!a.loop, repeatTo: a.repeatTo || 0, pingpong: false, frames: copia(a.frames || []) }; ['tags', 'cor', 'corModo', 'corForca', 'corLuz', 'corSat', 'corSolido', 'corDetalhe'].forEach(k => { if (a[k] != null && !(Array.isArray(a[k]) && !a[k].length)) o[k] = copia(a[k]); }); return o; }
+  function limpa(a) { const o = { fps: a.fps || 0, loop: !!a.loop, repeatTo: a.repeatTo || 0, pingpong: false, frames: copia(a.frames || []) }; ['tags', 'cor', 'corModo', 'corForca', 'corLuz', 'corSat', 'corSolido', 'corDetalhe', 'nomesPontos'].forEach(k => { if (a[k] != null && !(Array.isArray(a[k]) && !a[k].length)) o[k] = copia(a[k]); }); return o; }
   // versão salva (a que o jogo usa agora) da animação aberta
   function salva() {
     if (st.novo || !st.set) return null;
@@ -184,7 +198,7 @@
     ui.modos = {};
     [['mover', '✥ Origem', 'Arraste o desenho para mudar a origem (pés) dos quadros escolhidos · setas = 1 px, Shift = 10'],
       ['caixa', '▭ Recorte', 'Ajuste a caixa do quadro no atlas (alças nos cantos e lados; arraste dentro para mover)'],
-      ['disparo', '🎯 Disparo', 'Clique no palco para gravar o ponto de disparo do quadro'],
+      ['disparo', '🎯 Pontos', 'Clique no palco para gravar o ponto escolhido (Mão, Peito ou Boca) do quadro'],
       ['cortar', '✂ Cortar', 'Desenhe um retângulo no palco para aproveitar só um pedaço dos quadros (ex.: só o raio de um golpe) e crie uma animação nova com ele'],
       ['mao', '✋ Mover vista', 'Arraste para mover a vista (também: botão do meio ou arrastar fora do desenho)']].forEach(([m, t, d]) => {
       const b = E.botao(t, () => { st.modo = m; renderModos(); }, d);
@@ -743,19 +757,23 @@
       }
       }
       // disparo
-      const gD = E.grupo('🎯 Ponto de disparo', true);
-      const pt = f[8] && f[8][0];
-      gD.appendChild(el('div', 'es-dica', pt ? 'De onde saem os raios/projéteis neste quadro (relativo à origem).' : 'Este quadro não tem ponto de disparo. Use o modo 🎯 e clique no palco.'));
+      const gD = E.grupo('🎯 Pontos com nome', true);
+      st.ponto = st.ponto || 'mao';
+      const ipt = idxPonto(st.ponto, false), nomeP = (PONTOS.find(x => x[0] === st.ponto) || PONTOS[0])[1];
+      gD.appendChild(E.campo('select', 'Ponto', st.ponto, (v) => { st.ponto = v; renderProps(); }, { lista: PONTOS.map(x => [x[0], x[1]]),
+        dica: 'Mão = de onde saem raios e projéteis. Peito e boca: os efeitos podem ficar presos neles (Golpes → efeito → Preso em). Sem o ponto marcado, o jogo usa uma posição aproximada.' }));
+      const pt = ipt != null && f[8] && f[8][ipt];
+      gD.appendChild(el('div', 'es-dica', pt ? nomeP + ' neste quadro (relativo à origem).' : 'Este quadro não tem ' + nomeP.replace(/^\S+ /, '') + '. Use o modo 🎯 e clique no palco.'));
       if (pt) {
-        gD.appendChild(E.campo('numero', 'dx', pt[0], (v, vivo) => { pt[0] = Math.round(v || 0); mudou('Ponto de disparo', true, vivo); }, { passo: 1 }));
-        gD.appendChild(E.campo('numero', 'dy', pt[1], (v, vivo) => { pt[1] = Math.round(v || 0); mudou('Ponto de disparo', true, vivo); }, { passo: 1 }));
+        gD.appendChild(E.campo('numero', 'dx', pt[0], (v, vivo) => { pt[0] = Math.round(v || 0); mudou(nomeP, true, vivo); }, { passo: 1 }));
+        gD.appendChild(E.campo('numero', 'dy', pt[1], (v, vivo) => { pt[1] = Math.round(v || 0); mudou(nomeP, true, vivo); }, { passo: 1 }));
       }
       const bd = el('div', 'ess-bts');
       bd.append(E.botao('🎯 Marcar no palco', () => { st.modo = 'disparo'; renderModos(); }, 'Ativa o modo disparo'),
         E.botao('🗑 Apagar ponto', () => apagarDisparo(), 'Apaga o ponto de disparo dos quadros escolhidos'));
-      if (pt && fr.length > 1) bd.append(E.botao('Copiar p/ escolhidos', () => { esc.forEach(k => { if (k !== st.i) { fr[k][8] = fr[k][8] || []; fr[k][8][0] = pt.slice(); } }); mudou('Copiar ponto de disparo'); renderTira(); }, 'Usa este ponto em todos os quadros escolhidos'));
+      if (pt && fr.length > 1) bd.append(E.botao('Copiar p/ escolhidos', () => { esc.forEach(k => { if (k !== st.i) porPonto(fr[k], ipt, pt.slice()); }); mudou('Copiar ' + nomeP); renderTira(); }, 'Usa este ponto em todos os quadros escolhidos'));
       gD.appendChild(bd);
-      gO.appendChild(el('div', 'es-dica', '<b>🎯 Ponto de disparo</b>'));
+      gO.appendChild(el('div', 'es-dica', '<b>🎯 Pontos com nome</b>'));
       [...gD.childNodes].filter(n => n.tagName !== 'SUMMARY').forEach(n => gO.appendChild(n));
       paraMenu('origem', gO);
       paraMenu('recorte', gR);
@@ -881,8 +899,9 @@
   function apagarDisparo() {
     const fr = frames();
     let n = 0;
-    escolhidos().forEach(k => { const f = fr[k]; if (f[8] && f[8].length) { f[8].splice(0, 1); n++; if (!f[8].length) f.length = 8; } });
-    if (n) mudou('Apagar ponto de disparo'); else E.aviso('Nenhum dos quadros escolhidos tem ponto de disparo.');
+    const i = idxPonto(st.ponto || 'mao', false);
+    if (i != null) escolhidos().forEach(k => { const f = fr[k]; if (f[8] && f[8][i]) { f[8][i] = null; while (f[8].length && !f[8][f[8].length - 1]) f[8].pop(); n++; if (!f[8].length) f.length = 8; } });
+    if (n) mudou('Apagar ponto'); else E.aviso('Nenhum dos quadros escolhidos tem esse ponto.');
   }
   function inserirQuadros(lista) {
     if (!lista.length) return;
@@ -1002,8 +1021,23 @@
   }
 
   // ------------------------------------------------------------------ salvar
-  function salvar() {
+  // 📚 fase 6 (10/12): recurso compartilhado — antes de mudar uma animação usada em vários golpes/cenas, mostra onde e
+  // pergunta: mudar em todos, criar uma cópia (só para quem você escolher depois) ou cancelar
+  async function usosAntesDeSalvar() {
+    if (st.novo || !FF.EstudioUsos || !FF.Mods) return 'todos';
+    let refs = [];
+    try { refs = await FF.EstudioUsos.buscar(st.id, st.nome); } catch (e) { return 'todos'; }
+    const lugares = [...new Set(refs.map(r => r.rot || r.onde || ''))].filter(Boolean);
+    if (lugares.length < 2) return 'todos';
+    const lista = lugares.slice(0, 8).map(x => '• ' + x).join('\n') + (lugares.length > 8 ? '\n• … e mais ' + (lugares.length - 8) : '');
+    return E.escolha('📚 Animação usada em ' + lugares.length + ' lugares', '"' + st.nome + '" aparece em:\n' + lista + '\n\nMudar aqui muda em todos eles.',
+      [{ txt: '✔ Mudar em todos (' + lugares.length + ')', valor: 'todos', cls: 'es-bt-ouro' }, { txt: '⧉ Criar uma cópia (os golpes continuam com a de agora)', valor: 'copia' }, { txt: 'Cancelar', valor: null }]);
+  }
+  async function salvar() {
     if (!frames().length) { E.aviso('A animação não tem quadros.', 'erro'); return; }
+    const como = await usosAntesDeSalvar();
+    if (!como) return;
+    if (como === 'copia') return salvarComo();
     A().salvarAnim(st.id, st.nome, limpa(st.anim));
     st.novo = false;
     E.rascunho.gravar(RASC, null);
@@ -1526,17 +1560,18 @@
         alcas(f).forEach(([, hx, hy]) => ctx.fillRect(hx - 4, hy - 4, 8, 8));
       }
       // escolhidos (vários): contorno dos outros
-      // ponto de disparo
-      const pt = f[8] && f[8][0];
-      if (pt && (st.pontos || st.modo === 'disparo')) {
-        const [px, py] = mundoParaTela(pt[0], pt[1]);
+      // 📍 pontos com nome (o escolhido maior)
+      if (st.pontos || st.modo === 'disparo') PONTOS.forEach(([nome, rot, cor]) => {
+        const ip = idxPonto(nome, false), pt = ip != null && f[8] && f[8][ip];
+        if (!pt) return;
+        const [px, py] = mundoParaTela(pt[0], pt[1]), atual = (st.ponto || 'mao') === nome, r = atual ? 5 : 3.5;
         ctx.strokeStyle = '#000'; ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.arc(px, py, 6, 0, 7); ctx.stroke();
-        ctx.fillStyle = '#ffd84a'; ctx.beginPath(); ctx.arc(px, py, 5, 0, 7); ctx.fill();
-        ctx.strokeStyle = '#ffd84a'; ctx.lineWidth = 1;
-        ctx.beginPath(); ctx.moveTo(px - 12, py); ctx.lineTo(px + 12, py); ctx.moveTo(px, py - 12); ctx.lineTo(px, py + 12); ctx.stroke();
-        ctx.font = 'bold 11px sans-serif'; ctx.fillStyle = '#000'; ctx.fillText('disparo', px + 9, py - 7); ctx.fillStyle = '#ffd84a'; ctx.fillText('disparo', px + 8, py - 8);
-      }
+        ctx.beginPath(); ctx.arc(px, py, r + 1, 0, 7); ctx.stroke();
+        ctx.fillStyle = cor; ctx.beginPath(); ctx.arc(px, py, r, 0, 7); ctx.fill();
+        if (atual) { ctx.strokeStyle = cor; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(px - 12, py); ctx.lineTo(px + 12, py); ctx.moveTo(px, py - 12); ctx.lineTo(px, py + 12); ctx.stroke(); }
+        const txt = rot.replace(/ \(.*\)/, '').replace(/^\S+ /, '').toLowerCase();
+        ctx.font = 'bold 11px sans-serif'; ctx.fillStyle = '#000'; ctx.fillText(txt, px + 9, py - 7); ctx.fillStyle = cor; ctx.fillText(txt, px + 8, py - 8);
+      });
     }
     if (st.modo === 'cortar') desenharCorte(ctx, flip, z);
     // origem (pés)
@@ -1662,8 +1697,9 @@
       if (e.button === 1 || e.button === 2 || st.modo === 'mao' || !f) { arr = { tipo: 'pan', s0: [sx, sy], p0: [st.panX, st.panY] }; return; }
       pausar();
       if (st.modo === 'disparo') {
-        arr = { tipo: 'disparo', f, antes: copia(f) };
-        f[8] = f[8] || []; f[8][0] = [Math.round(wx), Math.round(wy)];
+        const ip = idxPonto(st.ponto || 'mao', true);
+        arr = { tipo: 'disparo', f, antes: copia(f), ip };
+        porPonto(f, ip, [Math.round(wx), Math.round(wy)]);
         renderProps();
         return;
       }
@@ -1700,7 +1736,7 @@
       }
       if (arr.tipo === 'pan') { st.panX = arr.p0[0] + sx - arr.s0[0]; st.panY = arr.p0[1] + sy - arr.s0[1]; return; }
       const [wx, wy] = telaParaMundo(sx, sy);
-      if (arr.tipo === 'disparo') { arr.f[8][0] = [Math.round(wx), Math.round(wy)]; arr.mexeu = true; return; }
+      if (arr.tipo === 'disparo') { porPonto(arr.f, arr.ip || 0, [Math.round(wx), Math.round(wy)]); arr.mexeu = true; return; }
       if (arr.tipo === 'corte') { st.corte = { x0: Math.min(arr.w0[0], Math.round(wx)), y0: Math.min(arr.w0[1], Math.round(wy)), x1: Math.max(arr.w0[0], Math.round(wx)), y1: Math.max(arr.w0[1], Math.round(wy)) }; return; }
       const dx = Math.round(wx - arr.w0[0]), dy = Math.round(wy - arr.w0[1]);
       if (arr.tipo === 'origem') {
@@ -1728,7 +1764,7 @@
       if (a.tipo === 'pinca') { if (toques.size === 0) arr = null; return; }
       arr = null;
       if (a.tipo === 'corte') { if (st.corte && (st.corte.x1 - st.corte.x0 < 2 || st.corte.y1 - st.corte.y0 < 2)) st.corte = null; renderProps(); return; }
-      if (a.tipo === 'disparo') mudou('Ponto de disparo');
+      if (a.tipo === 'disparo') mudou('Ponto: ' + (st.ponto || 'mao'));
       else if (a.tipo === 'origem' && a.mexeu) mudou('Mover origem');
       else if (a.tipo === 'caixa' && a.mexeu) mudou('Recortar quadro');
     };
