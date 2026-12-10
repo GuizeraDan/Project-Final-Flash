@@ -195,14 +195,26 @@ FF.Linha = {
   vigiarCarga(b, viva, f, c, nome) {
     const cg = c.carga, base = c.de || 0, an = f.anim;
     const a = f.sprite.anim(nome); if (!a) return;
-    const n = a.frames.length, ate = Math.max(0, Math.min(n - 1, cg.ate != null ? cg.ate : n - 1)), de = Math.max(0, Math.min(ate, cg.de != null ? cg.de : ate));
+    const n = a.frames.length, fimClipe = Math.min(n - 1, c.ate ?? n - 1);
+    const ate = Math.max(base, Math.min(fimClipe, cg.ate ?? fimClipe));
+    const de = Math.max(base, Math.min(ate, cg.de ?? ate));
     viva.ativos.push(() => {
       if (f.anim !== an || viva.acabou) return false;
       if (an.i + base < ate) return;
       viva.pausado = true;
       const fps = c.fps || undefined;
       f.anim.play(this.trecho(f.sprite, nome, de, ate), { fps, loop: true });
+      const proximaPose = Math.min(viva.dur, ...c._tr.clipes.filter(x => x.tipo === 'anim' && x.t > c.t).map(x => x.t));
+      const candidatos = viva.clipes.filter(x => x.tipo === 'efeito' && x.t >= c.t && x.t < proximaPose);
+      const energia = cg.efeito ? candidatos.find(x => x.id === cg.efeito) : candidatos.length === 1 ? candidatos[0] : null;
+      let fx;
+      if (energia) {
+        fx = energia._efeito;
+        if (!fx || !b.fxList.includes(fx)) fx = this.disparar(b, viva, energia);
+        if (fx) { energia._emCarga = true; fx.a.loop = true; fx.ate = Infinity; }
+      }
       b.desafio(f, 'carga', cg).then(m => {
+        if (fx) fx.ate = FF.Clock.t + Math.max(0, Math.min(proximaPose, energia.t + (energia.d || proximaPose - energia.t)) - viva.t);
         f.desafioMult = m; f.cargaMult = m;
         if (!f.ko) {
           const fim = c.ate != null ? Math.min(n - 1, c.ate) : n - 1;
@@ -284,7 +296,7 @@ FF.Linha = {
       const ini = Math.max(prev, g.t - this.LEAD, -atraso);
       if (mode) eventos.push({ t: ini, ordem: -1, fn: () => { if (!target.ko) g.qte = b.addQte(mode, target, g.t - viva.t); } });
     });
-    const viva = { linha, actor, target, move, t: -atraso, cena: { camadas: [] }, cutscenes: [], dur, ativos: [], lutadores: new Set(), ko: ehKO, proprio: !!(opts && opts.proprio) };
+    const viva = { clipes: lista, linha, actor, target, move, t: -atraso, cena: { camadas: [] }, cutscenes: [], dur, ativos: [], lutadores: new Set(), ko: ehKO, proprio: !!(opts && opts.proprio) };
     // foto do começo do golpe: efeitos com "fixar" usam estes pontos (não mudam se o clipe andar na trilha)
     viva.foto = { actor: this.foto(actor), target: this.foto(target) };
     let fimRes;
@@ -447,7 +459,7 @@ FF.Linha = {
           f.camadaExtra = c.camada === 'frente' ? 1 : c.camada === 'atras' ? -1 : 0;   // na frente / atrás dos outros lutadores
           f.contornoExtra = FF.Pintura.contorno(c);   // 🖊 contorno no lutador até a próxima animação dele
           if (c.alpha != null) { guardar(f); f.alpha = c.alpha; }
-          const loop = c.loop != null ? !!c.loop : !!c.d;
+          const loop = c.carga ? false : c.loop != null ? !!c.loop : !!c.d;
           f.anim.play(this.trecho(f.sprite, emprestado ? c.anim : f.animName(c.anim), c.de, c.ate), { fps: c.fps || undefined, loop, hold: (c.segurar || 0) + (segurar || 0) });
           if (c.empurrao) { f.vx = -f.dir * c.empurrao; f.voando = true; }
           if (c.carga && f === actor && b.cargaLiberada && b.cargaLiberada(actor, target, viva)) this.vigiarCarga(b, viva, f, c, emprestado ? c.anim : f.animName(c.anim));
@@ -547,6 +559,7 @@ FF.Linha = {
       }
       case 'raio': { FF.Raio.criar(b, viva, actor, target, c); return; }
       case 'efeito': {
+        if (c._emCarga) return;
         const fx = c.fixar && viva.foto ? viva.foto : null;   // "Fixar no começo do golpe"
         const A0 = fx ? fx.actor || actor : actor, T0 = fx ? fx.target || target : target;
         const p = fx ? this.pontoFoto(fx, c.em, b) : this.ponto(b, actor, target, c.em);
@@ -599,7 +612,8 @@ FF.Linha = {
         // seguir: o efeito anda junto com o lutador em que está preso (aura, rastro durante um avanço…)
         const f = c.em === 'alvo' || c.em === 'alvoPes' ? target : c.em === 'tela' ? null : actor;
         if (e && c.seguir && f) e.segue = { f, x0: f.x, y0: f.y, ex: e.x, ey: e.y };
-        return;
+        c._efeito = e;
+        return e;
       }
       case 'projetil': if (target && actor) b.spawnProjectile(actor, target, move, c, c === viva.ultAcerto ? () => this.conferirDefesa(b, viva) : null); return;
       case 'som': (b.audio || FF.Audio).play(FF.Script.pick(c.som), null, FF.Audio.pct(c.vol)); return;

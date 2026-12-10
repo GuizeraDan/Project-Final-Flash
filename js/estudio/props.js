@@ -790,7 +790,7 @@ FF.EstudioProps = {
     const corpo = E.el('div');
     const mostrar = () => { corpo.style.display = c.carga ? '' : 'none'; };
     g.appendChild(E.campo('check', 'Carregar segurando o botão', !!c.carga, (v) => {
-      if (v) c.carga = { de: c.de || 0, ate: c.ate != null ? c.ate : 0, zona: [0.74, 0.92] }; else delete c.carga;
+      if (v) c.carga = { zona: [0.74, 0.92] }; else delete c.carga;
       mostrar(); host.mudou('Carregar segurando');
     }, { dica: 'Quando a animação chega no quadro "Repetir até", a cena para e o trecho repete enquanto o jogador segura Espaço/clique. Ao soltar, o golpe sai; soltar com a barra na faixa verde = potência máxima. No palco toca direto; teste em Simular → Testar na batalha.' }));
     const cg = () => c.carga || {};
@@ -801,6 +801,14 @@ FF.EstudioProps = {
     }, Object.assign({ dica, passo: 'any' }, o)));
     num('de', 'Repetir do quadro', 'Primeiro quadro do trecho que repete (da animação inteira, 0 = o primeiro)', { min: 0, passo: 1 });
     num('ate', 'Repetir até o quadro', 'Último quadro do trecho; a cena para quando a animação chega nele', { min: 0, passo: 1 });
+    const efeitos = host.doc.linha.trilhas.flatMap(tr => tr.clipes || []).filter(x => x.tipo === 'efeito');
+    corpo.appendChild(E.campo('select', 'Energia durante a carga', cg().efeito || '', v => {
+      if (v) c.carga.efeito = v; else delete c.carga.efeito;
+      host.mudou('Energia durante a carga');
+    }, { lista: [['', 'Automático'], ['nenhum', 'Sem efeito']].concat(efeitos.filter(x => x.t >= c.t &&
+      !(host.doc.linha.trilhas.find(tr => tr.clipes?.includes(c))?.clipes || []).some(p => p.tipo === 'anim' && p.t > c.t && p.t <= x.t))
+      .map(x => [x.id, x.fx + ' · ' + x.t + ' s'])) }));
+    corpo.appendChild(E.el('p', 'es-dica', 'Deixe os quadros vazios para segurar a última pose. Automático usa o efeito entre esta pose e a próxima quando há um só. Teste segurando Espaço em Testar na batalha.'));
     const z = () => cg().zona || [0.74, 0.92];
     num('', 'Faixa verde: começo (%)', 'Onde começa a potência máxima na barra (0–100)', { min: 0, max: 100, passo: 1 }, () => Math.round(z()[0] * 100), (v) => { if (v >= 0) c.carga.zona = [Math.min(100, v) / 100, z()[1]]; });
     num('', 'Faixa verde: fim (%)', 'Onde termina a potência máxima (0–100)', { min: 0, max: 100, passo: 1 }, () => Math.round(z()[1] * 100), (v) => { if (v >= 0) c.carga.zona = [z()[0], Math.min(100, v) / 100]; });
