@@ -186,3 +186,6 @@ A trilha Cutscenes usa clipes `cutscene` com sprite e animação do Acervo, dura
 - **Pastas de sons**: a lista e a contagem mostram os membros diretos. `FF.FavSons.removerDaPasta` altera somente a pasta aberta. `FF.SonsUsr.apagado` marca exclusão global e preserva os vínculos de pasta para restauração. A exclusão global fica nas listas gerais.
 
 A aba Personagens e a seleção de lutadores usam FF.agruparPersonagens para ordenar famílias pelo nome em português. As fichas podem indicar família e período ou usar o período entre parênteses no nome. Períodos personalizados aparecem em ordem alfabética após os conhecidos.
+
+Em Personagens → Formas, as habilidades equipadas aparecem após os golpes próprios, como na batalha.
+A prévia da entrada no Sparking usa FF.Sparking.visual do atacante e a pose de Fúria cheia do lutador.

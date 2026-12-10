@@ -112,7 +112,7 @@ window.FF = window.FF || {};
       this.novo();
     },
 
-    mostrar() { FF.W = this.larga ? 1600 : FF.BW; if (this.doc) this.redesenharTudo(); },
+    mostrar() { FF.W = this.larga ? 1600 : FF.BW; if (this.doc) { this.redesenharTudo(); this.prepararAuraSparking(); } },
     trocarLarga(on) {
       this.larga = !!on;
       FF.W = this.larga ? 1600 : FF.BW;
@@ -147,7 +147,14 @@ window.FF = window.FF || {};
       L.appendChild(t1);
       const box = E.el('div', 'es-rolar es-golpes-cfg');
       box.style.flex = 'none';
-      const nomes = FF.Assets.listaPersonagens().map(id => [id, (FF.Assets.json['data/characters/' + id + '.json'] || {}).nome || id]);
+      const edicoes = FF.Edicoes.dados().personagens || {};
+      const familias = FF.agruparPersonagens(FF.Assets.listaPersonagens(), id => {
+        const ed = edicoes[id];
+        if (ed && ed.novo) return ed.def;
+        const caminho = 'data/characters/' + id + '.json';
+        return Object.assign({}, FF.Assets.json[caminho] || window.FF_BUNDLE?.[caminho], ed);
+      });
+      const nomes = familias.flatMap(g => g.membros.map(m => [m.id, m.nome]));
       box.appendChild(E.campo('select', 'Personagem', cfg.atacante, (v) => this.aplicarCfg(Object.assign({}, cfg, { atacante: v, forma: null })), { lista: nomes }));
       box.appendChild(E.campo('select', 'Forma', cfg.forma, (v) => this.aplicarCfg(Object.assign({}, cfg, { forma: v }), true), { lista: Object.entries(def.formas).map(([k, f]) => [k, f.nome || k]) }));
       const buffs = [['', 'nenhum']].concat(Object.keys(def.buffs || {}).map(k => [k, def.buffs[k].nome || k]));
@@ -506,6 +513,7 @@ window.FF = window.FF || {};
       doc.linha.trilhas.forEach(tr => (tr.clipes = tr.clipes || []).concat(...Object.values(tr.porAlvo || {})).forEach(c => { if (!c.id) c.id = novoId(); delete c._base; }));
       this.extrairImpactos(doc.linha);
       this.doc = doc;
+      this.prepararAuraSparking();
       this.sincAlvo();
       this.sel = null; this.trSel = null; this.t = 0; this.loop = null;
       if (this.multi) this.multi.clear();
@@ -945,7 +953,15 @@ window.FF = window.FF || {};
       if (!arrastando) this.tl.seguir();
       this.tl.desenhar();
     },
-    golpeAtual() { return Object.assign({}, this.doc.golpe); },
+    prepararAuraSparking() {
+      const doc = this.doc;
+      if (doc?.origem.tipo !== 'sparking') return;
+      const sprite = FF.Sparking.visual(this.cfg.atacante)?.aura?.sprite;
+      if (sprite && !FF.Assets.sprites[sprite]) FF.Assets.loadSprite(sprite).then(() => {
+        if (this.doc === doc) this.redesenharTudo();
+      }).catch(() => null);
+    },
+    golpeAtual() { return Object.assign({}, this.doc.golpe, { _previaSparking: this.doc.origem.tipo === 'sparking' }); },
     // 033/105: simula o golpe inteiro e guarda os eventos de regra (anel, contato, escudo, quebra) em tempo da linha
     simularRegras() {
       if (!this.doc || this.palco.modo === 'batalha') return;

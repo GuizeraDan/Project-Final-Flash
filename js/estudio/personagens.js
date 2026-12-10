@@ -336,6 +336,17 @@
       const v = E().copia(FF.Sparking.visual(id) || {});
       const gravar = (txt) => { const vazio = !v.parado && !(v.aura && v.aura.anim); FF.Edicoes.setDepois(['sparking', 'visual', id], vazio ? null : E().copia(v), 1500); E().aviso('⚡ ' + txt + ' — vale no jogo.', 'ok'); };
       g.appendChild(E().el('p', 'es-dica', 'Enquanto a Fúria estiver cheia: uma aura em loop em volta dele e, se quiser, uma pose parada diferente. Volta ao normal quando a Fúria é gasta. A cena que toca quando ela enche: aba Golpes → ⚡ Entrada no Sparking.'));
+      g.appendChild(E().botao('Editar entrada no Sparking', async () => {
+        const forma = this.formaSel;
+        await E().abrir('golpes');
+        const aba = E().ativa;
+        if (aba.id !== 'golpes' || !aba._montada) return;
+        await aba.confirmarTroca(async () => {
+          await aba.aplicarCfg({ ...aba.cfg, atacante: id, forma, buff: null,
+            alvo: aba.cfg.alvo === id ? (id === 'raditz' ? 'goku' : 'raditz') : aba.cfg.alvo });
+          aba.abrirSparking(id);
+        });
+      }));
       const au = v.aura || null;
       const rot = E().el('p', 'es-dica'); rot.textContent = au && au.anim ? 'Aura: ' + au.anim + (au.sprite ? ' (' + au.sprite + ')' : '') : 'Sem aura.';
       g.appendChild(rot);
@@ -608,7 +619,17 @@
         r.ondrop = (e) => { e.preventDefault(); const de = +e.dataTransfer.getData('text/plain'); if (!isNaN(de) && de !== i) { const [x] = f.golpes.splice(de, 1); f.golpes.splice(i, 0, x); this.mudar('Ordem dos golpes'); this.renderPainel(); } };
         ul.appendChild(r);
       });
-      if (!f.golpes.length) ul.appendChild(E().el('p', 'es-dica', 'Nenhum golpe no menu: o lutador não terá o que fazer.'));
+      // A batalha acrescenta as habilidades equipadas depois dos golpes da forma.
+      for (const h of FF.Habilidades.listar(this.pid)) {
+        if (!h.equipada || !FF.Habilidades.formasDisponiveis(h, this.doc).includes(this.formaSel)) continue;
+        if (h.golpe.mostrar?.forma && h.golpe.mostrar.forma !== this.formaSel) continue;
+        const linha = E().el('div', 'ep-golpe');
+        linha.dataset.golpe = 'hab_' + h.id;
+        linha.textContent = (ul.children.length + 1) + '. ' + h.nome;
+        linha.title = 'Habilidade equipada' + (h.golpe.mostrar?.buff ? ' · requer ' + h.golpe.mostrar.buff : '');
+        ul.appendChild(linha);
+      }
+      if (!ul.children.length) ul.appendChild(E().el('p', 'es-dica', 'Nenhum golpe no menu: o lutador não terá o que fazer.'));
       box.appendChild(ul);
       const fora = Object.keys(disp).filter(g => !f.golpes.includes(g));
       if (fora.length) {

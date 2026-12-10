@@ -95,6 +95,7 @@ FF.EstudioPalco = class {
     this.ref = {};
     const b = this.novaBatalha();
     this._b = b;
+    if (golpe._previaSparking) { b.atk.rage = 100; b.atk.idle(); }
     this.golpe = golpe; this.linha = linha;
     // o palco mostra o que o jogo vai fazer: golpe que acerta alguém = a cena (só os dois, palco fixo);
     // o resto (buffs, carregar ki…) = a formação

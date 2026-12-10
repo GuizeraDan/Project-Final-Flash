@@ -993,3 +993,5 @@ O importador de banner abre com o modelo inclinado pronto. A mesma máscara guia
 ## 10/12 — Prévia do Sparking em Personagens
 - Anim "⚡ Sparking" na barra da prévia: animações de quem solta da Entrada no Sparking + pose parada do Sparking com a aura, repetindo.
 - 10/12: Estúdio e seleção da Batalha Livre agrupam variantes pelo nome mesmo nas fichas antigas e ordenam o elenco alfabeticamente, com Início, Meio, Fim e Super em sequência.
+- 10/12: Quem solta usa os nomes editados e a ordem por família e período. Formas mostra as habilidades equipadas junto aos golpes da ficha.
+- A ficha abre a entrada no Sparking do personagem e da forma em edição. A prévia da cena aplica a Fúria cheia e carrega a aura da ficha.
