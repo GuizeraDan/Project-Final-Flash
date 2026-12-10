@@ -662,3 +662,31 @@ body.estudio {
 .es-campo.es-avancado[hidden] { display: none !important; }
 .es-dano-contatos { margin: 2px 0 6px; padding-left: 22px; font-size: 12px; line-height: 1.5; }
 .es-dano-contatos li.este { color: #ffd84a; font-weight: 700; }
+
+/* 🗂 fase 5: tabela de estados (Personagens) */
+.ep-estados-rolar { overflow-x: auto; margin: 6px 0; }
+.ep-estados { border-collapse: collapse; font-size: 11.5px; }
+.ep-estados th, .ep-estados td { border: 1px solid rgba(255, 255, 255, 0.1); padding: 4px; text-align: center; vertical-align: top; min-width: 76px; }
+.ep-estados th.ep-est-acao { text-align: left; white-space: nowrap; position: sticky; left: 0; background: #1b1530; z-index: 1; }
+.ep-est-nome { font-weight: 700; }
+.ep-est-sobre { font-size: 10px; opacity: 0.6; }
+th.ep-est-buff { color: #ffae42; } th.ep-est-sparking { color: #ffd84a; }
+.ep-est-cel { cursor: pointer; position: relative; }
+.ep-est-cel:hover { background: rgba(255, 255, 255, 0.05); }
+.ep-est-cel.sel { outline: 2px solid #ffd84a; outline-offset: -2px; }
+.ep-est-cel.herdada { opacity: 0.45; }
+.ep-est-cel.herdada:hover { opacity: 0.8; }
+.ep-est-mini { width: 56px; height: 56px; image-rendering: pixelated; display: block; margin: 0 auto; }
+.ep-est-anim { max-width: 92px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin: 2px auto 0; }
+.ep-est-de { font-size: 10px; opacity: 0.85; }
+.de-buff .ep-est-de { color: #ffae42; } .de-sparking .ep-est-de { color: #ffd84a; } .de-biblioteca .ep-est-de { color: #6cc8ff; } .de-falta { background: rgba(255, 70, 70, 0.08); } .de-falta .ep-est-de { color: #ff7a7a; }
+.ep-est-bts { display: none; gap: 2px; justify-content: center; margin-top: 2px; }
+.ep-est-cel:hover .ep-est-bts, .ep-est-cel.sel .ep-est-bts { display: flex; }
+.ep-est-bts button { height: var(--ctl-xs); min-width: var(--ctl-xs); padding: 0 4px; font-size: 11px; }
+
+/* 🎬 fase 5: cenas ligadas ao golpe */
+.es-cena-ligada { display: flex; align-items: center; gap: 6px; padding: 3px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
+.es-cena-rot { flex: 1; min-width: 0; font-size: 12px; }
+.es-cena-estado { font-size: 11px; opacity: 0.7; white-space: nowrap; }
+.es-cena-ligada.propria .es-cena-estado { color: #ffd84a; opacity: 1; }
+.es-cena-ligada button { height: var(--ctl-sm); padding: 0 8px; font-size: 11px; }

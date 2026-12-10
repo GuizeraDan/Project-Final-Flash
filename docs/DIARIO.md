@@ -1029,3 +1029,9 @@ O importador de banner abre com o modelo inclinado pronto. A mesma máscara guia
 - Fase 4: `esquema.js` com 10 famílias e o grupo de cada campo; o inspetor organiza tudo em Tempo/Onde/Aparência/Regras, com modo Simples (padrão) que mostra só o essencial e conta os ajustes escondidos; troca de "jeito" dentro da família; frases nos Marcos; dano por contato. O formato salvo não mudou.
 - O portão (todos os golpes e habilidades, todos os clipes, dois modos) achou dois defeitos antigos e corrigidos: o inspetor gravava um acerto padrão em projéteis só visuais, e transformar numa forma tirada quebrava o motor.
 - Falta: fase 5 (cenas e tabela de estados), 6 (pontos com nome, coluna Projeto, Biblioteca), 7 (edições pequenas e salvamento verificável).
+
+## 10/12 — fase 5 (cenas ligadas e tabela de estados)
+- `FF.Estados` usa o código do próprio lutador para dizer a pose de cada estado; Personagens ganhou a aba 🗂 Estados (ações × formas/buffs/Sparking, herdadas marcadas, trocar a animação de uma camada) e a prévia passou a usar a mesma resposta.
+- O golpe aberto mostra as cenas ligadas a ele (entrada, saída, KO do alvo), com padrão/própria e abrir direto.
+- Portão: tabela = luta = prévia em 216 casos. Observação: no projeto do usuário o Goku está sem SSJ e sem Kaioken (edições dele), por isso a parte do buff é testada com o Goku do arquivo.
+- Falta: fases 6 (pontos com nome, coluna Projeto, Biblioteca) e 7 (edições pequenas e salvamento verificável).

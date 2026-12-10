@@ -248,7 +248,7 @@
 
     renderSubAbas() {
       this.subAbas.innerHTML = '';
-      [['atributos', 'Atributos'], ['formas', 'Formas'], ['buffs', 'Buffs'], ['ia', 'IA']].forEach(([k, n]) => {
+      [['atributos', 'Atributos'], ['formas', 'Formas'], ['buffs', 'Buffs'], ['estados', '🗂 Estados'], ['ia', 'IA']].forEach(([k, n]) => {
         const b = E().botao(n, () => { this.sub = k; this.renderSubAbas(); this.renderPainel(); }, null, this.sub === k ? 'sel' : '');
         b.dataset.sub = k;
         this.subAbas.appendChild(b);
@@ -259,8 +259,80 @@
       const top = this.painel.scrollTop;
       this.painel.innerHTML = '';
       if (!this.doc) return;
-      ({ atributos: () => this.pAtributos(), formas: () => this.pFormas(), buffs: () => this.pBuffs(), ia: () => this.pIA() })[this.sub]();
+      ({ atributos: () => this.pAtributos(), formas: () => this.pFormas(), buffs: () => this.pBuffs(), estados: () => this.pEstados(), ia: () => this.pIA() })[this.sub]();
       this.painel.scrollTop = top;
+    },
+
+    // 🗂 fase 5 (10/12): tabela de estados — ações × (formas, buffs por cima da forma, Sparking). Cada célula é a pose que
+    // a luta usa (FF.Estados.pose = código do FF.Fighter); "= forma" = herdada. Clicar toca na prévia; 🖼 troca a
+    // animação daquela camada (forma.animsBiblioteca / buff.animsBiblioteca); ↺ volta à herdada.
+    async pEstados() {
+      const p = this.painel, d = Object.assign({}, this.doc, { id: this.pid });
+      const ajuda = E().el('p', 'es-dica', 'Cada coluna é um estado do lutador. A forma é a base; o buff e o Sparking são camadas por cima: só trocam o que você escolher, o resto vem da forma (= forma). A tabela usa a mesma regra da luta.');
+      p.appendChild(ajuda);
+      const faltam = FF.Estados.spritesDe(d).filter(id => !FF.Assets.sprites[id]);
+      if (faltam.length) {
+        const c = E().el('p', 'es-dica', '⏳ carregando ' + faltam.length + ' sprite(s)…'); p.appendChild(c);
+        await Promise.all(faltam.map(id => FF.Assets.loadSprite(id).catch(() => null)));
+        if (this.sub !== 'estados') return;
+        c.remove();
+      }
+      const estados = FF.Estados.lista(d);
+      const tab = E().el('table', 'ep-estados');
+      const cab = document.createElement('tr');
+      cab.appendChild(E().el('th', null, 'Ação'));
+      estados.forEach(es => {
+        const th = E().el('th', 'ep-est-' + es.camada);
+        th.appendChild(E().el('div', 'ep-est-nome', (es.camada === 'buff' ? '✨ ' : es.camada === 'forma' ? '🧍 ' : '') + es.nome));
+        if (es.sobre) th.appendChild(E().el('div', 'ep-est-sobre', 'sobre ' + es.sobre));
+        cab.appendChild(th);
+      });
+      tab.appendChild(cab);
+      const NOMES = { forma: '', biblioteca: '📚 biblioteca', buff: '✨ do buff', sparking: '⚡ Sparking', reacao: '↪ equivalente', falta: '✕ falta' };
+      FF.Estados.ACOES.forEach(([acao, rot]) => {
+        const tr = document.createElement('tr');
+        tr.appendChild(E().el('th', 'ep-est-acao', rot));
+        const base = {};
+        estados.forEach(es => {
+          const r = FF.Estados.pose(d, es, acao);
+          const td = E().el('td', 'ep-est-cel de-' + r.de);
+          td.dataset.estado = es.id; td.dataset.acao = acao; td.dataset.anim = r.anim || '';
+          if (es.camada === 'forma' && es.forma === FF.Fighter.formaInicial(d)) Object.assign(base, { [acao]: r.anim });
+          const herdada = es.camada !== 'forma' && r.de !== 'buff' && r.de !== 'sparking' && r.anim === FF.Estados.pose(d, { forma: es.forma, buffs: [] }, acao).anim;
+          if (herdada) td.classList.add('herdada');
+          const cv = document.createElement('canvas'); cv.width = 56; cv.height = 56; cv.className = 'ep-est-mini';
+          if (r.existe) try { E().miniatura(cv, r.set, r.anim, 0); } catch (e) { /* sem miniatura */ }
+          td.appendChild(cv);
+          const nome = E().el('div', 'ep-est-anim', herdada ? '= forma' : (r.anim || '—').replace(/^@biblioteca:/, '📚 '));
+          nome.title = (r.anim || 'sem animação') + (NOMES[r.de] ? ' · ' + NOMES[r.de] : '');
+          td.appendChild(nome);
+          if (!herdada && NOMES[r.de]) td.appendChild(E().el('div', 'ep-est-de', NOMES[r.de]));
+          td.title = 'Clique para ver na prévia';
+          td.onclick = (ev) => {
+            if (ev.target.closest('button')) return;
+            this.formaSel = es.forma; this.buffPrev = es.buffs[0] || '';
+            this.animSel = es.sparking && acao === 'parado' ? 'sparking' : acao;
+            this._prev = null; this.renderBarra();
+            tab.querySelectorAll('td.sel').forEach(x => x.classList.remove('sel')); td.classList.add('sel');
+          };
+          // trocar a animação desta camada (forma ou buff); o Sparking se edita em Atributos → ⚡ Sparking
+          if (es.camada !== 'sparking') {
+            const dono = es.camada === 'buff' ? (this.doc.buffs || {})[es.buffs[0]] : (this.doc.formas || {})[es.forma];
+            const bts = E().el('div', 'ep-est-bts');
+            bts.appendChild(E().botao('🖼', () => FF.Estudio.escolherSprite({ titulo: '🗂 ' + rot + ' — ' + es.nome, inicio: (r.set && r.set.def && r.set.def.id) || dono.sprite, forcarInicio: true,
+              aoEscolher: (anim, sprite) => { dono.animsBiblioteca = dono.animsBiblioteca || {}; dono.animsBiblioteca[acao] = { sprite, anim }; this.mudar(rot + ' (' + es.nome + ')'); this._prev = null; this.renderPainel(); } }),
+              'Escolher a animação de "' + rot + '" ' + (es.camada === 'buff' ? 'enquanto o buff durar' : 'nesta forma')));
+            if (dono && dono.animsBiblioteca && dono.animsBiblioteca[acao]) bts.appendChild(E().botao('↺', () => { delete dono.animsBiblioteca[acao]; if (!Object.keys(dono.animsBiblioteca).length) delete dono.animsBiblioteca; this.mudar(rot + ' (' + es.nome + ')'); this._prev = null; this.renderPainel(); },
+              es.camada === 'buff' ? 'Voltar à da forma' : 'Voltar à animação original da forma'));
+            td.appendChild(bts);
+          }
+          tr.appendChild(td);
+        });
+        tab.appendChild(tr);
+      });
+      const rolar = E().el('div', 'ep-estados-rolar'); rolar.appendChild(tab);
+      p.appendChild(rolar);
+      p.appendChild(E().el('p', 'es-dica', 'Legenda: 📚 escolhida da biblioteca · ✨ do buff · ⚡ pose do Sparking (Atributos → ⚡ Sparking) · ↪ equivalente (o lutador não tem essa animação e usa a parecida) · ✕ falta.'));
     },
 
     renderRodape() {
@@ -1202,9 +1274,14 @@
         seq = ps.map(x => x.a); sets = ps.map(x => x.set);
         var spark = { aura: v.aura && v.aura.anim ? Object.assign({ fx: v.aura.anim }, v.aura) : null, ultimo: ps.length - 1 };
       } else {
-        let n = FF.Fighter.nomeAnimacao(f, set, this.animSel);
-        if (this.animSel === 'parado' && b && b.parado && !(b.animsBiblioteca && b.animsBiblioteca.parado) && set.has(b.parado)) n = b.parado;
-        seq = n && set.has(n) ? [n] : [];
+        // 🗂 fase 5: a mesma resposta da luta (FF.Estados.pose usa o código do FF.Fighter: forma → buff → Sparking)
+        const r = FF.Estados ? FF.Estados.pose(Object.assign({}, this.doc, { id: this.pid }), { forma: this.formaSel, buffs: b ? [this.buffPrev] : [] }, this.animSel) : null;
+        if (r && r.set) { seq = r.existe ? [r.anim] : []; sets = [r.set]; }
+        else {
+          let n = FF.Fighter.nomeAnimacao(f, set, this.animSel);
+          if (this.animSel === 'parado' && b && b.parado && !(b.animsBiblioteca && b.animsBiblioteca.parado) && set.has(b.parado)) n = b.parado;
+          seq = n && set.has(n) ? [n] : [];
+        }
       }
       const s0 = (sets && sets[0]) || set;
       const p = { set: s0, sets, seq, i: 0, a: new FF.Animator(s0), buff: b || null, espera: 0, aura: null, t: 0, spark: spark || null };

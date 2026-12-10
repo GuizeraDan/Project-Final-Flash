@@ -514,6 +514,36 @@ FF.EstudioProps = {
     FF.EstudioFicha?.preencherDano(painel, host);
   },
 
+  // 🎬 fase 5 (10/12): as cenas ligadas ao golpe aberto — entrada e saída do tipo dele (com quem solta) e o KO do alvo do
+  // palco. Cada uma diz se usa a padrão ou uma própria e abre direto; "＋ Própria" começa pela padrão e, ao salvar, vira
+  // a dele (antes era preciso achar a seção certa na lista, por tipo e por personagem).
+  grupoCenas(g, host) {
+    const E = FF.Estudio, k = E.grupo('🎬 Cenas deste golpe', false);
+    const pid = host.cfg.atacante, nAtk = (host.defs[pid] || {}).nome || pid;
+    const tipo = FF.Battle.categoria(Object.assign({}, g, { roteiro: [{ linha: host.doc.linha }] }));
+    const NT = { normal: '👊 Normal', rush: '💥 Rush', supremo: '🔥 Supremo' };
+    k.appendChild(E.el('p', 'es-dica', 'Tipo de cena deste golpe: ' + NT[tipo] + '. Toda luta toca a entrada antes do golpe e a saída depois; o KO toca quando o alvo cai.'));
+    const linha = (rot, propria, abrir, criar, nomeProp) => {
+      const ln = E.el('div', 'es-cena-ligada' + (propria ? ' propria' : ''));
+      ln.appendChild(E.el('span', 'es-cena-rot', rot));
+      ln.appendChild(E.el('span', 'es-cena-estado', propria ? '✎ própria de ' + nomeProp : 'usa a padrão'));
+      ln.appendChild(E.botao('Abrir', () => host.confirmarTroca ? host.confirmarTroca(abrir) : abrir(), propria ? 'Abre a cena própria' : 'Abre a cena padrão (vale para todos)'));
+      if (!propria && criar) ln.appendChild(E.botao('＋ Própria', () => host.confirmarTroca ? host.confirmarTroca(criar) : criar(), 'Começa pela padrão; ao salvar, vira a cena só de ' + nomeProp));
+      return ln;
+    };
+    ['entrada', 'saida'].forEach(qual => {
+      const prop = FF.CenaGolpe.temPropria(qual, tipo, pid);
+      k.appendChild(linha((qual === 'entrada' ? 'Entrada' : 'Saída') + ' · ' + NT[tipo], prop,
+        () => host.abrirCena(qual, tipo, prop ? pid : 'padrao'), () => host.abrirCena(qual, tipo, pid), nAtk));
+    });
+    const alvo = host.cfg.alvo, nAlvo = (host.defs[alvo] || {}).nome || alvo;
+    if (alvo && FF.KO) {
+      const prop = FF.KO.temPropria(alvo);
+      k.appendChild(linha('💀 KO de ' + nAlvo, prop, () => host.abrirKO(prop ? alvo : 'padrao'), () => host.abrirKO(alvo), nAlvo));
+    }
+    return k;
+  },
+
   // 🧩 fase 4 (10/12): o inspetor montado pelo esquema (js/estudio/esquema.js). Cada campo do clipe vai para o grupo fixo
   // dele (⏱ Tempo, 📍 Onde, ◐ Aparência, ⚖ Regras; o conteúdo fica no topo); no modo simples os avançados se escondem e
   // o topo conta os que estão personalizados. Em cima: a família, o "jeito" (outro tipo da mesma família, só os que a
@@ -741,6 +771,7 @@ FF.EstudioProps = {
           dica: 'Todo golpe que acerta alguém corta para uma cena só com quem ataca e o alvo, sempre no mesmo palco (o que você vê aqui) — o que você monta é o que aparece na luta, em qualquer fileira. O tipo muda só a entrada (Normal = corte seco; Rush e Supremo = flash) e a opção "Só supremos" do jogador.' }));
     }
     box.appendChild(a);
+    if (['golpe', 'habilidade', 'novo'].includes(host.doc.origem.tipo)) box.appendChild(this.grupoCenas(g, host));
     if (FF.EstudioFicha) { box.appendChild(FF.EstudioFicha.grupo(g, host)); box.appendChild(FF.EstudioFicha.diagnostico(g, host)); }
     // 🪪 cartão de ataque: arte própria deste golpe (sem ela: a da forma / do personagem / a do Z Legends 3)
     if (FF.EstudioArte && FF.Cartao) {
