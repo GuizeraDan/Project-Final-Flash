@@ -28,6 +28,41 @@ FF.Habilidades = {
   equipar(id, sim) { const h = this.ler()[id]; if (h) FF.Edicoes.set(['habilidades', id], Object.assign({}, h, { equipada: !!sim })); },
 
   // Condições de estado compartilhadas entre o menu de batalha e a lista do Estúdio.
+  // ❓ fase 3 (10/12): por que um golpe aparece (ou não) no menu num estado — as mesmas regras do menu de batalha
+  // (FF.UI.visivel / meets / motivo), em português. estado = {forma, buffs: {id: true}}.
+  // Devolve {aparece, fora: [motivos que tiram do menu], condicoes: [o que precisa na hora de usar], ok: [o que já vale]}
+  porQue(def, id, estado) {
+    const m = def && def.golpes && def.golpes[id], fora = [], cond = [], ok = [];
+    const nomeF = (f) => (def.formas[f] && def.formas[f].nome) || f, nomeB = (b) => (def.buffs && def.buffs[b] && def.buffs[b].nome) || b;
+    const forma = estado.forma, buffs = estado.buffs || {};
+    if (!m) return { aparece: false, fora: ['Não está na ficha do personagem (habilidade não equipada ou de outro personagem).'], condicoes: [], ok: [] };
+    const f = def.formas[forma];
+    if (f && Array.isArray(f.golpes) && !f.golpes.includes(id) && !m.habId) fora.push('Não está na lista de golpes da forma ' + nomeF(forma) + ' (aba Personagens → Formas).');
+    else ok.push('Está na lista da forma ' + nomeF(forma) + (m.habId ? ' (habilidade equipada)' : '') + '.');
+    const cam = m.habId ? ['habilidades', m.habId] : ['golpes', def.id, id], est = FF.Edicoes && FF.Edicoes.estadoGolpe(cam);
+    if (est) fora.push(est === 'lixeira' ? 'Está na Lixeira (menu Inativos).' : 'Está desativado (menu Inativos).');
+    const mo = m.mostrar || {}, es = m.esconder || {};
+    if (mo.forma && mo.forma !== forma) fora.push('Só aparece na forma ' + nomeF(mo.forma) + ' (agora: ' + nomeF(forma) + ').');
+    else if (mo.forma) ok.push('Aparece na forma ' + nomeF(mo.forma) + '.');
+    if (mo.buff && !buffs[mo.buff]) fora.push('Só aparece com o ' + nomeB(mo.buff) + ' ativo.');
+    else if (mo.buff) ok.push('Aparece com o ' + nomeB(mo.buff) + ' ativo.');
+    if ((es.forma || es.buff) && (!es.buff || buffs[es.buff]) && (!es.forma || es.forma === forma)) fora.push('Escondido ' + [es.forma && 'na forma ' + nomeF(es.forma), es.buff && 'com o ' + nomeB(es.buff)].filter(Boolean).join(' e ') + '.');
+    const trava = FF.Battle && FF.Battle.travadoPorBuff ? FF.Battle.travadoPorBuff(m, buffs, def) : null;
+    if (trava) fora.push('Travado durante o ' + trava + ' (Supremo e golpes em conjunto não saem num buff).');
+    const dest = FF.Battle && FF.Battle.formaDestino ? FF.Battle.formaDestino(m) : null;
+    if (dest && dest === forma) fora.push('Transforma em ' + nomeF(dest) + ', a forma atual.');
+    else if (dest && (!def.formas[dest] || def.formas[dest].desativada)) fora.push('Transforma em ' + nomeF(dest) + ', que está desligada neste personagem.');
+    const r = m.requer || {};
+    if (m.custoKi) cond.push('Custa ' + m.custoKi + ' de ki.');
+    if (m.custoFuria) cond.push('Custa ' + m.custoFuria + '% de Fúria.');
+    if (m.supremo) cond.push('Precisa da Barra de Fúria cheia (Supremo).');
+    if (r.forma && r.forma !== forma) cond.push('Só pode usar na forma ' + nomeF(r.forma) + '.');
+    if (r.semBuff) cond.push('Não pode com o ' + nomeB(r.semBuff) + ' já ativo.');
+    if (r.vidaAbaixo) cond.push('Só com a vida abaixo de ' + r.vidaAbaixo + '%.');
+    if (r.rodadaMin) cond.push('Só a partir da rodada ' + r.rodadaMin + '.');
+    if (r.parceiro) cond.push('Precisa de ' + (r.parceiro.id || 'o parceiro') + ' no time, de pé' + (r.parceiro.ki ? ', com ' + r.parceiro.ki + ' de ki' : '') + '.');
+    return { aparece: !fora.length, fora, condicoes: cond, ok };
+  },
   apareceNoEstado(golpe, forma, buffs) {
     const atende = c => (!c.buff || buffs[c.buff]) && (!c.forma || c.forma === forma);
     return (!golpe.mostrar || atende(golpe.mostrar)) && (!golpe.esconder || !atende(golpe.esconder));

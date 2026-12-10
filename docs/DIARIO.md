@@ -1012,3 +1012,4 @@ O importador de banner abre com o modelo inclinado pronto. A mesma máscara guia
 - ＋ Novo com modelo "Golpe carregado", do zero ou duplicar.
 - Conserto: ＋ Novo ficava atrás do palco em telas até ~1600 px; caixas de marcar legíveis.
 - Próximo: fase 3 (ficha efetiva "Por que aparece?", posição única, golpes antigos em lotes).
+- Fase 3 começou: ❓ "Por que aparece / está fora?" no ⋯ de cada golpe, com a mesma regra do menu da batalha (teste compara os dois).

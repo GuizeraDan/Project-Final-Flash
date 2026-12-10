@@ -1413,15 +1413,32 @@ window.FF = window.FF || {};
       if (editada && !propria) opcoes.push({ txt: 'Restaurar original', valor: 'original' });
       const anterior = FF.Edicoes.estadoGolpe(['edicaoAnterior', ...caminho]);
       if (!editada && anterior) opcoes.push({ txt: 'Recuperar edição anterior', valor: 'recuperar' });
+      if (golpe && (caminho[0] === 'golpes' || caminho[0] === 'habilidades')) opcoes.unshift({ txt: '❓ Por que aparece / está fora?', valor: 'porque' });
       opcoes.push({ txt: 'Cancelar', valor: null, foco: true });
       const escolha = await E.escolha('Ações do item', texto, opcoes);
       if (!escolha) return;
+      if (escolha === 'porque') return this.porQue(caminho, nome);
       if (escolha === 'original') return this.restaurarItem(caminho, nome);
       if (escolha === 'recuperar') return this.restaurarItem(caminho, nome, anterior);
       if (!estado && !(await E.confirmar(acao, texto, acao, true))) return;
       FF.Edicoes.mudarEstadoGolpe(caminho, estado ? null : (propria ? 'lixeira' : 'desativado'));
       E.renderSync();
       this.montarLado();
+    },
+    // ❓ explica, para a forma e o buff escolhidos no palco, por que o golpe aparece ou não no menu da luta
+    porQue(caminho, nome) {
+      const def = this.defs && this.defs[this.cfg.atacante];
+      if (!def) return;
+      const id = caminho[0] === 'habilidades' ? (Object.keys(def.golpes).find(k => def.golpes[k] && def.golpes[k].habId === caminho[1]) || 'hab_' + caminho[1]) : caminho[caminho.length - 1];
+      const buffs = this.cfg.buff ? { [this.cfg.buff]: true } : {};
+      const r = FF.Habilidades.porQue(def, id, { forma: this.cfg.forma, buffs });
+      const estado = ((def.formas[this.cfg.forma] || {}).nome || this.cfg.forma) + (this.cfg.buff ? ' + ' + ((def.buffs[this.cfg.buff] || {}).nome || this.cfg.buff) : '');
+      const linhas = [(r.aparece ? '✅ Aparece no menu de ' + (def.nome || def.id) + ' em: ' : '⛔ Não aparece no menu de ' + (def.nome || def.id) + ' em: ') + estado, ''];
+      if (r.fora.length) linhas.push('Por que está fora:', ...r.fora.map(x => '• ' + x), '');
+      if (r.ok.length) linhas.push('O que já vale:', ...r.ok.map(x => '• ' + x), '');
+      if (r.condicoes.length) linhas.push('Na hora de usar:', ...r.condicoes.map(x => '• ' + x));
+      linhas.push('', 'Troque a forma e o buff no painel "Quem solta" para ver outros estados.');
+      E.escolha('❓ ' + nome, linhas.join('\n'), [{ txt: 'Entendi', valor: true, cls: 'es-bt-ouro', foco: true }]);
     },
     async restaurarItem(caminho, nome, anterior) {
       const confirmar = async () => {

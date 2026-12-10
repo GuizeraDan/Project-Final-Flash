@@ -130,6 +130,10 @@ Jogo de Dragon Ball por turnos (projeto pessoal, não distribuído), inspirado n
 - ＋ **Novo** pergunta: "🔋 Começar com modelo: Golpe carregado" (`novoCarregado`: pose escolhida no seletor, carga no penúltimo quadro, energia `Efeito3_Loop` na mão ligada por `carga.efeito`, raio `novoRaio` no quadro de soltar, acerto de energia com 5 contatos), "✚ Criar do zero" (`novoDoZero`), "⧉ Duplicar este golpe". Teste `tools/testes/modelo_carregado.js`.
 - Caixas de marcar com a caixa na frente e o texto em toda a largura (`.es-campo-check`); títulos de coluna quebram linha (o ＋ Novo da aba Golpes ficava atrás do palco em telas ≤1600 px); a auditoria de telas também lista "ATRÁS DE CANVAS".
 
+## Reformulação, fase 3 — ficha efetiva (10/12, em andamento)
+- ❓ `FF.Habilidades.porQue(def, id, {forma, buffs})` → `{aparece, fora, condicoes, ok}` com as mesmas regras do menu da batalha (`FF.UI.visivel/meets/motivo`): lista da forma, Inativos, `mostrar`/`esconder`, trava do buff, transformação para a forma atual/desligada, custos e `requer`. Estúdio: ⋯ do golpe → "❓ Por que aparece / está fora?" (`Golpes.porQue`, para a forma e o buff do palco). Teste `tools/testes/por_que.js` (compara com `FF.UI.visivel` em todos os personagens, formas e buffs). Mudou uma regra do menu? Mude também o `porQue`.
+- Falta: posição única (desenho, alças e luta pela mesma conta) e os 49 golpes antigos para linha do tempo, em lotes com fotos antes/depois.
+
 ## Menu de golpes (batalha)
 - Estilo Minimalista (`js/ui/menu_golpes.js`) com a pele das artes do usuário (06/12): `FF.MenuGolpes.TEMPLATE = true` põe `.mg-tpl` no `#menu` (CSS no fim de `css/style.css`; tamanho pela variável `--u` = 1 px da arte, hoje 0.034cqw; seletores `#menu.mg-mini.mg-tpl` para vencer os do estilo dos círculos, inclusive :hover; painel centrado na fileira inteira). Imagens em `assets/img/menu/` (`botao_<ataques|formas|buffs|ki>[_sel].png`, `painel.png` 680×372 com cabeçalho 62 + linhas ~62, `impulso.png` 510×69 com −/5 círculos/+ medidos), originais em `tools/receitas/arte/menu/`. O título do painel vem de `lista.dataset.titulo`.
 
