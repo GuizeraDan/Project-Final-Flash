@@ -184,3 +184,5 @@ A trilha Cutscenes usa clipes `cutscene` com sprite e animação do Acervo, dura
 - **Modelo de banner inclinado** (estilo Z Legends 3): `retrato.arteBanner.modelo: "inclinado"` + `fundo: {c1, c2}` (degradê da faixa; `{nenhum: true}` sem fundo; padrão `FF.Retrato.FUNDO_PADRAO`). `FF.Retrato.bannerComposto` usa os moldes medidos nos banners originais (`assets/img/molde_banner_borda.png` = faixa com franja/riscos, `molde_banner_miolo.png` = área da arte), 268×326, desenhado como um quadro do sprite `retratos`; sem os moldes cai no contorno `moldeInclinado`. Recorte na proporção 134×163.
 
 - **Pastas de sons**: a lista e a contagem mostram os membros diretos. `FF.FavSons.removerDaPasta` altera somente a pasta aberta. `FF.SonsUsr.apagado` marca exclusão global e preserva os vínculos de pasta para restauração. A exclusão global fica nas listas gerais.
+
+A aba Personagens e a seleção de lutadores usam FF.agruparPersonagens para ordenar famílias pelo nome em português. As fichas podem indicar família e período ou usar o período entre parênteses no nome. Períodos personalizados aparecem em ordem alfabética após os conhecidos.

@@ -3,6 +3,31 @@
 // vêm dele — isso permite abrir o index.html direto do disco (file://).
 window.FF = window.FF || {};
 
+// Usa os dados da ficha e reconhece também personagens antigos como "Goku (Meio)".
+FF.agruparPersonagens = function (ids, ficha) {
+  const normalizar = s => s.trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const base = nome => nome.replace(/\s*\([^()]*\)\s*$/, '').trim();
+  const comparar = new Intl.Collator('pt-BR', { sensitivity: 'base', numeric: true }).compare;
+  const fases = [[''], ['inicio', 'early', 'z - early'], ['meio', 'mid', 'z - mid'], ['fim', 'end', 'z - end'], ['super']];
+  const ordem = periodo => {
+    const i = fases.findIndex(f => f.includes(normalizar(periodo)));
+    return i < 0 ? fases.length : i;
+  };
+  const grupos = new Map();
+  for (const id of ids) {
+    const d = ficha(id) || {}, nome = d.nome || id;
+    const raiz = d.familia && ficha(d.familia);
+    const familia = base(raiz && raiz.nome || d.familia || nome);
+    const chave = normalizar(familia);
+    const periodo = d.periodo || (nome.match(/\(([^()]*)\)\s*$/) || [])[1] || '';
+    if (!grupos.has(chave)) grupos.set(chave, { familia, chave, membros: [] });
+    grupos.get(chave).membros.push({ id, nome, periodo });
+  }
+  for (const g of grupos.values()) g.membros.sort((a, b) => ordem(a.periodo) - ordem(b.periodo)
+    || comparar(a.periodo, b.periodo) || comparar(a.nome, b.nome) || comparar(a.id, b.id));
+  return [...grupos.values()].sort((a, b) => comparar(a.familia, b.familia));
+};
+
 FF.Assets = {
   json: {},
   images: {},

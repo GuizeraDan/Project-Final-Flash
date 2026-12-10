@@ -8,7 +8,6 @@
   const ATRIBUTOS = [['hp', 'Vida (HP)'], ['ataque', 'Ataque'], ['defesa', 'Defesa'], ['kiMax', 'Ki máximo'], ['kiInicial', 'Ki inicial'], ['kiPorTurno', 'Ki por turno'], ['velocidade', 'Velocidade']];
   const ANIMS = [['parado', 'Parado'], ['dano1', 'Dano 1'], ['dano2', 'Dano 2'], ['guarda', 'Guarda'], ['lancado', 'Lançado'], ['caido', 'Caído'], ['avancar', 'Avançar'], ['recuar', 'Recuar'], ['teleporte', 'Teleporte']];
   const MULTS = [['ataque', 'Ataque ×'], ['defesa', 'Defesa ×'], ['velocidade', 'Velocidade ×']];
-  const ORDEM = ['goku', 'piccolo', 'krillin', 'raditz', 'saibaman', 'nappa', 'vegeta'];
   const NAO_LUTADOR = /^(fx|fx_extra|hud_zl3|retratos|cenarios_preview|stage_)/;
   // nomes parecidos para o mapeamento automático: [nomes exatos], regex
   const AUTO = {
@@ -71,7 +70,6 @@
 
     async carregarLista() {
       const ids = FF.Assets.listaPersonagens().slice();
-      ids.sort((a, b) => ((ORDEM.indexOf(a) + 1) || 99) - ((ORDEM.indexOf(b) + 1) || 99));
       this.ids = [];
       for (const id of ids) {
         try { this.defs[id] = await FF.Assets.loadCharacter(id); this.ids.push(id); }
@@ -84,23 +82,19 @@
     ehNovo(id) { const e = this.edicao(id); return !!(e && e.novo); },
 
     // família do personagem (períodos/variantes ficam juntos: Goku (Início), Goku (Mid)…)
-    familiaDe(id) { const d = id === this.pid && this.doc ? this.doc : this.defs[id] || {}; return d.familia || id; },
     renderLista() {
       this.lista.innerHTML = '';
       const f = ((this.buscaLista && this.buscaLista.value) || '').trim().toLowerCase();
-      const fam = new Map();
-      for (const id of this.ids) {
-        const d = id === this.pid && this.doc ? this.doc : this.defs[id] || {};
-        if (f && !((d.nome || '') + ' ' + id + ' ' + (d.periodo || '') + ' ' + (d.familia || '')).toLowerCase().includes(f)) continue;
-        const k = this.familiaDe(id); if (!fam.has(k)) fam.set(k, []); fam.get(k).push(id);
-      }
+      const ficha = id => id === this.pid && this.doc ? this.doc : this.defs[id];
+      const grupos = FF.agruparPersonagens(this.ids, ficha);
+      this.ids = grupos.flatMap(g => g.membros.map(m => m.id));
       this._famAbertas = this._famAbertas || new Set(E().rascunho.ler('pers_fam_abertas') || []);
-      for (const [k, ids] of fam) {
+      for (const { chave: k, familia, membros } of grupos) {
+        const ids = membros.filter(m => [m.nome, m.id, m.periodo, familia].join(' ').toLowerCase().includes(f)).map(m => m.id);
         if (ids.length > 1) {
           const aberta = f || this._famAbertas.has(k) || ids.includes(this.pid);
           const h = E().el('div', 'ep-fam' + (aberta ? ' aberta' : ''));
-          const chefe = this.defs[k] || this.defs[ids[0]] || {};
-          h.textContent = (aberta ? '▾ ' : '▸ ') + ((chefe.nome || k).replace(/\s*\(.*\)\s*$/, '')) + '  ·  ' + ids.length + ' períodos';
+          h.textContent = (aberta ? '▾ ' : '▸ ') + familia + '  ·  ' + ids.length + ' períodos';
           h.onclick = () => { if (this._famAbertas.has(k)) this._famAbertas.delete(k); else this._famAbertas.add(k); E().rascunho.gravar('pers_fam_abertas', [...this._famAbertas]); this.renderLista(); };
           this.lista.appendChild(h);
           if (!aberta) continue;

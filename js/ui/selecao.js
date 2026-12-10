@@ -20,9 +20,6 @@ FF.Selecao = {
     const btL = el.querySelector('[data-sel="lutar"]'); (btL.querySelector('span') || btL).textContent = this.modo === 'treino' ? 'TREINAR!' : 'LUTAR!';
     this.times = { herois: ['goku'], inimigos: ['raditz'] }; this.formas = { herois: [], inimigos: [] };
     const ids = (FF.Assets.listaPersonagens && FF.Assets.listaPersonagens().slice()) || ['goku', 'piccolo', 'krillin', 'raditz', 'saibaman', 'nappa', 'vegeta'];
-    // ordem: heróis da saga primeiro, depois os vilões
-    const ordem = ['goku', 'piccolo', 'krillin', 'raditz', 'saibaman', 'nappa', 'vegeta'];
-    ids.sort((a, b) => ((ordem.indexOf(a) + 1) || 99) - ((ordem.indexOf(b) + 1) || 99));
     for (const id of ids) this.defs[id] = await FF.Assets.loadCharacter(id);
     try { const s = JSON.parse(sessionStorage.getItem(this.chaveTimes()) || 'null'); if (s && s.herois && s.inimigos) { this.times = { herois: s.herois, inimigos: s.inimigos }; this.formas = s.formas || { herois: [], inimigos: [] }; } } catch (e) { /* sem sessionStorage */ }
     this.ids = ids;
@@ -89,24 +86,25 @@ FF.Selecao = {
     const busca = document.querySelector('#selecao .sel-busca');
     const q = busca && busca.value.trim().toLowerCase();
     const nome = (id) => FF.Elenco && FF.Elenco.eh(id) ? (FF.Elenco.ficha(id) || {}).nome || id : (this.defs[id] || {}).nome || id;
-    if (q) ids = ids.filter(id => nome(id).toLowerCase().includes(q));
-    this.idsVisiveis = ids;
+    const ficha = id => pac === 'ff' ? this.defs[id] : FF.Elenco.ficha(id);
+    const grupos = FF.agruparPersonagens(ids, ficha).map(g => ({
+      familia: g.familia,
+      membros: g.membros.filter(m => !q || [g.familia, m.nome, m.periodo].join(' ').toLowerCase().includes(q))
+    })).filter(g => g.membros.length);
+    this.idsVisiveis = grupos.flatMap(g => g.membros.map(m => m.id));
     grade.innerHTML = '';
     grade.classList.toggle('sel-grade-muitos', pac !== 'ff');
-    if (!ids.length) { grade.innerHTML = '<p class="sel-vazio">Nenhum lutador com esse nome.</p>'; return; }
-    // 🧬 períodos do mesmo personagem (campo "familia", Estúdio): um cartão por família; clicar escolhe o período
-    const fams = new Map();
-    if (pac === 'ff' && !q) for (const id of ids) { const d = this.defs[id] || {}; const k = d.familia || id; if (!fams.has(k)) fams.set(k, []); fams.get(k).push(id); }
-    if (fams.size && fams.size < ids.length) ids = [...fams.values()].map(l => l[0]);
-    for (const id of ids) {
+    if (!grupos.length) { grade.innerHTML = '<p class="sel-vazio">Nenhum lutador com esse nome.</p>'; return; }
+    for (const { familia, membros } of grupos) {
+      const varis = membros.map(m => m.id);
+      const id = varis[0];
       const b = document.createElement('button');
       b.className = 'sel-card';
       b.dataset.id = id;
-      const varis = fams.size ? (fams.get((this.defs[id] || {}).familia || id) || []) : [];
       if (varis.length > 1) {
         const tag = document.createElement('small'); tag.className = 'sel-per-n'; tag.textContent = varis.length + ' períodos'; b.appendChild(tag);
         const cv = document.createElement('canvas'); cv.width = 40; cv.height = 56; b.appendChild(cv);
-        const n = document.createElement('span'); n.textContent = String(nome(id)).replace(/\s*\(.*\)\s*$/, ''); b.appendChild(n);
+        const n = document.createElement('span'); n.textContent = familia; b.appendChild(n);
         b.onclick = () => this.escolherPeriodo(b, varis);
         b.onmouseenter = () => this.info(id);
         b.onfocus = () => this.info(id);
