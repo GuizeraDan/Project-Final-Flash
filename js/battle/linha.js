@@ -572,7 +572,7 @@ FF.Linha = {
         const kf = c.em === 'tela' ? 1 : viva.proprio ? kp : (b.fov || 1);
         // 📱 tela larga: a distância na horizontal (dx) se espalha junto com os lutadores — o efeito cai no mesmo ponto
         // relativo da cena (ex.: preso no alvo com dx -599 = na frente de quem solta, em qualquer largura)
-        const kl = c.em === 'tela' ? 1 : this.esticar(b);
+        const kl = c.em === 'tela' || this.efeitoJunto(c) ? 1 : this.esticar(b);
         let ex = p.x + (c.em === 'tela' ? this.xTela(c.dx || 0, dir) : (c.dx || 0) * dir * kf * kl), ey = p.y + (c.dy || 0) * kf;
         if (c.em === 'tela') ex = this.telaX(b, ex);
         // perspectiva: efeitos presos em quem solta ou na tela vão para o lugar certo entre ele e o alvo

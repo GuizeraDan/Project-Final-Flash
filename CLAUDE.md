@@ -190,3 +190,4 @@ A aba Personagens e a seleção de lutadores usam FF.agruparPersonagens para ord
 Em Personagens → Formas, as habilidades equipadas aparecem após os golpes próprios, como na batalha.
 A prévia da entrada no Sparking usa FF.Sparking.visual do atacante e a pose de Fúria cheia do lutador.
 Na carga, carga.efeito aponta ao id do clipe de energia. Sem id, um único efeito antes da próxima pose é vinculado automaticamente. O valor nenhum desliga o vínculo.
+Efeitos junto ao lutador mantêm o deslocamento horizontal local em telas largas. Impactos automáticos continuam presos ao alvo.

@@ -655,7 +655,7 @@ FF.Battle = class {
     const n = actor.boost || 0;
     if (!this._entradaSemAnuncio && this._anuncioFeito !== move && this._anuncioNoRoteiro !== move) {
       const ofensivo = target && target !== actor && FF.Battle.ofensivo(move);
-      this.anunciarGolpe(actor, move, { preferirNome: !ofensivo, usarTempoLegado: true });
+      this.anunciarGolpe(actor, move, { preferirNome: !ofensivo && !move.habId && move.exibirCartao !== true, usarTempoLegado: true });
     }
     const cartao = this.cartaoAtk;
     if (cartao?.mv === move && (cartao.esperar ? cartao.esperar === 'sim' : move.esperarCartao !== false)) {

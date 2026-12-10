@@ -771,7 +771,7 @@ window.FF = window.FF || {};
       const opcoes = {
         lutador: [['🎬 Animação', () => criar({ tipo: 'anim', anim: (s && Object.keys(s.def.anims)[0]) || 'parado' })], ['➡ Mover', () => criar({ tipo: 'mover', d: 0.22, para: 'alvo', dist: 24, animMov: 'avancar' })], ['⚡ Teleporte', () => criar({ tipo: 'teleporte', para: 'casa' })], ['〰 Caminho', () => criar(this.novoCaminho(tr))], ['🙈 Sumir', () => criar({ tipo: 'visivel', alpha: 0 })], ['👁 Aparecer', () => criar({ tipo: 'visivel', alpha: 1 })], ['💨 Vaporizar', () => criar({ tipo: 'vaporizar', d: 1.2 })]],
         sons: [['♪ Som', () => criar({ tipo: 'som', som: 'hit_small-a' })], ['🗣 Voz', () => criar({ tipo: 'voz', voz: ((this.defs[this.cfg.atacante].vozes || {}).dano || ['vgkn100'])[0] })]],
-        efeitos: [['✺ Efeito', () => criar({ tipo: 'efeito', fx: 'hit3', em: 'alvo', escala: 1 })], ['⚡ Raio de energia', () => criar(this.novoRaio())]],
+        efeitos: [['✺ Efeito', () => criar({ tipo: 'efeito', fx: 'hit3', em: 'disparo', seguir: true, escala: 1 })], ['⚡ Raio de energia', () => criar(this.novoRaio())]],
         tela: [['🌑 Escurecer', () => criar({ tipo: 'escurecer', d: 1.5, forca: 0.65 })], ['💨 Linhas de velocidade', () => criar({ tipo: 'linhas', d: 1.5 })], ['🎌 Anúncio do golpe', () => criar({ tipo: 'anuncio', d: 1.5 })], ['〰 Tremor', () => criar({ tipo: 'tremer', forca: 8 })], ['✦ Flash / clarão', () => criar({ tipo: 'flash', forca: 0.5 })], ['✂ Corte para a cena', () => criar({ tipo: 'corte' })], ['🖼 Retrato', () => criar({ tipo: 'retrato', d: 1.2 })], ['🎥 Câmera', () => criar({ tipo: 'camera', d: 0.3, zoom: 1.4, foco: 'alvo' })], ['💬 Mensagem', () => criar({ tipo: 'mensagem', texto: 'Texto', d: 1.3 })]],
       }[tr.tipo];
       if (opcoes && !direto) {
@@ -782,7 +782,7 @@ window.FF = window.FF || {};
       }
       const fx2 = FF.Assets.sprites.fx_extra;
       criar({
-        efeitos: { tipo: 'efeito', fx: 'hit3', em: 'alvo', escala: 1 },
+        efeitos: { tipo: 'efeito', fx: 'hit3', em: 'disparo', seguir: true, escala: 1 },
         projeteis: { tipo: 'projetil', fx: 'kiblast_amarelo', velocidade: 650, acerto: { fracao: 0.3, forca: 'energia' } },
         camadas: { tipo: 'camada', sprite: 'fx_extra', anim: fx2 ? Object.keys(fx2.def.anims)[0] : '', d: 1, ancora: 'atacante', x: 60, y: -60, escala: 1 },
         acertos: { tipo: 'acerto', fracao: 0.3, forca: 'leve' },
@@ -961,7 +961,12 @@ window.FF = window.FF || {};
         if (this.doc === doc) this.redesenharTudo();
       }).catch(() => null);
     },
-    golpeAtual() { return Object.assign({}, this.doc.golpe, { _previaSparking: this.doc.origem.tipo === 'sparking' }); },
+    golpeAtual() {
+      const { tipo, id } = this.doc.origem;
+      const golpe = { ...this.doc.golpe, _previaSparking: tipo === 'sparking' };
+      if (tipo === 'habilidade' || tipo === 'novo') golpe.habId = id || 'previa';
+      return golpe;
+    },
     // 033/105: simula o golpe inteiro e guarda os eventos de regra (anel, contato, escudo, quebra) em tempo da linha
     simularRegras() {
       if (!this.doc || this.palco.modo === 'batalha') return;
