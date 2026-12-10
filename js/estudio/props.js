@@ -84,18 +84,20 @@ FF.EstudioProps = {
       if (v === undefined || v === '' || (typeof v === 'number' && isNaN(v))) delete obj[k]; else obj[k] = v;
       host.mudou(rot || ('Mudar ' + k), juntar);
     };
-    const vol = (obj, k, rot, ouvir, voz) => E.campo('volume', rot, obj[k], set(obj, k, rot), { ouvir, voz, dica: '100% = normal · 0% = mudo · até 200%. Clique no número para voltar a 100%.' });
-    const num = (obj, k, rot, dica, o = {}) => E.campo('numero', rot, obj[k], set(obj, k, rot), Object.assign({ dica, passo: o.passo || 'any' }, o));
-    const chk = (obj, k, rot, dica) => E.campo('check', rot, obj[k], (v) => { if (v) obj[k] = true; else delete obj[k]; host.mudou(rot); }, { dica });
-    const txt = (obj, k, rot, dica, o = {}) => E.campo('texto', rot, obj[k], set(obj, k, rot), Object.assign({ dica }, o));
+    // 🧩 fase 4: campos do próprio clipe ganham data-k (o organizador do esquema põe cada um no grupo fixo dele)
+    const tag = (el, obj, k) => { if (el && obj === c && c) el.dataset.k = k; return el; };
+    const vol = (obj, k, rot, ouvir, voz) => tag(E.campo('volume', rot, obj[k], set(obj, k, rot), { ouvir, voz, dica: '100% = normal · 0% = mudo · até 200%. Clique no número para voltar a 100%.' }), obj, k);
+    const num = (obj, k, rot, dica, o = {}) => tag(E.campo('numero', rot, obj[k], set(obj, k, rot), Object.assign({ dica, passo: o.passo || 'any' }, o)), obj, k);
+    const chk = (obj, k, rot, dica) => tag(E.campo('check', rot, obj[k], (v) => { if (v) obj[k] = true; else delete obj[k]; host.mudou(rot); }, { dica }), obj, k);
+    const txt = (obj, k, rot, dica, o = {}) => tag(E.campo('texto', rot, obj[k], set(obj, k, rot), Object.assign({ dica }, o)), obj, k);
     // camada em relação aos lutadores: atrás de todos / na profundidade de quem solta ou do alvo / na frente de todos
-    const camadaLut = (obj) => E.campo('select', 'Camada', obj.atras ? 'atras' : obj.prof ? 'prof_' + obj.prof : '', (v) => {
+    const camadaLut = (obj) => tag(E.campo('select', 'Camada', obj.atras ? 'atras' : obj.prof ? 'prof_' + obj.prof : '', (v) => {
       delete obj.atras; delete obj.prof;
       if (v === 'atras') obj.atras = true; else if (v) obj.prof = v.slice(5);
       host.mudou('Camada');
     }, { lista: [['', 'Na frente de todos os lutadores'], ['prof_quem', 'Na profundidade de quem solta'], ['prof_alvo', 'Na profundidade do alvo'], ['atras', 'Atrás de todos os lutadores']],
-      dica: 'Profundidade (lutas em perspectiva): o efeito fica entre os lutadores, na altura de chão de quem solta (ou do alvo) — quem está mais embaixo, na frente, cobre o efeito; quem está no fundo fica coberto. Sem perspectiva, vale como "na frente".' });
-    const sel = (obj, k, rot, lista, dica, padrao) => E.campo('select', rot, obj[k] != null ? obj[k] : padrao, (v) => { if (v === '' || v === padrao && padrao === '') delete obj[k]; else obj[k] = v; host.mudou(rot); }, { lista, dica });
+      dica: 'Profundidade (lutas em perspectiva): o efeito fica entre os lutadores, na altura de chão de quem solta (ou do alvo) — quem está mais embaixo, na frente, cobre o efeito; quem está no fundo fica coberto. Sem perspectiva, vale como "na frente".' }), obj, 'camada');
+    const sel = (obj, k, rot, lista, dica, padrao) => tag(E.campo('select', rot, obj[k] != null ? obj[k] : padrao, (v) => { if (v === '' || v === padrao && padrao === '') delete obj[k]; else obj[k] = v; host.mudou(rot); }, { lista, dica }), obj, k);
 
     if (!c) {
       if (tr) box.appendChild(this.trilha(tr, host, txt));
@@ -368,9 +370,19 @@ FF.EstudioProps = {
         ef.appendChild(vol(c, 'volImpacto', 'Volume do impacto', () => c.somImpacto));
         ef.appendChild(num(c, 'tremerImpacto', 'Tremor no impacto'));
         box.appendChild(ef);
-        c.acerto = c.acerto || { fracao: 0.3, forca: 'energia' };
         const ac = E.grupo('Acerto ao chegar', true);
-        this.camposAcerto(ac, c.acerto, num, chk, sel, host);
+        ac.appendChild(E.campo('check', '💨 Só visual (sem dano nem anel)', !!c.semAcerto, (v) => { if (v) c.semAcerto = true; else delete c.semAcerto; host.mudou('Só visual'); host.renderProps(); },
+          { dica: 'O projétil vai até o ponto, solta a explosão e some, sem tirar vida nem abrir anel de defesa' }));
+        if (!c.semAcerto) {
+          // sem acerto salvo, o motor usa 30% de energia: mostra esse padrão e só grava no clipe quando algo muda
+          const ac0 = c.acerto || { fracao: 0.3, forca: 'energia' };
+          const host2 = Object.assign(Object.create(host), { mudou: (...a) => { if (!c.acerto) c.acerto = ac0; return host.mudou(...a); } });
+          const set2 = (obj, k, rot) => (v, juntar) => { if (v === undefined || v === '' || (typeof v === 'number' && isNaN(v))) delete obj[k]; else obj[k] = v; host2.mudou(rot || ('Mudar ' + k), juntar); };
+          const num2 = (obj, k, rot, dica, o = {}) => E.campo('numero', rot, obj[k], set2(obj, k, rot), Object.assign({ dica, passo: o.passo || 'any' }, o));
+          const chk2 = (obj, k, rot, dica) => E.campo('check', rot, obj[k], (v) => { if (v) obj[k] = true; else delete obj[k]; host2.mudou(rot); }, { dica });
+          const sel2 = (obj, k, rot, lista, dica, padrao) => E.campo('select', rot, obj[k] != null ? obj[k] : padrao, (v) => { if (v === '' || v === padrao && padrao === '') delete obj[k]; else obj[k] = v; host2.mudou(rot); }, { lista, dica });
+          this.camposAcerto(ac, ac0, num2, chk2, sel2, host2);
+        }
         box.appendChild(ac);
         break;
       }
@@ -483,6 +495,7 @@ FF.EstudioProps = {
       }
     }
     if ((c.tipo === 'projetil' && !c.semAcerto) || (c.tipo === 'acao' && c.passo?.lancarObjeto)) this.previaDano(g, host, num);
+    this.organizar(box, g, c, tr, host);
     const bts = E.el('div', 'es-props-bts');
     bts.append(E.botao('⧉ Duplicar', () => host.duplicar(), 'Ctrl+D'), E.botao('🗑 Apagar', () => host.remover(), 'Delete', 'es-bt-perigo'));
     box.appendChild(bts);
@@ -499,6 +512,90 @@ FF.EstudioProps = {
     painel.dataset.danoGolpe = '';
     g.appendChild(painel);
     FF.EstudioFicha?.preencherDano(painel, host);
+  },
+
+  // 🧩 fase 4 (10/12): o inspetor montado pelo esquema (js/estudio/esquema.js). Cada campo do clipe vai para o grupo fixo
+  // dele (⏱ Tempo, 📍 Onde, ◐ Aparência, ⚖ Regras; o conteúdo fica no topo); no modo simples os avançados se escondem e
+  // o topo conta os que estão personalizados. Em cima: a família, o "jeito" (outro tipo da mesma família, só os que a
+  // trilha aceita) e, nos Marcos, a frase do que acontece na luta.
+  ROTULO_K: { 'Preso em': 'em', '🛡 Se o último golpe for defendido': 'seDefender', '↔ Não espelhar do outro lado': 'naoEspelhar',
+    '↥ Começar reto': 'reto', '⇋ Espelhar': 'flip', '↗ Girar seguindo o caminho': 'girarCaminho', '📍 Ficar junto do lutador (sem diagonal)': 'junto',
+    '📱 Na tela larga': 'largaEsticar', 'Suave': 'suave' },
+  modoInspetor() { return (FF.Estudio.rascunho && FF.Estudio.rascunho.ler('inspetor_modo')) || 'simples'; },
+  organizar(box, g, c, tr, host) {
+    const E = FF.Estudio, S = FF.EsquemaClipes;
+    if (!S || !g) return;
+    // campos criados direto (sem os atalhos num/chk/sel): reconhece pelo rótulo
+    g.parentNode && box.querySelectorAll('label.es-campo:not([data-k])').forEach(el => {
+      const r = el.querySelector('.es-rot'), k = r && this.ROTULO_K[r.textContent.trim()];
+      if (k && !el.closest('.es-grupo-acerto-chegar')) el.dataset.k = k;
+    });
+    const simples = this.modoInspetor() === 'simples';
+    const secoes = {};
+    const secao = (id) => secoes[id] || (secoes[id] = E.grupo(S.NOMES_GRUPO[id], true));
+    let escondidos = 0, personalizados = 0;
+    const vistos = new Set(), esvaziados = new Set();
+    [...box.querySelectorAll('[data-k]')].forEach(el => {
+      const k = el.dataset.k;
+      if (vistos.has(el)) return; vistos.add(el);
+      const dono = el.closest('details'); if (dono && dono !== g) esvaziados.add(dono);
+      const info = S.campo(c.tipo, k);
+      if (info.grupo) secao(info.grupo).appendChild(el);
+      if (simples && !info.simples) { el.classList.add('es-avancado'); el.hidden = true; escondidos++; if (S.personalizado(c, k)) personalizados++; }
+    });
+    // subgrupos antigos que ficaram vazios saem
+    [...esvaziados].forEach(d => {
+      if (d === g || Object.values(secoes).includes(d)) return;
+      const CTL = 'input,select,button,canvas,textarea';
+      const temAlgo = [...d.children].some(ch => ch.tagName !== 'SUMMARY' && (ch.matches(CTL) || !!ch.querySelector(CTL)));
+      if (!temAlgo) d.remove();
+    });
+    // ordem: conteúdo, Tempo, Onde, Aparência (+ 🎨 Cor e 🖊 Contorno), Regras, o resto
+    let depois = g;
+    const poe = (el) => { if (!el) return; depois.after(el); depois = el; };
+    S.ORDEM_GRUPO.forEach(id => {
+      if (!secoes[id]) return;
+      poe(secoes[id]);
+      if (id === 'aparencia') [...box.children].filter(d => d.tagName === 'DETAILS' && /^(🎨|🖊)/.test((d.querySelector('summary') || {}).textContent || '')).forEach(poe);
+    });
+    // seção só com campos escondidos: some (no modo simples)
+    Object.values(secoes).forEach(sx => { if (![...sx.querySelectorAll('[data-k]')].some(el => !el.hidden)) sx.hidden = true; });
+    // topo: família + jeito + modo simples/completo + ajustes escondidos
+    const fam = S.familiaDe[c.tipo];
+    const topo = E.el('div', 'es-insp-topo');
+    if (fam) {
+      const ch = E.el('span', 'es-insp-familia', fam.ic + ' ' + fam.nome);
+      ch.title = 'Família do clipe: ' + Object.values(fam.tipos).join(', ');
+      topo.appendChild(ch);
+      const jj = S.jeitos(c, tr && tr.tipo);
+      if (jj.length > 1) {
+        const selJ = document.createElement('select'); selJ.className = 'es-insp-jeito'; selJ.title = 'Jeito: troca por outro tipo da mesma família, guardando tempo e o que servir';
+        jj.forEach(([t, nome]) => { const o = document.createElement('option'); o.value = t; o.textContent = nome; if (t === c.tipo) o.selected = true; selJ.appendChild(o); });
+        selJ.onchange = () => { S.trocarJeito(c, selJ.value); host.mudou('Jeito: ' + selJ.options[selJ.selectedIndex].textContent); host.renderProps(); host.tl && host.tl.render && host.tl.render(); };
+        topo.appendChild(selJ);
+      } else topo.appendChild(E.el('span', 'es-insp-jeito-fixo', (fam.tipos[c.tipo] || c.tipo)));
+    }
+    const modo = E.el('div', 'es-insp-modo');
+    [['simples', 'Simples'], ['completo', 'Completo']].forEach(([v, rot]) => {
+      const b = E.botao(rot, () => { E.rascunho.gravar('inspetor_modo', v); host.renderProps(); }, v === 'simples' ? 'Mostra só os campos de sempre (animação, tempo, onde, tamanho)' : 'Mostra todos os campos');
+      if ((simples ? 'simples' : 'completo') === v) b.classList.add('on');
+      modo.appendChild(b);
+    });
+    topo.appendChild(modo);
+    g.insertBefore(topo, g.querySelector('summary') ? g.querySelector('summary').nextSibling : g.firstChild);
+    if (simples && escondidos) {
+      const aj = E.el('button', 'es-insp-ajustes');
+      aj.type = 'button';
+      aj.textContent = personalizados ? '⚙ ' + personalizados + (personalizados === 1 ? ' ajuste personalizado' : ' ajustes personalizados') + ' escondido' + (personalizados === 1 ? '' : 's') + ' · mostrar'
+        : '⚙ ' + escondidos + (escondidos === 1 ? ' campo avançado' : ' campos avançados') + ' · mostrar';
+      aj.title = 'Campos fora do modo simples' + (personalizados ? ' — ' + personalizados + ' com valor mudado' : '');
+      if (personalizados) aj.classList.add('com-ajustes');
+      aj.onclick = () => { E.rascunho.gravar('inspetor_modo', 'completo'); host.renderProps(); };
+      topo.after(aj);
+    }
+    // ◆ Marcos: a regra da luta em português
+    const fr = S.frase(c, host);
+    if (fr) { const p = E.el('p', 'es-frase-marco', fr); (g.querySelector('.es-insp-ajustes') || topo).after(p); }
   },
 
   // ✸ rajada de hits: vários hits num clipe só (FF.Linha.temposRajada); defendida = nenhum hit no contador

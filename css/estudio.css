@@ -647,3 +647,18 @@ body.estudio {
 /* som recém-importado: no topo de "Meus sons", pisca 3 vezes */
 .es-som.es-som-novo { box-shadow: inset 3px 0 0 #f5c542; animation: es-som-novo 0.6s ease-in-out 3; }
 @keyframes es-som-novo { 50% { background: rgba(245, 197, 66, 0.28); } }
+
+/* 🧩 fase 4: inspetor gerado pelo esquema — família, jeito, modo simples/completo, ajustes escondidos, frase dos Marcos */
+.es-insp-topo { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 2px 0 8px; }
+.es-insp-familia { font-weight: 700; font-size: 12px; padding: 0 8px; height: var(--ctl-sm); line-height: var(--ctl-sm); border-radius: var(--raio); background: rgba(255, 216, 74, 0.14); color: #ffd84a; white-space: nowrap; }
+.es-insp-jeito { height: var(--ctl-sm); max-width: 170px; }
+.es-insp-jeito-fixo { font-size: 12px; opacity: 0.8; }
+.es-insp-modo { margin-left: auto; display: inline-flex; border-radius: var(--raio); overflow: hidden; }
+.es-insp-modo button { height: var(--ctl-sm); padding: 0 8px; border-radius: 0; margin: 0; font-size: 11px; }
+.es-insp-modo button.on { background: #ffd84a; color: #1a1426; font-weight: 700; }
+.es-insp-ajustes { display: block; box-sizing: border-box; width: 100%; text-align: left; height: var(--ctl-sm); margin: 0 0 8px; font-size: 12px; opacity: 0.85; }
+.es-insp-ajustes.com-ajustes { color: #ffd27a; border-color: rgba(255, 174, 66, 0.6); opacity: 1; }
+.es-frase-marco { margin: 0 0 8px; padding: 6px 8px; border-left: 3px solid #6cc8ff; background: rgba(108, 200, 255, 0.08); font-size: 12.5px; line-height: 1.4; }
+.es-campo.es-avancado[hidden] { display: none !important; }
+.es-dano-contatos { margin: 2px 0 6px; padding-left: 22px; font-size: 12px; line-height: 1.5; }
+.es-dano-contatos li.este { color: #ffd84a; font-weight: 700; }

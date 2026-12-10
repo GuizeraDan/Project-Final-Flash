@@ -70,7 +70,19 @@
       });
       return { impulso, parcial: limites.map(v => v.parcial), total: limites.map(v => v.total), escudos };
     });
-    return { estado, porImpulso };
+    // 🧩 fase 4: dano de cada contato (Impulso 0), na ordem da linha do tempo — a mesma conta da tabela
+    const escudos0 = pegaFraq ? Math.min(estado.escudos, 1 + (g.supremo ? 1 : 0)) : 0;
+    const contatos = L.danos.map((hit, i) => {
+      const faixa = [0.9, 1.1].map(sorteio => {
+        if (!num1(g.poder) || !hit.fracao) return 0;
+        let dano = FF.Battle.baseDano(g.poder, hit.fracao, estado.ataque, estado.defesa) * sorteio;
+        if (estado.armadura) dano *= 0.9;
+        if (pegaFraq) { dano *= 1.15; if (i > 0 && escudos0 === estado.escudos) dano *= 1.6; }
+        return Math.max(1, Math.round(dano));
+      });
+      return { t: hit.t, faixa, este: hit.id === clipe.id };
+    });
+    return { estado, porImpulso, contatos };
   }
 
   const pv = faixa => faixa ? (faixa[0] === faixa[1] ? String(faixa[0]) : faixa[0] + '–' + faixa[1]) + ' PV' : '—';
@@ -127,7 +139,19 @@
       const dica = E.el('p', 'es-dica');
       dica.textContent = 'Ataque ' + fmt(estado.ataque, 0) + ' · Defesa ' + fmt(estado.defesa, 0) +
         '. A faixa usa os atributos iniciais do palco, sem guarda nem crítico.';
-      painel.replaceChildren(titulo, tab, dica);
+      const extra = [];
+      if (previa.contatos && previa.contatos.length > 1) {
+        const lc = E.el('ol', 'es-dano-contatos');
+        lc.title = 'Dano de cada contato do golpe (Impulso 0, sem guarda nem crítico)';
+        previa.contatos.forEach(k => {
+          const li = E.el('li', k.este ? 'este' : null);
+          li.textContent = (k.t != null ? fmt(k.t) + ' s · ' : '') + pv(k.faixa) + (k.este ? '  ◀ este clipe' : '');
+          lc.appendChild(li);
+        });
+        const st = E.el('div', 'es-sub', 'Por contato (' + previa.contatos.length + ')');
+        extra.push(st, lc);
+      }
+      painel.replaceChildren(titulo, tab, ...extra, dica);
     },
     atualizar(host) {
       const caixa = host.props?.querySelector('[data-ficha-golpe]');

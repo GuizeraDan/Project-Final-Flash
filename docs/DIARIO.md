@@ -1023,3 +1023,9 @@ O importador de banner abre com o modelo inclinado pronto. A mesma máscara guia
 - Os 49 golpes antigos dos personagens viraram linha do tempo pelo Estúdio; comparados na luta real com fotos: 45 iguais, 4 com diferença de tempo de até 0,6 s.
 - Achado: o comparador quase acusou a conversão de aumentar o dano em 40% — era ele mesmo que não restaurava os escudos entre rodadas (alvo com guarda quebrada leva ×1,6).
 - Falta (fases 4–7): inspetor gerado com 10 tipos de clipe, cenas e tabela de estados, pontos nomeados e Biblioteca, edições menores e sincronização conferível.
+
+## 10/12 — testes corrigidos e fase 4 (inspetor pelo esquema)
+- Testes atualizados: cartão (grupo renomeado em 06/12), revisão do plano (desligada a pedido; o teste liga só para conferir), instrução curta na escolha do alvo, IA do Raditz (lista agrupada por família).
+- Fase 4: `esquema.js` com 10 famílias e o grupo de cada campo; o inspetor organiza tudo em Tempo/Onde/Aparência/Regras, com modo Simples (padrão) que mostra só o essencial e conta os ajustes escondidos; troca de "jeito" dentro da família; frases nos Marcos; dano por contato. O formato salvo não mudou.
+- O portão (todos os golpes e habilidades, todos os clipes, dois modos) achou dois defeitos antigos e corrigidos: o inspetor gravava um acerto padrão em projéteis só visuais, e transformar numa forma tirada quebrava o motor.
+- Falta: fase 5 (cenas e tabela de estados), 6 (pontos com nome, coluna Projeto, Biblioteca), 7 (edições pequenas e salvamento verificável).

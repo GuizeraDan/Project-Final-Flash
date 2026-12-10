@@ -38,6 +38,8 @@ FF.Fighter = class {
   get nome() { return (this.form.nome || this.def.nome) + (this.sufixo || ''); }
 
   setForm(id) {
+    // forma que não existe (tirada no Estúdio, ex.: a SSJ do Goku): fica na atual em vez de quebrar a luta
+    if (!this.def.formas || !this.def.formas[id]) { console.warn('[Final Flash] forma "' + id + '" não existe em ' + (this.def.id || this.nome) + ' — continua em "' + this.formId + '"'); return false; }
     const keep = this.anim && this.anim.name;
     this.formId = id;
     this.turnosNaForma = 0;
