@@ -55,6 +55,8 @@ const ok = (c, m) => { if (!c) { console.log('FALHOU:', m); process.exitCode = 1
     sessionStorage.setItem('ff_livre_def', JSON.stringify({ id: 'livre', saga: 'livre', titulo: 'T', cenario: 'campo', musica: 'tournament_theme', escala: 2.2, posicoes: { herois: [250, 150], inimigos: [870, 990] }, herois: ['goku', 'piccolo'], inimigos: ['raditz', 'nappa'], ajustes: {} }));
   });
   await p3.goto('file://' + RAIZ + '/index.html?livre=1');
+  await p3.waitForFunction(() => window.FF && FF.Battle).catch(() => {});
+  await p3.evaluate(() => { FF.REVISAR_PLANO = true; });   // a tela "Plano do time" foi desligada a pedido do usuário (06/12); o teste liga só para conferir que ela continua funcionando
   await p3.waitForFunction(() => document.querySelector('#menu').classList.contains('open') && document.querySelector('#menu .mg-cat-ataques'), null, { timeout: 90000 });
   await p3.waitForTimeout(400);
   const bt = await p3.$('#menu .mg-cat-ataques'); const bb = await bt.boundingBox();
@@ -74,7 +76,7 @@ const ok = (c, m) => { if (!c) { console.log('FALHOU:', m); process.exitCode = 1
       await p3.evaluate(() => { const c = document.getElementById('tela'), f = FF.battle.enemies[0], r = c.getBoundingClientRect(); c.dispatchEvent(new PointerEvent('pointermove', { clientX: r.left + f.x / FF.W * r.width, clientY: r.top + (f.y - 40 * f.scale) / FF.H * r.height, bubbles: true })); });
       await p3.waitForTimeout(100);
       const t2 = await p3.evaluate(() => (document.querySelector('#menu.alvos .cmd-titulo') || {}).textContent || '');
-      ok(/dano|contato/.test(t2) || /dano|contato/.test(tit), '093: prévia contra o alvo destacado ("' + t2.slice(0, 70) + '")');
+      ok(t2 && t2.length < 90 && !/dano|contato/.test(t2), '093: na escolha do alvo, só a instrução curta (a prévia fica na escolha do golpe) ("' + t2.slice(0, 70) + '")');
     }
     await p3.keyboard.press('Enter');
   }

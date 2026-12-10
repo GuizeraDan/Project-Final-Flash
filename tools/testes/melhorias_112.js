@@ -62,7 +62,7 @@ const ok = (c, m) => { if (!c) { console.log('FALHOU:', m); process.exitCode = 1
   // ---------- Estúdio: simulador da IA (014) ----------
   await p.evaluate(() => FF.Estudio.abrir('personagens'));
   await p.waitForTimeout(500);
-  await p.evaluate(() => { const it = [...document.querySelectorAll('.es-item')].find(e => /Raditz/.test(e.textContent)); if (it) it.click(); });
+  await p.evaluate(() => FF.Estudio.Personagens.selecionar('raditz'));   // a lista é agrupada por família (o clique pelo texto pegava o grupo)
   await p.waitForTimeout(500);
   await p.evaluate(() => { const bt = [...document.querySelectorAll('button')].find(x => x.textContent.trim() === 'IA'); if (bt) bt.click(); });
   await p.waitForTimeout(400);

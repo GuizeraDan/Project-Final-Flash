@@ -20,7 +20,7 @@ const fs = require('fs'), path = require('path');
   await p.waitForFunction(() => FF.Estudio.pronto && FF.Estudio.Golpes && FF.Estudio.Golpes.doc && FF.Estudio.Golpes.palco._b, null, { timeout: 30000 });
   const ok = (c, m) => { console.log((c ? 'ok: ' : 'FALHOU: ') + m); if (!c) process.exitCode = 1; };
   await p.evaluate(() => { const G = FF.Estudio.Golpes; G.sel = null; G.renderProps(); });
-  ok(/Cartão de ataque/.test(await p.evaluate(() => document.body.innerText)), 'propriedades do golpe com "🪪 Cartão de ataque"');
+  ok(/Arte e som do anúncio/.test(await p.evaluate(() => document.body.innerText)), 'propriedades do golpe com "🎌 Arte e som do anúncio" (antigo 🪪 Cartão de ataque, 06/12)');
   // importar: abre a tela, escolhe o arquivo, usa
   await p.evaluate(() => { const bt = [...document.querySelectorAll('button')].find(x => /Importar imagem/.test(x.textContent) && x.closest('.es-arte-painel')); bt.click(); });
   await p.waitForSelector('.es-arte input[type=file]', { state: 'attached' });
