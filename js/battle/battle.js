@@ -2315,10 +2315,18 @@ FF.Battle = class {
         const d = f.homeG != null ? Math.max(0, Math.min(1, (this.PERSP.frente - f.groundY) / (this.PERSP.frente - this.PERSP.fundo))) : 0;
         // (um véu claro por cima do desenho, pelo tint do quadro: ctx.filter na tela era o que mais pesava)
         f.nevoa = d > 0.05 && !f.busy ? d : 0;
-        if (this.heroiNoMenu === f) { ctx.save(); ctx.translate(18 * f.dir, 0); }
+        const destaque = this.heroiNoMenu === f;
+        if (destaque || f.passoMenu > 0) {
+          const agora = performance.now();
+          const dt = Math.min(1, (agora - (f.tempoPassoMenu || agora)) / 140);
+          f.tempoPassoMenu = agora;
+          f.passoMenu = Math.max(0, Math.min(1, (f.passoMenu || 0) + (destaque ? dt : -dt)));
+          if (!f.passoMenu && !destaque) f.tempoPassoMenu = 0;
+        }
+        if (f.passoMenu) { ctx.save(); ctx.translate(18 * f.dir * f.passoMenu, 0); }
         if (vista.silhueta) { ctx.save(); ctx.filter = 'brightness(0)'; f.draw(ctx, this.fx); ctx.restore(); }   // 019: só a silhueta
         else f.draw(ctx, this.fx);
-        if (this.heroiNoMenu === f) ctx.restore();
+        if (f.passoMenu) ctx.restore();
       });
       profAte(Infinity);
     }

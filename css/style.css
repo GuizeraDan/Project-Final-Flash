@@ -873,3 +873,14 @@ button, select, input, label, [data-acao], [data-golpe], [data-p] { touch-action
 #menu.mg-arco .mg-cat-supremo.aceso {background:radial-gradient(circle,#875009,#112536);color:#ffdc53}
 #menu.mg-arco .mg-cat-supremo.aceso .mg-cat-ic {display:block;filter:none}
 #menu.mg-arco .mg-cat-supremo.aceso .mg-cat-ic::before {content:'★'}
+/* Comandos vivos: o foco muda no próprio arco e cada legenda acompanha a ação. */
+#menu.mg-arco .mg-cat,#menu.mg-arco .mg-cat:hover,#menu.mg-arco .mg-cat.sel {background:linear-gradient(145deg,#223345,#111923);border:1px solid #aac0cb;box-shadow:0 2px 4px #0009;transition:transform .14s,border-color .14s}
+#menu.mg-arco .mg-cat .mg-cat-ic {display:block;color:#eaf5ff;filter:none;font:700 clamp(14px,1.9cqw,32px)/1 sans-serif}
+#menu.mg-arco .mg-cat-supremo:not(.aceso) .mg-cat-ic {color:#81858d}
+#menu.mg-arco .mg-cat-supremo.aceso .mg-cat-ic {color:#ffe083}
+#menu.mg-arco .mg-cat-supremo.aceso .mg-cat-ic::before {content:none}
+#menu.mg-arco .mg-cat.sel {border-color:#ffc461;transform:translateX(.25cqw)}
+#menu.mg-arco .mg-slot {animation:ffComando .16s ease-out both}
+#menu.mg-arco.mg-aberto .mg-golpes {animation:ffComando .16s ease-out both}
+@keyframes ffComando {from {opacity:0;transform:translateX(-.65cqw)} to {opacity:1;transform:translateX(0)}}
+@media(prefers-reduced-motion:reduce){#menu.mg-arco * {animation-duration:.001s!important;transition-duration:.001s!important}}

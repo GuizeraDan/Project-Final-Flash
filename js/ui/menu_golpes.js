@@ -22,6 +22,19 @@ FF.MenuGolpes = {
     return FF.Battle.ofensivo(m) ? 'ataques' : 'buffs';
   },
 
+  categoriaDoLutador(m, hero) {
+    const passos = (m.roteiro || []).flatMap(p => [p, ...(p.linha?.trilhas || [])
+      .flatMap(tr => (tr.clipes || []).filter(c => c.tipo === 'acao').map(c => c.passo || {}))]);
+    if (m.supremo) return 'supremo';
+    if (FF.Battle.formaDestino(m)) return 'formas';
+    const afinidade = FF.Battle.tipoGolpe(m);
+    if (afinidade) return afinidade;
+    const aplica = passos.filter(p => typeof p.aplicar === 'string');
+    if (aplica.length) return aplica.some(p => hero.def.buffs?.[p.aplicar]) ? 'buffs' : null;
+    if (passos.some(p => p.ki > 0) && !FF.Battle.ofensivo(m)) return 'ki';
+    return FF.Battle.ofensivo(m) ? 'corpo' : 'tecnicas';
+  },
+
   escolher(hero, battle, opts = {}) {
     const UI = FF.UI, estilo = this.estilo();
     return new Promise(resolve => {
@@ -33,14 +46,10 @@ FF.MenuGolpes = {
       const info = ids.map((id, i) => {
         const m = hero.def.golpes[id];
         // minimalista: "Carregar Ki" tem um círculo só dele
-        let cat = this.categoria(m);
-        if (mini) {
-          if (m.supremo) cat = 'supremo';
-          else if (/carregar.*ki/i.test(m.nome || '') || id === 'carregar') cat = 'ki';
-          else if (cat === 'ataques') cat = FF.Battle.tipoGolpe(m) || 'corpo';
-        }
+        const cat = mini ? this.categoriaDoLutador(m, hero) : this.categoria(m);
         return { id, i, m, cat, pode: !UI.motivo(hero, m) && !(m.requer && !UI.meets(hero, m.requer)) };
-      });
+      }).filter(x => x.cat);
+      if (!opts.ataqueZ && !info.some(x => x.pode)) { resolve(null); return; }
       // Pontos de Impulso (Minimalista): Q/E ou os botões −/+ concentram 0 a 3 níveis antes de soltar o golpe
       const anterior = hero.reabrirEscolha;
       delete hero.reabrirEscolha;
@@ -140,7 +149,7 @@ FF.MenuGolpes = {
       const fechar = () => { box.classList.remove('mg-aberto'); desc.innerHTML = ''; porHover = false; fixo = false; };
       const CATS = mini ? [
         ['corpo', 'Corpo a corpo'], ['energia', 'Golpes de Ki'], ['ki', 'Carregar Ki'],
-        ['supremo', 'Supremo'], ['formas', 'Transformações'], ['buffs', 'Buffs']
+        ['supremo', 'Supremo'], ['formas', 'Transformações'], ['buffs', 'Buffs'], ['tecnicas', 'Técnicas']
       ].map(([id, nome]) => ({ id, nome, ic: '' })) : this.CATS;
       if (mini) {
         box.style.setProperty('--ator-x', (100 * hero.x / FF.W) + '%');
@@ -154,7 +163,14 @@ FF.MenuGolpes = {
         b.innerHTML = '<span class="mg-cat-ic">' + c.ic + '</span><span class="mg-cat-nome">' + c.nome + '</span>';
         const n = info.filter(x => x.cat === c.id).length;
         b.setAttribute('aria-label', c.nome);
-        if (mini) b.style.setProperty('--icone', 'url(../assets/img/menu/arco_' + c.id + '.png)');
+        if (mini) {
+          const marcas = { corpo: '»', energia: '✴', ki: '↑', supremo: '★', formas: '⇈', buffs: '✦', tecnicas: '◇' };
+          b.querySelector('.mg-cat-ic').textContent = marcas[c.id];
+          b.onpointerenter = b.onfocus = () => {
+            if (box.classList.contains('mg-aberto') || !n || cat === c.id) return;
+            cat = c.id; sel = 0; render();
+          };
+        }
         if (c.id === 'supremo') {
           b.title = hero.rageCheia ? 'Supremo' : 'Requer Sparking';
           b.classList.toggle('aceso', !!hero.rageCheia);
@@ -163,7 +179,7 @@ FF.MenuGolpes = {
         b.onclick = () => {
           if (!n) return;
           // círculo do Ki: um toque já carrega
-          if (c.id === 'ki') { const x = info.find(y => y.cat === 'ki'); if (x.pode) return done(x.id); }
+          if (c.id === 'ki' && n === 1) { const x = info.find(y => y.cat === 'ki'); if (x.pode) return done(x.id); }
           // toque (celular) ou clique: abre / fecha a lista da esfera
           // o 1º clique numa esfera que o mouse acabou de abrir FIXA a lista (antes fechava); o 2º fecha
           if (mini && cat === c.id && box.classList.contains('mg-aberto')) { if (porHover && !fixo) { fixo = true; porHover = false; clearTimeout(fecharT); return; } fechar(); return; }
