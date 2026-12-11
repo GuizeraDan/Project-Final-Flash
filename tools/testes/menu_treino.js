@@ -8,15 +8,16 @@ await p.goto('file://'+require("path").resolve(__dirname,"..","..")+'/index.html
 await p.waitForFunction(()=>document.querySelector('#menu').classList.contains('open'),null,{timeout:90000});
 await p.waitForTimeout(600);
 await p.screenshot({path:'/tmp/m112_plan.png'});
-// 001: passar o mouse e clicar na esfera de Ataques mantém aberto
-const bt=await p.$('#menu .mg-cat-ataques'); const bb=await bt.boundingBox();
-await p.mouse.move(bb.x+bb.width/2, bb.y+bb.height/2); await p.waitForTimeout(250);
-const ab1=await p.evaluate(()=>document.querySelector('#menu').classList.contains('mg-aberto'));
-await p.mouse.click(bb.x+bb.width/2, bb.y+bb.height/2); await p.waitForTimeout(150);
-const ab2=await p.evaluate(()=>document.querySelector('#menu').classList.contains('mg-aberto'));
+// 001 (11/12, seletor estilo Octopath): clicar no lutador abre o arco; clicar no medalhão abre a lista e tirar o mouse não fecha
+const hp=await p.evaluate(()=>{const h=FF.battle.heroes[0],r=document.getElementById('tela').getBoundingClientRect();return{x:r.left+h.x/FF.W*r.width,y:r.top+(h.y-60)/FF.H*r.height};});
+await p.mouse.click(hp.x,hp.y); await p.waitForTimeout(500);
+const ab1=await p.evaluate(()=>document.querySelector('#menu').classList.contains('aberto'));
+const bt=await p.$('#menu .mg-cat-corpo'); const bb=await bt.boundingBox();
+await p.mouse.click(bb.x+bb.width/2, bb.y+bb.height/2); await p.waitForTimeout(250);
+const ab2=await p.evaluate(()=>document.querySelector('#menu').classList.contains('lista'));
 await p.mouse.move(5,5); await p.waitForTimeout(500);
-const ab3=await p.evaluate(()=>document.querySelector('#menu').classList.contains('mg-aberto'));
-ok(ab1&&ab2&&ab3,'001: hover abre, 1º clique fixa e tirar o mouse não fecha ('+[ab1,ab2,ab3]+')');
+const ab3=await p.evaluate(()=>document.querySelector('#menu').classList.contains('lista'));
+ok(ab1&&ab2&&ab3,'001: clique no lutador abre o arco, clique no medalhão abre a lista, tirar o mouse não fecha ('+[ab1,ab2,ab3]+')');
 await p.screenshot({path:'/tmp/m112_aberto.png'});
 // escolhe o 1º golpe que pode
 await p.evaluate(()=>{const x=document.querySelector('#menu .mg-golpe:not(.bloq)'); x.click();});
@@ -24,6 +25,7 @@ await p.waitForFunction(()=>FF.battle && FF.battle.tentativas!==undefined || !do
 // espera o próximo menu e confere o 🔁 Repetir
 await p.waitForFunction(()=>document.querySelector('#menu').classList.contains('open') && !document.querySelector('#menu').classList.contains('alvos'),null,{timeout:120000});
 await p.waitForTimeout(400);
+await p.keyboard.press('Enter'); await p.waitForTimeout(400);   // abre o arco do lutador (o 🔁 Repetir fica ao lado dele)
 const rep=await p.evaluate(()=>{const r=document.querySelector('#menu .mg-repetir'); return r && r.textContent;});
 ok(!!rep,'083: botão 🔁 Repetir no treino ('+rep+')');
 const ia=await p.evaluate(()=>FF.AI.explicar(FF.AI.ultimo));

@@ -1,0 +1,140 @@
+/* 🎯 Seletor de ações estilo Octopath Traveler II (js/ui/comando.js). Tudo dentro de #menu.oct, que cobre o #jogo
+   sem pegar cliques (só os controles pegam). Medidas em cqw (o #jogo tem container-type). */
+#menu.oct { position: absolute; inset: 0; left: 0; top: 0; width: auto; height: auto; transform: none; padding: 0; margin: 0;
+  border: 0; border-radius: 0; background: none; box-shadow: none; display: none; pointer-events: none; z-index: 14; overflow: visible; }
+#menu.oct.open { display: block; }
+#menu.oct button { pointer-events: auto; font: inherit; }
+#menu.oct .mg-todos { display: none; }
+
+/* setinhas sobre a cabeça de quem pode agir */
+#menu.oct .oct-marcas { position: absolute; inset: 0; pointer-events: none; }
+#menu.oct .oct-marca { position: absolute; left: 0; top: 0; width: 2.6cqw; height: 2.6cqw; margin: -2.6cqw 0 0 -1.3cqw; padding: 0;
+  background: none; border: 0; cursor: pointer; animation: octPula 0.9s ease-in-out infinite; }
+#menu.oct .oct-marca i { display: block; width: 100%; height: 100%; background: linear-gradient(180deg, #fff2a8, #f5b818 60%, #c77b06);
+  clip-path: polygon(8% 18%, 92% 18%, 50% 86%); filter: drop-shadow(0 0 0.35cqw rgba(255, 196, 40, 0.9)) drop-shadow(0 0.15cqw 0 #5a3000); opacity: 0.8; transform: scale(0.8); transition: transform .15s, opacity .15s; }
+#menu.oct .oct-marca.atual i { opacity: 1; transform: scale(1.05); }
+#menu.oct .oct-marca:hover i, .oct-marca:focus-visible i { opacity: 1; transform: scale(1.2); }
+#menu.oct .oct-marca.feito { animation: none; }
+#menu.oct .oct-marca.feito i { clip-path: none; background: rgba(13, 28, 46, 0.9); border: 0.15cqw solid #9fb6c8; border-radius: 50%; color: #e8f1ff;
+  font: 900 1.3cqw/2.2cqw sans-serif; font-style: normal; text-align: center; width: 2.2cqw; height: 2.2cqw; margin: 0.2cqw; filter: none; opacity: 0.75; }
+#menu.oct .oct-marca.feito:hover i { opacity: 1; border-color: #ffd36a; }
+@keyframes octPula { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-0.6cqw); } }
+
+#menu.oct .oct-dica { position: absolute; left: 50%; bottom: 7.5cqw; transform: translateX(-50%); padding: 0.45cqw 1.4cqw; pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(10, 22, 38, 0.92) 12%, rgba(10, 22, 38, 0.92) 88%, transparent); color: #eef4ff;
+  font: italic 700 1.25cqw/1.3 sans-serif; text-shadow: 0 0.1cqw 0 #000; white-space: nowrap; animation: octSurge .25s ease-out both; }
+#menu.oct .oct-dica:empty { display: none; }
+#menu.oct .oct-dica b { color: #ffd45c; }
+#menu.oct.aberto .oct-dica { display: none; }
+
+/* o arco (preso ao peito do lutador) */
+#menu.oct .oct-grupo { position: absolute; left: 0; top: 0; width: 0; height: 0; display: none; }
+#menu.oct.aberto .oct-grupo { display: block; }
+#menu.oct .oct-fio { position: absolute; overflow: visible; pointer-events: none; }
+#menu.oct .oct-fio path { fill: none; stroke-linecap: round; }
+#menu.oct .oct-fio-brilho { stroke: rgba(255, 196, 60, 0.45); stroke-width: 9; filter: blur(3px); }
+#menu.oct .oct-fio-linha { stroke: #ffd56b; stroke-width: 2.6; }
+#menu.oct .oct-meds { position: absolute; left: 0; top: 0; }
+#menu.oct .oct-med { position: absolute; width: 3.7cqw; height: 3.7cqw; transform: translate(-50%, -50%); padding: 0.45cqw; border-radius: 50%; cursor: pointer;
+  background: radial-gradient(circle at 50% 35%, #2a4566, #12223a 62%, #0a1424); border: 0.2cqw solid #c9d3df;
+  box-shadow: 0 0 0 0.12cqw #2b3a4d, inset 0 0 0 0.12cqw #e2b552, 0 0.25cqw 0.5cqw rgba(0, 0, 0, 0.6);
+  transition: width .16s ease, height .16s ease, box-shadow .16s, border-color .16s, filter .16s; }
+#menu.oct .oct-med svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 0.1cqw 0.1cqw rgba(0, 0, 0, 0.6)); }
+#menu.oct .oct-med:hover { border-color: #ffe08a; }
+#menu.oct .oct-med.sel { width: 4.9cqw; height: 4.9cqw; z-index: 2; border-color: #ffd36a;
+  box-shadow: 0 0 0 0.16cqw #6b3a00, inset 0 0 0 0.16cqw #ffcf5a, 0 0 1.2cqw 0.35cqw rgba(255, 92, 28, 0.85), 0 0 2.4cqw 0.6cqw rgba(255, 170, 40, 0.45);
+  animation: octBrilho 1.4s ease-in-out infinite; }
+#menu.oct .oct-med.bloq:not(.sel) { filter: grayscale(0.6) brightness(0.75); }
+#menu.oct .oct-med.trancado svg { opacity: 0.95; }
+#menu.oct .oct-med:focus-visible { outline: none; }
+@keyframes octBrilho { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.18); } }
+
+/* plaquinha com o nome do medalhão escolhido */
+#menu.oct .oct-placa { position: absolute; transform: translateY(-50%); pointer-events: none; z-index: 1; }
+#menu.oct .oct-placa span { display: block; padding: 0.35cqw 2.1cqw 0.35cqw 2.6cqw; white-space: nowrap; color: #fff;
+  font: italic 900 1.75cqw/1.15 sans-serif; letter-spacing: 0.03em; text-shadow: 0 0.12cqw 0 #000, 0 0 0.4cqw rgba(0, 0, 0, 0.8);
+  background: linear-gradient(180deg, #1d3554, #0d1b2e 70%); border: 0.16cqw solid #e6b54d;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 1.2cqw) 100%, 0 100%); box-shadow: inset 0 0.1cqw 0 rgba(255, 255, 255, 0.15); }
+#menu.oct .oct-placa span::after { content: '›››'; margin-left: 0.6cqw; color: #f5c246; font-size: 1.1cqw; letter-spacing: -0.15cqw; }
+#menu.oct .oct-placa.esq { transform: translate(-100%, -50%); }
+#menu.oct .oct-placa.esq span { padding: 0.35cqw 2.6cqw 0.35cqw 2.1cqw; clip-path: polygon(1.2cqw 0, 100% 0, 100% 100%, 0 100%); }
+#menu.oct .oct-placa.pulo span { animation: octPlaca .22s cubic-bezier(.2, 1.4, .45, 1) both; }
+#menu.oct.lista .oct-placa { opacity: 0.55; }
+@keyframes octPlaca { from { opacity: 0; transform: translateX(-0.8cqw) scaleX(0.85); } to { opacity: 1; transform: none; } }
+
+/* nome e recursos em cima da cabeça */
+#menu.oct .oct-topo { position: absolute; left: 0; transform: translate(-50%, -100%); white-space: nowrap; pointer-events: none; text-align: center;
+  padding: 0.2cqw 0.9cqw; border-radius: 0.3cqw; background: rgba(9, 20, 35, 0.82); border: 0.1cqw solid rgba(230, 181, 77, 0.7); }
+#menu.oct .oct-topo b { color: #ffd45c; font: italic 900 1.05cqw/1.2 sans-serif; margin-right: 0.5cqw; text-transform: uppercase; }
+#menu.oct .oct-topo span { color: #d6e4f4; font: 700 0.85cqw/1.2 sans-serif; }
+
+/* barra do Impulso */
+#menu.oct .oct-imp { position: absolute; display: flex; align-items: center; gap: 0.5cqw; transform: translateX(-50%); padding: 0.3cqw 1.6cqw;
+  background: linear-gradient(180deg, #1f3a5c, #0d1b2e); border: 0.16cqw solid #cdd8e4; white-space: nowrap;
+  clip-path: polygon(1.1cqw 0, calc(100% - 1.1cqw) 0, 100% 50%, calc(100% - 1.1cqw) 100%, 1.1cqw 100%, 0 50%); box-shadow: inset 0 0 0 0.12cqw #e2b552; }
+#menu.oct .oct-imp .mg-imp-txt { color: #fff; font: italic 900 1.2cqw/1 sans-serif; margin-right: 0.3cqw; text-shadow: 0 0.1cqw 0 #000; }
+#menu.oct .oct-imp .mg-imp-bt { width: 1.7cqw; height: 1.7cqw; padding: 0; border-radius: 50%; border: 0.12cqw solid #dbe5ef; background: #13253b; color: #fff;
+  font: 900 1.2cqw/1 sans-serif; cursor: pointer; }
+#menu.oct .oct-imp .mg-imp-bt:disabled { opacity: 0.35; cursor: default; }
+#menu.oct .oct-imp .mg-imp-bt:not(:disabled):hover { border-color: #ffd36a; color: #ffd36a; }
+#menu.oct .oct-imp .mg-imp-bt.on { background: #6b4a07; }
+#menu.oct .oct-imp .mg-imp-orbs { display: flex; gap: 0.3cqw; }
+#menu.oct .oct-imp .mg-imp-orbs i { width: 1.25cqw; height: 1.25cqw; border-radius: 50%; border: 0.12cqw solid #8aa0b4; background: #0b1726; }
+#menu.oct .oct-imp .mg-imp-orbs i.tem { background: radial-gradient(circle at 40% 35%, #fff2b0, #e9a915 70%); border-color: #f7d36b; opacity: 0.8; }
+#menu.oct .oct-imp .mg-imp-orbs i.usar { background: radial-gradient(circle at 40% 35%, #fff, #ffcf3a 55%, #ff7a18); border-color: #fff1a8;
+  box-shadow: 0 0 0.6cqw 0.15cqw rgba(255, 170, 30, 0.9); animation: octOrbe 0.6s ease-in-out infinite alternate; }
+#menu.oct .oct-imp .mg-imp-ef { position: absolute; left: 50%; top: 100%; transform: translateX(-50%); margin-top: 0.25cqw; color: #ffd45c; font: italic 800 0.95cqw/1 sans-serif; text-shadow: 0 0.1cqw 0 #000; }
+@keyframes octOrbe { to { transform: scale(1.15); } }
+
+#menu.oct .oct-extras { position: absolute; display: flex; gap: 0.4cqw; }
+#menu.oct .oct-extra { padding: 0.35cqw 0.9cqw; border-radius: 0.3cqw; border: 0.12cqw solid #9fb6c8; background: rgba(13, 28, 46, 0.92); color: #e8f1ff;
+  font: 700 0.95cqw/1.2 sans-serif; cursor: pointer; white-space: nowrap; }
+#menu.oct .oct-extra:hover { border-color: #ffd36a; }
+#menu.oct .oct-ataquez { position: absolute; right: 2cqw; bottom: 7.5cqw; padding: 0.6cqw 1.4cqw; border-radius: 0.4cqw; cursor: pointer;
+  border: 0.16cqw solid #fff1a8; background: linear-gradient(180deg, #ffd23c, #e07a00); color: #3a1800; font: italic 900 1.4cqw/1.1 sans-serif;
+  box-shadow: 0 0 1cqw rgba(255, 190, 40, 0.8); animation: octBrilho 1s ease-in-out infinite; text-align: left; }
+#menu.oct .oct-ataquez small { display: block; font: 700 0.8cqw/1.2 sans-serif; font-style: normal; }
+
+/* lista de golpes do medalhão */
+#menu.oct .oct-lista { position: absolute; left: 0; top: 0; width: max(240px, 24cqw); display: none; pointer-events: auto;
+  background: linear-gradient(180deg, rgba(22, 42, 68, 0.97), rgba(9, 19, 34, 0.97)); border: 0.16cqw solid #cdd8e4;
+  box-shadow: inset 0 0 0 0.12cqw #e2b552, 0 0.6cqw 1.6cqw rgba(0, 0, 0, 0.6); border-radius: 0.3cqw; padding: 0.5cqw; }
+#menu.oct.lista .oct-lista { display: block; }
+#menu.oct .oct-lista-tit { display: flex; align-items: center; gap: 0.6cqw; padding: 0 0.3cqw 0.4cqw; border-bottom: 0.12cqw solid rgba(226, 181, 82, 0.6); margin-bottom: 0.35cqw; }
+#menu.oct .oct-lista-tit svg { width: 2.1cqw; height: 2.1cqw; }
+#menu.oct .oct-lista-tit span { flex: 1; min-width: 0; padding-right: 5.2cqw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #ffd45c; font: italic 900 1.35cqw/1 sans-serif; text-shadow: 0 0.1cqw 0 #000; }
+#menu.oct .oct-golpes { position: static; display: flex; flex-direction: column; gap: 0.2cqw; max-height: 18cqw; overflow-y: auto; transform: none; margin: 0; padding: 0; background: none; border: 0; }
+#menu.oct .oct-golpes::before, #menu.oct .oct-golpes::after { display: none; }
+#menu.oct .oct-golpe { display: flex; align-items: center; gap: 0.6cqw; width: 100%; text-align: left; padding: 0.45cqw 0.7cqw; cursor: pointer;
+  background: transparent; border: 0; border-radius: 0.2cqw; color: #eef4ff; font: 700 1.15cqw/1.15 sans-serif; position: relative; min-height: 0; height: auto; transform: none; box-shadow: none; }
+#menu.oct .oct-golpe .mg-ic { width: 1.6cqw; text-align: center; flex: none; }
+#menu.oct .oct-golpe .mg-nome { flex: 1; min-width: 0; }
+#menu.oct .oct-golpe .oct-custo { flex: none; color: #8fd8ff; font: 800 0.95cqw/1 sans-serif; }
+#menu.oct .oct-golpe.sel { background: linear-gradient(90deg, rgba(255, 190, 60, 0.32), rgba(255, 190, 60, 0.05)); box-shadow: inset 0.25cqw 0 0 #ffd36a; }
+#menu.oct .oct-golpe.sel::before { content: '▶'; position: absolute; left: -1.3cqw; color: #ffd36a; font-size: 1cqw; animation: octSeta .6s ease-in-out infinite alternate; }
+#menu.oct .oct-golpe.bloq { color: #7f8b9a; }
+#menu.oct .oct-golpe.bloq .oct-custo { color: #9aa4b2; }
+#menu.oct .oct-golpe.supremo:not(.bloq) .mg-nome { color: #ffd45c; }
+@keyframes octSeta { to { transform: translateX(0.25cqw); } }
+#menu.oct .oct-desc { position: static; display: block; min-height: 3.2cqw; margin-top: 0.4cqw; padding: 0.45cqw 0.6cqw; border-top: 0.12cqw solid rgba(226, 181, 82, 0.45);
+  color: #cfdbe9; font: 600 0.95cqw/1.3 sans-serif; white-space: normal; background: none; border-radius: 0; max-width: none; transform: none; }
+#menu.oct .oct-desc b { color: #fff; margin-right: 0.4cqw; }
+#menu.oct .oct-desc .mg-motivo { display: block; font-size: inherit; color: #ff9b8a; font-style: normal; margin-top: 0.2cqw; }
+#menu.oct .oct-desc .mg-motivo.pisca { animation: octPisca .45s ease 2; }
+#menu.oct .oct-desc .mg-previa { display: block; font-size: inherit; line-height: inherit; color: #ffd98a; margin-top: 0.2cqw; }
+@keyframes octPisca { 50% { color: #fff; } }
+#menu.oct .oct-voltar { position: absolute; right: 0.5cqw; top: 0.45cqw; padding: 0.15cqw 0.6cqw; border-radius: 0.25cqw; border: 0.1cqw solid #8aa0b4; background: #0f1e31; color: #d7e3f0; font: 700 0.85cqw/1.2 sans-serif; cursor: pointer; }
+#menu.oct .oct-voltar:hover { border-color: #ffd36a; color: #ffd36a; }
+
+@keyframes octSurge { from { opacity: 0; transform: translate(-50%, 0.5cqw); } to { opacity: 1; transform: translate(-50%, 0); } }
+@media (prefers-reduced-motion: reduce) { #menu.oct *, .oct-marca { animation-duration: 0.001s !important; transition-duration: 0.001s !important; } }
+/* celular: alvos maiores */
+@media (pointer: coarse) { #menu.oct .oct-med { width: 4.6cqw; height: 4.6cqw; } #menu.oct .oct-med.sel { width: 5.8cqw; height: 5.8cqw; } #menu.oct .oct-golpe { padding: 0.8cqw 0.9cqw; } }
+
+#menu.oct .oct-med::before, #menu.oct .oct-med::after { display: none; content: none; }
+#menu.oct .oct-med:focus, #menu.oct .oct-med:focus-visible, #menu.oct .oct-golpe:focus-visible { outline: none; }
+#menu.oct .oct-topo { display: none; }   /* (KI/Fúria já estão no HUD; o texto fica para leitores de tela e testes) */
+#menu.oct.lista .oct-placa { display: none; }
+
+/* a dica de guarda/crítico do rodapé some enquanto o seletor está aberto (a barra do Impulso fica ali) */
+#jogo:has(#menu.oct.aberto) #ajuda { opacity: 0; transition: opacity .2s; }

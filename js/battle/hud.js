@@ -333,7 +333,7 @@ FF.HUD = {
       if (this.img()) ctx.strokeRect(4, y, this.LARG3 + 4, this.L.H * this.LARG3 / this.L.W + 2);
       else ctx.strokeRect(4, y, 330 * S / 1.6 + 4, 90 * S / 1.6);
     }
-    if (!f.busy) {
+    if (!f.busy && !(b.planejando && FF.Comando && FF.Comando.ligado())) {   // (no planejamento a setinha é do seletor 🎯)
       const p = f.peito();
       const y = p.y - 62 * (f.scale || 1) + Math.sin(FF.Clock.t * 5) * 4;
       ctx.fillStyle = i >= 0 ? '#ffe25a' : '#ff6a5a';

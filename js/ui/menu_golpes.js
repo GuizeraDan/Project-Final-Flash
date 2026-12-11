@@ -36,6 +36,7 @@ FF.MenuGolpes = {
   },
 
   escolher(hero, battle, opts = {}) {
+    if (FF.Comando && FF.Comando.ligado() && this.estilo() === 'mini') return FF.Comando.escolher(hero, battle, opts);   // 🎯 seletor estilo Octopath (js/ui/comando.js)
     const UI = FF.UI, estilo = this.estilo();
     return new Promise(resolve => {
       const box = document.getElementById('menu');

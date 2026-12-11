@@ -2,6 +2,10 @@
 
 Prioridade de cima para baixo. Marque `[x]` ao concluir e anote detalhes no DIARIO.
 
+## 🎯 Menu de batalha
+- [x] Seletor de ações estilo Octopath Traveler II: clique no lutador, passo à frente, arco de medalhões, lista, Impulso (11/12)
+- [ ] Consertar `tools/testes/estudio_seletor.js` (tempo esgotado no 🖼 do campo Efeito, já falhava antes de 11/12)
+
 ## 🔧 Acervo — consertar (pedido em 30/11)
 - [x] **Mini Champion** (02/12): era o quadro GIRADO na folha (7º campo = true) recortado sem desvirar; consertado no lugar por `tools/desvirar_construct3.py` (12.626 quadros, 529 atlas, mesmas posições) e o extrator já desvira.
 - [x] **Ultimate Heroes** (10.619 quadros, 1.073 atlas) e **Super Pixel Warriors** (4.932, 464) — mesma causa, consertados em 02/12. Super Warriors Z (GDevelop) conferido: 13.624 quadros iguais ao original, sem conserto.

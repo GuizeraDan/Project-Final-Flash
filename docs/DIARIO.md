@@ -1083,3 +1083,10 @@ O importador de banner abre com o modelo inclinado pronto. A mesma máscara guia
 - Bugs achados no caminho: nome da aba virava código (método `nome` sobrescrevia a propriedade), título do inspetor apagava os botões » ⇤, a prévia cancelava o próprio "tocar", Esc não saía de uma escolha, o sprite cenarios_preview do usuário não tem mais a animação "cenarios".
 - Sugestões não feitas (mexem em conteúdo do usuário): converter as artes PNG antigas para WebP (−90%) e reduzir as músicas de 130 para ~96 kbps (−30%).
 - 11/12: O menu distingue técnicas de suporte e ações que aplicam um buff cadastrado. O arco reage ao foco e usa controles nativos.
+
+## 11/12/2026 — seletor de ações estilo Octopath Traveler II
+- Pedido: um seletor como o do Octopath Traveler II (o personagem dá um passo à frente e o menu aparece AO CLICAR NELE), seguindo a arte de referência (arco de medalhões com fio dourado, placa com o nome, triângulo sobre a cabeça, barra do Impulso embaixo). O vídeo do YouTube não abriu daqui (limite do serviço e depois erro); usei o funcionamento conhecido do jogo + a arte.
+- Feito: `js/ui/comando.js` + `css/comando.css` (veja CLAUDE.md). Espera o clique com setinhas; passo à frente com anel no chão; arco com ícones vetoriais; lista ao lado com prévia tática; Impulso; trocar/refazer o plano clicando nos lutadores; teclado completo; cabe em 1280×720, Full HD, tela ultralarga e celular deitado, sem cobrir os painéis de vida.
+- Consertos no caminho: Esc abria a pausa em vez de voltar no seletor (pausa.js); a dica do rodapé ficava embaixo da barra do Impulso.
+- Testes: novo `comando_octopath.js`; `menu_treino.js` e `jogo_112.js` atualizados. `estudio_seletor.js` já falhava antes desta mudança (tempo esgotado no 🖼 do campo Efeito) — não mexi.
+- Ponto de restauração: ramo `restauracao-2026-12-11c`.

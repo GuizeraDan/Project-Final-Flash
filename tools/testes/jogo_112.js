@@ -57,10 +57,11 @@ const ok = (c, m) => { if (!c) { console.log('FALHOU:', m); process.exitCode = 1
   await p3.goto('file://' + RAIZ + '/index.html?livre=1');
   await p3.waitForFunction(() => window.FF && FF.Battle).catch(() => {});
   await p3.evaluate(() => { FF.REVISAR_PLANO = true; });   // a tela "Plano do time" foi desligada a pedido do usuário (06/12); o teste liga só para conferir que ela continua funcionando
-  await p3.waitForFunction(() => document.querySelector('#menu').classList.contains('open') && document.querySelector('#menu .mg-cat-ataques'), null, { timeout: 90000 });
+  await p3.waitForFunction(() => document.querySelector('#menu').classList.contains('open') && document.querySelector('#menu .mg-cat-corpo'), null, { timeout: 90000 });
   await p3.waitForTimeout(400);
-  const bt = await p3.$('#menu .mg-cat-ataques'); const bb = await bt.boundingBox();
-  await p3.mouse.move(bb.x + bb.width / 2, bb.y + bb.height / 2); await p3.waitForTimeout(300);
+  await p3.keyboard.press('Enter'); await p3.waitForTimeout(400);   // seletor estilo Octopath: Enter abre o arco do lutador da vez
+  const bt = await p3.$('#menu .mg-cat-corpo'); const bb = await bt.boundingBox();
+  await p3.mouse.click(bb.x + bb.width / 2, bb.y + bb.height / 2); await p3.waitForTimeout(300);
   await p3.evaluate(() => { const g = document.querySelector('#menu .mg-golpe'); g && g.dispatchEvent(new MouseEvent('mouseenter')); });
   await p3.waitForTimeout(100);
   const prev = await p3.evaluate(() => (document.querySelector('.mg-previa') || {}).textContent || '');

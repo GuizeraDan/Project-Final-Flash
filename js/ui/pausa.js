@@ -30,6 +30,7 @@ FF.Pausa = {
     window.addEventListener('keydown', (e) => {
       const mn = document.getElementById('menu');
       if (e.code === 'Escape' && mn && mn.classList.contains('open') && mn.classList.contains('alvos')) return;   // Esc na escolha do alvo = trocar golpe
+      if ((e.code === 'Escape' || e.code === 'Backspace') && mn && mn.classList.contains('open') && mn.classList.contains('oct') && mn.classList.contains('aberto')) return;   // Esc no seletor de ações aberto = voltar um passo (comando.js)
       if ((e.code === 'Escape' || e.code === 'KeyP') && this.disponivel()) { e.preventDefault(); e.stopImmediatePropagation(); this.alternar(); }
     }, true);
   },

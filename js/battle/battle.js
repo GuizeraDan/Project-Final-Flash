@@ -414,10 +414,15 @@ FF.Battle = class {
       this.atual = h;
       // Ataque Z: todos os inimigos de pé quebrados → o time inteiro ataca junto (só antes de planejar alguém)
       const todosQuebrados = foes.every(f => f.quebrado);
-      const moveId = await this.ui.chooseMove(h, this, { voltar: i > 0, plano: true, candidatos: editando < 0 ? herois.slice(i) : [], ataqueZ: todosQuebrados && i === 0 && herois.length > 0 });
+      const moveId = await this.ui.chooseMove(h, this, { voltar: i > 0, plano: true, candidatos: editando < 0 ? herois.slice(i) : [], planejados: editando < 0 ? herois.slice(0, i) : [], ataqueZ: todosQuebrados && i === 0 && herois.length > 0 });
       if (moveId?.selecionarHeroi) {
-        const j = herois.indexOf(moveId.selecionarHeroi);
+        const x = moveId.selecionarHeroi, j = herois.indexOf(x);
         if (j > i) [herois[i], herois[j]] = [herois[j], h];
+        else if (j >= 0 && j < i) {   // 🎯 clicou em quem já planejou: desfaz o plano dele e ele planeja de novo agora
+          plano.delete(x); x.impulsoReservado = 0; x.impulsoPlan = 0; x.planoIcone = null; x.firmar = false;
+          herois.splice(j, 1); herois.splice(i - 1, 0, x); i--;
+          this.registrar('voltar', { ator: x.nome });
+        }
         continue;
       }
       if (moveId === '__ataquez') {
@@ -444,6 +449,7 @@ FF.Battle = class {
       const mv = h.def.golpes[moveId];
       let alvo = foes[0];
       if (foes.length > 1 && FF.Battle.ofensivo(mv)) alvo = await this.ui.chooseTarget(foes, this);
+      if (alvo) this.heroiNoMenu = null;   // 🎯 escolheu o alvo: o lutador volta para o lugar
       if (!alvo) { h.reabrirEscolha = h.ultimoGolpe; h.impulsoPlan = 0; h.impulsoReservado = 0; h.planoIcone = null; continue; }   // "↩ Trocar golpe": volta ao menu do mesmo herói
       plano.set(h, { moveId, alvo, impulso: Math.min(h.impulsoPlan || 0, h.impulso), adiantar: !!(FF.Exp && FF.Exp.ligado('impulsoAdiantar') && h.adiantarPlan) });
       h.planoIcone = (FF.UI && FF.UI.icone ? FF.UI.icone(mv) : '✔') + (h.impulsoPlan ? ' ×' + (h.impulsoPlan + 1) : '');
@@ -628,6 +634,7 @@ FF.Battle = class {
         if (t) { target = t; break; }
         actor.reabrirEscolha = actor.ultimoGolpe;
       }
+      this.heroiNoMenu = null;
     }
     else {
       await FF.Clock.wait(0.6);
@@ -1925,6 +1932,19 @@ FF.Battle = class {
   // um pouco apagado (névoa); na frente, mais baixo e maior. Sombras em elipse no chão, como no DS.
   // Quem ataca "anda em profundidade" até a fileira do alvo e volta para a sua no retorno.
   get PERSP() { return { horizonte: 330, fundo: 455, frente: 660 }; }   // tela de 720 (antes 292/388/536 em 580)
+  // anel no chão sob quem está escolhendo a ação (dourado, pulsando) ou sob quem está com o mouse em cima (claro)
+  anelComando(ctx, f, dx, a, ouro) {
+    const s = (f.scale || 2.5) * (f.escExtra || 1), x = f.x + (f.offX || 0) + dx, y = f.y + (f.offY || 0);
+    const t = performance.now() / 1000, rx = 26 * s * (ouro ? 1 + 0.04 * Math.sin(t * 5) : 1), ry = rx * 0.3;
+    ctx.save();
+    ctx.globalAlpha = a;
+    const g = ctx.createRadialGradient(x, y, rx * 0.2, x, y, rx);
+    g.addColorStop(0, ouro ? 'rgba(255,214,90,0.45)' : 'rgba(220,235,255,0.28)'); g.addColorStop(1, 'rgba(255,214,90,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.lineWidth = 3; ctx.strokeStyle = ouro ? 'rgba(255,206,74,0.95)' : 'rgba(230,240,255,0.8)';
+    ctx.beginPath(); ctx.ellipse(x, y, rx * 0.82, ry * 0.82, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+  }
   profundidades(n) { return n === 1 ? [0.45] : n === 2 ? [0.2, 0.85] : [0.5, 1, 0]; }
   montarPerspectiva() {
     const offX = (FF.W - FF.BW) / 2;
@@ -2318,12 +2338,15 @@ FF.Battle = class {
         const destaque = this.heroiNoMenu === f;
         if (destaque || f.passoMenu > 0) {
           const agora = performance.now();
-          const dt = Math.min(1, (agora - (f.tempoPassoMenu || agora)) / 140);
+          const dt = Math.min(1, (agora - (f.tempoPassoMenu || agora)) / (FF.Comando && FF.Comando.ligado() ? 230 : 140));
           f.tempoPassoMenu = agora;
           f.passoMenu = Math.max(0, Math.min(1, (f.passoMenu || 0) + (destaque ? dt : -dt)));
           if (!f.passoMenu && !destaque) f.tempoPassoMenu = 0;
         }
-        if (f.passoMenu) { ctx.save(); ctx.translate(18 * f.dir * f.passoMenu, 0); }
+        // 🎯 seletor estilo Octopath: quem escolhe dá um passo à frente com um anel dourado no chão; quem está sob o mouse ganha um anel claro
+        const passoX = f.passoMenu ? (FF.Comando && FF.Comando.ligado() ? FF.Comando.deslocamento(f) : 18 * f.dir * f.passoMenu) : 0;
+        if (destaque || this.heroiSobre === f) this.anelComando(ctx, f, passoX, destaque ? Math.max(0.25, f.passoMenu || 0) : 0.45, destaque);
+        if (f.passoMenu) { ctx.save(); ctx.translate(passoX, 0); }
         if (vista.silhueta) { ctx.save(); ctx.filter = 'brightness(0)'; f.draw(ctx, this.fx); ctx.restore(); }   // 019: só a silhueta
         else f.draw(ctx, this.fx);
         if (f.passoMenu) ctx.restore();
