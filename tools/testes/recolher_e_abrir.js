@@ -49,10 +49,26 @@ const { chromium } = require('playwright'); const path = require('path');
   }, ef);
   if (ponto) {
     await p.mouse.dblclick(ponto.x, ponto.y);
-    await p.waitForFunction(() => !document.querySelector('.es-aba-sprites').hidden, null, { timeout: 10000 }).catch(() => {});
-    await p.waitForTimeout(1500);
-    const aberto = await p.evaluate(() => ({ aba: !document.querySelector('.es-aba-sprites').hidden, titulo: (document.querySelector('.es-aba-sprites .es-centro .es-titulo, .es-aba-sprites .ess-titulo') || {}).textContent || document.querySelector('.es-aba-sprites').textContent.slice(0, 400) }));
-    ok(aberto.aba && aberto.titulo.indexOf(alvo.anim) >= 0, 'duplo clique abre a aba Sprites em ' + alvo.sprite + ' · ' + alvo.anim + ' (' + aberto.titulo.slice(0, 80) + ')');
+    await p.waitForSelector('.es-seletor .es-cartao.sel', { timeout: 20000 }).catch(() => {});
+    await p.waitForTimeout(800);
+    const r = await p.evaluate(() => {
+      const m = [...document.querySelectorAll('.es-modal')].pop(), k = m && m.querySelector('.es-cartao.sel'), g = m && m.querySelector('.es-grade');
+      const rk = k && k.getBoundingClientRect(), rg = g && g.getBoundingClientRect();
+      return { titulo: m && m.querySelector('.es-modal-topo b').textContent, sel: k && k.dataset.k, visivel: !!(rk && rg && rk.top >= rg.top - 2 && rk.bottom <= rg.bottom + 2),
+        fonte: ((m && m.querySelector('.es-seletor-fontes .sel, .es-seletor-fontes [aria-current=true]')) || {}).textContent || '', abaGolpes: !document.querySelector('.es-aba-golpes').hidden };
+    });
+    const esperado = await p.evaluate((a) => FF.Estudio.Golpes.lugarNaBiblioteca(a), alvo);
+    ok(r.abaGolpes && r.sel === alvo.sprite + '|' + alvo.anim && r.visivel, 'duplo clique abre a biblioteca com o cartão do efeito marcado e à vista (' + JSON.stringify(r) + ')');
+    ok(r.fonte.indexOf(esperado.replace(/^pasta:/, '').split('/').pop()) >= 0, 'abre na pasta/sprite onde ele mora (' + esperado + ')');
+    // escolher outro cartão troca o clipe (como antes)
+    const antes = await p.evaluate(([id]) => FF.Estudio.Golpes.achar(id).c.fx, ef);
+    const outroK = await p.evaluate(() => { const m = [...document.querySelectorAll('.es-modal')].pop(); const k = [...m.querySelectorAll('.es-cartao:not(.sel)')][0]; return k && k.dataset.k; });
+    if (outroK) {
+      await p.dblclick('.es-modal:last-of-type .es-cartao[data-k="' + outroK + '"]');
+      await p.waitForTimeout(500);
+      const depois = await p.evaluate(([id]) => FF.Estudio.Golpes.achar(id).c.fx, ef);
+      ok(depois === outroK.split('|')[1] && depois !== antes, 'escolher outro na biblioteca troca o efeito do clipe (' + antes + ' → ' + depois + ')');
+    }
   } else ok(false, 'achei o clipe no canvas');
   ok(!erros.length, 'sem erros' + (erros.length ? ': ' + erros.join(' | ') : ''));
   await b.close(); process.exit(falhas ? 1 : 0);

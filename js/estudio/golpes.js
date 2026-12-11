@@ -866,15 +866,30 @@ window.FF = window.FF || {};
         default: return null;
       }
     },
+    // onde o arquivo mora na biblioteca: a pasta com essa animação (ou o sprite inteiro), senão o próprio sprite
+    lugarNaBiblioteca(a) {
+      const F = FF.Favoritos;
+      if (F && F.pastasDe) {
+        const p = F.pastasDe(a.sprite, a.anim)[0] || F.pastasDe(a.sprite, null)[0] || (F.pastaDoSprite && F.pastaDoSprite(a.sprite));
+        if (p) return 'pasta:' + p;
+      }
+      return a.sprite;
+    },
+    // 10/12 (pedido do usuário): duplo clique no clipe abre a BIBLIOTECA (o seletor) já na pasta/sprite onde a
+    // animação mora, com o cartão dela marcado; escolher outro troca o clipe, como antes
     abrirNoAcervo(c, tr) {
       const a = this.alvoNoAcervo(c, tr);
       if (!a || !a.sprite) return false;
-      E.editarSprite(a.sprite, a.anim);
-      E.aviso('🖼 Aberto na aba Sprites: ' + a.sprite + ' · ' + a.anim + ' (Shift + duplo clique troca o conteúdo do clipe)');
+      const inicio = this.lugarNaBiblioteca(a), orig = E.escolherSprite;
+      E.escolherSprite = function (o) {
+        E.escolherSprite = orig;
+        return orig.call(E, Object.assign({}, o, { inicio, forcarInicio: true, atual: { sprite: a.sprite, anim: a.anim } }));
+      };
+      try { this.trocarConteudo(c, tr, true); } finally { E.escolherSprite = orig; }
       return true;
     },
     // duplo clique num clipe da linha do tempo: abre o seletor do que ele toca/mostra
-    trocarConteudo(c, tr) {
+    trocarConteudo(c, tr, direto) {
       const P = FF.EstudioProps, quem = tr.quem || 'atacante';
       const pronto = (rot) => { this.mudou(rot); this.renderProps(); };
       // vários marcados: o 1º entra no lugar deste clipe e os outros vêm em seguida na mesma trilha, um depois do outro
@@ -902,6 +917,7 @@ window.FF = window.FF || {};
         }
         case 'projetil': return efeito('fx', 'sprite', 'Projétil', true);
         case 'acerto':   // acerto: troca a explosão ou o som do impacto
+          if (direto && c.fx) return efeito('fx', 'sprite', 'Explosão');   // duplo clique: direto na explosão, na biblioteca
           return E.escolha('✸ Acerto', 'O que você quer trocar neste acerto?', [
             { txt: '✺ Efeito (explosão)', valor: 'fx', cls: 'es-bt-ouro' }, { txt: '♪ Som do acerto', valor: 'som', cls: 'es-bt-ouro' }, { txt: 'Cancelar', valor: null }])
             .then(v => {

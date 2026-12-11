@@ -1061,3 +1061,4 @@ O importador de banner abre com o modelo inclinado pronto. A mesma máscara guia
 ## 10/12 — grupos sempre fechados e duplo clique abre o arquivo
 - Todos os grupos que abrem para baixo começam fechados em todas as abas e janelas; o que o usuário abre fica aberto até recarregar.
 - Duplo clique num clipe (efeito, projétil, acerto, raio, animação, movimento, cutscene, camada) abre a animação na aba Sprites, no arquivo dela; Shift + duplo clique troca o conteúdo.
+- Ajuste (mesmo dia): o duplo clique no clipe abre a biblioteca (seletor) na pasta onde a animação mora, com o cartão dela marcado — não a aba Sprites.
