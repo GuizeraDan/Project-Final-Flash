@@ -833,6 +833,46 @@ window.FF = window.FF || {};
         acoes: { tipo: 'acao', passo: { ki: 10 } },
       }[tr.tipo] || { tipo: 'som', som: 'hit_small-a' });
     },
+    // 10/12: o arquivo (sprite + animação) que um clipe mostra — para o duplo clique abrir direto na aba Sprites
+    alvoNoAcervo(c, tr) {
+      const quem = (tr && tr.quem) || 'atacante';
+      const temAnim = (sid, a) => { const s = sid && FF.Assets.sprites[sid]; return !!(s && a && s.anim && s.anim(a)); };
+      const efeito = (fx, spr) => {
+        if (!fx) return null;
+        if (spr) return { sprite: spr, anim: fx };
+        const set = this.palco && this.palco._b && this.palco._b.fxSet ? this.palco._b.fxSet(fx) : null;
+        const id = set && (set.def.id || Object.keys(FF.Assets.sprites).find(k => FF.Assets.sprites[k] === set));
+        if (id) return { sprite: id, anim: fx };
+        const k = ['fx', 'fx_extra'].concat(Object.keys(FF.Assets.sprites)).find(sid => temAnim(sid, fx));
+        return k ? { sprite: k, anim: fx } : null;
+      };
+      const lutador = (anim, spr) => {
+        if (!anim) return null;
+        if (spr) return { sprite: spr, anim };
+        const forma = this.formaDe(quem);
+        const bib = forma && forma.animsBiblioteca && forma.animsBiblioteca[anim];
+        if (bib && bib.sprite) return { sprite: bib.sprite, anim: bib.anim };
+        const prop = this.spriteDe(quem), pid = prop && (prop.def.id || Object.keys(FF.Assets.sprites).find(k => FF.Assets.sprites[k] === prop));
+        const real = (forma && forma.anims && forma.anims[anim]) || anim;
+        const sid = (forma && typeof forma.sprite === 'string' && temAnim(forma.sprite, real)) ? forma.sprite : pid;
+        return sid ? { sprite: sid, anim: real } : null;
+      };
+      switch (c.tipo) {
+        case 'efeito': case 'projetil': case 'acerto': return efeito(c.fx, c.sprite);
+        case 'raio': return c.corpo ? efeito(c.corpo.fx, c.corpo.sprite) : null;
+        case 'anim': return lutador(c.anim, c.sprite);
+        case 'mover': case 'teleporte': case 'caminho': return c.animMov ? lutador(c.animMov, c.spriteMov) : null;
+        case 'cutscene': case 'camada': return c.sprite && c.anim ? { sprite: c.sprite, anim: c.anim } : null;
+        default: return null;
+      }
+    },
+    abrirNoAcervo(c, tr) {
+      const a = this.alvoNoAcervo(c, tr);
+      if (!a || !a.sprite) return false;
+      E.editarSprite(a.sprite, a.anim);
+      E.aviso('🖼 Aberto na aba Sprites: ' + a.sprite + ' · ' + a.anim + ' (Shift + duplo clique troca o conteúdo do clipe)');
+      return true;
+    },
     // duplo clique num clipe da linha do tempo: abre o seletor do que ele toca/mostra
     trocarConteudo(c, tr) {
       const P = FF.EstudioProps, quem = tr.quem || 'atacante';

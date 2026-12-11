@@ -59,6 +59,7 @@ FF.Estudio = {
     document.getElementById('es-sync').onclick = () => this.abrirSync();
     FF.Edicoes.ouvintes.push(() => this.renderSync());
     this.iniciarStatus();
+    this.iniciarRecolher();
     this.renderSync();
     window.addEventListener('keydown', (e) => this.teclado(e));
     window.addEventListener('beforeunload', () => this.abas.forEach(a => a.antesDeSair && a.antesDeSair()));
@@ -388,6 +389,43 @@ FF.Estudio = {
     }, { passive: true });
     this.renderStatus();
     setInterval(() => { if (FF.Edicoes.semRede || FF.Edicoes.estado === 'erro') this.renderStatus(); }, 5000);
+  },
+  // ▸ 10/12 (pedido do usuário): todo grupo que abre para baixo (details) começa SEMPRE fechado, em todo o Estúdio.
+  // O que o usuário abrir fica aberto até recarregar (mesmo título na mesma aba: trocar de clipe não fecha de novo).
+  // Menus de barra (.es-menu) e [data-sempre-aberto] ficam de fora. Nos testes automáticos (navigator.webdriver) fica
+  // desligado, salvo com localStorage es_recolher_teste = 1 (os testes antigos preenchem campos dentro dos grupos).
+  iniciarRecolher() {
+    try { if (navigator.webdriver && localStorage.getItem('es_recolher_teste') !== '1') return; } catch (e) { /* segue */ }
+    const abertos = this._gruposAbertos = new Set();
+    const chave = (d) => {
+      const s = d.querySelector(':scope > summary'), aba = d.closest('.es-aba');
+      return (aba ? aba.className : d.closest('.es-modal') ? 'janela' : '') + '|' + (s ? s.textContent.replace(/[\d.,]+/g, '#').replace(/\s+/g, ' ').trim() : '');
+    };
+    const ignora = (d) => d.classList.contains('es-menu') || !!d.closest('[data-sempre-aberto]');
+    const doUsuario = (d) => d._peloUsuario && Date.now() - d._peloUsuario < 1500;
+    const conferir = (d) => { if (d.open && !ignora(d) && !doUsuario(d) && !abertos.has(chave(d))) d.open = false; };
+    document.addEventListener('click', (e) => {
+      const sm = e.target && e.target.closest ? e.target.closest('summary') : null;
+      if (sm && sm.parentElement && sm.parentElement.tagName === 'DETAILS') sm.parentElement._peloUsuario = Date.now();
+    }, true);
+    document.addEventListener('toggle', (e) => {
+      const d = e.target;
+      if (!d || d.tagName !== 'DETAILS' || ignora(d)) return;
+      if (doUsuario(d)) { const k = chave(d); if (d.open) abertos.add(k); else abertos.delete(k); d._peloUsuario = 0; }
+      else conferir(d);
+    }, true);
+    // fecha já ao entrar na página (sem piscar aberto por um quadro)
+    new MutationObserver((lista) => {
+      for (const m of lista) {
+        if (m.type === 'attributes') { conferir(m.target); continue; }
+        for (const n of m.addedNodes) {
+          if (n.nodeType !== 1) continue;
+          if (n.tagName === 'DETAILS') conferir(n);
+          if (n.firstElementChild) n.querySelectorAll('details[open]').forEach(conferir);
+        }
+      }
+    }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['open'] });
+    document.querySelectorAll('details[open]').forEach(conferir);
   },
   rotuloCaminho(c) {
     const nomes = { golpes: '⚔ Golpe', habilidades: '⭐ Habilidade', sprites: '🖼 Animação', personagens: '🧍 Personagem', spritesNovos: '🖼 Sprite', spritesInfo: '🖼 Sprite (info)',

@@ -1057,3 +1057,7 @@ O importador de banner abre com o modelo inclinado pronto. A mesma máscara guia
 - Suíte inteira (75 testes) rodada: 3 desatualizados consertados (cartao_entrada esperava o clipe 🪪 antigo — hoje 🎌 anúncio; acervo esperava cenários soltos no Twiss e não forçava a fonte do seletor; cena_entrada media o tempo pelo relógio que o laço do Estúdio reposiciona em máquina lenta). Nenhum erro de console em nenhuma aba.
 - Otimizações: a previsão da ordem da rodada (a cada quadro) transformava o roteiro do golpe em texto toda vez — agora guarda o resultado; o jogo não carrega mais as 4 seções que só o Estúdio usa (favoritos e pastas, ~20 KB); o service worker passou a guardar os 11 arquivos do Estúdio que faltavam para abrir sem internet.
 - Medidas: jogo pronto em ~0,8 s (10 MB de memória); Estúdio ~0,6–1,8 s por aba (36–45 MB); luta 3×3 a 60 fps no PC; com CPU 4× 49–60 fps (ver ROADMAP: barras animando depois do golpe).
+
+## 10/12 — grupos sempre fechados e duplo clique abre o arquivo
+- Todos os grupos que abrem para baixo começam fechados em todas as abas e janelas; o que o usuário abre fica aberto até recarregar.
+- Duplo clique num clipe (efeito, projétil, acerto, raio, animação, movimento, cutscene, camada) abre a animação na aba Sprites, no arquivo dela; Shift + duplo clique troca o conteúdo.

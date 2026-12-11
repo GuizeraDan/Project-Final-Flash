@@ -77,7 +77,7 @@ FF.EstudioLinha = class {
     this.info = E.el('span', 'es-tl-info');
     b.appendChild(this.info);
     const ajuda = E.menu('Atalhos');
-    const dicas = ['Duplo clique em uma trilha vazia cria um clipe.', 'Duplo clique no clipe troca o recurso. Arraste para mover e use as bordas para ajustar.', 'Shift + clique adiciona à seleção. Arrastar no vazio seleciona uma área.', 'Alt suspende o ímã. Shift + arrastar na régua marca um trecho.', 'Delete apaga a seleção. Ctrl+D duplica.'];
+    const dicas = ['Duplo clique em uma trilha vazia cria um clipe.', 'Duplo clique no clipe abre a animação ou efeito no arquivo dele (aba Sprites); Shift + duplo clique troca o recurso. Arraste para mover e use as bordas para ajustar.', 'Shift + clique adiciona à seleção. Arrastar no vazio seleciona uma área.', 'Alt suspende o ímã. Shift + arrastar na régua marca um trecho.', 'Delete apaga a seleção. Ctrl+D duplica.'];
     for (const dica of dicas) { const p = E.el('p'); p.textContent = dica; ajuda.painel.appendChild(p); }
     b.appendChild(ajuda.raiz);
   }
@@ -687,7 +687,10 @@ FF.EstudioLinha = class {
       const p = this.pos(e);
       const h = this.achar(p);
       if (h.tr && !h.c) this.host.adicionar(h.tr.id, this.encaixar(p.x / this.pxs, null, e.altKey));
-      else if (h.c && this.host.trocarConteudo) this.host.trocarConteudo(h.c, h.tr);   // duplo clique no clipe: trocar efeito/som/voz/animação
+      // duplo clique no clipe (10/12, pedido do usuário): abre a animação/efeito no arquivo dele (aba Sprites);
+      // Shift + duplo clique, ou clipe sem sprite (som, voz…), continua trocando o conteúdo
+      else if (h.c && !e.shiftKey && this.host.abrirNoAcervo && this.host.abrirNoAcervo(h.c, h.tr)) { /* aberto */ }
+      else if (h.c && this.host.trocarConteudo) this.host.trocarConteudo(h.c, h.tr);
     });
   }
 
