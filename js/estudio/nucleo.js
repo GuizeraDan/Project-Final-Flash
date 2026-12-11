@@ -58,6 +58,7 @@ FF.Estudio = {
     document.getElementById('es-refazer').onclick = () => this.refazer();
     document.getElementById('es-sync').onclick = () => this.abrirSync();
     FF.Edicoes.ouvintes.push(() => this.renderSync());
+    this.iniciarStatus();
     this.renderSync();
     window.addEventListener('keydown', (e) => this.teclado(e));
     window.addEventListener('beforeunload', () => this.abas.forEach(a => a.antesDeSair && a.antesDeSair()));
@@ -360,6 +361,84 @@ FF.Estudio = {
     bt.classList.toggle('enviando', FF.Edicoes.estado === 'enviando');
     bt.querySelector('span').textContent = !con ? (n ? n + ' só aqui' : 'Conectar') : FF.Edicoes.estado === 'enviando' ? 'Enviando…' : FF.Edicoes.estado === 'erro' ? 'Erro' : n ? n + ' pendente(s)' : 'Sincronizado';
     bt.title = FF.Edicoes.resumo();
+    this.renderStatus();
+  },
+  // ---------- barra de status (fase 7; como a do Godot/Construct: estado do salvamento + ajuda do que está sob o mouse) ----------
+  renderStatus() {
+    const b = document.getElementById('es-status-salvar');
+    if (!b) return;
+    const st = FF.Edicoes.estadoSalvar();
+    b.dataset.tipo = st.tipo;
+    b.textContent = st.icone + ' ' + st.texto;
+    b.title = st.dica || '';
+  },
+  iniciarStatus() {
+    const b = document.getElementById('es-status-salvar'), dica = document.getElementById('es-status-dica');
+    if (!b) return;
+    b.onclick = () => (FF.Edicoes.conflitos().length ? this.abrirConflitos() : this.abrirSync());
+    const ir = document.getElementById('es-status-ir');
+    if (ir) ir.onclick = () => FF.EstudioIrPara && FF.EstudioIrPara.abrir();
+    // ajuda: o título (dica) do controle sob o mouse aparece na barra, sem esperar o balão do navegador
+    let ult = null;
+    document.addEventListener('mouseover', (e) => {
+      const el = e.target && e.target.closest ? e.target.closest('[title], [data-dica]') : null;
+      if (el === ult) return; ult = el;
+      const t = el ? (el.dataset.dica || el.getAttribute('title') || '') : '';
+      dica.textContent = t.replace(/\s+/g, ' ').slice(0, 220);
+    }, { passive: true });
+    this.renderStatus();
+    setInterval(() => { if (FF.Edicoes.semRede || FF.Edicoes.estado === 'erro') this.renderStatus(); }, 5000);
+  },
+  rotuloCaminho(c) {
+    const nomes = { golpes: '⚔ Golpe', habilidades: '⭐ Habilidade', sprites: '🖼 Animação', personagens: '🧍 Personagem', spritesNovos: '🖼 Sprite', spritesInfo: '🖼 Sprite (info)',
+      sons: '🎧 Som', favoritos: '★ Favorito', favSons: '★ Som favorito', favoritosPastas: '📁 Pastas', favSonsPastas: '📁 Pastas de sons', ko: '💀 Cena de KO',
+      entrada: '🎬 Entrada da cena', saida: '🎬 Saída da cena', sparking: '⚡ Sparking', artes: '🪪 Arte', artesSupremo: '🪪 Arte do supremo', estadoGolpes: '🗂 Golpes inativos', aliasAnim: '🔁 Nome antigo' };
+    return (nomes[c[0]] || c[0]) + (c.length > 1 ? ' · ' + c.slice(1).join(' › ') : '');
+  },
+  // ⚠ outro aparelho mudou o mesmo item: lado a lado, o usuário escolhe; o que perde fica nas cópias de segurança
+  abrirConflitos() {
+    const c = this.el('div', 'es-conflitos');
+    const m = this.modal('⚠ Mudanças em dois aparelhos', c, { larga: true });
+    const curto = (v) => { const t = JSON.stringify(v, null, 1); return t == null ? '(apagado)' : t.length > 1600 ? t.slice(0, 1600) + '\n…' : t; };
+    const difs = (a, b) => {
+      if (!a || !b || typeof a !== 'object' || typeof b !== 'object') return [];
+      return [...new Set(Object.keys(a).concat(Object.keys(b)))].filter(k => JSON.stringify(a[k]) !== JSON.stringify(b[k]));
+    };
+    const desenhar = () => {
+      c.innerHTML = '';
+      const l = FF.Edicoes.conflitos();
+      c.appendChild(this.el('p', 'es-dica', l.length ? 'Outro aparelho mudou estes itens enquanto você também mexia neles. Nada foi sobrescrito: escolha qual fica. O lado que não ficar vai para as <b>cópias de segurança</b> (dá para trazer de volta).' : '✅ Nenhum conflito.'));
+      l.forEach((k, i) => {
+        const cx = this.el('section', 'es-conf');
+        cx.appendChild(this.el('h4', '', this.rotuloCaminho(k.c)));
+        const d = difs(k.meu, k.deles);
+        if (d.length) cx.appendChild(this.el('p', 'es-dica', 'Diferente em: ' + d.slice(0, 12).map(x => '<code>' + x + '</code>').join(' ')));
+        const lado = this.el('div', 'es-conf-lados');
+        [['📱 Este aparelho', k.meu, 'meu'], ['☁ Outro aparelho', k.deles, 'deles']].forEach(([t, v, esc]) => {
+          const col = this.el('div', 'es-conf-lado ' + esc);
+          col.appendChild(this.el('b', '', t));
+          const pre = this.el('pre'); pre.textContent = curto(v); col.appendChild(pre);
+          col.appendChild(this.botao(esc === 'meu' ? 'Ficar com o deste aparelho' : 'Ficar com o do outro', async () => { await FF.Edicoes.resolver(i, esc); desenhar(); }, '', esc === 'meu' ? 'es-bt-ouro' : ''));
+          lado.appendChild(col);
+        });
+        cx.appendChild(lado);
+        c.appendChild(cx);
+      });
+      const desc = FF.Edicoes.descartados();
+      if (desc.length) {
+        const g = this.el('details', 'es-grupo');
+        g.appendChild(this.el('summary', '', '🛟 Cópias de segurança (' + desc.length + ')'));
+        desc.forEach(dd => {
+          const li = this.el('div', 'es-campo');
+          li.appendChild(this.el('span', 'es-conf-desc', this.rotuloCaminho(dd.c) + ' <small>· de ' + dd.de + ', ' + new Date(dd.t).toLocaleString().slice(0, 17) + '</small>'));
+          li.appendChild(this.botao('↺ Trazer de volta', () => { FF.Edicoes.set(dd.c, dd.v); this.aviso('Trazido de volta: ' + this.rotuloCaminho(dd.c), 'ok'); }));
+          g.appendChild(li);
+        });
+        c.appendChild(g);
+      }
+    };
+    desenhar();
+    return m;
   },
   abrirSync() {
     const c = document.createElement('div');
@@ -396,6 +475,7 @@ FF.Estudio = {
       [['✏ Na tela (não salvo)', sujas ? sujas + ' aba(s) com mudanças sem "Salvar no jogo"' : 'nada'],
         ['📱 Neste aparelho', d.pendentes + imgs ? d.pendentes + ' mudança(s) + ' + imgs + ' imagem(ns) ainda não publicadas' : 'tudo publicado'],
         ['☁ Enviando', d.enviando ? 'sim' : d.erro ? '⚠ falhou: ' + d.erro : 'não'],
+        ['⚠ Conflitos', d.conflitos ? d.conflitos + ' item(ns) mudados também em outro aparelho — clique na barra de baixo para escolher' : 'nenhum'],
         ['✅ Publicado', d.publicadoEm ? 'revisão ' + d.revisaoPublicada + ' confirmada às ' + new Date(d.publicadoEm).toLocaleTimeString() : (d.conectado ? 'nada enviado nesta sessão' : 'desconectado')]].forEach(([k, v]) => { const li = this.el('li'); li.innerHTML = '<b></b> '; li.querySelector('b').textContent = k + ':'; li.appendChild(document.createTextNode(v)); cam.appendChild(li); });
     };
     q('conectar').onclick = async () => {

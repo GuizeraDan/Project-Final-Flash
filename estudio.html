@@ -15,7 +15,7 @@
   <a class="es-logo" href="index.html" title="Voltar ao jogo"><b>ESTÚDIO</b><span>FINAL FLASH</span></a>
   <nav class="es-abas" id="es-abas" aria-label="Áreas do estúdio"></nav>
   <div class="es-acoes">
-    <button id="es-irpara" title="Ir para… qualquer personagem, golpe, cena, sprite ou som (Ctrl+K)" onclick="FF.EstudioIrPara && FF.EstudioIrPara.abrir()">🔎 Ir para…</button>
+    <button id="es-irpara" title="Ir para… qualquer personagem, golpe, cena, sprite ou som (Ctrl+K)" onclick="FF.EstudioIrPara && FF.EstudioIrPara.abrir()">🔎 Ir para… <kbd>Ctrl K</kbd></button>
     <button id="es-desfazer" title="Desfazer (Ctrl+Z)">↶</button>
     <button id="es-refazer" title="Refazer (Ctrl+Y)">↷</button>
     <button id="es-sync" class="es-sync" title="Sincronização com o GitHub (vale em todos os aparelhos)">☁ <span></span></button>
@@ -25,6 +25,11 @@
 <aside id="es-falha-rascunho" role="alert" hidden></aside>
 <main id="es-corpo"></main>
 <div id="es-avisos" role="status" aria-live="polite"></div>
+<footer id="es-status" class="es-status">
+  <button id="es-status-salvar" class="es-st-salvar" type="button">…</button>
+  <span id="es-status-dica" class="es-st-dica"></span>
+  <span id="es-status-atalhos" class="es-st-atalhos">Ctrl K ir para · Ctrl Z desfazer · Ctrl S salvar</span>
+</footer>
 
 <script src="data/bundle.js"></script>
 <script src="data/acervo/indice.js"></script>
@@ -32,6 +37,25 @@
 <script src="js/core/acervo_url.js"></script>
 <script src="js/core/clock.js"></script>
 <script src="data/edicoes.js"></script>
+<script src="data/edicoes/estadoGolpes.js"></script>
+<script src="data/edicoes/golpes.js"></script>
+<script src="data/edicoes/habilidades.js"></script>
+<script src="data/edicoes/sprites.js"></script>
+<script src="data/edicoes/personagens.js"></script>
+<script src="data/edicoes/spritesNovos.js"></script>
+<script src="data/edicoes/spritesInfo.js"></script>
+<script src="data/edicoes/ko.js"></script>
+<script src="data/edicoes/entrada.js"></script>
+<script src="data/edicoes/saida.js"></script>
+<script src="data/edicoes/sparking.js"></script>
+<script src="data/edicoes/artes.js"></script>
+<script src="data/edicoes/artesSupremo.js"></script>
+<script src="data/edicoes/favoritos.js"></script>
+<script src="data/edicoes/favSons.js"></script>
+<script src="data/edicoes/sons.js"></script>
+<script src="data/edicoes/favoritosPastas.js"></script>
+<script src="data/edicoes/favSonsPastas.js"></script>
+<script src="data/edicoes/aliasAnim.js"></script>
 <script src="data/acervo/organizacao.js"></script>
 <script src="js/core/edicoes.js"></script>
 <script src="js/core/favoritos.js"></script>

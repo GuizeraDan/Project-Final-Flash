@@ -1,0 +1,2 @@
+// Edições do Estúdio — seção "estadoGolpes" (gravado pelo Estúdio; um arquivo por seção)
+window.FF_EDICOES = Object.assign(window.FF_EDICOES || {}, {"estadoGolpes":{"[\"golpes\",\"goku\",\"combo_ssj\"]":"desativado","[\"golpes\",\"goku\",\"kamehameha_ssj\"]":"desativado","[\"golpes\",\"goku\",\"super_kamehameha\"]":"desativado","[\"golpes\",\"goku\",\"voltar_base\"]":"desativado","[\"golpes\",\"goku\",\"transformar_ssj\"]":"desativado"}});

@@ -95,8 +95,9 @@ def ler_defs():
         defs[j.get('id') or os.path.splitext(os.path.basename(p))[0]] = j
     # sprites importados/separados no Estúdio (data/edicoes.js → spritesNovos), com os quadros editados (sprites[id][anim])
     try:
-        s = open(os.path.join(RAIZ, 'data', 'edicoes.js'), encoding='utf-8').read()
-        ed = json.loads(s[s.index('{'):s.rindex('}') + 1])
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import edicoes_arquivos
+        ed = edicoes_arquivos.ler(RAIZ)
     except Exception:
         ed = {}
     for sid, d in (ed.get('spritesNovos') or {}).items():

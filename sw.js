@@ -2,14 +2,14 @@
 // - Código e dados (html, js, css, json): rede primeiro → sempre a versão mais nova quando há internet;
 //   sem internet, usa a cópia guardada.
 // - Imagens e sons: cache primeiro (rápido) e atualiza a cópia em segundo plano.
-const CACHE = 'finalflash-v56';
+const CACHE = 'finalflash-v57';
 const CACHE_ACERVO = 'finalflash-acervo';   // imagens/sons do acervo (outro repositório): guardadas ao usar, com limite
 const MAX_ACERVO = 900;
 const LIMPAR_ACERVO = /\/assets\/img\/acervo\/(mc|uh|spw)_/;   // troque quando regravar imagens do acervo sem mudar o nome
 const ESSENCIAIS = [
   './', 'index.html', 'estudio.html', 'manifest.webmanifest', 'versao.json',
   'css/style.css', 'css/estudio.css', 'css/estudio_sprites.css', 'css/estudio_personagens.css', 'data/bundle.js', 'data/acervo/indice.js',
-  'js/core/acervo_url.js', 'js/core/clock.js', 'data/edicoes.js', 'data/acervo/organizacao.js', 'js/core/edicoes.js', 'js/core/modificacoes.js', 'js/core/assets.js', 'js/core/experimentos.js', 'js/core/sprite.js', 'js/core/audio.js', 'js/core/input.js', 'js/core/retrato.js',
+  'js/core/acervo_url.js', 'js/core/clock.js', 'data/edicoes.js', 'data/edicoes/estadoGolpes.js', 'data/edicoes/golpes.js', 'data/edicoes/habilidades.js', 'data/edicoes/sprites.js', 'data/edicoes/personagens.js', 'data/edicoes/spritesNovos.js', 'data/edicoes/spritesInfo.js', 'data/edicoes/ko.js', 'data/edicoes/entrada.js', 'data/edicoes/saida.js', 'data/edicoes/sparking.js', 'data/edicoes/artes.js', 'data/edicoes/artesSupremo.js', 'data/edicoes/favoritos.js', 'data/edicoes/favSons.js', 'data/edicoes/sons.js', 'data/edicoes/favoritosPastas.js', 'data/edicoes/favSonsPastas.js', 'data/edicoes/aliasAnim.js', 'data/acervo/organizacao.js', 'js/core/edicoes.js', 'js/core/modificacoes.js', 'js/core/assets.js', 'js/core/experimentos.js', 'js/core/sprite.js', 'js/core/audio.js', 'js/core/input.js', 'js/core/retrato.js',
   'js/core/habilidades.js', 'js/ui/selecao.js', 'js/ui/menu_golpes.js', 'js/ui/tutorial.js', 'js/ui/treinar.js', 'js/ui/pausa.js',
   'js/battle/fighter.js', 'js/battle/estados.js', 'js/battle/script.js', 'js/battle/ai.js', 'js/battle/hud.js', 'js/battle/battle.js', 'js/battle/cena.js', 'js/battle/linha.js', 'js/battle/ko.js', 'js/core/imagens_usr.js',
   'js/pwa.js', 'js/main.js',

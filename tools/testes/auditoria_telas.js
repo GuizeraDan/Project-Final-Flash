@@ -37,10 +37,26 @@ const LEVANTAR = () => {
     if (el.scrollWidth > el.clientWidth + 2 && getComputedStyle(el).textOverflow !== 'ellipsis' && el.tagName !== 'SELECT') cortados.push((el.textContent || '').trim().slice(0, 24) + ' (' + el.scrollWidth + '>' + el.clientWidth + ')');
   }
   const sobre = [];
+  const recorte = (el, r) => {
+    let o = { left: r.left, right: r.right, top: r.top, bottom: r.bottom };
+    for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+      const cs = getComputedStyle(p);
+      if (!/auto|scroll|hidden|clip/.test(cs.overflow + cs.overflowX + cs.overflowY)) continue;
+      const q = p.getBoundingClientRect();
+      o = { left: Math.max(o.left, q.left), right: Math.min(o.right, q.right), top: Math.max(o.top, q.top), bottom: Math.min(o.bottom, q.bottom) };
+      if (o.right - o.left < 1 || o.bottom - o.top < 1) return null;
+    }
+    return o;
+  };
   for (let i = 0; i < botoes.length; i++) for (let j = i + 1; j < botoes.length; j++) {
     const a = botoes[i], b = botoes[j];
     if (a.el.contains(b.el) || b.el.contains(a.el)) continue;
-    const x = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left), y = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
+    // 10/12: parte cortada por uma lista que rola não conta (o que passa da borda da lista fica escondido)
+    if (!a.rc) a.rc = recorte(a.el, a.r); if (!b.rc) b.rc = recorte(b.el, b.r);
+    if (!a.rc || !b.rc) continue;
+    const x = Math.min(a.rc.right, b.rc.right) - Math.max(a.rc.left, b.rc.left), y0 = Math.min(a.rc.bottom, b.rc.bottom) - Math.max(a.rc.top, b.rc.top);
+    if (x <= 4 || y0 <= 4) continue;
+    void Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left), y = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
     if (x > 4 && y > 4) sobre.push((a.el.textContent || '').trim().slice(0, 14) + ' × ' + (b.el.textContent || '').trim().slice(0, 14));
   }
   // botões escondidos atrás de um canvas (palco, linha do tempo): o clique cai no canvas

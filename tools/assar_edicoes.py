@@ -19,6 +19,7 @@ import json, os, sys, time, shutil
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(RAIZ, 'tools'))
 import acervo_comum  # noqa: E402
+import edicoes_arquivos  # noqa: E402
 
 SIMULAR = '--simular' in sys.argv
 ARQ = os.path.join(RAIZ, 'data/edicoes.js')
@@ -47,9 +48,8 @@ def gravar_acervo(id_, d):
 
 
 def main():
-    txt = open(ARQ, encoding='utf-8').read()
-    E = json.loads(txt[txt.index('{'):txt.rindex('}') + 1])
-    antes = len(txt.encode('utf-8'))
+    E = edicoes_arquivos.ler(RAIZ)
+    antes = len(json.dumps(E, ensure_ascii=False).encode('utf-8'))
     indice = json.load(open(os.path.join(DAC, 'indice.json'), encoding='utf-8'))['sprites']
     novos = E.get('spritesNovos') or {}
     info = E.get('spritesInfo') or {}
@@ -59,7 +59,8 @@ def main():
     marca = time.strftime('%Y-%m-%d_%H%M')
     if not SIMULAR:
         os.makedirs(os.path.join(RAIZ, 'tools/backup'), exist_ok=True)
-        shutil.copy(ARQ, os.path.join(RAIZ, 'tools/backup/edicoes_antes_de_assar_%s.js' % marca))
+        with open(os.path.join(RAIZ, 'tools/backup/edicoes_antes_de_assar_%s.json' % marca), 'w', encoding='utf-8') as fh:
+            json.dump(E, fh, ensure_ascii=False, separators=(',', ':'))
 
     # ---- 1. separados → acervo ----
     ficha = {'chave': 'sep', 'nome': 'Separados no Estúdio', 'categorias': {'sep': 'Separados no Estúdio'}, 'sprites': {}}
@@ -216,8 +217,7 @@ def main():
         fh.write('// Gerado por tools/assar_edicoes.py — organização do acervo no Estúdio (nomes, pastas, Lixeira) que saiu do\n'
                  '// data/edicoes.js. Só o Estúdio carrega. O edicoes.js manda por cima ({} = sem organização).\n')
         fh.write('window.FF_EDICOES_BASE = ' + json.dumps({'spritesInfo': base, 'sprites': ant_sprites}, ensure_ascii=False, separators=(',', ':')) + ';\n')
-    with open(ARQ, 'w', encoding='utf-8') as fh:
-        fh.write(novo_txt)
+    edicoes_arquivos.gravar(RAIZ, E)   # fase 7: uma seção por arquivo (data/edicoes/<seção>.js)
     acervo_comum.recompor(RAIZ)
     print('pronto.')
 

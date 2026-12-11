@@ -101,7 +101,7 @@ FF.EstudioLinha = class {
   desenharRegras(ctx, pxs) {
     const r = this.regrasAtuais(); if (!r || this.lay.yRegras == null) return;
     const y = this.lay.yRegras;
-    ctx.fillStyle = 'rgba(20,14,40,0.95)'; ctx.fillRect(this.area.scrollLeft, y, this.cv.width, 24);
+    ctx.fillStyle = 'rgba(22,24,32,0.96)'; ctx.fillRect(this.area.scrollLeft, y, this.cv.width, 24);
     ctx.fillStyle = 'rgba(255,255,255,0.15)'; ctx.fillRect(this.area.scrollLeft, y, this.cv.width, 1);
     this._evRegras = [];
     r.evs.forEach(ev => {

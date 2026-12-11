@@ -25,7 +25,7 @@ window.FF = window.FF || {};
 
 FF.Edicoes = {
   REPO: 'GuizeraDan/Project-Final-Flash',
-  ARQ: 'data/edicoes.js',
+  ARQ: 'data/edicoes.js',          // cabeçalho; as seções em data/edicoes/<seção>.js (fase 7)
   PEND: 'ff_edicoes_pendentes',
   TOKEN: 'ff_github_token',
 
@@ -96,7 +96,7 @@ FF.Edicoes = {
   // estado atual = publicado + pendentes deste aparelho
   dados() {
     if (!this._cache) {
-      const d = this.aplicarLista(JSON.parse(JSON.stringify(this.base())), this.pendentes());
+      const d = this.aplicarLista(JSON.parse(JSON.stringify(this.base())), this.conflitos().map(k => ({ c: k.c, v: k.meu })).concat(this.pendentes()));   // em conflito: a tela continua com o deste aparelho até escolher
       // {"apagada": false} só serve para cancelar a marca da organização assada: some daqui
       for (const [id, m] of Object.entries(d.sprites || {})) {
         for (const n of Object.keys(m)) if (m[n] && m[n].apagada === false) delete m[n];
@@ -118,29 +118,61 @@ FF.Edicoes = {
   mudarEstadoGolpe(caminho, estado) { return this.set(['estadoGolpes', JSON.stringify(caminho)], estado); },
 
   // registra uma mudança (vale na hora aqui) e tenta enviar ao GitHub
-  set(caminho, valor) {
+  // fase 7: cada mudança leva "h" = assinatura do valor que este aparelho conhecia naquele lugar (antes de mudar).
+  // No envio, se o GitHub tem outra coisa ali (nem o que conhecíamos, nem o nosso), outro aparelho mudou o mesmo item:
+  // vira um conflito para o usuário escolher — nada é sobrescrito sem ele ver.
+  _registrar(caminho, valor) {
     valor = this.valorSprite(caminho, valor);
     const chave = JSON.stringify(caminho);
-    const l = this.pendentes().filter(m => JSON.stringify(m.c) !== chave);   // mesma coisa salva de novo: fica só a última
-    l.push({ c: caminho, v: valor === undefined ? null : valor, t: Date.now() });
+    const todas = this.pendentes(), ant = todas.find(m => JSON.stringify(m.c) === chave);
+    const l = todas.filter(m => m !== ant);   // mesma coisa salva de novo: fica só a última (com a base da primeira)
+    const h = ant && ant.h !== undefined ? ant.h : this.assinatura(this.valorEm(this.base(), caminho));
+    l.push({ c: caminho, v: valor === undefined ? null : valor, t: Date.now(), h });
     this.gravarPendentes(l);
     this._cache = null;
     this.avisar();
-    return this.enviar();
   },
+  set(caminho, valor) { this._registrar(caminho, valor); return this.enviar(); },
 
   // como set, mas espera um pouco antes de enviar (cliques seguidos, ex.: favoritar vários sprites, viram um commit só)
   setDepois(caminho, valor, ms = 4000) {
-    valor = this.valorSprite(caminho, valor);
-    const chave = JSON.stringify(caminho);
-    const l = this.pendentes().filter(m => JSON.stringify(m.c) !== chave);
-    l.push({ c: caminho, v: valor === undefined ? null : valor, t: Date.now() });
-    this.gravarPendentes(l);
-    this._cache = null;
-    this.avisar();
+    this._registrar(caminho, valor);
     clearTimeout(this._depois);
     this._depois = setTimeout(() => this.enviar(), ms);
   },
+  valorEm(obj, c) { let o = obj; for (const k of c) { if (o == null || typeof o !== 'object') return null; o = o[k]; } return o === undefined ? null : o; },
+  // assinatura curta e estável (chaves em ordem) — a mesma coisa gravada por outro aparelho dá a mesma assinatura
+  assinatura(v) {
+    const est = (x) => x === null || typeof x !== 'object' ? JSON.stringify(x === undefined ? null : x)
+      : Array.isArray(x) ? '[' + x.map(est).join(',') + ']'
+      : '{' + Object.keys(x).sort().filter(k => x[k] !== undefined).map(k => JSON.stringify(k) + ':' + est(x[k])).join(',') + '}';
+    const t = est(v); let h = 5381;
+    for (let i = 0; i < t.length; i++) h = ((h * 33) ^ t.charCodeAt(i)) >>> 0;
+    return h.toString(36) + '.' + t.length;
+  },
+
+  // ---------- conflitos (outro aparelho mudou o mesmo item) ----------
+  CONF: 'ff_edicoes_conflitos',
+  conflitos() { try { return JSON.parse(localStorage.getItem(this.CONF) || '[]'); } catch (e) { return []; } },
+  gravarConflitos(l) { try { localStorage.setItem(this.CONF, JSON.stringify(l)); } catch (e) { this.cheio = true; } this._cache = null; this.avisar(); },
+  // escolha: 'meu' (envia o deste aparelho por cima) | 'deles' (fica o do outro aparelho; o deste vai para a cópia de segurança)
+  resolver(i, escolha) {
+    const l = this.conflitos(), k = l[i];
+    if (!k) return;
+    l.splice(i, 1);
+    this.guardarDescartado(escolha === 'meu' ? { c: k.c, v: k.deles, de: 'outro aparelho' } : { c: k.c, v: k.meu, de: 'este aparelho' });
+    if (escolha === 'meu') {
+      const p = this.pendentes().filter(m => JSON.stringify(m.c) !== JSON.stringify(k.c));
+      p.push({ c: k.c, v: k.meu, t: Date.now(), h: this.assinatura(k.deles) });
+      this.gravarPendentes(p);
+    } else if (window.FF_EDICOES) this.aplicarLista(window.FF_EDICOES, [{ c: k.c, v: k.deles }]);
+    this.gravarConflitos(l);
+    if (escolha === 'meu') return this.enviar();
+  },
+  // o lado que perdeu a escolha fica guardado (últimos 30) — dá para recuperar pelo painel ☁
+  DESC: 'ff_edicoes_descartados',
+  descartados() { try { return JSON.parse(localStorage.getItem(this.DESC) || '[]'); } catch (e) { return []; } },
+  guardarDescartado(d) { try { const l = this.descartados(); l.unshift(Object.assign({ t: Date.now() }, d)); localStorage.setItem(this.DESC, JSON.stringify(l.slice(0, 30))); } catch (e) { /* cheio */ } },
 
   // ---------- GitHub ----------
   token() { try { return localStorage.getItem(this.TOKEN) || ''; } catch (e) { return ''; } },
@@ -201,19 +233,46 @@ FF.Edicoes = {
   de64(b) { return decodeURIComponent(escape(atob(b.replace(/\s/g, '')))); },
   // 077: versão do formato dos dados. Arquivo antigo é migrado ao ler (MIGRACOES[n] leva do formato n para n+1);
   // cada edição nova leva a versão. Ids de clipes (c.id) ficam fixos ao renomear; animações renomeadas: 🔎 Onde é usado → Trocar.
-  FORMATO: 2,
-  MIGRACOES: { 1: (o) => o },   // 1 → 2: sem mudança de dados (só passa a registrar o formato)
+  FORMATO: 3,
+  MIGRACOES: { 1: (o) => o, 2: (o) => o },   // 2 → 3: seções em arquivos separados (os dados não mudam)   // 1 → 2: sem mudança de dados (só passa a registrar o formato)
   // ⚠ nome próprio: havia outro migrar() (o do localStorage antigo) mais abaixo, que tomava o lugar deste — ler() devolvia
   // undefined e nenhum envio ao GitHub funcionava desde 30/11
   migrarFormato(o) { o = o || {}; let v = o.formato || 1; while (v < this.FORMATO) { o = (this.MIGRACOES[v] || ((x) => x))(o); v++; } o.formato = this.FORMATO; return o; },
-  ler(txt) { const i = txt.indexOf('{'), f = txt.lastIndexOf('}'); const o = JSON.parse(txt.slice(i, f + 1)); this.CAMPOS_API.forEach(k => { if (k in o) delete o[k]; }); return this.migrarFormato(o); },
-  escrever(obj) {
-    return '// Edições feitas no Estúdio (golpes, habilidades, sprites, personagens).\n' +
-      '// Arquivo gravado pelo próprio Estúdio via GitHub (botão ☁). Não edite à mão sem necessidade.\n' +
-      'window.FF_EDICOES = ' + JSON.stringify(obj) + ';\n';
+  // fase 7 (10/12): data/edicoes.js é só o cabeçalho (revisão) e cada seção mora em data/edicoes/<seção>.js.
+  // Um Estúdio antigo (guardado no aparelho) não consegue ler o cabeçalho novo e por isso não grava nada: as mudanças dele
+  // ficam na fila do aparelho e saem pelo código novo quando ele atualizar.
+  FORMATO_ARQ: 3,
+  arqSecao(sec) { return 'data/edicoes/' + sec + '.js'; },
+  ler(txt) {
+    const div = txt.indexOf('window.FF_EDICOES || {},');
+    const i = div >= 0 ? txt.indexOf('{', div + 24) : txt.indexOf('{'), f = txt.lastIndexOf('}');
+    const o = JSON.parse(txt.slice(i, f + 1)); this.CAMPOS_API.forEach(k => { if (k in o) delete o[k]; }); return this.migrarFormato(o);
+  },
+  // seção: o mesmo jeito do cabeçalho (reatribui window.FF_EDICOES — testes que limpam as edições por um setter continuam valendo)
+  lerSecao(txt, sec) { const i = txt.indexOf('window.FF_EDICOES || {},'); const o = JSON.parse(txt.slice(txt.indexOf('{', i + 24), txt.lastIndexOf('}') + 1)); return o[sec] || {}; },
+  escrever(obj) {   // cabeçalho (sem as seções)
+    const cab = {};
+    for (const [k, v] of Object.entries(obj || {})) if (this.SECOES.indexOf(k) < 0) cab[k] = v;
+    cab.formato = this.FORMATO; cab.divididas = true;
+    return '// Edições feitas no Estúdio — cabeçalho (revisão). As seções moram em data/edicoes/<seção>.js (um arquivo cada).\n' +
+      '// Gravado pelo próprio Estúdio via GitHub (botão ☁). Não edite à mão sem necessidade.\n' +
+      'window.FF_EDICOES = Object.assign(window.FF_EDICOES || {}, ' + JSON.stringify(cab) + ');\n';
+  },
+  escreverSecao(sec, v) {
+    return '// Edições do Estúdio — seção "' + sec + '" (gravado pelo Estúdio; um arquivo por seção)\n' +
+      'window.FF_EDICOES = Object.assign(window.FF_EDICOES || {}, ' + JSON.stringify({ [sec]: v || {} }) + ');\n';
+  },
+  async gravarTexto(caminho, texto, sha, msg) {
+    const corpo = { message: msg, content: this.b64(texto), branch: 'main',
+      committer: { name: 'GuizeraDan', email: 'GuizeraDan@users.noreply.github.com' },
+      author: { name: 'GuizeraDan', email: 'GuizeraDan@users.noreply.github.com' } };
+    if (sha) corpo.sha = sha;
+    return this.api('/contents/' + caminho, { method: 'PUT', body: JSON.stringify(corpo), headers: { 'Content-Type': 'application/json' } });
   },
 
-  // lê a versão mais nova do arquivo no GitHub, junta as pendentes e grava (um commit)
+  // envia a fila: uma seção por vez (lê o arquivo dela no GitHub, confere conflitos item a item, junta e grava),
+  // depois o cabeçalho com a revisão nova. Cada seção gravada sai da fila na hora — se a rede cair no meio, o que já
+  // foi continua lá e o resto fica guardado neste aparelho para a próxima tentativa.
   async enviar() {
     const l = this.pendentes();
     if (!this.conectado() || this._enviando) return { pendentes: l.length };
@@ -224,45 +283,71 @@ FF.Edicoes = {
       }
       return { pendentes: 0 };
     }
-    this._enviando = true;
-    this.estado = 'enviando'; this.avisar();
+    this._enviando = true; clearTimeout(this._retentar);
+    this.estado = 'enviando'; this.semRede = false; this.avisar();
+    let enviadas = 0, novosConf = 0;
     try {
-      // imagens importadas primeiro (o arquivo de edições aponta para elas)
-      if (FF.ImagensUsr) await FF.ImagensUsr.enviarPendentes();
-      for (let tent = 0; tent < 3; tent++) {
-        const atual = await this.lerRemoto(this.ARQ);
-        const obj = atual ? this.ler(atual.texto) : { versao: 1 };
-        this.SECOES.forEach(k => { obj[k] = obj[k] || {}; });
-        this.aplicarLista(obj, l);
-        obj.rev = Math.max(Date.now(), (obj.rev || 0) + 1);
-        const corpo = {
-          message: 'Estúdio: ' + l.length + ' alteração(ões) feitas no jogo',
-          content: this.b64(this.escrever(obj)), branch: 'main',
-          committer: { name: 'GuizeraDan', email: 'GuizeraDan@users.noreply.github.com' },
-          author: { name: 'GuizeraDan', email: 'GuizeraDan@users.noreply.github.com' },
-        };
-        if (atual) corpo.sha = atual.sha;
-        try {
-          await this.api('/contents/' + this.ARQ, { method: 'PUT', body: JSON.stringify(corpo), headers: { 'Content-Type': 'application/json' } });
-        } catch (e) { if (e.status === 409 && tent < 2) continue; throw e; }   // outro aparelho gravou junto: tenta de novo
-        // sucesso: o publicado passa a ser o novo; tira só as pendentes enviadas
-        window.FF_EDICOES = obj;
-        try { localStorage.setItem(this.ULT, JSON.stringify(obj)); } catch (x) { /* sem armazenamento */ }
-        // tira só as que foram enviadas. Não dá para cortar pelas primeiras N: uma mudança no mesmo caminho feita
-        // durante o envio (ex.: renomear o sprite logo depois de juntar) sai do meio da fila e vai para o fim,
-        // e o corte levava junto a mudança seguinte, que nunca chegava ao GitHub.
-        const enviada = (m) => l.some(x => x.t === m.t && JSON.stringify(x.c) === JSON.stringify(m.c) && JSON.stringify(x.v) === JSON.stringify(m.v));
-        const resto = this.pendentes().filter(m => !enviada(m));
-        this.gravarPendentes(resto);
-        this._cache = null;
-        this.estado = 'ok'; this.erro = null; this.ultimoEnvio = Date.now();
-        return { enviado: l.length, pendentes: resto.length };
+      if (FF.ImagensUsr) await FF.ImagensUsr.enviarPendentes();   // imagens primeiro (as edições apontam para elas)
+      const cabRem = await this.lerRemoto(this.ARQ);
+      const cab = cabRem ? this.ler(cabRem.texto) : { versao: 1 };
+      if (cabRem && !cab.divididas) throw new Error('O GitHub tem o arquivo de edições no formato antigo (um arquivo só). Nada foi gravado; avise o Claude.');
+      const secoes = [];
+      l.forEach(m => { const sec = this.SECOES.indexOf(m.c[0]) >= 0 ? m.c[0] : '_cab'; if (secoes.indexOf(sec) < 0) secoes.push(sec); });
+      for (const sec of secoes) {
+        if (sec === '_cab') continue;
+        const grupo = l.filter(m => m.c[0] === sec);
+        for (let tent = 0; tent < 3; tent++) {
+          const rem = await this.lerRemoto(this.arqSecao(sec));
+          const caixa = { [sec]: rem ? this.lerSecao(rem.texto, sec) : {} };
+          const vai = [], conf = [];
+          for (const m of grupo) {
+            const deles = this.valorEm(caixa, m.c), hd = this.assinatura(deles);
+            if (m.h !== undefined && hd !== m.h && hd !== this.assinatura(m.v)) conf.push({ c: m.c, meu: m.v, deles, base: m.h, t: m.t, quando: Date.now() });
+            else vai.push(m);
+          }
+          this.aplicarLista(caixa, vai);
+          if (vai.length) {
+            try { await this.gravarTexto(this.arqSecao(sec), this.escreverSecao(sec, caixa[sec]), rem && rem.sha, 'Estúdio: ' + vai.length + ' alteração(ões) em ' + sec); }
+            catch (e) { if (e.status === 409 && tent < 2) continue; throw e; }   // outro aparelho gravou junto: lê de novo
+          }
+          // gravada (ou só conflitos): o publicado desta seção passa a ser o novo; tira da fila só o que foi tratado
+          window.FF_EDICOES = window.FF_EDICOES || {}; window.FF_EDICOES[sec] = caixa[sec];
+          const tratada = (m) => grupo.some(x => x.t === m.t && JSON.stringify(x.c) === JSON.stringify(m.c) && JSON.stringify(x.v) === JSON.stringify(m.v));
+          // mudanças feitas DURANTE o envio no mesmo lugar: a base delas passa a ser o que acabamos de gravar (é nosso, não é conflito)
+          const mesmo = (m) => vai.some(x => JSON.stringify(x.c) === JSON.stringify(m.c));
+          this.gravarPendentes(this.pendentes().filter(m => !tratada(m)).map(m => mesmo(m) ? Object.assign({}, m, { h: this.assinatura(this.valorEm(caixa, m.c)) }) : m));
+          if (conf.length) { const lc = this.conflitos().filter(k => !conf.some(n => JSON.stringify(n.c) === JSON.stringify(k.c))); this.gravarConflitos(lc.concat(conf)); novosConf += conf.length; }
+          enviadas += vai.length;
+          this.guardarUltimo();
+          this.avisar();
+          break;
+        }
       }
+      // cabeçalho: revisão nova (os outros aparelhos e o app instalado percebem a mudança por ele) + mudanças fora das seções
+      const fora = l.filter(m => this.SECOES.indexOf(m.c[0]) < 0);
+      for (let tent = 0; tent < 3; tent++) {
+        const atual = tent ? await this.lerRemoto(this.ARQ) : cabRem;
+        const c = atual ? this.ler(atual.texto) : { versao: 1 };
+        this.aplicarLista(c, fora);
+        c.rev = Math.max(Date.now(), (c.rev || 0) + 1);
+        try { await this.gravarTexto(this.ARQ, this.escrever(c), atual && atual.sha, 'Estúdio: revisão ' + c.rev); }
+        catch (e) { if (e.status === 409 && tent < 2) continue; throw e; }
+        window.FF_EDICOES.rev = c.rev;
+        if (fora.length) this.gravarPendentes(this.pendentes().filter(m => !fora.includes(m) && !fora.some(x => x.t === m.t && JSON.stringify(x.c) === JSON.stringify(m.c))));
+        break;
+      }
+      this.guardarUltimo();
+      this._cache = null;
+      this.estado = 'ok'; this.erro = null; this.ultimoEnvio = Date.now(); this._espera = 0;
+      return { enviado: enviadas, conflitos: novosConf, pendentes: this.pendentes().length };
     } catch (e) {
       this.estado = 'erro'; this.erro = e.message;
-      return { erro: e.message, pendentes: l.length };
+      this.semRede = !e.status && /Failed to fetch|NetworkError|Load failed|network/i.test(e.message || '');    // fetch que nem chegou ao GitHub
+      if (this.semRede) this.erro = 'sem internet';
+      this.tentarDepois();
+      return { erro: this.erro, enviado: enviadas, pendentes: this.pendentes().length };
     } finally {
-      this._enviando = false;
+      this._enviando = false; this._cache = null;
       this.avisar();
       // 080: algo mudou enquanto enviava (documento ou imagem V2): manda na sequência, sem esperar outro "salvar"
       if (this.estado === 'ok' && (this.pendentes().length || (FF.ImagensUsr && FF.ImagensUsr.reenviar))) {
@@ -271,6 +356,33 @@ FF.Edicoes = {
       }
     }
   },
+  guardarUltimo() {
+    const o = Object.assign({}, window.FF_EDICOES || {}); o.rev = Math.max(Date.now(), (o.rev || 0) + 1);
+    try { localStorage.setItem(this.ULT, JSON.stringify(o)); } catch (x) { /* sem armazenamento */ }
+  },
+  // rede caiu / GitHub fora: tenta de novo sozinho (5 s, 15 s, 1 min, 2 min…) e assim que a internet voltar
+  ESPERAS: [5000, 15000, 60000, 120000],
+  tentarDepois() {
+    if (!this.conectado() || !this.pendentes().length) return;
+    const ms = this.ESPERAS[Math.min(this._espera || 0, this.ESPERAS.length - 1)];
+    this._espera = (this._espera || 0) + 1;
+    clearTimeout(this._retentar);
+    this.proximaTentativa = Date.now() + ms;
+    this._retentar = setTimeout(() => this.enviar(), ms);
+  },
+
+  // estado único para a barra de status: rascunho (só neste aparelho) → enviando → sincronizado; ou conflito/erro
+  estadoSalvar() {
+    const n = this.pendentes().length, nc = this.conflitos().length, con = this.conectado();
+    if (nc) return { tipo: 'conflito', icone: '⚠', texto: nc + ' conflito(s) — escolher', dica: 'Outro aparelho mudou o mesmo item. Clique para comparar e escolher.' };
+    if (this.cheio) return { tipo: 'erro', icone: '⚠', texto: 'Aparelho sem espaço', dica: this.resumo() };
+    if (this.estado === 'enviando') return { tipo: 'enviando', icone: '⟳', texto: 'Enviando…', dica: n + ' alteração(ões) indo para o GitHub' };
+    if (n && this.semRede) return { tipo: 'rascunho', icone: '📱', texto: 'Rascunho neste aparelho · sem internet', dica: n + ' alteração(ões) guardadas aqui; tento de novo sozinho' };
+    if (n && this.estado === 'erro') return { tipo: 'erro', icone: '⚠', texto: 'Rascunho neste aparelho · não enviou', dica: this.erro };
+    if (n) return { tipo: 'rascunho', icone: '📱', texto: 'Rascunho neste aparelho' + (con ? '' : ' · conectar'), dica: this.resumo() };
+    if (!con) return { tipo: 'local', icone: '📱', texto: 'Só neste aparelho', dica: this.resumo() };
+    return { tipo: 'ok', icone: '✓', texto: 'Sincronizado', dica: this.resumo() };
+  },
 
   // texto curto para a interface
   // 048: estado de cada camada: memória (aba com mudanças não salvas) → aparelho (pendente) → enviando → publicado (confirmado)
@@ -278,6 +390,7 @@ FF.Edicoes = {
     const n = this.pendentes().length;
     return {
       pendentes: n, conectado: this.conectado(), enviando: this.estado === 'enviando', erro: this.estado === 'erro' ? this.erro : null,
+      conflitos: this.conflitos().length, semRede: !!this.semRede,
       publicadoEm: this.ultimoEnvio || null, revisaoPublicada: (window.FF_EDICOES && window.FF_EDICOES.rev) || null, cheio: !!this.cheio,
     };
   },
@@ -350,3 +463,4 @@ FF.Edicoes = {
   },
 };
 FF.Edicoes.migrar();
+try { window.addEventListener('online', () => { if (FF.Edicoes.pendentes().length) FF.Edicoes.enviar(); }); } catch (e) { /* sem janela */ }

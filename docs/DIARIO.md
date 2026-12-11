@@ -1043,3 +1043,12 @@ O importador de banner abre com o modelo inclinado pronto. A mesma máscara guia
 - Sprites: salvar animação usada em vários lugares pergunta antes (mudar em todos ou criar cópia).
 - Portão na cópia do projeto: restaurar, mover entre pastas, trocar retrato — tudo volta idêntico.
 - Falta: fase 7 (edições pequenas e salvamento verificável).
+
+## 10/12 — fase 7: salvamento verificável + repaginação do Estúdio
+- Edições divididas: `data/edicoes.js` virou só o cabeçalho (revisão) e cada seção mora em `data/edicoes/<seção>.js` (golpes 67 KB, sons 51 KB, o resto menor). Salvar um favorito agora grava só `favoritos.js` + o cabeçalho, não os 200 KB inteiros. Conferido: o conteúdo carregado é idêntico ao arquivo único de antes.
+- Envio seção por seção; rede caindo no meio: o que foi fica, o resto espera no aparelho e sai sozinho (5 s, 15 s, 1 min, 2 min e quando a internet volta).
+- Conflito entre aparelhos: cada mudança guarda a assinatura do que o aparelho conhecia; se o GitHub tem outra coisa no mesmo item, não sobrescreve — aparece "⚠ conflito" na barra de baixo e uma janela lado a lado (Ficar com o deste aparelho / com o do outro); o lado que perde vai para as cópias de segurança.
+- Barra de status nova (Godot/Construct): Rascunho neste aparelho · Enviando · Sincronizado · Conflito, e a dica do botão sob o mouse.
+- Repaginação: tema grafite neutro com acento dourado só no que está escolhido e nas ações principais, abas do topo como espaços de trabalho, docks com o mesmo cabeçalho, barras planas, inspetor em seções de largura total, roxos antigos trocados.
+- Sessão da fase 1 repetida: edicoes_base_lixeira, separar_ref, estudio_organizar, repetidas e biblioteca_projeto passam; a auditoria de telas não acusa nada (antes acusava 4 falsos "sobrepostos" na aba Sons — eram botões cortados pela lista que rola).
+- Falta (ideias): dividir golpes por personagem se a seção crescer muito; fotos do visual no celular.
