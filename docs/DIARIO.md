@@ -1062,3 +1062,7 @@ O importador de banner abre com o modelo inclinado pronto. A mesma máscara guia
 - Todos os grupos que abrem para baixo começam fechados em todas as abas e janelas; o que o usuário abre fica aberto até recarregar.
 - Duplo clique num clipe (efeito, projétil, acerto, raio, animação, movimento, cutscene, camada) abre a animação na aba Sprites, no arquivo dela; Shift + duplo clique troca o conteúdo.
 - Ajuste (mesmo dia): o duplo clique no clipe abre a biblioteca (seletor) na pasta onde a animação mora, com o cartão dela marcado — não a aba Sprites.
+
+## 11/12 — carga: efeitos somindo e pose no fim do teste
+- Relato do usuário (Kamehameha): a poeira embaixo do Goku sumia no meio da carga e não voltava; a energia da mão só aparecia depois de soltar; no fim do Testar na batalha ele ficava "carregando".
+- Causa: só um efeito era ligado à carga (e só se fosse o único); os outros venciam pelo relógio enquanto a cena estava parada. Agora todos ficam durante a carga e continuam pelo tempo que tinham. A pose do fim era a do Sparking (Fúria cheia = "CarregarKi"), porque o teste começava com a Fúria em 100; agora só começa cheia se o golpe precisa.

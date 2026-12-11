@@ -194,7 +194,9 @@ FF.EstudioPalco = class {
     const b = this.novaBatalha();
     this._b = b;
     const mv = Object.assign({}, golpe, { roteiro: [{ linha }] });
-    b.atk.ki = b.atk.kiMax; b.atk.rage = 100;
+    // 11/12: Fúria cheia só quando o golpe precisa dela (Supremo / custo de Fúria). Antes era sempre 100, e o lutador
+    // terminava o teste na pose do Sparking (Fúria cheia) — no Goku, "CarregarKi" — parecendo carregar de novo.
+    b.atk.ki = b.atk.kiMax; b.atk.rage = (mv.supremo || mv.custoFuria) ? 100 : 0;
     b.soGolpe = !!(o && o.soGolpe);
     b.testarCarga = true;   // 🔋 "carregar segurando" funciona no Testar na batalha (no palco a cena toca direto)
     b.forcarDefesa = !!this.opts.defendido;   // 🛡 "Último acerto defendido" vale também no Testar na batalha

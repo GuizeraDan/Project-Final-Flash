@@ -207,14 +207,33 @@ FF.Linha = {
       const proximaPose = Math.min(viva.dur, ...c._tr.clipes.filter(x => x.tipo === 'anim' && x.t > c.t).map(x => x.t));
       const candidatos = viva.clipes.filter(x => x.tipo === 'efeito' && x.t >= c.t && x.t < proximaPose);
       const energia = cg.efeito ? candidatos.find(x => x.id === cg.efeito) : candidatos.length === 1 ? candidatos[0] : null;
-      let fx;
-      if (energia) {
-        fx = energia._efeito;
-        if (!fx || !b.fxList.includes(fx)) fx = this.disparar(b, viva, energia);
-        if (fx) { energia._emCarga = true; fx.a.loop = true; fx.ate = Infinity; }
-      }
+      // 11/12: enquanto segura, o TEMPO DA CENA PARA — nenhum efeito da cena pode vencer (antes a poeira embaixo do
+      // lutador sumia no meio da carga e não voltava). Os efeitos que já estão na tela ficam repetindo; os da preparação
+      // que iam aparecer logo depois deste ponto (até 0,4 s) aparecem já; o escurecer/linhas da tela também esperam.
+      // Ao soltar, cada um continua pelo tempo que ainda tinha na trilha.
+      const congelados = [], t0p = FF.Clock.t;
+      const congelar = (x, e) => { if (!e || congelados.some(k => k.e === e)) return; congelados.push({ x, e, ate: e.ate, loop: e.a && e.a.loop }); if (e.a) e.a.loop = true; e.ate = Infinity; };
+      viva.clipes.forEach(x => { if (x.tipo === 'efeito' && x._efeito && b.fxList.includes(x._efeito)) congelar(x, x._efeito); });
+      candidatos.forEach(x => {
+        if (x !== energia && x.t > viva.t + 0.4) return;
+        let e = x._efeito;
+        if (!e || !b.fxList.includes(e)) e = this.disparar(b, viva, x);
+        if (e) { x._emCarga = true; congelar(x, e); }
+      });
+      const fx = energia ? (congelados.find(k => k.x === energia) || {}).e : null;
+      const tela = b.efTela ? ['escuro', 'linhas'].map(k => b.efTela[k]).filter(Boolean) : [];
       b.desafio(f, 'carga', cg).then(m => {
-        if (fx) fx.ate = FF.Clock.t + Math.max(0, Math.min(proximaPose, energia.t + (energia.d || proximaPose - energia.t)) - viva.t);
+        const dp = FF.Clock.t - t0p;
+        congelados.forEach(k => {
+          if (!b.fxList.includes(k.e)) return;
+          if (k.x.d != null) {   // continua pelo que ainda tinha na trilha (a energia some quando a pose de soltar começa)
+            const fim = k.x === energia ? Math.min(proximaPose, k.x.t + k.x.d) : k.x.t + k.x.d;
+            k.e.ate = FF.Clock.t + Math.max(0, fim - viva.t);
+          } else if (k.x === energia) {
+            k.e.ate = FF.Clock.t + Math.max(0, proximaPose - viva.t);
+          } else { k.e.ate = k.ate != null && isFinite(k.ate) ? k.ate + dp : k.ate; if (k.e.a) k.e.a.loop = k.loop; }
+        });
+        tela.forEach(o => { if (o.t0 != null) o.t0 += dp; });
         f.desafioMult = m; f.cargaMult = m;
         if (!f.ko) {
           const fim = c.ate != null ? Math.min(n - 1, c.ate) : n - 1;
