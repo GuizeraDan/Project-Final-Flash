@@ -1,0 +1,37 @@
+@font-face { font-family: Anton; src: url(../assets/fonts/Anton-Regular.ttf) format('truetype'); font-display: swap; }
+/* 🃏 Cartas dos golpes (js/ui/cartas.js) — jogo e Estúdio. Tamanho pelo font-size de quem contém (1em = 1/10 da largura). */
+.ffc-carta { --ffc-ouro: #c9a24a; --ffc-a1: #1e5d93; --ffc-a2: #0b2440; --ffc-brilho: #5cc8ff;
+  position: relative; box-sizing: border-box; width: 10.125em; height: 14.75em; padding: .125em; border-radius: .38em;
+  background: linear-gradient(150deg, #f1d892, #8a6a2a 30%, #d8b866 55%, #6f5420 80%, #e7c97c);
+  box-shadow: 0 .9em 1.6em rgba(0, 0, 0, .65); font-family: Anton, 'Oswald', Impact, 'Arial Narrow', sans-serif; user-select: none; }
+.ffc-carta * { box-sizing: border-box; }
+.ffc-in { position: relative; height: 100%; border-radius: .3em; background: #0c0d11; padding: .375em; display: flex; flex-direction: column; }
+.ffc-arte { position: relative; height: 8.625em; flex: none; border-radius: .2em; overflow: hidden;
+  background: radial-gradient(ellipse at 50% 65%, var(--ffc-a1), var(--ffc-a2) 60%, #05070c);
+  box-shadow: inset 0 0 0 1px rgba(201, 162, 74, .5), inset 0 0 1.9em rgba(0, 0, 0, .7); }
+.ffc-arte::before { content: ""; position: absolute; left: 50%; top: 58%; width: 7.5em; height: 7.5em; transform: translate(-50%, -50%); border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--ffc-brilho) 50%, transparent), transparent 65%); }
+.ffc-arte::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(255, 255, 255, .035) 0 1px, transparent 1px 3px); pointer-events: none; }
+.ffc-arte canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+.ffc-custo { position: absolute; left: .25em; top: .25em; width: 2.375em; height: 2.625em; z-index: 2; padding: .125em;
+  clip-path: polygon(50% 0, 100% 22%, 100% 78%, 50% 100%, 0 78%, 0 22%); background: linear-gradient(#e9cf8a, #8a6a2a); }
+.ffc-custo div { width: 100%; height: 100%; clip-path: inherit; background: #0c0d11; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; }
+.ffc-custo b { font-size: 1em; font-weight: 400; color: #e9cf8a; letter-spacing: .02em; }
+.ffc-custo small { font: 700 .42em system-ui, sans-serif; letter-spacing: .1em; color: #9a8a64; margin-top: .1em; }
+.ffc-emb { position: absolute; right: .5em; top: .5em; width: 1.6em; height: 1.6em; border-radius: 50%; z-index: 2; image-rendering: pixelated;
+  box-shadow: 0 0 0 1px var(--ffc-ouro), 0 0 .5em color-mix(in srgb, var(--ffc-brilho) 60%, transparent); background: #1a1a1c; }
+.ffc-nome { margin-top: .5em; padding: .35em .1em .3em; min-height: 2.15em; flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+  border-top: 1px solid rgba(201, 162, 74, .55); border-bottom: 1px solid rgba(201, 162, 74, .55);
+  font-size: .875em; line-height: 1.05; letter-spacing: .09em; color: #f3efe6; text-transform: uppercase; }
+.ffc-nome small { display: block; margin-top: .25em; font: 600 .6em system-ui, sans-serif; letter-spacing: .12em; color: #a8a29a; }
+.ffc-st { display: flex; justify-content: space-between; gap: .3em; margin-top: .45em; padding: 0 .12em; font: 600 .56em system-ui, sans-serif; letter-spacing: .14em; color: #8a8580; text-transform: uppercase; white-space: nowrap; }
+.ffc-st i { font-style: normal; }
+.ffc-st b { display: block; margin-top: .1em; font: 400 1.65em Anton, 'Oswald', Impact, sans-serif; letter-spacing: .03em; color: #e8e2d6; }
+.ffc-st span:last-child { text-align: right; }
+.ffc-carta.sel { box-shadow: 0 0 0 1px rgba(0, 0, 0, .6), 0 0 1.6em .25em rgba(233, 207, 138, .38), 0 1.1em 1.9em rgba(0, 0, 0, .7); }
+.ffc-carta.off { filter: grayscale(1) brightness(.62); }
+.ffc-veu { position: absolute; z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .4em;
+  font: 600 .6em/1.45 system-ui, sans-serif; left: .625em; right: .625em; top: .625em; height: 14.375em;   /* (em do texto pequeno: = a janela da arte) */
+  background: rgba(0, 0, 0, .55); text-align: center; padding: 0 1.2em; letter-spacing: .1em; color: #d0cbc2; text-transform: uppercase; }
+.ffc-veu svg { width: 2.2em; height: 2.6em; color: #d0cbc2; }
+.ffc-icone { display: block; image-rendering: pixelated; }

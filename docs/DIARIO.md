@@ -1090,3 +1090,9 @@ O importador de banner abre com o modelo inclinado pronto. A mesma máscara guia
 - Consertos no caminho: Esc abria a pausa em vez de voltar no seletor (pausa.js); a dica do rodapé ficava embaixo da barra do Impulso.
 - Testes: novo `comando_octopath.js`; `menu_treino.js` e `jogo_112.js` atualizados. `estudio_seletor.js` já falhava antes desta mudança (tempo esgotado no 🖼 do campo Efeito) — não mexi.
 - Ponto de restauração: ramo `restauracao-2026-12-11c`.
+
+## 11/12/2026 — cartas e medalhões (2ª rodada do seletor)
+- O usuário achou o seletor "genérico". Fiz 4 modelos com base na pasta Interfaces da biblioteca e na arte dele (Arcade Z Legends, Painel Tático, Pop Mini Champion, Leque de Cartas); ele gostou do 1 e do 4, pediu tom mais sério, depois a mistura (medalhões do 1 + cartas do 4) e escala 80%. Aprovado e implementado "de um jeito que eu possa editar os cartões".
+- Feito: `js/ui/cartas.js` + `css/cartas.css` (desenhista compartilhado), seletor refeito (`comando.js`/`comando.css`), seção de edições `interface`, Estúdio `js/estudio/cartas_ui.js` (🃏 Carta do golpe + ⚙ Estilo das cartas e medalhões), fonte Anton local. Detalhes no CLAUDE.md.
+- Testes: novo `cartas.js`; passaram `comando_octopath`, `menu_treino`, `jogo_112`, `experimentos`, `edicoes_secoes` (24 seções), `edicoes_enviar`, `estudio`, `replay`, `inspetor_todos` (59 golpes), auditoria do jogo e a luta do portão.
+- Ponto de restauração: ramo `restauracao-2026-12-11d`.

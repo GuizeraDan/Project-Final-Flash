@@ -10,7 +10,7 @@ python3 -I tools/edicoes_arquivos.py --dividir   → transforma um data/edicoes.
 import json, os, sys
 
 SECOES = ['estadoGolpes', 'golpes', 'habilidades', 'sprites', 'personagens', 'spritesNovos', 'spritesInfo', 'ko', 'entrada',
-          'saida', 'sparking', 'artes', 'artesSupremo', 'favoritos', 'favSons', 'sons', 'favoritosPastas', 'favSonsPastas', 'aliasAnim', 'batalhas', 'historia', 'trechos', 'audio']
+          'saida', 'sparking', 'artes', 'artesSupremo', 'favoritos', 'favSons', 'sons', 'favoritosPastas', 'favSonsPastas', 'aliasAnim', 'batalhas', 'historia', 'trechos', 'audio', 'interface']
 CAB = ('// Edições feitas no Estúdio — cabeçalho (revisão). As seções moram em data/edicoes/<seção>.js (um arquivo cada).\n'
        '// Gravado pelo próprio Estúdio via GitHub (botão ☁). Não edite à mão sem necessidade.\n')
 

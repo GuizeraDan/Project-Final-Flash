@@ -839,6 +839,8 @@ FF.EstudioProps = {
       }
       box.appendChild(k);
     }
+    // 🃏 carta do golpe no leque do seletor de ações (pose, zoom, cores…; estilo geral em ⚙)
+    if (FF.EstudioCartas && FF.Cartas && ['golpe', 'habilidade', 'novo'].includes(host.doc.origem.tipo)) box.appendChild(FF.EstudioCartas.grupo(g, host, fechado));
     }
     const L = host.doc.linha;
     const d = fechado('duracao', '⏱ Duração');

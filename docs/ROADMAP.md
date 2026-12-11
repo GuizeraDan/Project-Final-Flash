@@ -4,6 +4,7 @@ Prioridade de cima para baixo. Marque `[x]` ao concluir e anote detalhes no DIAR
 
 ## 🎯 Menu de batalha
 - [x] Seletor de ações estilo Octopath Traveler II: clique no lutador, passo à frente, arco de medalhões, lista, Impulso (11/12)
+- [x] Visual sério aprovado (medalhões do ZL3 + cartas em leque) e cartas/medalhões editáveis no Estúdio (11/12)
 - [ ] Consertar `tools/testes/estudio_seletor.js` (tempo esgotado no 🖼 do campo Efeito, já falhava antes de 11/12)
 
 ## 🔧 Acervo — consertar (pedido em 30/11)
