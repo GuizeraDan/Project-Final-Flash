@@ -1072,3 +1072,4 @@ O importador de banner abre com o modelo inclinado pronto. A mesma máscara guia
 - Bugs achados pelos testes: o `FF.Linha.trecho(id)` novo era apagado pelo `trecho(set, …)` antigo (mesmo nome no objeto) → renomeado `pedaco`; herança em ciclo entrava em laço → cadeia passada por `loadCharacter(id, _cadeia)`.
 - Não feito: dividir battle.js/golpes.js (risco alto, sem ganho visível).
 - Testes: `motor_novidades.js`, `batalhas_historia.js` + suíte inteira.
+- 11/12: Arco de ações com Corpo a corpo, Golpes de Ki, carga, Supremo, transformações e buffs. Impulso junto do menu e escolha de aliado durante o planejamento.

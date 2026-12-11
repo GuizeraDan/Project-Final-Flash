@@ -27,19 +27,30 @@ FF.MenuGolpes = {
     return new Promise(resolve => {
       const box = document.getElementById('menu');
       box.innerHTML = '';
-      box.className = 'mg mg-' + estilo + (estilo === 'mini' && this.TEMPLATE ? ' mg-tpl' : '');
+      box.className = 'mg mg-' + estilo + (estilo === 'mini' ? ' mg-arco' : '');
       const ids = hero.form.golpes.filter(id => hero.def.golpes[id] && UI.visivel(hero, hero.def.golpes[id]));
       const mini = estilo === 'mini';
       const info = ids.map((id, i) => {
         const m = hero.def.golpes[id];
         // minimalista: "Carregar Ki" tem um círculo só dele
-        return { id, i, m, cat: mini && /carregar/i.test(id) ? 'ki' : this.categoria(m), pode: !UI.motivo(hero, m) && !(m.requer && !UI.meets(hero, m.requer)) };
+        let cat = this.categoria(m);
+        if (mini) {
+          if (m.supremo) cat = 'supremo';
+          else if (/carregar.*ki/i.test(m.nome || '') || id === 'carregar') cat = 'ki';
+          else if (cat === 'ataques') cat = FF.Battle.tipoGolpe(m) || 'corpo';
+        }
+        return { id, i, m, cat, pode: !UI.motivo(hero, m) && !(m.requer && !UI.meets(hero, m.requer)) };
       });
       // Pontos de Impulso (Minimalista): Q/E ou os botões −/+ concentram 0 a 3 níveis antes de soltar o golpe
-      let boost = 0;
+      const anterior = hero.reabrirEscolha;
+      delete hero.reabrirEscolha;
+      let boost = Math.min(anterior?.boost || 0, hero.impulso || 0, 3);
+      hero.impulsoMostra = boost;
       const maxB = () => Math.min(3, hero.impulso || 0);
       let cat = (info.find(x => x.pode && x.cat === 'ataques') || info.find(x => x.pode) || info[0] || {}).cat || 'ataques';
-      let sel = 0;
+      const anteriorVisivel = info.find(x => x.id === anterior?.id);
+      if (anteriorVisivel) cat = anteriorVisivel.cat;
+      let sel = anteriorVisivel ? info.filter(x => x.cat === cat).indexOf(anteriorVisivel) : 0;
 
       // cabeçalho: herói, ki e fúria
       const topo = document.createElement('div'); topo.className = 'mg-topo';
@@ -127,12 +138,27 @@ FF.MenuGolpes = {
       let renderCat = null;
       const abrir = () => { const ja = box.classList.contains('mg-aberto'); if (!ja) box.classList.add('mg-aberto'); if (!ja || renderCat !== cat) render(); };
       const fechar = () => { box.classList.remove('mg-aberto'); desc.innerHTML = ''; porHover = false; fixo = false; };
-      const CATS = mini ? this.CATS.concat([{ id: 'ki', nome: 'Ki', ic: '✦' }]) : this.CATS;
+      const CATS = mini ? [
+        ['corpo', 'Corpo a corpo'], ['energia', 'Golpes de Ki'], ['ki', 'Carregar Ki'],
+        ['supremo', 'Supremo'], ['formas', 'Transformações'], ['buffs', 'Buffs']
+      ].map(([id, nome]) => ({ id, nome, ic: '' })) : this.CATS;
+      if (mini) {
+        box.style.setProperty('--ator-x', (100 * hero.x / FF.W) + '%');
+        const voltar = document.createElement('button');
+        voltar.className = 'arco-voltar'; voltar.textContent = '↶ Voltar';
+        voltar.onclick = fechar; box.appendChild(voltar);
+      }
       const botoesCat = CATS.map(c => {
         const b = document.createElement('button');
         b.className = 'mg-cat mg-cat-' + c.id;
         b.innerHTML = '<span class="mg-cat-ic">' + c.ic + '</span><span class="mg-cat-nome">' + c.nome + '</span>';
         const n = info.filter(x => x.cat === c.id).length;
+        b.setAttribute('aria-label', c.nome);
+        if (mini) b.style.setProperty('--icone', 'url(../assets/img/menu/arco_' + c.id + '.png)');
+        if (c.id === 'supremo') {
+          b.title = hero.rageCheia ? 'Supremo' : 'Requer Sparking';
+          b.classList.toggle('aceso', !!hero.rageCheia);
+        }
         if (!n) b.classList.add('vazio');
         b.onclick = () => {
           if (!n) return;
@@ -147,7 +173,7 @@ FF.MenuGolpes = {
           const slot = document.createElement('div'); slot.className = 'mg-slot'; slot.appendChild(b);
           if (!n) slot.hidden = true;
           // passar o mouse abre os golpes da esfera; tirar o mouse (da esfera e da lista) minimiza
-          if (c.id !== 'ki') {
+          if (c.id !== 'ki' && !box.classList.contains('mg-arco')) {
             slot.addEventListener('mouseenter', () => { if (!n) return; clearTimeout(fecharT); const ja = box.classList.contains('mg-aberto'); if (cat !== c.id) { cat = c.id; sel = 0; fixo = false; FF.Audio.play('tap_sound', 0.35); } if (!ja || !fixo) porHover = true; abrir(); });
             slot.addEventListener('mouseleave', () => { clearTimeout(fecharT); if (!fixo) fecharT = setTimeout(fechar, 280); });
           }
@@ -177,6 +203,11 @@ FF.MenuGolpes = {
         }
       };
 
+      const visiveis = botoesCat.filter(o => o.slot && !o.slot.hidden);
+      visiveis.forEach(({ slot }, i) => {
+        const pos = visiveis.length > 1 ? i / (visiveis.length - 1) : 0.5;
+        slot.style.marginLeft = (3 * Math.pow(2 * pos - 1, 2)) + 'cqw';
+      });
       const render = () => {
         botoesCat.forEach(({ c, b }) => b.classList.toggle('sel', c.id === cat));
         lista.innerHTML = '';
@@ -194,7 +225,7 @@ FF.MenuGolpes = {
           b.onclick = () => { sel = k; marcar(); if (x.pode) done(x.id); else { FF.Audio.play('tap_sound', 0.3); const em = desc.querySelector('.mg-motivo'); if (em) { em.classList.remove('pisca'); void em.offsetWidth; em.classList.add('pisca'); } } };
           lista.appendChild(b);
         });
-        if (mini) { const o = botoesCat.find(o => o.c.id === cat); if (o) o.slot.appendChild(lista); }
+        if (mini) box.appendChild(lista);
         renderCat = cat;
         if (estilo === 'radial') this.posicionarLeque(lista, cats, botoesCat.find(o => o.c.id === cat).b);
         marcar();
@@ -217,25 +248,36 @@ FF.MenuGolpes = {
       const key = (e) => {
         const l = doCat();
         const vert = estilo !== 'dock' && !mini;
-        if (mini && /^Arrow/.test(e.code) && !box.classList.contains('mg-aberto')) { e.preventDefault(); abrir(); return; }
+        if (mini && /^Arrow/.test(e.code) && !box.classList.contains('mg-aberto')) { e.preventDefault(); trocarCat(['ArrowDown', 'ArrowRight'].includes(e.code) ? 1 : -1); return; }
         const mvG = mini ? { ArrowDown: 1, ArrowUp: -1 }[e.code] : { [vert ? 'ArrowDown' : 'ArrowRight']: 1, [vert ? 'ArrowUp' : 'ArrowLeft']: -1 }[e.code];
         const mvC = mini ? { ArrowRight: 1, ArrowLeft: -1 }[e.code] : { [vert ? 'ArrowRight' : 'ArrowDown']: 1, [vert ? 'ArrowLeft' : 'ArrowUp']: -1 }[e.code];
         if (mvG && l.length) { e.preventDefault(); sel = (sel + mvG + l.length) % l.length; marcar(); FF.Audio.play('tap_sound', 0.5); }
         else if (mvC) { e.preventDefault(); trocarCat(mvC); }
-        else if (e.code === 'Enter' && mini && !box.classList.contains('mg-aberto')) { e.preventDefault(); abrir(); }
+        else if (e.code === 'Enter' && mini && !box.classList.contains('mg-aberto')) { e.preventDefault(); botoesCat.find(o => o.c.id === cat)?.b.click(); }
         else if (e.code === 'Enter') { e.preventDefault(); const x = l[sel]; if (x && x.pode) done(x.id); }
         else if (e.code === 'KeyR' && opts._repetir) { e.preventDefault(); opts._repetir.click(); }
         else if (e.code === 'KeyF' && opts._firmar) { e.preventDefault(); opts._firmar.click(); }
         else if (mini && (e.code === 'KeyE' || e.code === 'NumpadAdd' || e.code === 'Equal')) { e.preventDefault(); mudarBoost(1); }
         else if (mini && (e.code === 'KeyQ' || e.code === 'NumpadSubtract' || e.code === 'Minus')) { e.preventDefault(); mudarBoost(-1); }
         else if (mini && opts.ataqueZ && e.code === 'KeyZ') { e.preventDefault(); done('__ataquez'); }
+        else if (e.code === 'Escape' && mini && box.classList.contains('mg-aberto')) { e.preventDefault(); fechar(); }
         else if (e.code === 'Escape' && opts.voltar) { e.preventDefault(); done('__voltar'); }
         else if (/^Digit[1-9]$/.test(e.code)) { const x = info[+e.code.slice(5) - 1]; if (x && x.pode) done(x.id); }
       };
+      const canvas = document.getElementById('tela');
+      const escolherAliado = e => {
+        const candidatos = opts.candidatos || [];
+        const aliado = candidatos[UI.lutadorNoPonto(canvas, candidatos, e)];
+        if (aliado && aliado !== hero) done({ selecionarHeroi: aliado });
+      };
+      if (battle) battle.heroiNoMenu = hero;
+      canvas.addEventListener('pointerdown', escolherAliado);
       const done = (id) => {
-        hero.impulsoPlan = id === '__voltar' || id === '__ataquez' ? 0 : boost;
+        canvas.removeEventListener('pointerdown', escolherAliado);
+        if (battle) battle.heroiNoMenu = null;
+        hero.impulsoPlan = typeof id !== 'string' || id === '__voltar' || id === '__ataquez' ? 0 : boost;
         hero.impulsoMostra = 0;
-        if (id && id.indexOf('__') !== 0) hero.ultimoGolpe = { id, boost };   // 🔁 Repetir (Treinamento)
+        if (typeof id === 'string' && id.indexOf('__') !== 0) hero.ultimoGolpe = { id, boost };   // 🔁 Repetir (Treinamento)
         clearTimeout(fecharT);
         window.removeEventListener('keydown', key, true);
         box.classList.remove('open');
@@ -246,6 +288,7 @@ FF.MenuGolpes = {
       if (mini) desenharImp();
       render();
       box.classList.add('open');
+      if (anteriorVisivel) abrir();
       if (mini) requestAnimationFrame(() => { const h = cats.querySelector('.mg-slot:hover'); if (h) h.dispatchEvent(new Event('mouseenter')); });
     });
   },

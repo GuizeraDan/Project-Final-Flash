@@ -258,3 +258,4 @@ Efeitos junto ao lutador mantêm o deslocamento horizontal local em telas largas
 - 📱 Toque: `@media (pointer: coarse)` aumenta `--ctl*`; bordas de esticar/cortar clipe na linha do tempo 16/12 px no toque.
 - Seções novas de edições: `batalhas`, `historia`, `trechos`, `audio` (23 arquivos em `data/edicoes/`). Portão: `node tools/testes/motor_novidades.js`.
 - Divisão de battle.js/golpes.js em arquivos menores: adiada de propósito (sem ganho para o usuário e risco alto sem testes de tudo).
+O menu de batalha usa medalhões em arco, por afinidade, com categorias contextuais e seleção de aliados ainda sem plano pelo palco.

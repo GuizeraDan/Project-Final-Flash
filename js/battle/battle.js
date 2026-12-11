@@ -411,7 +411,12 @@ FF.Battle = class {
       this.atual = h;
       // Ataque Z: todos os inimigos de pé quebrados → o time inteiro ataca junto (só antes de planejar alguém)
       const todosQuebrados = foes.every(f => f.quebrado);
-      const moveId = await this.ui.chooseMove(h, this, { voltar: i > 0, plano: true, ataqueZ: todosQuebrados && i === 0 && herois.length > 0 });
+      const moveId = await this.ui.chooseMove(h, this, { voltar: i > 0, plano: true, candidatos: editando < 0 ? herois.slice(i) : [], ataqueZ: todosQuebrados && i === 0 && herois.length > 0 });
+      if (moveId?.selecionarHeroi) {
+        const j = herois.indexOf(moveId.selecionarHeroi);
+        if (j > i) [herois[i], herois[j]] = [herois[j], h];
+        continue;
+      }
       if (moveId === '__ataquez') {
         this.planejando = false; this.turnLabel = '';
         await this.ataqueZ(herois.filter(x => !x.ko));
@@ -436,7 +441,7 @@ FF.Battle = class {
       const mv = h.def.golpes[moveId];
       let alvo = foes[0];
       if (foes.length > 1 && FF.Battle.ofensivo(mv)) alvo = await this.ui.chooseTarget(foes, this);
-      if (!alvo) { h.impulsoPlan = 0; h.impulsoReservado = 0; h.planoIcone = null; continue; }   // "↩ Trocar golpe": volta ao menu do mesmo herói
+      if (!alvo) { h.reabrirEscolha = h.ultimoGolpe; h.impulsoPlan = 0; h.impulsoReservado = 0; h.planoIcone = null; continue; }   // "↩ Trocar golpe": volta ao menu do mesmo herói
       plano.set(h, { moveId, alvo, impulso: Math.min(h.impulsoPlan || 0, h.impulso), adiantar: !!(FF.Exp && FF.Exp.ligado('impulsoAdiantar') && h.adiantarPlan) });
       h.planoIcone = (FF.UI && FF.UI.icone ? FF.UI.icone(mv) : '✔') + (h.impulsoPlan ? ' ×' + (h.impulsoPlan + 1) : '');
       h.impulsoReservado = h.impulsoPlan || 0;
@@ -618,6 +623,7 @@ FF.Battle = class {
         if (!(foes.length > 1 && FF.Battle.ofensivo(mv))) break;
         const t = await this.ui.chooseTarget(foes, this);
         if (t) { target = t; break; }
+        actor.reabrirEscolha = actor.ultimoGolpe;
       }
     }
     else {
@@ -2306,8 +2312,10 @@ FF.Battle = class {
         const d = f.homeG != null ? Math.max(0, Math.min(1, (this.PERSP.frente - f.groundY) / (this.PERSP.frente - this.PERSP.fundo))) : 0;
         // (um véu claro por cima do desenho, pelo tint do quadro: ctx.filter na tela era o que mais pesava)
         f.nevoa = d > 0.05 && !f.busy ? d : 0;
+        if (this.heroiNoMenu === f) { ctx.save(); ctx.translate(18 * f.dir, 0); }
         if (vista.silhueta) { ctx.save(); ctx.filter = 'brightness(0)'; f.draw(ctx, this.fx); ctx.restore(); }   // 019: só a silhueta
         else f.draw(ctx, this.fx);
+        if (this.heroiNoMenu === f) ctx.restore();
       });
       profAte(Infinity);
     }

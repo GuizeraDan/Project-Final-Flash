@@ -860,3 +860,26 @@ button, select, input, label, [data-acao], [data-golpe], [data-p] { touch-action
 #menu.mg-mini.mg-tpl .mg-imp-orbs i.tem { background: radial-gradient(circle at 34% 30%, #fffbe0 0 12%, #ffd257 30%, #d85a00 95%, transparent 100%); }
 #menu.mg-mini.mg-tpl .mg-imp-orbs i.usar { background: radial-gradient(circle at 34% 30%, #fff 0 25%, #ffe14a 45%, #ff8a00 95%, transparent 100%); }
 #menu.mg-mini.mg-tpl .mg-ataquez { bottom: calc(4 * var(--u)); }
+
+/* Arco de ações: uma placa por vez ao lado do herói ativo. */
+#menu.mg-arco {left:clamp(1cqw,calc(var(--ator-x) - 13%),48%);top:auto;bottom:8%;width:5cqw;transform:none;justify-items:start}
+#menu.mg-arco .mg-cats {flex-direction:column;align-items:start;gap:.3cqw}
+#menu.mg-arco .mg-cat {width:3.35cqw;height:3.35cqw;margin:0;position:relative;border:.13cqw solid #a4bdcb;border-radius:50%}
+#menu.mg-arco .mg-cat,#menu.mg-arco .mg-cat.sel,#menu.mg-arco .mg-cat:hover {background:#11263b var(--icone) center/cover;animation:none}
+#menu.mg-arco .mg-cat.sel::before,#menu.mg-arco .mg-cat-ic {display:none}
+#menu.mg-arco .mg-cat-nome {display:none;top:50%;left:95%;margin:0;transform:translateY(-50%);padding:.25cqw .8cqw;border:1px solid #e7aa42;border-radius:.3cqw;background:#102337;color:white;-webkit-text-fill-color:white;-webkit-text-stroke:0;font-size:1cqw}
+#menu.mg-arco .mg-cat.sel .mg-cat-nome,#menu.mg-arco .mg-cat:focus-visible .mg-cat-nome,#menu.mg-arco .mg-cat:hover .mg-cat-nome {display:block}
+#menu.mg-arco .mg-cats:has(.mg-cat:hover) .mg-cat.sel:not(:hover) .mg-cat-nome {display:none}
+#menu.mg-arco .mg-imp {left:0;right:auto;bottom:auto;top:100%;margin:.4cqw 0;background:#14263d;border-color:#8199a9}
+#menu.mg-arco .arco-voltar {display:none}
+#menu.mg-arco.mg-aberto .mg-cats {display:none}
+#menu.mg-arco.mg-aberto {width:clamp(155px,19cqw,320px)}
+#menu.mg-arco.mg-aberto .mg-golpes {position:static;display:flex;transform:none;max-height:33cqh;overflow:auto;align-items:stretch;margin:0;padding:.4cqw;background:#112333f2;border:1px solid #9caebe;border-radius:.45cqw}
+#menu.mg-arco .mg-golpes::after {display:none}
+#menu.mg-arco.mg-aberto .arco-voltar {display:block;font-size:1cqw;color:white;background:#15273b}
+#menu.mg-arco .mg-golpe {white-space:normal;text-align:left}
+#menu.mg-arco .mg-desc {white-space:normal;max-width:20cqw}
+#menu.mg-arco.mg-aberto {display:flex;flex-direction:column;align-items:stretch}
+#menu.mg-arco .mg-cat-supremo.aceso {background:radial-gradient(circle,#875009,#112536);color:#ffdc53}
+#menu.mg-arco .mg-cat-supremo.aceso .mg-cat-ic {display:block;filter:none}
+#menu.mg-arco .mg-cat-supremo.aceso .mg-cat-ic::before {content:'★'}

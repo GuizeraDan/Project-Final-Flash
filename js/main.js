@@ -126,13 +126,24 @@ FF.UI = {
   },
   // escolha do alvo quando há vários inimigos de pé: clique (ou toque) no próprio inimigo na tela; teclado: setas/números + Enter.
   // "↩ Trocar golpe" / Esc / Backspace devolve null: quem chamou volta para o menu de golpes do mesmo lutador
+  lutadorNoPonto(canvas, foes, e) {
+        const r = canvas.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width * FF.W, y = (e.clientY - r.top) / r.height * FF.H;
+        let melhor = -1, frente = -Infinity;
+        foes.forEach((f, i) => {
+          const fr = f.anim.frame();
+          const alto = (fr ? fr[6] : 60) * f.scale * (f.escExtra || 1), larg = Math.max(34 * f.scale, (fr ? fr[5] : 40) * f.scale * 0.6);
+          const fx = f.x + (f.offX || 0), fy = f.y + (f.offY || 0);
+          if (x >= fx - larg / 2 - 8 && x <= fx + larg / 2 + 8 && y >= fy - alto - 14 && y <= fy + 10 && f.groundY > frente) { frente = f.groundY; melhor = i; }
+        });
+        return melhor;
+  },
   chooseTarget(foes, battle) {
     return new Promise(resolve => {
       const box = document.getElementById('menu');
       const canvas = document.getElementById('tela');
       box.innerHTML = '';
-      box.classList.remove('cmd-compacto');
-      box.classList.add('alvos');
+      box.className = 'alvos';
       const tit = document.createElement('div');
       tit.className = 'cmd-titulo';
       tit.textContent = '🎯 Clique no inimigo que vai atacar';
@@ -151,18 +162,7 @@ FF.UI = {
 
       };
       // ponto da tela → lutador (caixa do corpo; sobrepostos: ganha o que está mais na frente)
-      const naTela = (e) => {
-        const r = canvas.getBoundingClientRect();
-        const x = (e.clientX - r.left) / r.width * FF.W, y = (e.clientY - r.top) / r.height * FF.H;
-        let melhor = -1, frente = -Infinity;
-        foes.forEach((f, i) => {
-          const fr = f.anim.frame();
-          const alto = (fr ? fr[6] : 60) * f.scale * (f.escExtra || 1), larg = Math.max(34 * f.scale, (fr ? fr[5] : 40) * f.scale * 0.6);
-          const fx = f.x + (f.offX || 0), fy = f.y + (f.offY || 0);
-          if (x >= fx - larg / 2 - 8 && x <= fx + larg / 2 + 8 && y >= fy - alto - 14 && y <= fy + 10 && f.groundY > frente) { frente = f.groundY; melhor = i; }
-        });
-        return melhor;
-      };
+      const naTela = e => this.lutadorNoPonto(canvas, foes, e);
       const mover = (e) => { const i = naTela(e); canvas.style.cursor = i >= 0 ? 'pointer' : ''; if (i >= 0) focus(i); };
       const clicar = (e) => { const i = naTela(e); if (i >= 0) { e.preventDefault(); e.stopPropagation(); done(i); } };
       canvas.addEventListener('pointermove', mover);
