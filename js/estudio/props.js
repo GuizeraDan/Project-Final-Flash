@@ -78,6 +78,7 @@ FF.EstudioProps = {
       const ul = E.el('ul', 'es-grupo-lista');
       grp.l.slice().sort((a, b) => a.c.t - b.c.t).forEach(a => { const li = E.el('li'); li.textContent = (Math.round(a.c.t * 1000) / 1000).toString().replace('.', ',') + ' s · ' + ((host.tl && host.tl.nomeTrilha(a.tr)) || a.tr.tipo) + ' · ' + ((host.tl && host.tl.rotulo(a.c)) || a.c.tipo); ul.appendChild(li); });
       g0.appendChild(ul);
+      if (host.salvarComoTrecho && host.doc && host.doc.origem.tipo !== 'trecho') g0.appendChild(E.botao('🧩 Salvar como pedaço reutilizável', () => host.salvarComoTrecho(), 'Guarda estes clipes como um pedaço (ex.: "impacto padrão") para usar em vários golpes; mudar o pedaço muda em todos', 'es-bt-ouro'));
       box.appendChild(g0);
     }
     const set = (obj, k, rot) => (v, juntar) => {
@@ -98,6 +99,14 @@ FF.EstudioProps = {
     }, { lista: [['', 'Na frente de todos os lutadores'], ['prof_quem', 'Na profundidade de quem solta'], ['prof_alvo', 'Na profundidade do alvo'], ['atras', 'Atrás de todos os lutadores']],
       dica: 'Profundidade (lutas em perspectiva): o efeito fica entre os lutadores, na altura de chão de quem solta (ou do alvo) — quem está mais embaixo, na frente, cobre o efeito; quem está no fundo fica coberto. Sem perspectiva, vale como "na frente".' }), obj, 'camada');
     const sel = (obj, k, rot, lista, dica, padrao) => tag(E.campo('select', rot, obj[k] != null ? obj[k] : padrao, (v) => { if (v === '' || v === padrao && padrao === '') delete obj[k]; else obj[k] = v; host.mudou(rot); }, { lista, dica }), obj, k);
+    // ➕ 11/12: "Somar luz" (mistura aditiva: o desenho soma luz — raios, auras, brilhos)
+    const somarLuz = (obj, padrao) => tag(E.campo('check', '➕ Somar luz (brilho aditivo)', padrao ? obj.aditivo !== false && (obj.mistura || 'aditivo') === 'aditivo' : obj.mistura === 'aditivo', (v) => {
+      if (padrao) { if (v) { delete obj.aditivo; obj.mistura = 'aditivo'; } else { obj.aditivo = false; delete obj.mistura; } }
+      else if (v) obj.mistura = 'aditivo'; else delete obj.mistura;
+      host.mudou('Somar luz');
+    }, { dica: 'O desenho SOMA luz com o que está atrás (como nos jogos de luta): raios, auras e brilhos ficam vivos; o preto some. Bom para energia; ruim para fumaça e pedras.' }), obj, 'mistura');
+    const curvaSel = (obj, rot) => tag(E.campo('select', rot || '📈 Curva', obj.curva || 'suave', (v) => { if (v === 'suave') delete obj.curva; else obj.curva = v; host.mudou('Curva'); host.renderProps(); },
+      { lista: FF.Curvas.NOMES, dica: 'Como o valor vai de um ponto ao outro: linear = constante; entrar = começa devagar e acelera; sair = começa rápido e freia; elástico/quique = passa do ponto e volta' }), obj, 'curva');
 
     if (!c) {
       if (tr) box.appendChild(this.trilha(tr, host, txt));
@@ -298,7 +307,68 @@ FF.EstudioProps = {
         g.appendChild(sel(c, 'ordem', 'Ordem', [['', 'Normal'], ['cima', '⬆ Por cima dos outros efeitos'], ['baixo', '⬇ Por baixo dos outros efeitos']], 'Quem fica por cima entre efeitos, camadas e projéteis da mesma camada', ''));
         g.appendChild(num(c, 'fps', 'fps', 'Vazio = o do efeito'));
         g.appendChild(num(c, 'd', 'Repetir por (s)', 'Vazio = toca uma vez', { min: 0, passo: 0.05 }));
+        g.appendChild(somarLuz(c));
+        box.appendChild(this.grupoChaves(c, tr, host));
+        if (!g.querySelector('[data-k="mistura"]')) g.appendChild(somarLuz(c));
+        if (c.tipo === 'camada' && c.chaves && c.chaves.length > 1) g.appendChild(curvaSel(c, '📈 Curva entre os pontos-chave'));
         box.appendChild(this.rodaCores(c, host)); box.appendChild(this.grupoContorno(c, host));
+        break;
+      }
+      // 🧩 11/12: pedaço reutilizável (os clipes vêm de edicoes.trechos; o motor expande)
+      case 'trecho': {
+        const T = FF.Linha.pedaco(c.trecho);
+        const ids = Object.keys((FF.Edicoes.dados().trechos) || {});
+        g.appendChild(sel(c, 'trecho', 'Pedaço', ids.map(id => [id, '🧩 ' + (((FF.Edicoes.dados().trechos || {})[id] || {}).nome || id)]), null, ids[0]));
+        if (!T) { g.appendChild(E.el('p', 'es-aviso-apoio', '⚠ Este pedaço não existe mais (apagado?). Escolha outro ou apague o clipe.')); break; }
+        const nClip = (T.trilhas || []).reduce((n, x) => n + (x.clipes || []).length, 0);
+        g.appendChild(E.el('p', 'es-dica', nClip + ' clipe(s) · ' + (T.duracao || 0).toFixed(2).replace('.', ',') + ' s · usado em ' + (host.usosTrecho ? host.usosTrecho(c.trecho) : '?') + ' golpe(s). Mudar o pedaço muda em todos.'));
+        g.appendChild(E.botao('✎ Editar o pedaço', () => host.confirmarTroca(() => host.abrirTrecho(c.trecho)), 'Abre o pedaço como uma cena; ao salvar, vale em todos os golpes', 'es-bt-ouro'));
+        g.appendChild(E.botao('⤵ Desmontar aqui', () => host.desmontarTrecho(c), 'Troca o pedaço por cópias dos clipes só neste golpe (para mudar só aqui)'));
+        break;
+      }
+      // ✨ 11/12: emissor de partículas (FF.Particulas, js/battle/efeitos_extra.js)
+      case 'particulas': {
+        const P0 = FF.Particulas.PADRAO, v0 = (k) => c[k] != null ? c[k] : P0[k];
+        const modelos = { faiscas: { forma: 'faisca', qtd: 0, rajada: 26, vida: 0.45, vel: 520, velVar: 0.5, dir: 90, abertura: 360, gravidade: 900, tam: 4, tamFim: 1, cor: 45, corLuz: 65, d: 0.1 },
+          poeira: { forma: 'ponto', qtd: 30, vida: 0.9, vel: 120, velVar: 0.6, dir: 170, abertura: 40, gravidade: -40, tam: 10, tamFim: 22, cor: 35, corLuz: 72, corSat: 25, alpha: 0.45, aditivo: false, mistura: undefined, d: 0.6 },
+          aura: { forma: 'estrela', qtd: 22, vida: 0.8, vel: 140, velVar: 0.5, dir: 90, abertura: 70, gravidade: -120, tam: 5, tamFim: 0, cor: 50, corLuz: 70, area: 22, d: 1.5 },
+          pedras: { forma: 'quadrado', qtd: 0, rajada: 14, vida: 0.9, vel: 420, velVar: 0.5, dir: 70, abertura: 80, gravidade: 1400, tam: 7, tamFim: 5, cor: 30, corLuz: 32, corSat: 30, aditivo: false, mistura: undefined, d: 0.1 },
+          energia: { forma: 'ponto', qtd: 60, vida: 0.4, vel: 60, velVar: 0.8, dir: 90, abertura: 360, gravidade: 0, tam: 4, tamFim: 0, cor: 200, corLuz: 70, area: 30, d: 1 } };
+        const lm = E.el('div', 'es-part-modelos');
+        lm.appendChild(E.el('span', 'es-dica', 'Modelos:'));
+        [['faiscas', '✦ Faíscas'], ['poeira', '☁ Poeira'], ['aura', '✨ Brilho de aura'], ['pedras', '🪨 Pedrinhas'], ['energia', '🔵 Energia juntando']].forEach(([k, n]) => lm.appendChild(E.botao(n, () => {
+          Object.entries(modelos[k]).forEach(([kk, vv]) => { if (vv === undefined) delete c[kk]; else c[kk] = vv; });
+          host.mudou('Modelo de partículas'); host.renderProps();
+        })));
+        g.appendChild(lm);
+        g.appendChild(E.campo('select', 'Preso em', c.em || 'atacante', (v) => { if (host.trocarAncora) host.trocarAncora(c, v); else { c.em = v; host.mudou('Preso em'); } }, { lista: this.EM }));
+        g.lastChild.dataset.k = 'em';
+        g.appendChild(num(c, 'dx', 'X (px)')); g.appendChild(num(c, 'dy', 'Y (px)'));
+        g.appendChild(num(c, 'area', 'Área de nascimento (px)', 'Espalha onde as partículas nascem', { min: 0 }));
+        g.appendChild(chk(c, 'seguir', 'Acompanha o lutador'));
+        g.appendChild(chk(c, 'levarJunto', 'As que já saíram andam junto'));
+        g.appendChild(num(c, 'd', 'Soltando por (s)', null, { min: 0.05, passo: 0.05 }));
+        g.appendChild(num(c, 'qtd', 'Quantidade por segundo', null, { min: 0 }));
+        g.appendChild(num(c, 'rajada', 'De uma vez no começo', 'Explosão de partículas logo que o clipe começa', { min: 0 }));
+        g.appendChild(num(c, 'vida', 'Vida de cada uma (s)', null, { min: 0.05, passo: 0.05 }));
+        g.appendChild(num(c, 'vel', 'Velocidade', null, { passo: 10 }));
+        g.appendChild(num(c, 'velVar', 'Variação da velocidade (0–1)', null, { min: 0, max: 1, passo: 0.05 }));
+        g.appendChild(num(c, 'dir', 'Direção (°)', '90 = para cima · 0 = para a frente de quem solta · 180 = para trás · 270 = para baixo', { passo: 5 }));
+        g.appendChild(num(c, 'abertura', 'Abertura (°)', '0 = todas na mesma direção · 360 = para todo lado', { min: 0, max: 360, passo: 5 }));
+        g.appendChild(num(c, 'gravidade', 'Gravidade', 'Positivo = caem · negativo = sobem', { passo: 20 }));
+        g.appendChild(sel(c, 'forma', 'Forma', FF.Particulas.FORMAS, null, P0.forma));
+        if (v0('forma') === 'sprite') g.appendChild(this.campoEfeito(c, 'fx', 'Animação', host));
+        g.appendChild(num(c, 'tam', 'Tamanho no começo', null, { min: 0.5, passo: 0.5 }));
+        g.appendChild(num(c, 'tamFim', 'Tamanho no fim', null, { min: 0, passo: 0.5 }));
+        const cor = E.campo('numero', 'Cor (matiz 0–359)', v0('cor'), set(c, 'cor', 'Cor'), { min: 0, max: 359, passo: 1, dica: '0 vermelho · 45 amarelo · 120 verde · 200 azul · 280 roxo' });
+        cor.dataset.k = 'cor'; g.appendChild(cor);
+        const amostra = E.el('span', 'es-part-cor'); amostra.style.background = 'hsl(' + v0('cor') + ',' + v0('corSat') + '%,' + v0('corLuz') + '%)'; cor.appendChild(amostra);
+        g.appendChild(num(c, 'corLuz', 'Claro/escuro (0–100)', null, { min: 0, max: 100 }));
+        g.appendChild(num(c, 'corSat', 'Saturação (0–100)', null, { min: 0, max: 100 }));
+        g.appendChild(num(c, 'alpha', 'Opacidade', null, { min: 0, max: 1, passo: 0.05 }));
+        g.appendChild(somarLuz(c, true));
+        g.appendChild(camadaLut(c));
+        g.appendChild(E.el('p', 'es-dica', 'As partículas usam sorteio com semente: o palco mostra sempre as mesmas (voltar no tempo repete igual).'));
         break;
       }
       case 'raio': {
@@ -323,6 +393,8 @@ FF.EstudioProps = {
         g.appendChild(num(c, 'dy', 'Saída Y (px)'));
         g.appendChild(camadaLut(c));
         g.appendChild(sel(c, 'ordem', 'Ordem', [['', 'Normal'], ['cima', '⬆ Por cima dos outros efeitos'], ['baixo', '⬇ Por baixo dos outros efeitos']], 'Quem fica por cima entre efeitos, camadas e projéteis da mesma camada', ''));
+        if (!g.querySelector('[data-k="mistura"]')) g.appendChild(somarLuz(c));
+        if (c.tipo === 'camada' && c.chaves && c.chaves.length > 1) g.appendChild(curvaSel(c, '📈 Curva entre os pontos-chave'));
         box.appendChild(this.rodaCores(c, host)); box.appendChild(this.grupoContorno(c, host));
         break;
       }
@@ -337,6 +409,8 @@ FF.EstudioProps = {
         g.appendChild(num(c, 'escala', 'Tamanho (×)', null, { passo: 0.05 }));
         g.appendChild(num(c, 'rot', 'Giro do desenho (°)', 'Gira só a imagem (no palco: alça azul)'));
         g.appendChild(E.el('p', 'es-dica', 'No palco, com o projétil voando: alça branca = mover o desenho, amarela = tamanho, azul = giro (igual aos efeitos). Roda do mouse = tamanho.'));
+        if (!g.querySelector('[data-k="mistura"]')) g.appendChild(somarLuz(c));
+        if (c.tipo === 'camada' && c.chaves && c.chaves.length > 1) g.appendChild(curvaSel(c, '📈 Curva entre os pontos-chave'));
         box.appendChild(this.rodaCores(c, host)); box.appendChild(this.grupoContorno(c, host));
         g.appendChild(E.campo('check', 'Rastro', c.rastro !== false, (v) => { if (v) delete c.rastro; else c.rastro = false; host.mudou('Rastro'); }));
         g.appendChild(E.campo('check', 'Cresce ao sair', c.crescer !== false, (v) => { if (v) delete c.crescer; else c.crescer = false; host.mudou('Crescer'); }));
@@ -418,6 +492,8 @@ FF.EstudioProps = {
         k.appendChild(E.campo('check', 'Arrastar grava chave', host.autoChave, (v) => { host.autoChave = v; }));
         k.appendChild(E.campo('json', 'Chaves', c.chaves, set(c, 'chaves', 'Chaves'), { linhas: 4 }));
         box.appendChild(k);
+        if (!g.querySelector('[data-k="mistura"]')) g.appendChild(somarLuz(c));
+        if (c.tipo === 'camada' && c.chaves && c.chaves.length > 1) g.appendChild(curvaSel(c, '📈 Curva entre os pontos-chave'));
         box.appendChild(this.rodaCores(c, host)); box.appendChild(this.grupoContorno(c, host));
         break;
       }
@@ -479,6 +555,7 @@ FF.EstudioProps = {
       case 'mensagem': g.appendChild(txt(c, 'texto', 'Texto')); g.appendChild(num(c, 'd', 'Duração (s)', null, { passo: 0.1 })); break;
       case 'camera': {
         g.appendChild(num(c, 'd', 'Tempo até chegar (s)', '0 = corte seco', { min: 0, passo: 0.05 }));
+        g.appendChild(curvaSel(c, '📈 Curva do movimento'));
         g.appendChild(num(c, 'zoom', 'Zoom (×)', '1 = normal', { passo: 0.05, min: 0.5, max: 4 }));
         g.appendChild(sel(c, 'foco', 'Foco', [['centro', 'centro da tela'], ['atacante', 'quem solta'], ['alvo', 'alvo'], ['entre', 'entre os dois']], null, 'centro'));
         g.appendChild(num(c, 'dx', 'Ajuste X')); g.appendChild(num(c, 'dy', 'Ajuste Y'));
@@ -732,6 +809,11 @@ FF.EstudioProps = {
       k.appendChild(E.el('p', 'es-dica', 'Toca quando a Fúria de alguém enche, logo depois do golpe que encheu. Trilha <b>Quem solta</b> = quem entrou no Sparking (power-up, pose, voz…). ' +
         (oc.id === 'padrao' ? 'Esta é a padrão: vale para todos que não têm uma própria.' : 'Esta é a própria deste personagem.') +
         ' A aura e a pose enquanto dura ficam em Personagens → ⚡ Sparking. Sem nenhum clipe = sem cena.'));
+      box.appendChild(k);
+    } else if (host.doc.origem.tipo === 'trecho') {   // 🧩 pedaço reutilizável
+      const k = E.grupo('🧩 Pedaço reutilizável');
+      k.appendChild(E.campo('texto', 'Nome', host.doc.golpe.nome, (v) => { host.doc.golpe.nome = v || 'Pedaço'; host.mudou('Nome do pedaço'); }));
+      k.appendChild(E.el('p', 'es-dica', 'Os clipes daqui entram nos golpes que usam este pedaço, a partir do instante do clipe 🧩. Usado em ' + (host.usosTrecho ? host.usosTrecho(host.doc.origem.id) : '?') + ' golpe(s). O palco mostra o pedaço sozinho, com o personagem do palco.'));
       box.appendChild(k);
     } else if (host.doc.origem.tipo === 'ko') {   // cena de KO: não tem nome, custo nem poder
       const k = E.grupo('💀 Cena de KO');
@@ -1043,6 +1125,70 @@ FF.EstudioProps = {
     if (!s || !id) return [];
     const pre = id.charAt(0).toUpperCase() + id.slice(1) + '_';
     return Object.keys(s.def.anims).filter(a => a.startsWith(pre));
+  },
+
+  // 📈 11/12: pontos-chave de um efeito (escala, transparência, giro e deslocamento ao longo do clipe) + curva + prévia
+  grupoChaves(c, tr, host) {
+    const E = FF.Estudio;
+    const g = E.grupo('📈 Animar ao longo do clipe (pontos-chave)' + (c.chaves && c.chaves.length ? ' · ' + c.chaves.length : ''), false);
+    g.classList.add('es-chaves');
+    const dur = Math.max(0.05, host.dur ? host.dur(c, tr) : (c.d || 1));
+    const mud = (rot) => { if (c.chaves && !c.chaves.length) delete c.chaves; host.mudou(rot); desenhar(); };
+    const corpo = E.el('div', 'es-chaves-corpo');
+    const cv = document.createElement('canvas'); cv.width = 260; cv.height = 70; cv.className = 'es-chaves-curva';
+    const desenharCurva = () => {
+      const ctx = cv.getContext('2d'); ctx.clearRect(0, 0, cv.width, cv.height);
+      ctx.fillStyle = '#11131a'; ctx.fillRect(0, 0, cv.width, cv.height);
+      const l = (c.chaves || []).slice().sort((a, b) => a.t - b.t);
+      const campos = [['escala', '#f2c14e', 0, 2], ['alpha', '#7fd8ff', 0, 1], ['rot', '#ff8a8a', -180, 180]];
+      campos.forEach(([k, cor, lo, hi]) => {
+        if (!l.some(x => x[k] != null)) return;
+        ctx.strokeStyle = cor; ctx.lineWidth = 2; ctx.beginPath();
+        for (let i = 0; i <= 60; i++) { const tt = dur * i / 60, v = FF.Chaves.valor(l, c.curva, tt)[k]; const y = cv.height - 6 - (v - lo) / (hi - lo) * (cv.height - 12); if (i) ctx.lineTo(i / 60 * cv.width, y); else ctx.moveTo(0, y); }
+        ctx.stroke();
+      });
+      ctx.fillStyle = '#fff'; l.forEach(k => { ctx.fillRect(Math.min(cv.width - 3, k.t / dur * cv.width) - 2, 2, 4, cv.height - 4); });
+      const ag = (host.t || 0) - (c.t || 0);
+      if (ag >= 0 && ag <= dur) { ctx.fillStyle = '#ff4a6a'; ctx.fillRect(ag / dur * cv.width, 0, 1, cv.height); }
+    };
+    const desenhar = () => {
+      corpo.innerHTML = '';
+      corpo.appendChild(E.el('p', 'es-dica', 'Cada ponto diz como o efeito está naquele instante (contado do começo do clipe). Entre um ponto e outro o motor faz a transição pela curva. Tamanho e opacidade multiplicam os do clipe; giro e X/Y somam.'));
+      const cs = E.campo('select', '📈 Curva', c.curva || 'suave', (v) => { if (v === 'suave') delete c.curva; else c.curva = v; mud('Curva'); }, { lista: FF.Curvas.NOMES });
+      cs.dataset.k = 'curva';
+      corpo.append(cs, cv);
+      const tab = E.el('div', 'es-chaves-tab');
+      tab.appendChild(E.el('div', 'es-chaves-cab', '<span>s</span><span>Tamanho ×</span><span>Opac.</span><span>Giro °</span><span>X</span><span>Y</span><span></span>'));
+      (c.chaves || []).slice().sort((a, b) => a.t - b.t).forEach(k => {
+        const row = E.el('div', 'es-chaves-lin');
+        [['t', 0.01], ['escala', 0.05], ['alpha', 0.05], ['rot', 5], ['dx', 1], ['dy', 1]].forEach(([n, passo]) => {
+          const i = document.createElement('input'); i.type = 'number'; i.step = passo; i.value = k[n] == null ? '' : k[n]; i.placeholder = n === 't' ? '' : '=';
+          i.onchange = () => { if (i.value === '' && n !== 't') delete k[n]; else k[n] = Math.max(n === 't' ? 0 : -1e6, +i.value || 0); mud('Ponto-chave'); };
+          row.appendChild(i);
+        });
+        row.appendChild(E.botao('✕', () => { c.chaves = c.chaves.filter(x => x !== k); mud('Tirar ponto'); }, 'Tirar ponto'));
+        tab.appendChild(row);
+      });
+      corpo.appendChild(tab);
+      const bts = E.el('div', 'es-chaves-bts');
+      bts.append(
+        E.botao('＋ Ponto na agulha', () => {
+          const tt = Math.max(0, Math.min(dur, Math.round(((host.t || 0) - (c.t || 0)) * 100) / 100));
+          const v = FF.Chaves.valor(c.chaves || [], c.curva, tt);
+          c.chaves = (c.chaves || []).filter(k => Math.abs(k.t - tt) > 0.005);
+          c.chaves.push({ t: tt, escala: +v.escala.toFixed(2), alpha: +v.alpha.toFixed(2) });
+          mud('Ponto na agulha');
+        }, 'Novo ponto no instante da agulha vermelha da linha do tempo', 'es-bt-ouro'),
+        E.botao('Crescer e sumir', () => { c.chaves = [{ t: 0, escala: 0.3, alpha: 0 }, { t: +(dur * 0.25).toFixed(2), escala: 1, alpha: 1 }, { t: +dur.toFixed(2), escala: 1.4, alpha: 0 }]; c.curva = 'sair'; mud('Modelo: crescer e sumir'); }),
+        E.botao('Pulsar', () => { const p = []; for (let i = 0; i <= 4; i++) p.push({ t: +(dur * i / 4).toFixed(2), escala: i % 2 ? 1.25 : 1 }); c.chaves = p; delete c.curva; mud('Modelo: pulsar'); }),
+        E.botao('Girar 360°', () => { c.chaves = [{ t: 0, rot: 0 }, { t: +dur.toFixed(2), rot: 360 }]; c.curva = 'linear'; mud('Modelo: girar'); }),
+        E.botao('Limpar', () => { delete c.chaves; delete c.curva; mud('Tirar pontos-chave'); }));
+      corpo.appendChild(bts);
+      desenharCurva();
+    };
+    g.appendChild(corpo);
+    desenhar();
+    return g;
   },
 
   // efeito: seletor com TODOS os sprites (fx, fx_extra, lutadores, importados); devolve (anim, sprite|null)

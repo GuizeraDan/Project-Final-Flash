@@ -29,6 +29,7 @@ window.FF = window.FF || {};
       this.cv.width = FF.BW; this.cv.height = FF.H;
       this.infoPalco = E.el('div', 'es-palco-info');
       wrap.append(this.cv, this.infoPalco);
+      if (FF.EstudioDepurador) setTimeout(() => FF.EstudioDepurador.ligar(this), 0);   // 🐞 depurador no Testar na batalha
       const tl = E.el('div');
       centro.append(this.barra, wrap, tl);
       el.appendChild(centro);
@@ -466,6 +467,78 @@ window.FF = window.FF || {};
       this.abrirDoc({ origem: { tipo: 'sparking', id, personagem: this.cfg.atacante, forma: this.cfg.forma }, golpe: { nome, nomeFaixa: 'SPARKING!', _proprio: true }, linha: FF.Sparking.linhaDe(id, true) });
       if (id !== 'padrao' && !FF.Sparking.temPropria(id)) E.aviso('⚡ ' + nome + ': começa pela padrão. Ao salvar, vira a própria dele.');
     },
+    // 🧩 11/12: pedaços reutilizáveis (edicoes.trechos; o motor expande em FF.Linha.expandirTrechos)
+    trechos() { return (FF.Edicoes.dados().trechos) || {}; },
+    usosTrecho(id) {
+      let n = 0; const D = FF.Edicoes.dados();
+      const olhar = (linha) => { if (linha && FF.Linha.clipes(linha, null, true).some(({ c }) => c.tipo === 'trecho' && c.trecho === id)) n++; };
+      Object.values(D.golpes || {}).forEach(gs => Object.values(gs || {}).forEach(g => (g && g.roteiro || []).forEach(p => olhar(p.linha))));
+      Object.values(D.habilidades || {}).forEach(h => ((h && h.golpe && h.golpe.roteiro) || []).forEach(p => olhar(p.linha)));
+      return n;
+    },
+    escolherTrecho(aoEscolher) {
+      const T = this.trechos(), ids = Object.keys(T);
+      const c = E.el('div', 'es-menu-clipes');
+      const m = E.modal('🧩 Pedaço reutilizável', c);
+      c.appendChild(E.el('p', 'es-dica', 'Um pedaço é um conjunto de clipes salvo uma vez e usado em vários golpes (ex.: "impacto padrão"). Mudou o pedaço = muda em todos. Para criar: marque vários clipes (Shift+clique) e use "🧩 Salvar como pedaço".'));
+      if (!ids.length) c.appendChild(E.el('p', 'es-vazio', 'Nenhum pedaço ainda.'));
+      ids.sort((a, b) => (T[a].nome || a).localeCompare(T[b].nome || b, 'pt')).forEach(id => c.appendChild(E.botao('🧩 ' + (T[id].nome || id) + ' · ' + (T[id].duracao || 0).toFixed(2).replace('.', ',') + ' s · usado em ' + this.usosTrecho(id), () => { m.fechar(); aoEscolher(id); })));
+    },
+    async salvarComoTrecho() {
+      const grp = this.grupoSel && this.grupoSel();
+      if (!grp || grp.l.length < 1) return E.aviso('Marque os clipes do pedaço (Shift+clique ou caixa na linha do tempo).', 'erro');
+      const nome = await E.pedirTexto('🧩 Salvar como pedaço', 'Nome do pedaço', 'Impacto padrão');
+      if (!nome) return;
+      let id = E.idSeguro(nome), n = 2; while (this.trechos()[id]) id = E.idSeguro(nome) + '_' + n++;
+      const t0 = grp.t0, trilhas = [];
+      grp.l.forEach(({ c, tr }) => {
+        let tt = trilhas.find(x => x.tipo === tr.tipo && (x.quem || null) === (tr.quem || null));
+        if (!tt) { tt = { tipo: tr.tipo, clipes: [] }; if (tr.quem) tt.quem = tr.quem; trilhas.push(tt); }
+        const k = E.copia(c); k.t = Math.round(((c.t || 0) - t0) * 1000) / 1000; delete k._tr;
+        tt.clipes.push(k);
+      });
+      const duracao = Math.max(0.05, Math.round((grp.t1 - t0) * 1000) / 1000);
+      E.salvarNoJogo(['trechos', id], { nome, duracao, trilhas }, '🧩 Pedaço "' + nome + '" salvo — use em qualquer golpe pelo ＋ da trilha Tela.');
+      // os clipes viram um clipe do pedaço neste golpe
+      const ids = new Set(grp.l.map(x => x.c.id));
+      this.doc.linha.trilhas.forEach(tr => { tr.clipes = tr.clipes.filter(c => !ids.has(c.id)); });
+      const tela = this.doc.linha.trilhas.find(t => t.tipo === 'tela');
+      const nc = { id: novoId(), tipo: 'trecho', trecho: id, t: Math.round(t0 * 1000) / 1000 };
+      tela.clipes.push(nc);
+      if (this.multi) this.multi.clear();
+      this.sel = nc.id;
+      this.mudou('Salvar como pedaço'); this.renderProps(); this.tl.render();
+    },
+    abrirTrecho(id) {
+      const T = this.trechos()[id];
+      if (!T) return E.aviso('Pedaço não encontrado.', 'erro');
+      const trilhas = this.trilhasPadrao();
+      (T.trilhas || []).forEach(tt => {
+        const tr = trilhas.find(o => o.tipo === tt.tipo && (tt.tipo !== 'lutador' || o.quem === (tt.quem || 'atacante')));
+        if (tr) (tt.clipes || []).forEach(k => tr.clipes.push(E.copia(k)));
+      });
+      this.abrirDoc({ origem: { tipo: 'trecho', id, personagem: this.cfg.atacante, forma: this.cfg.forma }, golpe: { nome: T.nome || id }, linha: { duracao: Math.max(0.3, T.duracao || 0.5), trilhas } });
+      E.aviso('🧩 Editando o pedaço "' + (T.nome || id) + '": ao salvar, muda em todos os golpes que usam (' + this.usosTrecho(id) + ').');
+    },
+    desmontarTrecho(c) {
+      const T = FF.Linha.pedaco(c.trecho); if (!T) return;
+      this.doc.linha.trilhas.forEach(tr => { tr.clipes = tr.clipes.filter(x => x !== c); });
+      (T.trilhas || []).forEach(tt => {
+        const tr = this.doc.linha.trilhas.find(o => o.tipo === tt.tipo && (tt.tipo !== 'lutador' || (o.quem || 'atacante') === (tt.quem || 'atacante')));
+        if (tr) (tt.clipes || []).forEach(k => tr.clipes.push(Object.assign(E.copia(k), { id: novoId(), t: Math.round(((c.t || 0) + (k.t || 0)) * 1000) / 1000 })));
+      });
+      this.sel = null; this.mudou('Desmontar pedaço'); this.renderProps(); this.tl.render();
+    },
+    // reabre o documento aberto a partir do que está salvo (depois de restaurar uma versão)
+    async reabrirDoc() {
+      const o = this.doc && this.doc.origem; if (!o) return;
+      if (o.tipo === 'golpe') { await this.carregarDefs(); return this.abrirGolpe(o.personagem, o.id); }
+      if (o.tipo === 'habilidade') return this.abrirHabilidade(o.id);
+      if (o.tipo === 'ko') return this.abrirKO(o.id);
+      if (o.tipo === 'cena') return this.abrirCena(o.qual, o.tipoCena, o.id);
+      if (o.tipo === 'sparking') return this.abrirSparking(o.id);
+      if (o.tipo === 'trecho') return this.abrirTrecho(o.id);
+    },
     meta(g) { const m = E.copia(g); delete m.roteiro; delete m.habId; return m; },
     linhaDe(g) {
       const r = g.roteiro || [];
@@ -653,6 +726,8 @@ window.FF = window.FF || {};
         case 'mover': return c.d || 0.22;
         case 'acerto': if (this.rajada(c)) { const ts = this.temposHits(c); return Math.max(c.d || 0, ts.length ? ts[ts.length - 1] - (c.t || 0) : 0, 0.05); } return 0;
         case 'raio': return c.d || 1.2;
+        case 'trecho': { const T = FF.Linha.pedaco(c.trecho); return T ? Math.max(0.05, T.duracao || 0.5) : 0.5; }
+        case 'particulas': return (c.d || 1) + (c.vida != null && c.vida !== '' ? +c.vida : 0.6);   // soltando + a vida da última
         case 'caminho': return c.d || 0.6;
         case 'vaporizar': return c.d || 1.2;
         case 'escurecer': case 'linhas': case 'anuncio': case 'faixa': return c.d || 1.5;
@@ -815,8 +890,8 @@ window.FF = window.FF || {};
       const opcoes = {
         lutador: [['🎬 Animação', () => criar({ tipo: 'anim', anim: (s && Object.keys(s.def.anims)[0]) || 'parado' })], ['➡ Mover', () => criar({ tipo: 'mover', d: 0.22, para: 'alvo', dist: 24, animMov: 'avancar' })], ['⚡ Teleporte', () => criar({ tipo: 'teleporte', para: 'casa' })], ['〰 Caminho', () => criar(this.novoCaminho(tr))], ['🙈 Sumir', () => criar({ tipo: 'visivel', alpha: 0 })], ['👁 Aparecer', () => criar({ tipo: 'visivel', alpha: 1 })], ['💨 Vaporizar', () => criar({ tipo: 'vaporizar', d: 1.2 })]],
         sons: [['♪ Som', () => criar({ tipo: 'som', som: 'hit_small-a' })], ['🗣 Voz', () => criar({ tipo: 'voz', voz: ((this.defs[this.cfg.atacante].vozes || {}).dano || ['vgkn100'])[0] })]],
-        efeitos: [['✺ Efeito', () => criar({ tipo: 'efeito', fx: 'hit3', em: 'disparo', seguir: true, escala: 1 })], ['⚡ Raio de energia', () => criar(this.novoRaio())]],
-        tela: [['🌑 Escurecer', () => criar({ tipo: 'escurecer', d: 1.5, forca: 0.65 })], ['💨 Linhas de velocidade', () => criar({ tipo: 'linhas', d: 1.5 })], ['🎌 Anúncio do golpe', () => criar({ tipo: 'anuncio', d: 1.5 })], ['〰 Tremor', () => criar({ tipo: 'tremer', forca: 8 })], ['✦ Flash / clarão', () => criar({ tipo: 'flash', forca: 0.5 })], ['✂ Corte para a cena', () => criar({ tipo: 'corte' })], ['🖼 Retrato', () => criar({ tipo: 'retrato', d: 1.2 })], ['🎥 Câmera', () => criar({ tipo: 'camera', d: 0.3, zoom: 1.4, foco: 'alvo' })], ['💬 Mensagem', () => criar({ tipo: 'mensagem', texto: 'Texto', d: 1.3 })]],
+        efeitos: [['✺ Efeito', () => criar({ tipo: 'efeito', fx: 'hit3', em: 'disparo', seguir: true, escala: 1 })], ['⚡ Raio de energia', () => criar(this.novoRaio())], ['✨ Partículas', () => criar({ tipo: 'particulas', em: 'peito', d: 0.1, forma: 'faisca', qtd: 0, rajada: 26, vida: 0.45, vel: 520, abertura: 360, gravidade: 900, tam: 4, tamFim: 1, cor: 45, corLuz: 65 })]],
+        tela: [['🧩 Pedaço reutilizável', () => this.escolherTrecho((id) => criar({ tipo: 'trecho', trecho: id }))], ['🌑 Escurecer', () => criar({ tipo: 'escurecer', d: 1.5, forca: 0.65 })], ['💨 Linhas de velocidade', () => criar({ tipo: 'linhas', d: 1.5 })], ['🎌 Anúncio do golpe', () => criar({ tipo: 'anuncio', d: 1.5 })], ['〰 Tremor', () => criar({ tipo: 'tremer', forca: 8 })], ['✦ Flash / clarão', () => criar({ tipo: 'flash', forca: 0.5 })], ['✂ Corte para a cena', () => criar({ tipo: 'corte' })], ['🖼 Retrato', () => criar({ tipo: 'retrato', d: 1.2 })], ['🎥 Câmera', () => criar({ tipo: 'camera', d: 0.3, zoom: 1.4, foco: 'alvo' })], ['💬 Mensagem', () => criar({ tipo: 'mensagem', texto: 'Texto', d: 1.3 })]],
       }[tr.tipo];
       if (opcoes && !direto) {
         const c = E.el('div', 'es-menu-clipes');
@@ -1360,7 +1435,9 @@ window.FF = window.FF || {};
       r.appendChild(E.botao('⚖ A/B', () => this.compararAB(), 'Compara a versão salva (A) com o rascunho (B): eventos de regra lado a lado e o que mudou nas regras de combate'));
       r.appendChild(E.botao('🎮', () => this.testarNoJogo(), 'Treinar este golpe agora (com o rascunho, sem publicar): mesma forma, alvo e lado'));
       r.appendChild(E.botao('{ }', () => this.verJson(), 'Ver/colar o JSON do golpe'));
-      const tipo = { golpe: 'golpe do jogo', habilidade: '⭐ habilidade', novo: 'novo (vira ⭐ habilidade ao salvar)', ko: '💀 cena de KO', cena: '🎬 cena do golpe', sparking: '⚡ Sparking' }[o.tipo];
+      const cam = this.caminhoItem(o);
+      if (cam && FF.EstudioHistorico) r.appendChild(E.botao('🕘', () => FF.EstudioHistorico.abrir(cam, { titulo: this.doc.golpe.nome || '', aoRestaurar: () => { this.sujo = false; this.reabrirDoc(); } }), 'Versões anteriores salvas (histórico do GitHub): ver e restaurar'));
+      const tipo = { golpe: 'golpe do jogo', habilidade: '⭐ habilidade', novo: 'novo (vira ⭐ habilidade ao salvar)', ko: '💀 cena de KO', cena: '🎬 cena do golpe', sparking: '⚡ Sparking', trecho: '🧩 pedaço reutilizável' }[o.tipo];
       this.titProps.innerHTML = '';
       const t = E.el('span'); t.textContent = (this.doc.golpe.nome || '') + ' · ' + tipo; this.titProps.appendChild(t);
     },
@@ -1393,6 +1470,11 @@ window.FF = window.FF || {};
         if (o.tipo === 'cena' && o.qual === 'entrada') linha.semAnuncio = !FF.Linha.clipes(linha).some(({ c }) => FF.Linha.ehAnuncio(c));
         if (o.tipo === 'cena') E.salvarNoJogo([o.qual, o.tipoCena, o.id], linha, '🎬 ' + g.nome + ' salva no jogo.');
         else E.salvarNoJogo(['sparking', 'entrada', o.id], linha, '⚡ ' + g.nome + ' salva no jogo.');
+      } else if (o.tipo === 'trecho') {
+        const linha = this.linhaBase(), trilhas = [];
+        (linha.trilhas || []).forEach(tr => { if ((tr.clipes || []).length) { const tt = { tipo: tr.tipo, clipes: E.copia(tr.clipes) }; if (tr.quem) tt.quem = tr.quem; trilhas.push(tt); } });
+        const fim = Math.max(0.05, ...FF.Linha.clipes(linha).map(({ c, tr }) => (c.t || 0) + this.dur(c, tr)));
+        E.salvarNoJogo(['trechos', o.id], { nome: g.nome, duracao: Math.round(fim * 1000) / 1000, trilhas }, '🧩 Pedaço "' + g.nome + '" salvo — vale em todos os golpes que usam.');
       } else if (o.tipo === 'ko') {
         const linha = this.linhaBase();
         if (g.spritesUsados) linha.spritesUsados = g.spritesUsados;
@@ -1417,6 +1499,7 @@ window.FF = window.FF || {};
       if (o.tipo === 'habilidade') return ['habilidades', o.id];
       if (o.tipo === 'golpe') return ['golpes', o.personagem, o.id];
       if (o.tipo === 'ko') return ['ko', o.id];
+      if (o.tipo === 'trecho') return ['trechos', o.id];
       if (o.tipo === 'sparking') return ['sparking', 'entrada', o.id];
       if (o.tipo === 'cena') return [o.qual, o.tipoCena, o.id];
       return null;
@@ -1518,6 +1601,7 @@ window.FF = window.FF || {};
         this.sujo = false;
         if (origem.tipo === 'golpe') { await this.carregarDefs(); return this.abrirGolpe(origem.personagem, origem.id); }
         if (origem.tipo === 'ko') return this.abrirKO(origem.id);
+        if (origem.tipo === 'trecho') return this.abrirTrecho(origem.id);
         if (origem.tipo === 'cena') return this.abrirCena(origem.qual, origem.tipoCena, origem.id);
         if (origem.tipo === 'sparking') return this.abrirSparking(origem.id);
       };

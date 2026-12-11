@@ -299,6 +299,8 @@ FF.EstudioLinha = class {
       case 'faixa': return '🎌 ' + (c.texto || '{golpe}');
       case 'efeito': return '✺ ' + (c.fx || '?');
       case 'raio': return '⚡ Raio' + (c.corpo && c.corpo.fx ? ' · ' + c.corpo.fx : '');
+      case 'trecho': { const T = FF.Linha.pedaco(c.trecho); return '🧩 ' + (T ? T.nome || c.trecho : c.trecho + ' (não existe)'); }
+      case 'particulas': return '✨ ' + ({ ponto: 'pontos', quadrado: 'pixels', faisca: 'faíscas', estrela: 'estrelas', sprite: c.fx || 'animação' }[c.forma || 'faisca'] || c.forma) + (c.rajada ? ' ×' + c.rajada : '') + (c.qtd ? ' · ' + c.qtd + '/s' : '');
       case 'projetil': return '➶ ' + (c.fx || 'kiblast_amarelo');
       case 'cutscene': return '🎞 ' + (c.anim || 'Escolher animação');
       case 'camada': return '▣ ' + (c.anim || '?');
@@ -519,7 +521,7 @@ FF.EstudioLinha = class {
       if (p.x >= x - 2 && p.x <= x + w + 2) {
         if (!melhor || c.t > melhor.c.t) {
           const corta = this.host.cortavel && this.host.cortavel(c) && w >= 20;
-          melhor = { c, borda: this.host.dur(c, tr) > 0 && this.host.redimensionavel(c) && p.x >= x + w - 7, bordaEsq: corta && p.x <= x + 4 };
+          melhor = { c, borda: this.host.dur(c, tr) > 0 && this.host.redimensionavel(c) && p.x >= x + w - (this._toque ? 16 : 7), bordaEsq: corta && p.x <= x + (this._toque ? 12 : 4) };
         }
       }
     }
@@ -571,6 +573,7 @@ FF.EstudioLinha = class {
   ligarPonteiro() {
     let arr = null;
     this.cv.addEventListener('pointerdown', (e) => {
+      this._toque = e.pointerType === 'touch' || e.pointerType === 'pen';   // 📱 bordas de esticar/cortar mais largas no toque
       const p = this.pos(e);
       this.cv.setPointerCapture(e.pointerId);
       const t = Math.max(0, p.x / this.pxs);

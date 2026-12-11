@@ -818,3 +818,107 @@ body.estudio .es-lista button.es-item:hover { background: var(--hover); }
 /* linha do tempo no tom do tema (antes roxo) */
 .es-tl { background: var(--fundo2); border-top: 1px solid var(--linha); }
 .es-tl-nome.sel { background: var(--acento-fundo); box-shadow: inset 3px 0 0 var(--acento); }
+
+/* ⚔ Batalhas / 📖 História / ⚙ Regras (11/12) */
+.es-bat > .es-centro, .es-hist > .es-centro { background: var(--fundo); }
+.es-bat-tit { margin-right: auto; }
+.es-bat-planta { width: 100%; max-width: 1084px; aspect-ratio: 1084 / 300; display: block; margin: 8px auto 0; border: 1px solid var(--linha2); border-radius: 6px; cursor: ew-resize; image-rendering: pixelated; touch-action: none; }
+.es-bat-dica { text-align: center; margin: 4px 0; }
+.es-bat-resumo { padding: 8px 14px; }
+.es-bat-lin { margin: 3px 0; } .es-bat-lin b { color: var(--apagado); font-weight: 600; }
+.es-bat-lutador select { flex: 1; }
+.es-bat-ajustes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin: 0 0 6px 12px; }
+.es-bat-ajustes .es-campo { flex-direction: column; align-items: stretch; gap: 1px; }
+.es-bat-ajustes .es-rot { width: auto; min-width: 0; font-size: 11px; }
+.es-bat-intro { display: grid; grid-template-columns: 1fr auto; gap: 4px; padding: 6px 0; border-bottom: 1px dashed var(--linha); }
+.es-bat-rodape { justify-content: flex-start; }
+.es-falas { display: grid; gap: 6px; margin: 4px 0 8px; }
+.es-fala { display: grid; grid-template-columns: minmax(110px, 30%) 1fr auto auto; gap: 4px; align-items: start; }
+.es-fala textarea { min-height: 44px; resize: vertical; }
+.es-hist-corpo { padding: 10px 16px 24px; }
+.es-hist-cab { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; align-items: center; margin-bottom: 8px; }
+.es-hist-sec { margin: 14px 0 6px; font-size: 14px; color: var(--texto); }
+.es-hist-fala { grid-template-columns: 56px minmax(110px, 22%) 1fr auto auto auto; }
+.es-hist-retrato { width: 56px; height: 56px; border-radius: 6px; border: 1px solid var(--linha2); image-rendering: pixelated; }
+.es-hist-quem { display: grid; gap: 2px; padding: 6px 0; border-bottom: 1px solid var(--linha); }
+.es-hist-quem code { color: var(--acento); }
+.es-regras { padding: 6px 0; }
+.es-regras-topo { display: flex; gap: 8px; align-items: flex-start; margin-bottom: 6px; }
+.es-regras-topo .es-dica { flex: 1; margin: 0; }
+.es-regras-modelos { display: grid; gap: 6px; }
+.es-regras-modelos button { text-align: left; }
+.es-regra { border: 1px solid var(--linha2); border-left: 3px solid var(--acento); border-radius: 6px; padding: 6px 8px; margin: 8px 0; background: var(--painel); display: grid; gap: 5px; }
+.es-regra.desligada { opacity: 0.55; border-left-color: var(--linha2); }
+.es-regra-cab { display: flex; gap: 4px; align-items: center; }
+.es-regra-nome { flex: 1; }
+.es-regra-linha { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.es-regra-rot { min-width: 52px; font-size: 11px; letter-spacing: .06em; color: var(--acento); }
+.es-regra-num { width: 64px; }
+.es-regra-texto { flex: 1; min-width: 140px; }
+.es-regra-pe { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 12px; }
+.es-regra-uma { display: inline-flex; align-items: center; gap: 4px; }
+.es-regra-frase { font-size: 11px; color: var(--apagado); font-style: italic; }
+.ep-heranca { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 6px 8px; margin: 6px 0; border: 1px solid #2f6b45; border-radius: 6px; background: rgba(95,224,138,0.08); }
+.es-pedir { display: grid; gap: 8px; min-width: min(420px, 90vw); }
+/* 📈 pontos-chave / ✨ partículas (11/12) */
+.es-chaves-corpo { display: grid; gap: 6px; padding: 4px 0 8px; }
+.es-chaves-curva { width: 100%; height: 70px; border: 1px solid var(--linha2); border-radius: 4px; }
+.es-chaves-tab { display: grid; gap: 2px; }
+.es-chaves-cab, .es-chaves-lin { display: grid; grid-template-columns: repeat(6, 1fr) 26px; gap: 2px; }
+.es-chaves-cab span { font-size: 10px; color: var(--apagado); text-align: center; }
+.es-chaves-lin input { width: 100%; min-width: 0; padding: 1px 2px; font-size: 11px; }
+.es-chaves-bts { display: flex; flex-wrap: wrap; gap: 4px; }
+.es-part-modelos { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin: 4px 0; }
+.es-part-cor { display: inline-block; width: 18px; height: 18px; border-radius: 4px; border: 1px solid var(--linha2); flex: none; }
+/* 🕘 versões (11/12) */
+.es-versoes-cols { display: grid; grid-template-columns: 220px 1fr; gap: 10px; min-height: 340px; }
+.es-versoes-lista { display: grid; align-content: start; gap: 2px; max-height: 60vh; overflow: auto; border-right: 1px solid var(--linha); padding-right: 6px; }
+.es-versoes-ver h4 { margin: 0 0 4px; }
+@media (max-width: 740px) { .es-versoes-cols { grid-template-columns: 1fr; } }
+/* 🐞 depurador (11/12) */
+.es-palco-wrap { position: relative; }
+.es-depurador { position: absolute; top: 8px; right: 8px; width: min(340px, 46%); max-height: calc(100% - 16px); display: flex; flex-direction: column; background: rgba(21,23,31,0.94); border: 1px solid var(--linha2); border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.5); z-index: 5; font-size: 12px; }
+.es-depurador[hidden] { display: none; }
+.es-dep-barra { display: flex; gap: 4px; align-items: center; padding: 4px 6px; border-bottom: 1px solid var(--linha); }
+.es-dep-barra b { margin-right: auto; }
+.es-dep-barra select { height: var(--ctl-sm); }
+.es-dep-corpo { overflow: auto; padding: 4px 8px 8px; }
+.es-depurador.mini .es-dep-corpo { display: none; }
+.es-dep-t { color: var(--apagado); margin-bottom: 4px; }
+.es-dep-lut { padding: 4px 0; border-bottom: 1px solid var(--linha); }
+.es-dep-lut.ko { opacity: .5; }
+.es-dep-barras { display: flex; flex-wrap: wrap; gap: 8px; }
+.es-dep-sub { color: var(--apagado); font-size: 11px; }
+.es-dep-sec ul { margin: 2px 0; padding-left: 14px; max-height: 180px; overflow: auto; }
+.es-dep-sec li { margin: 1px 0; }
+.es-dep-sec p { margin: 2px 0; white-space: normal; }
+/* 🎚 mixer (11/12) */
+.es-mixer { display: grid; gap: 8px; min-width: min(520px, 92vw); }
+.es-mixer-linha { display: grid; grid-template-columns: 1fr 2fr 48px auto; gap: 8px; align-items: center; }
+.es-mixer-linha .es-rot { width: auto; }
+.es-mixer-v { text-align: right; font-variant-numeric: tabular-nums; }
+/* 🎓 guias (11/12) */
+.es-tour { position: fixed; inset: 0; z-index: 9000; pointer-events: auto; }
+.es-tour.sem-alvo { background: rgba(0,0,0,.6); }
+.es-tour-buraco { position: fixed; border-radius: 8px; box-shadow: 0 0 0 9999px rgba(0,0,0,.6); outline: 2px solid var(--acento); transition: all .2s ease; pointer-events: none; }
+.es-tour-balao { position: fixed; background: var(--painel, #1b1e27); border: 1px solid var(--acento); border-radius: 10px; padding: 12px 14px; box-shadow: 0 10px 30px rgba(0,0,0,.6); transition: left .2s ease, top .2s ease; }
+.es-tour-cab { font-size: 11px; color: var(--apagado); margin-bottom: 4px; }
+.es-tour-tit { display: block; font-size: 15px; margin-bottom: 4px; color: var(--acento); }
+.es-tour-balao p { margin: 4px 0 10px; line-height: 1.45; }
+.es-tour-balao .es-barra { justify-content: flex-end; gap: 6px; }
+.es-guias { display: grid; gap: 8px; min-width: min(460px, 90vw); }
+.es-guia-item { display: grid !important; text-align: left; gap: 2px; height: auto !important; padding: 8px 10px !important; }
+.es-guia-item span { color: var(--apagado); font-size: 12px; font-weight: normal; }
+.es-guia-visto { color: #7fd17f; font-size: 11px; margin-left: 6px; }
+/* 📱 toque (11/12): alvos maiores em celular/tablet */
+@media (pointer: coarse) {
+  :root { --ctl: 34px; --ctl-sm: 30px; --ctl-xs: 28px; }
+  .es-estudio button, .estudio button, .estudio select, .estudio input:not([type=checkbox]):not([type=radio]):not([type=range]) { min-height: var(--ctl-sm); }
+  .estudio input[type=range] { height: 28px; }
+  .estudio input[type=checkbox], .estudio input[type=radio] { width: 20px; height: 20px; }
+  .es-depurador { width: min(380px, 70%); }
+  .es-tl-folha { touch-action: pan-x pan-y; }
+}
+/* sub-abas de Personagens (11/12: + ⚙ Regras) quebram linha em vez de passar da coluna */
+.ep-subabas { flex-wrap: wrap; }
+.ep-subabas button { flex: 1 1 auto; min-width: 0; }

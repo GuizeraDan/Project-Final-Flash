@@ -217,15 +217,38 @@ FF.Audio = {
   },
 
   // mult: volume do clipe (1 = normal; vem do campo "Volume" em % do Estúdio), multiplica o volume do jogo
-  play(name, vol, mult) {
+  // 🎚 mixer do jogo (11/12, Estúdio → Sons → Mixer; edicoes.audio = {musica, efeitos, vozes: %, abaixar: % que a
+  // música baixa enquanto alguém fala}). Multiplica o volume escolhido pelo jogador nas Opções.
+  mixer() { return (FF.Edicoes && FF.Edicoes.dados && FF.Edicoes.dados().audio) || {}; },
+  mix(tipo) { const v = this.mixer()[tipo]; return Number.isFinite(+v) && v !== '' && v != null ? Math.max(0, +v) / 100 : 1; },
+  volumeMusica() { return this.musicaNome ? this.nivel(this.musicaNome, this.volMusica, this.mix('musica')) : 0; },
+  // abaixa a música enquanto alguém fala ("ducking"); volta sozinha suave
+  abaixarMusica(seg) {
+    const pct = +this.mixer().abaixar;
+    const a = this.musica;
+    if (!a || !(pct > 0)) return;
+    const base = this.volumeMusica(), baixo = base * Math.max(0, 1 - pct / 100);
+    clearTimeout(this._duckT); clearInterval(this._duckI);
+    try { a.volume = baixo; } catch (e) { /* nada */ }
+    this._duckT = setTimeout(() => {
+      let k = 0;
+      this._duckI = setInterval(() => { k += 0.2; try { if (this.musica === a) a.volume = baixo + (this.volumeMusica() - baixo) * Math.min(1, k); } catch (e) { /* nada */ } if (k >= 1) clearInterval(this._duckI); }, 50);
+    }, Math.max(0.4, seg || 1.6) * 1000);
+  },
+  play(name, vol, mult, tipo) {
     if (!name) return null;
     if (Array.isArray(name)) name = name[Math.floor(Math.random() * name.length)];
     if (!name) return null;
-    const v = this.nivel(name, vol ?? this.volSfx, mult ?? 1);
+    const v = this.nivel(name, vol ?? this.volSfx, (mult ?? 1) * this.mix(tipo || 'efeitos'));
     return this.webAudio() && this.contexto() ? this._tocarWA(name, v, false) : this._tocarElem(name, v, false);
   },
 
-  voice(name, mult) { return this.play(name, this.volVoz, mult); },
+  voice(name, mult) {
+    const s = this.play(name, this.volVoz, mult, 'vozes');
+    const d = s && isFinite(s.duration) && s.duration > 0 ? s.duration : 1.6;
+    this.abaixarMusica(d);
+    return s;
+  },
   // volume em % (campo dos clipes) → multiplicador
   pct(v) { return v == null || v === '' || isNaN(+v) ? 1 : Math.max(0, +v) / 100; },
 
@@ -254,7 +277,7 @@ FF.Audio = {
     if (!name) return null;
     const a = this.novo(name);
     a.loop = true;
-    a.volume = this.nivel(name, this.volMusica);
+    a.volume = this.nivel(name, this.volMusica, this.mix('musica'));
     // o navegador só deixa tocar som depois de um toque/tecla: se bloquear, tenta de novo no 1º gesto
     a.play().catch(() => {
       const evs = ['pointerdown', 'keydown', 'touchend', 'click'];

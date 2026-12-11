@@ -8,6 +8,8 @@ FF.Clock = {
   waits: [],
 
   pausado: false,      // menu de pausa aberto: o tempo de jogo para
+  passos: 0,           // 🐞 depurador do Estúdio: com o tempo parado, avança só N quadros
+  lento: 1,            // 🐞 depurador do Estúdio: câmera lenta (¼×, ½×)
   velocidade: 1,       // velocidade da batalha escolhida nas opções (1×, 1,5×, 2×)
 
   // 065/066 — contrato de tempo (docs/TEMPO.md):
@@ -25,8 +27,8 @@ FF.Clock = {
   },
   tick(realDt) {
     this._real = typeof performance !== 'undefined' ? performance.now() : 0;
-    if (this.pausado) return 0;
-    realDt *= this.velocidade;
+    if (this.pausado) { if (this.passos > 0) { this.passos--; realDt = Math.min(realDt, 1 / 60); } else return 0; }
+    realDt *= this.velocidade * (this.lento || 1);
     this._congelado = this.freeze > 0;
     if (this.freeze > 0) {
       this.freeze -= realDt;

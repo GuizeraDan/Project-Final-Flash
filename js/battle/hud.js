@@ -69,10 +69,13 @@ FF.HUD = {
   // ⚡ desempenho: o painel parado (sem Sparking pulsando, sem a vida descendo) é desenhado uma vez numa imagem guardada
   // e só copiado nos quadros seguintes — refaz quando muda vida, ki, fúria, forma, buffs, nome, tamanho ou resolução
   panelModerno(ctx, f, rtl, W, Y) {
-    const animado = f.rageCheia || (f.impulsoReservado || 0) > 0 || (f._hpShow != null && Math.abs(f._hpShow - f.hp) >= 0.5) || !ctx.getTransform;
-    if (animado || this.semCache) { if (f._hud) f._hud.chave = null; return this.panelModernoDireto(ctx, f, rtl, W, Y); }
+    if (!ctx.getTransform || this.semCache) { if (f._hud) f._hud.chave = null; return this.panelModernoDireto(ctx, f, rtl, W, Y); }
+    // ⚡ (11/12) também guarda enquanto anima: a vida descendo entra na chave arredondada e o Sparking/Impulso piscando
+    // refazem no máximo 30 vezes por segundo (antes redesenhava tudo em todo quadro durante o Sparking inteiro)
+    this.passoHp(f);
+    const pisca = f.rageCheia || (f.impulsoReservado || 0) > 0 ? Math.floor(FF.Clock.t * 30) : 0;
     const R = FF.RES || 1;
-    const chave = [rtl, W, Y, FF.W, R, f.formId, f.ko, Math.ceil(f.hp), f.hpMax, Math.floor(f.ki), Math.round(f.rage), f.impulso || 0, f.nome,
+    const chave = [rtl, W, Y, FF.W, R, f.formId, f.ko, Math.ceil(f.hp), Math.round(f._hpShow), pisca, f.impulsoReservado || 0, f.hpMax, Math.floor(f.ki), Math.round(f.rage), f.impulso || 0, f.nome,
       Object.values(f.buffs || {}).map(b => (b.nome || b.id) + b.turnos).join(','), !!(f.def.formas[f.formId] || {}).retrato].join('|');
     const c = f._hud || (f._hud = { cv: document.createElement('canvas'), chave: null });
     const H = this.L.H * W / this.L.W, X = rtl ? FF.W - 6 - W : 6;
@@ -82,12 +85,19 @@ FF.HUD = {
       const g = c.cv.getContext('2d');
       g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.cv.width, c.cv.height);
       g.setTransform(R, 0, 0, R, -ox * R, -oy * R);
-      this.panelModernoDireto(g, f, rtl, W, Y);
+      this.panelModernoDireto(g, f, rtl, W, Y, true);
       c.chave = chave;
+      c.refeitos = (c.refeitos || 0) + 1;
     }
     ctx.drawImage(c.cv, ox, oy, bw, bh);
   },
-  panelModernoDireto(ctx, f, rtl, W, Y) {
+  // a vida que aparece desce devagar até a de verdade (um passo por quadro)
+  passoHp(f) {
+    if (f._hpShow == null) f._hpShow = f.hp;
+    f._hpShow += (f.hp - f._hpShow) * 0.08;
+    if (Math.abs(f._hpShow - f.hp) < 0.5) f._hpShow = f.hp;
+  },
+  panelModernoDireto(ctx, f, rtl, W, Y, semPasso) {
     const img = this.img(), L = this.L;
     const k = W / L.W, H = L.H * k;
     const X = rtl ? FF.W - 6 - W : 6;
@@ -124,9 +134,7 @@ FF.HUD = {
     camada(hm + 1);   // cantos ciano por cima do retrato
 
     // vida: rastro vermelho + barra (verde → amarelo → laranja)
-    if (f._hpShow == null) f._hpShow = f.hp;
-    f._hpShow += (f.hp - f._hpShow) * 0.08;
-    if (Math.abs(f._hpShow - f.hp) < 0.5) f._hpShow = f.hp;
+    if (!semPasso) this.passoHp(f);
     const V = L.vida;
     const barra = (frac, cores, brilho) => {
       frac = Math.max(0, Math.min(1, frac)); if (frac <= 0) return;

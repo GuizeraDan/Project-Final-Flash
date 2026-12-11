@@ -351,6 +351,8 @@ FF.Battle = class {
         if (d) { this.banner(d, 4.5); this.registrar('dica', { rodada: this.rodada }); }
       }
       if (this.stats) this.stats.rodadas = this.rodada;
+      if (FF.Regras) await FF.Regras.evento(this, 'rodada', null, { rodada: this.rodada });   // ⚙ "começa a rodada"
+      if (this.over) break;
       this.jaAgiu = new Set();
       // Opções → Modo de turno "Planejamento": escolhe as ações de todos primeiro, depois tudo acontece
       // modo Planejamento é o padrão do jogo (o clássico fica só com def.turnoClassico)
@@ -484,6 +486,9 @@ FF.Battle = class {
   escolhaCPU(e, alvo) {
     const t = this.treino, acao = t ? t.cpuAcao : 'normal';
     if (acao === 'parado') return null;
+    // ⚙ regra "a IA usa o golpe…" (js/battle/regras.js): vale uma vez, se o golpe aparece e dá para pagar agora
+    const pedido = e._regraUsar;
+    if (pedido) { e._regraUsar = null; const m = e.def.golpes[pedido]; if (m && FF.UI.visivel(e, m) && !FF.Battle.causaInvalida(e, pedido, m)) return pedido; }
     // 🥋 golpe fixo da CPU (084): sempre o mesmo, se der para usar agora (senão a escolha normal)
     const visivel = id => FF.UI.visivel(e, e.def.golpes[id]);
     if (t && t.cpuGolpe && visivel(t.cpuGolpe) && (e.form.golpes || []).includes(t.cpuGolpe) && !FF.Battle.causaInvalida(e, t.cpuGolpe, e.def.golpes[t.cpuGolpe])) return t.cpuGolpe;
@@ -582,6 +587,9 @@ FF.Battle = class {
       await FF.Clock.wait(fala.esperar || 1.5);
       if (f) f.idle();
     }
+    // 💬 falas de abertura da batalha (aba Batalhas do Estúdio) e ⚙ regras "a luta começa"
+    if (this.def.falas && this.def.falas.inicio && this.def.falas.inicio.length && FF.Falas) await FF.Falas.tocar(this, this.def.falas.inicio);
+    if (FF.Regras) await FF.Regras.evento(this, 'inicio', null);
     this.audio.play('battlecall_fight01', 1);
     this.banner('LUTE!', 1.0);
     await FF.Clock.wait(1.0);
@@ -627,7 +635,7 @@ FF.Battle = class {
   }
 
   async execute(actor, target, move) {
-    this.registrar('acao', { ator: actor, alvo: target, golpe: move.nome || '', custoKi: move.custoKi || 0, impulso: actor.boost || 0 });
+    this.registrar('acao', { ator: actor, alvo: target, golpe: move.nome || '', golpeId: Object.keys((actor.def && actor.def.golpes) || {}).find(k => actor.def.golpes[k] === move), custoKi: move.custoKi || 0, impulso: actor.boost || 0 });
     actor.addKi(-(move.custoKi || 0));
     if (move.custoKi) this.popup(actor, '-' + move.custoKi + ' KI', '#7fd0ff');
     if (move.custoFuria) { actor.rage = Math.max(0, (actor.rage || 0) - move.custoFuria); this.popup(actor, '-' + move.custoFuria + '% FÚRIA', '#ff9a4a', -20); }
@@ -1028,6 +1036,8 @@ FF.Battle = class {
     const winners = win ? this.heroes : this.enemies;
     this.audio.play('battlefinish', 1);
     this.banner(win ? 'VITÓRIA!' : 'DERROTA...', 3);
+    const falasFim = this.def.falas && (win ? this.def.falas.vitoria : this.def.falas.derrota);   // 💬 aba Batalhas
+    if (falasFim && falasFim.length && FF.Falas) { await FF.Clock.wait(1.4); await FF.Falas.tocar(this, falasFim); }
     if (win) this.audio.music('results_victory_theme');
     else this.audio.music(null);
     for (const w of winners.filter(x => !x.ko)) {
@@ -1111,6 +1121,7 @@ FF.Battle = class {
     }
     def.ko = true;
     def.koPendente = null;
+    if (FF.Regras) FF.Regras.evento(this, 'ko', def);
     FF.Clock.hitstop(0.35);
     // cena de KO (js/battle/ko.js; editável no Estúdio): animação, efeitos, sons, tela
     (this.cenasKO = this.cenasKO || []).push(FF.KO.tocar(this, att, def, move));
@@ -1121,6 +1132,7 @@ FF.Battle = class {
       if (f.ko || !(f.koPendente || f.hp <= 0)) return;
       const p = f.koPendente || {}; f.koPendente = null;
       f.ko = true;
+      if (FF.Regras) FF.Regras.evento(this, 'ko', f);
       (this.cenasKO = this.cenasKO || []).push(FF.KO.tocar(this, p.att || f, f, p.move || {}));
     });
   }
@@ -2063,6 +2075,12 @@ FF.Battle = class {
     (this.eventos = this.eventos || []).push(ev);
     if (this.eventos.length > 600) this.eventos.splice(0, 100);
     if (this.aoEvento) try { this.aoEvento(ev); } catch (e) { /* nada */ }
+    // ⚙ regras "quando/então" (js/battle/regras.js): contatos e golpes viram eventos das regras
+    if (FF.Regras && !this.semRegras && tipo !== 'regra') {
+      if (tipo === 'contato') FF.Regras.contato(this, dados);
+      else if (tipo === 'acao') { this._regrasNoGolpe = null; if (dados && dados.ator && typeof dados.ator === 'object') FF.Regras.evento(this, 'golpe', dados.ator, { id: dados.golpeId, nome: dados.golpe }); }
+      else if (tipo === 'quebra' && dados && dados.alvo && typeof dados.alvo === 'object') FF.Regras.evento(this, 'quebra', dados.alvo);
+    }
     return ev;
   }
 
@@ -2121,7 +2139,7 @@ FF.Battle = class {
     const m = FF.Audio && FF.Audio.musica; if (!m || !FF.Exp || this.def.id === 'estudio') return;
     if (FF.Exp.ligado('audioFuncao')) {
       const anel = this.qtes.some(q => q.result === undefined);
-      const alvo = FF.Audio.nivel(FF.Audio.musicaNome, FF.Audio.volMusica, anel ? 0.35 : 1);
+      const alvo = FF.Audio.nivel(FF.Audio.musicaNome, FF.Audio.volMusica, (anel ? 0.35 : 1) * (FF.Audio.mix ? FF.Audio.mix('musica') : 1));
       if (Math.abs(m.volume - alvo) > 0.01) m.volume = Math.max(0, Math.min(1, m.volume + (alvo - m.volume) * 0.25));
     }
     if (FF.Exp.ligado('musicaVirada')) {
@@ -2195,7 +2213,7 @@ FF.Battle = class {
     if (this.camAlvo) {
       const c = this.camAlvo, de = c.de;
       c.t += dt;
-      const k = c.d > 0 ? Math.min(1, c.t / c.d) : 1, e = k * k * (3 - 2 * k);
+      const k = c.d > 0 ? Math.min(1, c.t / c.d) : 1, e = FF.Curvas ? FF.Curvas.aplicar(c.curva || 'suave', k) : k * k * (3 - 2 * k);   // 📈 curva da câmera (Estúdio)
       this.cam = { zoom: de.zoom + (c.zoom - de.zoom) * e, x: de.x + (c.x - de.x) * e, y: de.y + (c.y - de.y) * e };
       if (k >= 1) this.camAlvo = null;
     }
@@ -2225,8 +2243,22 @@ FF.Battle = class {
     if (vista.semCenario) { ctx.fillStyle = '#5a5866'; ctx.fillRect(-FF.W, -FF.H, FF.W * 3, FF.H * 3); } else this.drawStage(ctx);
     // camada de cada coisa (Estúdio: "Atrás dos lutadores"): primeiro o que fica atrás, depois os lutadores, depois a frente
     const desenharFx = (e) => {
-      if (e.desenhar) return e.desenhar(ctx);   // ⚡ raio de energia (FF.Raio)
+      // ➕ mistura aditiva (soma luz: raios, auras, brilhos) — por clipe, Estúdio "Somar luz"
+      if (e.mistura === 'aditivo' && !e._somando) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; e._somando = true; try { desenharFx(e); } finally { e._somando = false; ctx.restore(); } return; }
+      if (e.desenhar) return e.desenhar(ctx);   // ⚡ raio de energia (FF.Raio), ✨ partículas
       const o = Object.assign(e.alpha != null ? { alpha: e.alpha } : {}, e.pint || {});
+      const K = e.chaves ? FF.Chaves.agora(e) : null;   // 📈 pontos-chave do clipe
+      if (K) {
+        o.alpha = Math.max(0, Math.min(1, (e.alpha != null ? e.alpha : 1) * K.alpha));
+        if (o.alpha <= 0) return;
+        const d = e.kdir || 1, sc = e.scale * K.escala, rot = (e.rot || 0) + K.rot * d;
+        ctx.save(); ctx.translate(e.x + K.dx * d * (this.scale || 1) / 2.5, e.y + K.dy * (this.scale || 1) / 2.5); if (rot) ctx.rotate(rot * Math.PI / 180);
+        if (e.corte != null) { ctx.beginPath(); if (e.flip) ctx.rect(-e.corte, -5000, e.corte + 5000, 10000); else ctx.rect(-5000, -5000, 5000 + e.corte, 10000); ctx.clip(); }
+        if (e.kx) { const b0 = (e.kxBase || 0) * (e.flip ? 1 : -1); ctx.translate(b0, 0); ctx.scale(e.kx, 1); ctx.translate(-b0, 0); }
+        FF.drawFrame(ctx, e.set, e.a.frame(), 0, 0, sc, e.flip, o);
+        ctx.restore();
+        return;
+      }
       if (!e.rot && !e.kx && e.corte == null) return FF.drawFrame(ctx, e.set, e.a.frame(), e.x, e.y, e.scale, e.flip, o);
       ctx.save(); ctx.translate(e.x, e.y); if (e.rot) ctx.rotate(e.rot * Math.PI / 180);
       // até o alvo: corte (esconde o que passa do peito do alvo) ou esticar (comprimento até ele), no eixo do efeito
@@ -2296,6 +2328,7 @@ FF.Battle = class {
     this.cutsceneVisivel = FF.Linha.desenharCutscene(ctx, this);
     this.drawQtes(ctx);
     if (!this.cutsceneVisivel) FF.HUD.draw(ctx, this);
+    if (this.falaAtual && FF.Falas) FF.Falas.desenhar(ctx, this);   // 💬 balão de fala (aba Batalhas / regras)
     this.desenharDesafio(ctx);
     this.desenharCombo(ctx);
     this.desenharPercepcao(ctx);

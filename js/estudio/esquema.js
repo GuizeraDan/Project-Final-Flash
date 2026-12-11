@@ -12,12 +12,14 @@
     { id: 'movimento', nome: 'Movimento', ic: '➡', tipos: { mover: 'Deslizar', teleporte: 'Sumir e aparecer', caminho: 'Curva por pontos' } },
     { id: 'sprite', nome: 'Sprite', ic: '✺', tipos: { efeito: 'Efeito', camada: 'Camada livre', cutscene: 'Tomada (cutscene)' } },
     { id: 'raio', nome: 'Raio', ic: '⚡', tipos: { raio: 'Raio de energia' } },
+    { id: 'particulas', nome: 'Partículas', ic: '✨', tipos: { particulas: 'Emissor de partículas' } },
     { id: 'projetil', nome: 'Projétil', ic: '➶', tipos: { projetil: 'Projétil' } },
     { id: 'camera', nome: 'Câmera', ic: '🎥', tipos: { camera: 'Zoom e foco', tremer: 'Tremor', corte: 'Corte de cena' } },
     { id: 'tela', nome: 'Tela', ic: '✦', tipos: { flash: 'Clarão', escurecer: 'Escurecer', linhas: 'Linhas de velocidade' } },
     { id: 'anuncio', nome: 'Anúncio', ic: '🎌', tipos: { anuncio: 'Anúncio do golpe', cartao: 'Cartão', faixa: 'Faixa com texto', retrato: 'Banner (retrato)', mensagem: 'Mensagem' } },
     { id: 'som', nome: 'Som', ic: '♪', tipos: { som: 'Arquivo de som', voz: 'Voz do personagem' } },
     { id: 'marco', nome: 'Marco', ic: '◆', tipos: { acerto: 'Acerto', acao: 'Ação de luta' } },
+    { id: 'pedaco', nome: 'Pedaço', ic: '🧩', tipos: { trecho: 'Pedaço reutilizável' } },
   ];
   const familiaDe = {};
   FAMILIAS.forEach(f => Object.keys(f.tipos).forEach(t => { familiaDe[t] = f; }));
@@ -25,9 +27,9 @@
   // tipos que cada trilha aceita: o "jeito" só oferece os da mesma trilha (o clipe nunca vai para a trilha errada)
   const TRILHA = {
     lutador: ['anim', 'visivel', 'vaporizar', 'mover', 'teleporte', 'caminho'],
-    tela: ['camera', 'tremer', 'corte', 'flash', 'escurecer', 'linhas', 'anuncio', 'cartao', 'faixa', 'retrato', 'mensagem'],
+    tela: ['camera', 'tremer', 'corte', 'flash', 'escurecer', 'linhas', 'anuncio', 'cartao', 'faixa', 'retrato', 'mensagem', 'trecho'],
     sons: ['som', 'voz'],
-    efeitos: ['efeito', 'raio'],
+    efeitos: ['efeito', 'raio', 'particulas'],
   };
 
   // grupo de cada campo pelo nome (vale para todos os tipos) — 's' = aparece no modo simples
@@ -45,11 +47,18 @@
     seDefender: [G.regra, 's'], naoEspelhar: [G.regra], voltarNormal: [G.regra], segurarFim: [G.regra], manterGiro: [G.regra], empurrao: [G.regra],
     reto: [G.regra], virar: [G.regra], atravessar: [G.regra],
     fracao: [null, 's'], lanca: [null, 's'], hits: [null, 's'], anel: [null], fxTodos: [null], fxExtra: [null], quadroHit: [null], sincAnim: [null],
+    mistura: [G.apar, 's'], chaves: [G.apar], trecho: [null, 's'],
+    qtd: [null, 's'], vida: [null, 's'], vel: [null, 's'], velVar: [null], dir: [null, 's'], abertura: [null, 's'], gravidade: [null, 's'], tam: [null, 's'], tamFim: [null],
+    forma: [null, 's'], area: [G.onde], rajada: [null], levarJunto: [G.onde], corLuz: [G.apar], corSat: [G.apar], aditivo: [G.apar],
     texto: [null, 's'], som: [null, 's'], vol: [null, 's'], volImpacto: [null], anim: [null, 's'], animMov: [null, 's'], fx: [null, 's'],
   };
   // exceções por tipo (o mesmo nome com outro papel)
   const POR_TIPO = {
     anim: { d: [G.tempo], escala: [G.apar] },
+    camera: { curva: [G.tempo, 's'] },
+    camada: { curva: [G.tempo] },
+    efeito: { curva: [G.tempo] },
+    particulas: { d: [G.tempo, 's'], cor: [G.apar, 's'] },
     retrato: { de: [G.onde, 's'] },
     visivel: { alpha: [null, 's'] },
     tremer: { forca: [null, 's'] },

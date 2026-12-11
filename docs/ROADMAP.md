@@ -64,3 +64,8 @@ Prioridade de cima para baixo. Marque `[x]` ao concluir e anote detalhes no DIAR
 - [ ] Desempenho: logo depois de um golpe, enquanto as barras de vida descem, o HUD redesenha o painel inteiro a cada quadro (`panelModernoDireto`): com CPU 4× o quadro parado passa de ~3 ms para ~8 ms (p95 16 ms). Desenhar só a barra que anima por cima do painel guardado.
 - [ ] Estúdio: `data/acervo/organizacao.js` (1,1 MB) e `indice.js` (1,3 MB) carregam antes de abrir; dá para adiar a organização para depois da primeira tela.
 - [ ] Edições: a seção `golpes` (67 KB) pode virar um arquivo por personagem se crescer.
+
+## ✅ 11/12 — itens para igualar Godot/Construct
+- [x] Abas Batalhas e História · [x] Regras quando/então · [x] Curvas/pontos-chave · [x] Partículas · [x] Herança e pedaços reutilizáveis · [x] Versões por item · [x] Depurador · [x] Somar luz · [x] Mixer · [x] HUD · [x] Guias · [x] Toque
+- [ ] Dividir battle.js / golpes.js em arquivos menores (adiado)
+- [ ] Próximos: regras com mais ações (transformar, trocar música, câmera), editor de cenário, exportar o jogo como pacote

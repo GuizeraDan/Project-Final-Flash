@@ -78,7 +78,10 @@ FF.Habilidades = {
     if (!def || !def.golpes) return;
     for (const k of Object.keys(def.golpes)) if (k.startsWith('hab_')) delete def.golpes[k];
     Object.values(def.formas).forEach(f => { f.golpes = (f.golpes || []).filter(k => !k.startsWith('hab_')); });
-    for (const h of this.listar(def.id)) {
+    // 🧬 variante herdada: as habilidades ⭐ do original vêm junto (as da própria variante, com o mesmo nome, mandam)
+    const proprias = this.listar(def.id), nomes = new Set(proprias.map(h => h.nome));
+    const herdadas = def.herdaDe ? this.listar(def.herdaDe).filter(h => !nomes.has(h.nome)) : [];
+    for (const h of proprias.concat(herdadas)) {
       if (!h.equipada) continue;
       const k = 'hab_' + h.id;
       const g = JSON.parse(JSON.stringify(h.golpe));

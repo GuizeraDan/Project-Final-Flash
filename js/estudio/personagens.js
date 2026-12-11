@@ -4,7 +4,7 @@
 // ou {novo: true, def} para personagem criado aqui). Os golpes em si são editados na aba Golpes.
 (function () {
   const E = () => FF.Estudio;
-  const CAMPOS = ['nome', 'formaInicial', 'atributos', 'vozes', 'formas', 'buffs', 'ia', 'familia', 'periodo', 'custo'];
+  const CAMPOS = ['nome', 'formaInicial', 'atributos', 'vozes', 'formas', 'buffs', 'ia', 'familia', 'periodo', 'custo', 'regras'];
   const ATRIBUTOS = [['hp', 'Vida (HP)'], ['ataque', 'Ataque'], ['defesa', 'Defesa'], ['kiMax', 'Ki máximo'], ['kiInicial', 'Ki inicial'], ['kiPorTurno', 'Ki por turno'], ['velocidade', 'Velocidade']];
   const ANIMS = [['parado', 'Parado'], ['dano1', 'Dano 1'], ['dano2', 'Dano 2'], ['guarda', 'Guarda'], ['lancado', 'Lançado'], ['caido', 'Caído'], ['avancar', 'Avançar'], ['recuar', 'Recuar'], ['teleporte', 'Teleporte']];
   const MULTS = [['ataque', 'Ataque ×'], ['defesa', 'Defesa ×'], ['velocidade', 'Velocidade ×']];
@@ -248,7 +248,7 @@
 
     renderSubAbas() {
       this.subAbas.innerHTML = '';
-      [['atributos', 'Atributos'], ['formas', 'Formas'], ['buffs', 'Buffs'], ['estados', '🗂 Estados'], ['ia', 'IA']].forEach(([k, n]) => {
+      [['atributos', 'Atributos'], ['formas', 'Formas'], ['buffs', 'Buffs'], ['estados', '🗂 Estados'], ['ia', 'IA'], ['regras', '⚙ Regras']].forEach(([k, n]) => {
         const b = E().botao(n, () => { this.sub = k; this.renderSubAbas(); this.renderPainel(); }, null, this.sub === k ? 'sel' : '');
         b.dataset.sub = k;
         this.subAbas.appendChild(b);
@@ -259,7 +259,7 @@
       const top = this.painel.scrollTop;
       this.painel.innerHTML = '';
       if (!this.doc) return;
-      ({ atributos: () => this.pAtributos(), formas: () => this.pFormas(), buffs: () => this.pBuffs(), estados: () => this.pEstados(), ia: () => this.pIA() })[this.sub]();
+      ({ atributos: () => this.pAtributos(), formas: () => this.pFormas(), buffs: () => this.pBuffs(), estados: () => this.pEstados(), ia: () => this.pIA(), regras: () => this.pRegras() })[this.sub]();
       this.painel.scrollTop = top;
     },
 
@@ -348,6 +348,7 @@
         this.rodape.appendChild(o);
       }
       this.rodape.appendChild(E().botao('⧉', () => this.dialogoNovo(this.pid), 'Duplicar como personagem novo'));
+      if (FF.EstudioHistorico) this.rodape.appendChild(E().botao('🕘', () => FF.EstudioHistorico.abrir(['personagens', this.pid], { titulo: this.doc.nome || this.pid, aoRestaurar: () => this.recarregar(this.pid, true) }), 'Versões anteriores salvas deste personagem (histórico do GitHub)'));
       this.rodape.appendChild(E().botao('{ }', () => this.verJSON(), 'Ver/colar o JSON do personagem'));
     },
 
@@ -455,6 +456,14 @@
       g.appendChild(this.cp(d, 'familia', 'texto', 'Família', { placeholder: this.pid, dica: 'Personagens com a mesma família ficam juntos (ex.: goku). Vazio = o próprio id.', depois: () => this.renderLista() }));
       g.appendChild(this.cp(d, 'periodo', 'texto', 'Período', { placeholder: 'ex.: Início, Mid, Z, Super', depois: () => this.renderLista() }));
       g.appendChild(this.cp(d, 'custo', 'numero', 'Custo no time', { passo: 1, min: 0, placeholder: 'sem custo', dica: 'Pontos para montar times equilibrados (como o DP de Sparking! Zero)' }));
+      { const edH = this.edicao(this.pid); if (edH && edH.def && edH.def.herdaDe) {
+        const nb = (this.defs[edH.def.herdaDe] && this.defs[edH.def.herdaDe].nome) || edH.def.herdaDe;
+        const l = E().el('div', 'ep-heranca', '🧬 Herda de <b></b> · o que você não mudar aqui segue o original');
+        l.querySelector('b').textContent = nb;
+        l.appendChild(E().botao('Abrir original', () => this.selecionar(edH.def.herdaDe)));
+        l.appendChild(E().botao('✂ Virar cópia', () => this.desligarHeranca(), 'Desliga a herança: a variante vira uma cópia independente'));
+        g.appendChild(l);
+      } }
       g.appendChild(E().botao('⧉ Criar variante (outro período)', () => this.dialogoNovo(this.pid, { variante: true }), 'Copia o personagem inteiro (formas, golpes, transformações) como outro período da mesma família', 'es-bt-ouro'));
       this.painel.appendChild(g);
       if (FF.EstudioTransf) this.painel.appendChild(FF.EstudioTransf.grupoChecklist(this));
@@ -965,6 +974,21 @@
       calc();
       return g;
     },
+    // ⚙ 11/12: regras "quando… então…" do personagem (passivas, falas, IA especial) — js/battle/regras.js
+    pRegras() {
+      const d = this.doc;
+      const lista = Array.isArray(d.regras) ? d.regras : [];
+      const caixa = E().el('div', 'es-regras');
+      this.painel.appendChild(caixa);
+      const nomes = FF.Assets.listaPersonagens().map(id => [id, (this.defs[id] && this.defs[id].nome) || id]);
+      const disp = this.golpesDisp(true);
+      FF.EstudioRegras.editor(caixa, lista, {
+        dono: true, personagens: nomes,
+        golpes: Object.keys(disp).map(k => [k, (disp[k] && disp[k].nome) || k]),
+        buffs: Object.entries(d.buffs || {}).map(([k, b]) => [k, (b && b.nome) || k]),
+        aoMudar: (rot) => { if (lista.length) d.regras = lista; else delete d.regras; this.mudar('Regras: ' + rot); },
+      });
+    },
     pIA() {
       const d = this.doc;
       const disp = this.golpesDisp(true);
@@ -1022,6 +1046,7 @@
     // ---------- salvar ----------
     salvar() {
       const id = this.pid;
+      if (this.ehNovo(id) && this.edicao(id).def && this.edicao(id).def.herdaDe) return this.salvarHerdado(id);
       if (this.ehNovo(id)) {
         const atual = this.edicao(id).def;
         const def = this.limpo(this.doc);
@@ -1040,6 +1065,36 @@
         E().salvarNoJogo(['personagens', id], Object.keys(o).length ? o : null, Object.keys(o).length ? '💾 ' + (this.doc.nome || id) + ' salvo (' + Object.keys(o).join(', ') + ').' : '💾 Igual ao original: edição removida.');
       }
       return this.recarregar(id);
+    },
+    // 🧬 variante que herda (11/12): grava só o que é diferente do original — o resto continua seguindo ele
+    async salvarHerdado(id) {
+      const atual = this.edicao(id).def, baseId = atual.herdaDe;
+      const base = this.limpo(await FF.Assets.loadCharacter(baseId));
+      const L = this.limpo(this.doc), def = { id, herdaDe: baseId, nome: L.nome || atual.nome, familia: L.familia || atual.familia || baseId, periodo: L.periodo || '' };
+      if (L.custo != null && L.custo !== base.custo) def.custo = L.custo;
+      const igual = (a, b) => JSON.stringify(a == null ? null : a) === JSON.stringify(b == null ? null : b);
+      CAMPOS.forEach(k => {
+        if (['nome', 'familia', 'periodo', 'custo'].includes(k)) return;
+        const v = L[k], bv = base[k];
+        if (FF.Assets.MAPAS_HERANCA.includes(k) && v && typeof v === 'object' && !Array.isArray(v) && bv && typeof bv === 'object') {
+          const dif = {};
+          Object.keys(v).forEach(n => { if (!igual(v[n], bv[n])) dif[n] = E().copia(v[n]); });
+          if (Object.keys(dif).length) def[k] = dif;
+        } else if (!igual(v, bv)) def[k] = E().copia(v);
+      });
+      def.golpes = E().copia(atual.golpes || {});
+      const mud = Object.keys(def).filter(k => !['id', 'herdaDe', 'nome', 'familia', 'periodo', 'golpes'].includes(k));
+      E().salvarNoJogo(['personagens', id], { novo: true, def }, '💾 ' + def.nome + ' salvo' + (mud.length ? ' (próprio: ' + mud.join(', ') + '; o resto segue ' + (base.nome || baseId) + ')' : ' (tudo segue ' + (base.nome || baseId) + ')') + '.');
+      return this.recarregar(id);
+    },
+    async desligarHeranca() {
+      const id = this.pid, ed = this.edicao(id);
+      if (!ed || !ed.def || !ed.def.herdaDe) return;
+      if (!(await E().confirmar('Desligar herança', 'Transformar "' + (this.doc.nome || id) + '" numa cópia independente? Depois disso, mudanças no original não chegam mais nele.', '✂ Virar cópia'))) return;
+      const def = this.limpo(this.doc); def.id = id; delete def.herdaDe; def.golpes = E().copia(this.doc.golpes || {});
+      Object.keys(def.golpes).forEach(k => { if (k.startsWith('hab_')) delete def.golpes[k]; });
+      E().salvarNoJogo(['personagens', id], { novo: true, def }, '✂ ' + (def.nome || id) + ' agora é uma cópia independente.');
+      await this.recarregar(id, true);
     },
     async original() {
       if (!(await E().confirmar('Voltar ao original', 'Voltar "' + (this.doc.nome || this.pid) + '" ao original do jogo? (o que foi salvo e o rascunho se perdem)', '↺ Voltar ao original', true))) return;
@@ -1159,7 +1214,13 @@
         const iP = E().campo('texto', 'Período', st.periodo, (v) => { st.periodo = v || ''; if (!nomeMexido) { st.nome = baseNome + (st.periodo ? ' (' + st.periodo + ')' : ''); iNome._inp.value = st.nome; iNome._inp.onchange(); } });
         iNome._inp.addEventListener('input', () => { nomeMexido = true; });
         iP._inp.oninput = () => iP._inp.onchange();
-        c.append(iP, E().el('p', 'es-dica', 'Cópia completa de ' + (this.doc.nome || duplicarDe) + ' (formas, buffs, IA, golpes e transformações ⭐) na mesma família. Depois desligue as formas que este período não tem (aba Formas → 🧬).'));
+        st.herdar = true;
+        const ckH = E().campo('check', '🧬 Herdar do original (recomendado)', true, (v) => { st.herdar = !!v; dicaH.innerHTML = v ? DH : DC; });
+        const DH = 'A variante <b>segue o original</b>: formas, golpes, buffs, IA e habilidades ⭐ que você não mudar nela acompanham as melhorias feitas no original. O que mudar nela fica só nela.';
+        const DC = 'Cópia completa e independente: mudanças no original depois não chegam nela.';
+        const dicaH = E().el('p', 'es-dica', DH);
+        c.append(iP, ckH, dicaH);
+        if (false) c.append(iP, E().el('p', 'es-dica', 'Cópia completa de ' + (this.doc.nome || duplicarDe) + ' (formas, buffs, IA, golpes e transformações ⭐) na mesma família. Depois desligue as formas que este período não tem (aba Formas → 🧬).'));
         setTimeout(() => iNome._inp.onchange(), 0);
       } else {
         c.append(E().el('p', 'es-dica', 'Cria uma cópia completa de ' + (this.doc.nome || duplicarDe) + ' (formas, buffs, IA e golpes) como personagem novo.'));
@@ -1171,12 +1232,12 @@
         if (this.ids.includes(id) || FF.Assets.listaPersonagens().includes(id)) return E().aviso('Já existe um personagem com o id "' + id + '".', 'erro');
         ok.disabled = true;
         try {
-          const def = src ? await this.defDuplicada(duplicarDe, id, st.nome) : await this.defNova(id, st);
+          const def = variante && st.herdar ? { id, nome: st.nome, herdaDe: duplicarDe, golpes: {} } : src ? await this.defDuplicada(duplicarDe, id, st.nome) : await this.defNova(id, st);
           if (variante) {
             def.familia = (this.doc.familia || duplicarDe); def.periodo = st.periodo || '';
             if (!this.doc.familia) { this.doc.familia = duplicarDe; this.mudar('Família'); }
-            // transformações e outras habilidades ⭐ vão junto
-            if (FF.Habilidades) FF.Habilidades.listar(duplicarDe).forEach(h => FF.Habilidades.salvar({ nome: h.nome, personagem: id, forma: h.forma, golpe: h.golpe }));
+            // transformações e outras habilidades ⭐ vão junto (na herança, vêm do original sozinhas)
+            if (FF.Habilidades && !st.herdar) FF.Habilidades.listar(duplicarDe).forEach(h => FF.Habilidades.salvar({ nome: h.nome, personagem: id, forma: h.forma, golpe: h.golpe }));
           }
           m.fechar();
           E().salvarNoJogo(['personagens', id], { novo: true, def }, '⭐ ' + st.nome + ' criado! Já aparece na Batalha Livre.');

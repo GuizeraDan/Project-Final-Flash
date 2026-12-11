@@ -59,6 +59,7 @@ FF.Estudio = {
     document.getElementById('es-sync').onclick = () => this.abrirSync();
     FF.Edicoes.ouvintes.push(() => this.renderSync());
     this.iniciarStatus();
+    if (FF.EstudioGuia) FF.EstudioGuia.ligar();
     this.iniciarRecolher();
     this.renderSync();
     window.addEventListener('keydown', (e) => this.teclado(e));
@@ -660,6 +661,22 @@ FF.Estudio = {
         if (i === foco) queueMicrotask(() => { if (b.isConnected && !m.el.inert) b.focus(); });
       });
       c.append(p, bts);
+    });
+  },
+  // caixa de texto numa janela (no lugar do prompt() do navegador): devolve o texto ou null (Cancelar/Esc)
+  pedirTexto(titulo, rotulo, valor) {
+    return new Promise(res => {
+      const c = this.el('div', 'es-pedir');
+      const inp = document.createElement('input'); inp.type = 'text'; inp.value = valor || ''; inp.placeholder = rotulo || '';
+      const lb = this.el('label', 'es-campo'); lb.append(this.el('span', 'es-rot', rotulo || 'Nome'), inp);
+      let feito = false;
+      const ok = this.botao('OK', () => { feito = true; m.fechar(); res(inp.value.trim() || null); }, null, 'es-bt-ouro');
+      const cancelar = this.botao('Cancelar', () => { feito = true; m.fechar(); res(null); });
+      const pe = this.el('div', 'es-barra'); pe.append(ok, cancelar);
+      c.append(lb, pe);
+      inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); ok.click(); } });
+      const m = this.modal(titulo, c, { aoFechar: () => { if (!feito) res(null); } });
+      setTimeout(() => { inp.focus(); inp.select(); }, 0);
     });
   },
   confirmar(titulo, texto, sim, perigo) {

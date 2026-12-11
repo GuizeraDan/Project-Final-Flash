@@ -33,8 +33,38 @@ FF.Assets = {
   images: {},
   sprites: {},
 
+  // 11/12: batalhas e história editadas no Estúdio (edicoes.batalhas[id] / edicoes.historia) valem no jogo todo.
+  // batalhas[id] = campos que substituem os do arquivo, ou {novo: true, def} = batalha criada no Estúdio;
+  // historia = campos que substituem os de data/historia.json (capítulos, retratos, nomes, título).
+  edicaoJSON(path) {
+    const D = FF.Edicoes && FF.Edicoes.dados ? FF.Edicoes.dados() : null;
+    if (!D) return null;
+    const m = /^data\/battles\/(.+)\.json$/.exec(path);
+    if (m && D.batalhas && D.batalhas[m[1]]) return { tipo: 'batalha', id: m[1], ed: D.batalhas[m[1]] };
+    if (path === 'data/historia.json' && D.historia && Object.keys(D.historia).length) return { tipo: 'historia', ed: D.historia };
+    return null;
+  },
+  comEdicao(path, data) {
+    const x = this.edicaoJSON(path);
+    if (!x) return data;
+    const copia = (o) => JSON.parse(JSON.stringify(o));
+    if (x.tipo === 'batalha' && x.ed.novo) return Object.assign(copia(x.ed.def || {}), { id: x.id });
+    const out = Object.assign(copia(data || {}), copia(x.ed));
+    delete out.novo;
+    return out;
+  },
+  // ids de batalhas: as do jogo (bundle) + as criadas no Estúdio
+  listaBatalhas() {
+    const s = new Set();
+    Object.keys(window.FF_BUNDLE || {}).forEach(k => { const m = /^data\/battles\/(.+)\.json$/.exec(k); if (m) s.add(m[1]); });
+    const D = FF.Edicoes && FF.Edicoes.dados ? FF.Edicoes.dados() : null;
+    Object.entries((D && D.batalhas) || {}).forEach(([id, v]) => { if (v && v.novo) s.add(id); else if (v && v.apagada) s.delete(id); });
+    return [...s];
+  },
   async loadJSON(path) {
-    if (this.json[path]) return this.json[path];
+    const x = this.edicaoJSON(path);
+    if (x && x.tipo === 'batalha' && x.ed.novo) return this.comEdicao(path, null);
+    if (this.json[path]) return this.comEdicao(path, this.json[path]);
     let data;
     if (window.FF_BUNDLE && window.FF_BUNDLE[path]) {
       data = window.FF_BUNDLE[path];
@@ -44,7 +74,7 @@ FF.Assets = {
       data = await r.json();
     }
     this.json[path] = data;
-    return data;
+    return this.comEdicao(path, data);
   },
 
   // falha de rede passageira (muitas imagens grandes ao mesmo tempo, site sendo republicado): tenta de novo
@@ -229,13 +259,36 @@ FF.Assets = {
   // esquece o sprite carregado (o Estúdio recarrega depois de mudar algo)
   descarregarSprite(id) { delete this.sprites[id]; },
 
-  async loadCharacter(id) {
+  async loadCharacter(id, _cadeia) {
     let def = null;
     const ed = FF.Edicoes && (FF.Edicoes.dados().personagens || {})[id];
     if (FF.Elenco && FF.Elenco.eh(id)) { await FF.Elenco.garantir(id); def = FF.Elenco.def(id); }   // elenco da Batalha Livre (acervo)
     else if (!(ed && ed.novo)) def = JSON.parse(JSON.stringify(await this.loadJSON('data/characters/' + id + '.json')));
     if (FF.Edicoes) def = FF.Edicoes.aplicarPersonagem(id, def);     // atributos/formas/buffs/IA do Estúdio
+    // 🧬 herança (11/12): variante com "herdaDe" pega tudo do original (já com as edições dele) e só troca o que tem
+    // a cadeia inteira leva o mesmo conjunto (A → B → A não entra em laço; cargas em paralelo não se misturam)
+    if (def && def.herdaDe && def.herdaDe !== id) def = await this.herdar(def, id, _cadeia || new Set([id]));
     return FF.Edicoes ? FF.Edicoes.aplicarGolpes(def) : def;         // golpes alterados no Estúdio
+  },
+  // junta o original por baixo da variante: campos de topo da variante mandam; mapas (formas, buffs, golpes) são
+  // juntados item a item (uma forma ou golpe da variante troca só aquele). Cadeia (A herda de B que herda de C) funciona.
+  MAPAS_HERANCA: ['formas', 'buffs', 'golpes', 'vozes', 'atributos'],
+  async herdar(def, id, vistos) {
+    const baseId = def.herdaDe;
+    if (vistos.has(baseId)) return def;   // ciclo: fica sem herança
+    vistos.add(baseId);
+    let base;
+    try { base = JSON.parse(JSON.stringify(await this.loadCharacter(baseId, vistos))); } catch (e) { console.warn('[FF] herança: original não achado', baseId); return def; }
+    const out = Object.assign({}, base);
+    for (const [k, v] of Object.entries(def)) {
+      if (v === undefined) continue;
+      if (this.MAPAS_HERANCA.includes(k) && v && typeof v === 'object' && !Array.isArray(v) && base[k] && typeof base[k] === 'object') out[k] = Object.assign({}, base[k], JSON.parse(JSON.stringify(v)));
+      else out[k] = JSON.parse(JSON.stringify(v));
+    }
+    out.id = id; out.herdaDe = baseId;
+    if (!def.familia && base.familia) out.familia = base.familia; else if (!def.familia) out.familia = baseId;
+    delete out._golpesOrig;
+    return out;
   },
 };
 

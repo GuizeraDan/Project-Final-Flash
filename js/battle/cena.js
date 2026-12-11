@@ -18,7 +18,7 @@ FF.Cena = {
       const a = ch[i], b = ch[i + 1];
       if (tl >= a.t && tl <= b.t) {
         const u = (tl - a.t) / Math.max(1e-6, b.t - a.t);
-        const e = b.suave === false ? u : u * u * (3 - 2 * u);        // suavizado por padrão
+        const e = b.suave === false ? u : FF.Curvas ? FF.Curvas.aplicar(b.curva || c.curva || 'suave', u) : u * u * (3 - 2 * u);   // 📈 curva da chave (ou do clipe); suave por padrão
         return Object.fromEntries(Object.keys(base).map(k => [k, v(k, a) + (v(k, b) - v(k, a)) * e]));
       }
     }
@@ -61,12 +61,13 @@ FF.Cena = {
     if (c.ancora === 'tela' && FF.Linha && FF.Linha.telaX) px = FF.Linha.telaX(b, px);   // 📱 cena esticada em tela larga
     // perspectiva diagonal: camadas presas em quem solta / na tela acompanham a linha até o alvo (FF.Linha.mapaPersp)
     if (b && c.ancora !== 'alvo' && FF.Linha && !(c.ancora === 'tela' && py - FF.legado().y < 140)) ({ x: px, y: py } = FF.Linha.mapaPersp(b, actor, target, px, py, c.ancora === 'tela'));
-    return { set, f, x: px, y: py, escala: e.escala * sc * (set.def.escala || 1), alpha: Math.max(0, Math.min(1, e.alpha)), rot: (e.rot || 0) * an.dir, flip,
+    return { set, f, x: px, y: py, escala: e.escala * sc * (set.def.escala || 1), alpha: Math.max(0, Math.min(1, e.alpha)), rot: (e.rot || 0) * an.dir, flip, mistura: c.mistura,
       pint: FF.Pintura.de(c, set.anim && set.anim(c.anim)) };   // 🎨
   },
 
   desenharCamada(ctx, p) {
     if (!p || p.alpha <= 0) return;
+    if (p.mistura === 'aditivo' && !p._somando) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; p._somando = true; try { this.desenharCamada(ctx, p); } finally { p._somando = false; ctx.restore(); } return; }
     if (!p.rot) return FF.drawFrame(ctx, p.set, p.f, p.x, p.y, p.escala, p.flip, Object.assign({ alpha: p.alpha }, p.pint || {}));
     ctx.save();
     ctx.translate(p.x, p.y);

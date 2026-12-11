@@ -78,6 +78,28 @@ FF.Linha = {
     return true;
   },
 
+  // 🧩 pedaços reutilizáveis (11/12): clipe {tipo: "trecho", trecho: id} vira os clipes guardados em edicoes.trechos[id]
+  // ({nome, duracao, trilhas: [{tipo, quem, clipes}]}), cada um na trilha do mesmo tipo (e mesmo "quem") do golpe,
+  // deslocado para o tempo do clipe. Mudou o pedaço = muda em todos os golpes que usam (o Estúdio edita como uma cena).
+  pedaco(id) {   // 🧩 pedaço reutilizável (edicoes.trechos[id]); "trecho(set, …)" mais abaixo é o pedaço de uma animação
+  const D = FF.Edicoes && FF.Edicoes.dados ? FF.Edicoes.dados() : null; return (D && D.trechos && D.trechos[id]) || null; },
+  expandirTrechos(pares, linha, nivel) {
+    if (!pares.some(x => x.c && x.c.tipo === 'trecho')) return pares;
+    const out = [];
+    for (const x of pares) {
+      if (!x.c || x.c.tipo !== 'trecho') { out.push(x); continue; }
+      const T = this.pedaco(x.c.trecho);
+      if (!T || (nivel || 0) > 3) continue;
+      const dentro = [];
+      (T.trilhas || []).forEach(tt => {
+        let tr = (linha.trilhas || []).find(o => o.tipo === tt.tipo && (tt.tipo !== 'lutador' || (o.quem || 'atacante') === (tt.quem || 'atacante')));
+        if (!tr) tr = { id: 'trecho_' + tt.tipo + (tt.quem ? '_' + tt.quem : ''), tipo: tt.tipo, quem: tt.quem, clipes: [] };
+        (tt.clipes || []).forEach(k => dentro.push({ tr, c: Object.assign({}, k, { t: (x.c.t || 0) + (k.t || 0), id: x.c.id + '__' + (k.id || Math.random().toString(36).slice(2)) }) }));
+      });
+      this.expandirTrechos(dentro, linha, (nivel || 0) + 1).forEach(y => out.push(y));
+    }
+    return out;
+  },
   clipes(linha, target, todas) {
     const l = [], id = target && target.def && target.def.id;
     (linha.trilhas || []).forEach(tr => {
@@ -261,7 +283,7 @@ FF.Linha = {
   spritesUsados(linha) {
     const s = new Set();
     const add = (o) => { if (!o) return; ['sprite', 'spriteMov', 'disparoSprite', 'impactoSprite'].forEach(k => { if (o[k]) s.add(o[k]); }); };
-    this.clipes(linha, null, true).forEach(({ c }) => {
+    this.expandirTrechos(this.clipes(linha, null, true), linha).forEach(({ c }) => {   // 🧩 com os clipes de dentro dos pedaços
       add(c); add(c.acerto); add(c.base); add(c.corpo); add(c.ponta);   // ⚡ peças do raio
       [].concat(c.acertos || [], c.impacto && typeof c.impacto === 'object' ? c.impacto : []).forEach(add);
     });
@@ -292,7 +314,7 @@ FF.Linha = {
   iniciar(b, actor, target, move, linha, opts) {
     const ehKO = !!(opts && opts.ko);
     const dur = linha.duracao || 1;
-    const lista = this.expandirRajadas(this.clipes(linha, target).map(x => Object.assign({ t: 0 }, x.c, { _tr: x.tr })).filter(c => !(ehKO && c.tipo === 'acerto')), linha, actor);
+    const lista = this.expandirRajadas(this.expandirTrechos(this.clipes(linha, target), linha).map(x => Object.assign({ t: 0 }, x.c, { _tr: x.tr })).filter(c => !(ehKO && c.tipo === 'acerto')), linha, actor);
     // anéis de guarda/crítico: agrupa os acertos e abre cada anel LEAD s antes do 1º acerto do grupo
     const mode = target ? b.qteMode(actor, target) : null;
     const acertos = lista.filter(c => c.tipo === 'acerto');
@@ -576,7 +598,16 @@ FF.Linha = {
         });
         return;
       }
-      case 'raio': { FF.Raio.criar(b, viva, actor, target, c); return; }
+      case 'raio': { const r = FF.Raio.criar(b, viva, actor, target, c); if (r && c.mistura) r.mistura = c.mistura; return; }
+      // ✨ partículas (11/12): emissor no ponto do clipe, a mesma conta de posição dos efeitos
+      case 'particulas': {
+        if (!FF.Particulas) return;
+        const P = this.posEfeito(b, this.fotoEfeito(b, viva, actor, target, c), c);
+        const f = c.em === 'alvo' || c.em === 'alvoPes' ? target : c.em === 'tela' ? null : actor;
+        const em = FF.Particulas.criar(b, c, P, f);
+        if (em) { em._clipe = c.id; em.prof = !c.atras && c.prof ? (c.prof === 'alvo' ? target : actor) : null; c._efeito = em; }
+        return;
+      }
       case 'efeito': {
         if (c._emCarga) return;
         // 📍 posição: a MESMA conta das alças e do ⚓ apoio no Estúdio (fotoEfeito + posEfeito)
@@ -591,6 +622,9 @@ FF.Linha = {
           { duracao: c.d, fps: c.fps, alpha: c.alpha, sprite: c.sprite, atras: c.atras, ordem: c.ordem, prof: !c.atras && c.prof ? (c.prof === 'alvo' ? target : actor) : null,
             ...FF.Linha.camposCor(c) });
         if (e && (c.rot || inclina)) e.rot = ((c.rot || 0) + inclina) * dir;
+        // 📈 pontos-chave (escala, transparência, giro, deslocamento ao longo do clipe) e ➕ mistura aditiva (11/12)
+        if (e && c.chaves && c.chaves.length) { e.chaves = c.chaves; e.curva = c.curva; e.t0 = FF.Clock.t; e.kdir = dir; }
+        if (e && c.mistura) e.mistura = c.mistura;
         // até o alvo (raios, rajadas): o desenho termina no peito do alvo — "cortar" esconde o que passa dele,
         // "esticar" estica/encolhe o comprimento para chegar nele (a distância muda com a fileira e a tela)
         if (e && c.ateAlvo && target && target !== actor) {
@@ -657,7 +691,7 @@ FF.Linha = {
       case 'camera': {
         b.cam = b.cam || { zoom: 1, x: 0, y: 0 };
         const foco = this.foco(b, actor, target, c);
-        b.camAlvo = { zoom: c.zoom || 1, x: foco.x, y: foco.y, d: c.d || 0, t: 0, de: Object.assign({}, b.cam) };
+        b.camAlvo = { zoom: c.zoom || 1, x: foco.x, y: foco.y, d: c.d || 0, t: 0, de: Object.assign({}, b.cam), curva: c.curva };
         return;
       }
       case 'acao': {

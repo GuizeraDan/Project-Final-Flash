@@ -1066,3 +1066,9 @@ O importador de banner abre com o modelo inclinado pronto. A mesma máscara guia
 ## 11/12 — carga: efeitos somindo e pose no fim do teste
 - Relato do usuário (Kamehameha): a poeira embaixo do Goku sumia no meio da carga e não voltava; a energia da mão só aparecia depois de soltar; no fim do Testar na batalha ele ficava "carregando".
 - Causa: só um efeito era ligado à carga (e só se fosse o único); os outros venciam pelo relógio enquanto a cena estava parada. Agora todos ficam durante a carga e continuam pelo tempo que tinham. A pose do fim era a do Sparking (Fúria cheia = "CarregarKi"), porque o teste começava com a Fúria em 100; agora só começa cheia se o golpe precisa.
+
+## 11/12 — rumo ao Godot/Construct (sessão sem o usuário, ramo de volta `restauracao-2026-12-11`)
+- Feito: abas ⚔ Batalhas e 📖 História; regras "quando… então…" (batalha e personagem) com balões de fala; curvas e pontos-chave (efeito, câmera, camada); somar luz; partículas; pedaços reutilizáveis; herança de personagens; 🕘 versões por item; 🐞 depurador no Testar na batalha; 🎚 mixer com música que abaixa na fala; HUD guardado no Sparking; 🎓 guias; ajustes de toque.
+- Bugs achados pelos testes: o `FF.Linha.trecho(id)` novo era apagado pelo `trecho(set, …)` antigo (mesmo nome no objeto) → renomeado `pedaco`; herança em ciclo entrava em laço → cadeia passada por `loadCharacter(id, _cadeia)`.
+- Não feito: dividir battle.js/golpes.js (risco alto, sem ganho visível).
+- Testes: `motor_novidades.js`, `batalhas_historia.js` + suíte inteira.
