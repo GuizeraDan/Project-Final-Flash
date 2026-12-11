@@ -21,7 +21,8 @@
 //   fala {texto, quem?: eu|sujeito|<id>}   — balão de fala na luta
 //   mensagem {texto}                        — faixa no meio da tela
 //   ki {valor} · furia {valor} · curar {valor % da vida máx.} · dano {valor %} — em "em": eu|sujeito|time|inimigos
-//   buff {buff} · usar {golpe} (a IA usa esse golpe na próxima vez que agir) · som {som} · tremer {forca}
+//   buff {buff} · transformar {forma} · usar {golpe} (a IA usa esse golpe na próxima vez que agir) · som {som} · musica {som}
+//   tremer {forca} · vencer / perder (a luta acaba ali: ex. "sobreviva 5 rodadas" = rodada 6 → vencer)
 window.FF = window.FF || {};
 
 FF.Regras = {
@@ -30,7 +31,8 @@ FF.Regras = {
   QUEM: [['eu', 'este personagem'], ['inimigo', 'um inimigo dele'], ['aliado', 'um aliado dele'], ['heroi', 'um herói'], ['vilao', 'um inimigo (lado direito)'], ['qualquer', 'qualquer um']],
   TESTES: [['vida_abaixo', 'vida abaixo de %'], ['vida_acima', 'vida acima de %'], ['ki_acima', 'ki acima de'], ['ki_abaixo', 'ki abaixo de'], ['rodada_min', 'a partir da rodada'], ['sozinho', 'é o último de pé no time']],
   ACOES: [['fala', '💬 Falar'], ['mensagem', '📢 Mostrar mensagem'], ['ki', '⚡ Ganhar/perder ki'], ['furia', '🔥 Ganhar Fúria'], ['curar', '💚 Curar (% da vida)'], ['dano', '💥 Tirar vida (%)'],
-    ['buff', '✨ Aplicar buff'], ['usar', '🤖 IA usa o golpe…'], ['som', '♪ Tocar som'], ['tremer', '〰 Tremer a tela']],
+    ['buff', '✨ Aplicar buff'], ['transformar', '🧬 Transformar em…'], ['usar', '🤖 IA usa o golpe…'], ['som', '♪ Tocar som'], ['musica', '🎵 Trocar a música'], ['tremer', '〰 Tremer a tela'],
+    ['vencer', '🏆 Os heróis vencem'], ['perder', '💀 Os heróis perdem']],
 
   // as regras ativas numa luta: as de cada lutador (dono) + as da batalha (sem dono)
   todas(b) {
@@ -114,6 +116,10 @@ FF.Regras = {
       case 'som': if (a.som) (b.audio || FF.Audio).play(a.som, null, FF.Audio && FF.Audio.pct ? FF.Audio.pct(a.vol) : 1); return null;
       case 'tremer': if (b.shake) b.shake(n || 8); return null;
       case 'usar': this.alvos(b, a.em, dono, s).forEach(f => { f._regraUsar = a.golpe; }); return null;
+      case 'musica': if (b.audio && b.audio.music) b.audio.music(a.som || null); return null;
+      case 'vencer': case 'perder':
+        if (!b.over && b.finish) { b.over = true; if (b._tirarInput) { b._tirarInput(); b._tirarInput = null; } b.finish(a.acao === 'vencer'); }
+        return null;
     }
     for (const f of this.alvos(b, a.em, dono, s)) {
       switch (a.acao) {
@@ -121,6 +127,7 @@ FF.Regras = {
         case 'furia': f.rage = Math.max(0, Math.min(100, (f.rage || 0) + n)); if (b.popup) b.popup(f, '+' + n + ' FÚRIA', '#ff9a3a', -70); break;
         case 'curar': { const v = Math.round(f.hpMax * n / 100); f.hp = Math.min(f.hpMax, f.hp + v); if (b.popup) b.popup(f, '+' + v, '#7fff9a', -70); break; }
         case 'dano': { const v = Math.round(f.hpMax * n / 100); f.hp = Math.max(1, f.hp - v); if (b.popup) b.popup(f, '-' + v, '#ff7a7a', -70); break; }
+        case 'transformar': if (a.forma && f.def && f.def.formas && f.def.formas[a.forma] && f.formId !== a.forma && f.setForm) { f.setForm(a.forma); if (f.idle) f.idle(); if (b.popup) b.popup(f, '🧬 ' + (f.def.formas[a.forma].nome || a.forma), '#ffe27a', -90); } break;
         case 'buff': { const bd = a.buff && ((f.def && f.def.buffs) || {})[a.buff]; if (bd) { f.buffs = f.buffs || {}; f.buffs[a.buff] = Object.assign({ id: a.buff }, bd, { turnos: bd.turnos || 3 }); if (f.refazerSprite) f.refazerSprite(); if (b.popup) b.popup(f, '✨ ' + (bd.nome || a.buff), '#ffe27a', -90); } break; }
       }
     }

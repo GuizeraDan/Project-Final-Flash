@@ -1073,3 +1073,12 @@ O importador de banner abre com o modelo inclinado pronto. A mesma máscara guia
 - Não feito: dividir battle.js/golpes.js (risco alto, sem ganho visível).
 - Testes: `motor_novidades.js`, `batalhas_historia.js` + suíte inteira.
 - 11/12: Arco de ações com Corpo a corpo, Golpes de Ki, carga, Supremo, transformações e buffs. Impulso junto do menu e escolha de aliado durante o planejamento.
+
+## 11/12 (2ª rodada, com o usuário) — partículas fora, Batalhas e História refeitas, revisão
+- Pedido: tirar partículas; Batalhas/História estavam "superficiais" → estudar Godot/Construct; revisar o projeto.
+- Partículas tiradas do motor, Estúdio, esquema e testes.
+- Batalhas: Projeto + Cena (outliner) + vista com o motor real + Inspetor + painel de baixo (Eventos em folha condição|ação, Falas, Apresentação, Problemas); arrastar troca fileira; fileira escolhida (`def.fileiras`) vale no motor; ensaio da abertura com som.
+- História: árvore, mapa da saga, capítulo, cena com linha do tempo de eventos estilo Dialogic (16 tipos, escolhas com desvio) e prévia com o MESMO tocador do jogo (`js/ui/dialogo.js`), elenco com expressões.
+- Revisão: jogar sem salvar (rascunho de teste), rascunho automático, Ctrl+K com batalhas/capítulos, telas pequenas, regras com transformar/música/vencer/perder, artes em WebP.
+- Bugs achados no caminho: nome da aba virava código (método `nome` sobrescrevia a propriedade), título do inspetor apagava os botões » ⇤, a prévia cancelava o próprio "tocar", Esc não saía de uma escolha, o sprite cenarios_preview do usuário não tem mais a animação "cenarios".
+- Sugestões não feitas (mexem em conteúdo do usuário): converter as artes PNG antigas para WebP (−90%) e reduzir as músicas de 130 para ~96 kbps (−30%).

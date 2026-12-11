@@ -60,7 +60,7 @@ FF.EstudioRegras = {
       void bt;
     };
     const cartao = (r, i) => {
-      const k = E.el('div', 'es-regra' + (r.desligada ? ' desligada' : ''));
+      let k = E.el('div', 'es-regra' + (r.desligada ? ' desligada' : ''));
       const cab = E.el('div', 'es-regra-cab');
       const nome = inp(r.nome, (v) => { r.nome = v || undefined; mudou('Nome da regra'); }, 'Nome (opcional)', 'text', 'es-regra-nome');
       const liga = E.botao(r.desligada ? '○ Desligada' : '● Ligada', () => { r.desligada = !r.desligada || undefined; mudou('Ligar regra'); desenhar(); }, 'Ligar/desligar sem apagar');
@@ -70,6 +70,10 @@ FF.EstudioRegras = {
       const del = E.botao('🗑', () => { lista.splice(i, 1); mudou('Apagar regra'); desenhar(); }, 'Apagar regra', 'es-bt-perigo');
       cab.append(nome, liga, sobe, desce, dup, del);
       k.appendChild(cab);
+      // na folha de eventos (aba Batalhas) as condições ficam à esquerda e as ações à direita, como no Construct
+      const corpoR = E.el('div', 'es-regra-corpo'), colC = E.el('div', 'es-regra-cond'), colA = E.el('div', 'es-regra-acoes');
+      corpoR.append(colC, colA); k.appendChild(corpoR);
+      const kk = k; k = { appendChild: (x) => (x._acao ? colA : x.classList && x.classList.contains('es-regra-linha') ? colC : kk).appendChild(x) };
       // QUANDO
       const q = r.quando = r.quando || { evento: 'acertou' };
       const lq = E.el('div', 'es-regra-linha'); lq.appendChild(E.el('b', 'es-regra-rot', 'QUANDO'));
@@ -93,7 +97,7 @@ FF.EstudioRegras = {
       if (!r.se.length) delete r.se;
       // ENTÃO
       (r.entao = r.entao || []).forEach((a, j) => {
-        const la = E.el('div', 'es-regra-linha'); la.appendChild(E.el('b', 'es-regra-rot', j ? 'E' : 'ENTÃO'));
+        const la = E.el('div', 'es-regra-linha'); la._acao = true; la.appendChild(E.el('b', 'es-regra-rot', j ? 'E' : 'ENTÃO'));
         la.appendChild(sel(R.ACOES, a.acao, (v) => { r.entao[j] = { acao: v }; mudou('Ação'); desenhar(); }));
         const emSel = () => la.appendChild(sel([['eu', o.dono ? 'nele mesmo' : 'em quem fez o evento'], ['sujeito', 'em quem fez o evento'], ['time', 'no time dele'], ['inimigos', 'nos inimigos dele']].filter((x, n) => o.dono || n), a.em || (o.dono ? 'eu' : 'sujeito'), (v) => { a.em = v; mudou('Em quem'); }));
         switch (a.acao) {
@@ -108,6 +112,14 @@ FF.EstudioRegras = {
             break;
           case 'buff': la.appendChild(sel([['', '— escolha —']].concat(o.buffs || []), a.buff || '', (v) => { a.buff = v || undefined; mudou('Buff'); })); emSel(); break;
           case 'usar': la.appendChild(sel([['', '— escolha o golpe —']].concat(o.golpes || []), a.golpe || '', (v) => { a.golpe = v || undefined; mudou('Golpe'); })); emSel(); break;
+          case 'transformar':
+            la.appendChild((o.formas && o.formas.length) ? sel([['', '— escolha a forma —']].concat(o.formas), a.forma || '', (v) => { a.forma = v || undefined; mudou('Forma'); }) : inp(a.forma, (v) => { a.forma = v; mudou('Forma'); }, 'id da forma', 'text'));
+            emSel(); break;
+          case 'musica': {
+            const b = E.botao(a.som ? '🎵 ' + a.som.split('/').pop() : '🎵 Escolher música (vazio = para)', () => E.escolherSom(a.som || '', (v) => { a.som = v; mudou('Música'); desenhar(); }));
+            la.appendChild(b); break;
+          }
+          case 'vencer': case 'perder': la.appendChild(E.el('span', 'es-dica', 'a luta acaba aqui')); break;
           case 'som': {
             const b = E.botao(a.som ? '🎧 ' + a.som.split('/').pop() : '🎧 Escolher som', () => E.escolherSom(a.som || '', (v) => { a.som = v; mudou('Som'); desenhar(); }));
             la.appendChild(b); break;
@@ -127,9 +139,9 @@ FF.EstudioRegras = {
       const ch = inp(r.chance, (v) => { r.chance = v == null || v >= 100 ? undefined : v; mudou('Chance'); }, '100', 'number', 'es-regra-num');
       ch.title = 'Chance de acontecer (%)';
       pe.append(E.el('span', 'es-dica', 'chance'), ch, E.el('span', 'es-dica', '%'));
-      k.appendChild(pe);
-      k.appendChild(E.el('div', 'es-regra-frase', this.frase(r, o)));
-      return k;
+      kk.appendChild(pe);
+      kk.appendChild(E.el('div', 'es-regra-frase', this.frase(r, o)));
+      return kk;
     };
     desenhar();
     return { desenhar };

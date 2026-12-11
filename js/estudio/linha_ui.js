@@ -300,7 +300,6 @@ FF.EstudioLinha = class {
       case 'efeito': return '✺ ' + (c.fx || '?');
       case 'raio': return '⚡ Raio' + (c.corpo && c.corpo.fx ? ' · ' + c.corpo.fx : '');
       case 'trecho': { const T = FF.Linha.pedaco(c.trecho); return '🧩 ' + (T ? T.nome || c.trecho : c.trecho + ' (não existe)'); }
-      case 'particulas': return '✨ ' + ({ ponto: 'pontos', quadrado: 'pixels', faisca: 'faíscas', estrela: 'estrelas', sprite: c.fx || 'animação' }[c.forma || 'faisca'] || c.forma) + (c.rajada ? ' ×' + c.rajada : '') + (c.qtd ? ' · ' + c.qtd + '/s' : '');
       case 'projetil': return '➶ ' + (c.fx || 'kiblast_amarelo');
       case 'cutscene': return '🎞 ' + (c.anim || 'Escolher animação');
       case 'camada': return '▣ ' + (c.anim || '?');

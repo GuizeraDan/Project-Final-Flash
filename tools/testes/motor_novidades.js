@@ -1,6 +1,5 @@
 // 11/12: portão das novidades do motor e do Estúdio (pedido "o que falta para igualar Godot/Construct").
-//  📈 curvas e pontos-chave (efeito cresce/some/gira com a curva), ➕ somar luz, ✨ partículas (aparecem, deterministas,
-//  somem), 🎥 curva da câmera, 🧩 pedaços reutilizáveis (salvar, entrar no motor, mudar o pedaço muda todos, desmontar),
+//  📈 curvas e pontos-chave (efeito cresce/some/gira com a curva), ➕ somar luz, 🎥 curva da câmera, 🧩 pedaços reutilizáveis (salvar, entrar no motor, mudar o pedaço muda todos, desmontar),
 //  🧬 herança (variante segue o original, guarda só a diferença, ciclo não trava), 🕘 versões (GitHub simulado),
 //  🐞 depurador (aparece no Testar na batalha, pausa e avança um quadro), 🎚 mixer (abaixa a música quando fala),
 //  ⚡ HUD guardado também durante o Sparking, 🎓 guia passo a passo.
@@ -46,29 +45,22 @@ const { chromium } = require('playwright'); const path = require('path');
     const tr = G.doc.linha.trilhas.find(t => t.tipo === 'efeitos');
     tr.clipes = tr.clipes.filter(x => !/^tz/.test(x.id));
     tr.clipes.push({ id: 'tz1', tipo: 'efeito', fx: 'Explosao4', t: 0.1, d: 1, em: 'quem', mistura: 'aditivo', curva: 'linear', chaves: [{ t: 0, escala: 0.2 }, { t: 1, escala: 3 }] });
-    tr.clipes.push({ id: 'tzp', tipo: 'particulas', t: 0.1, d: 0.5, qtd: 30, vida: 0.4, em: 'quem' });
     G.irPara(0.15); const B = G.palco._b;
-    const e = B.fxList.find(x => x._clipe === 'tz1'), pa = B.fxList.find(x => x._clipe === 'tzp');
-    const r = { e: !!e, mist: e && e.mistura, ch: !!(e && e.chaves), pa: !!pa };
-    G.irPara(0.6); const B2 = G.palco._b; const e2 = B2.fxList.find(x => x._clipe === 'tz1'), pa2 = B2.fxList.find(x => x._clipe === 'tzp');
+    const e = B.fxList.find(x => x._clipe === 'tz1');
+    const r = { e: !!e, mist: e && e.mistura, ch: !!(e && e.chaves) };
+    G.irPara(0.6); const B2 = G.palco._b; const e2 = B2.fxList.find(x => x._clipe === 'tz1');
     r.k1 = e && FF.Chaves.valor(e.chaves, e.curva, 0.05).escala; r.k2 = e2 && FF.Chaves.agora(e2) && FF.Chaves.agora(e2).escala;
-    r.n1 = pa2 && pa2.lista.length;
-    G.irPara(0.6); const pa3 = G.palco._b.fxList.find(x => x._clipe === 'tzp'); r.n2 = pa3 && pa3.lista.length;
-    G.irPara(1.6); r.fim = !G.palco._b.fxList.find(x => x._clipe === 'tzp');
     // inspetor: tabela de pontos-chave e emissor
     G.sel = 'tz1'; G.renderProps && G.renderProps();
     await new Promise(r2 => setTimeout(r2, 100));
     r.ui = !!document.querySelector('.es-chaves');
-    G.sel = 'tzp'; G.renderProps && G.renderProps();
-    await new Promise(r2 => setTimeout(r2, 100));
-    r.uiP = !!document.querySelector('.es-part-pre, .es-part-presets') || /Partículas/.test(document.body.innerText);
     tr.clipes = tr.clipes.filter(x => !/^tz/.test(x.id));
     return r;
   });
   ok(ef.e && ef.mist === 'aditivo' && ef.ch, 'efeito leva os pontos-chave e o "somar luz" para o motor ' + JSON.stringify(ef));
   ok(ef.k2 > ef.k1, 'a escala cresce ao longo do clipe (' + ef.k1 + ' → ' + ef.k2 + ')');
-  ok(ef.pa && ef.n1 > 0 && ef.n1 === ef.n2 && ef.fim, 'partículas aparecem, são iguais a cada vez (' + ef.n1 + '/' + ef.n2 + ') e somem no fim');
-  ok(ef.ui && ef.uiP, 'inspetor mostra os pontos-chave e as opções das partículas');
+  ok(ef.ui, 'inspetor mostra os pontos-chave');
+  ok(await p.evaluate(() => !FF.Particulas && !FF.EsquemaClipes.TRILHA.efeitos.includes('particulas')), 'partículas tiradas (pedido do usuário, 11/12)');
 
   // 🧩 pedaço reutilizável
   const tc = await p.evaluate(async () => {

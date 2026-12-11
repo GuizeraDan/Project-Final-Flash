@@ -600,14 +600,6 @@ FF.Linha = {
       }
       case 'raio': { const r = FF.Raio.criar(b, viva, actor, target, c); if (r && c.mistura) r.mistura = c.mistura; return; }
       // ✨ partículas (11/12): emissor no ponto do clipe, a mesma conta de posição dos efeitos
-      case 'particulas': {
-        if (!FF.Particulas) return;
-        const P = this.posEfeito(b, this.fotoEfeito(b, viva, actor, target, c), c);
-        const f = c.em === 'alvo' || c.em === 'alvoPes' ? target : c.em === 'tela' ? null : actor;
-        const em = FF.Particulas.criar(b, c, P, f);
-        if (em) { em._clipe = c.id; em.prof = !c.atras && c.prof ? (c.prof === 'alvo' ? target : actor) : null; c._efeito = em; }
-        return;
-      }
       case 'efeito': {
         if (c._emCarga) return;
         // 📍 posição: a MESMA conta das alças e do ⚓ apoio no Estúdio (fotoEfeito + posEfeito)

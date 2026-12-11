@@ -19,14 +19,26 @@ FF.EstudioGuia = {
       ],
     },
     batalha: {
-      nome: '⚔ Montar uma batalha', desc: 'Lutadores, posições, falas e regras sem programar.',
+      nome: '⚔ Montar uma batalha', desc: 'Lutadores, fileiras, falas, apresentação e eventos sem programar.',
       passos: [
-        { aba: 'batalhas', titulo: 'Batalhas', texto: 'Cada batalha do jogo fica aqui: cenário, música, quem luta de cada lado, falas e regras.' },
-        { alvo: '.es-aba-batalhas .es-lado', texto: 'Escolha uma batalha na lista ou crie uma nova com ＋.' },
-        { alvo: '.es-aba-batalhas .es-bat-planta', texto: 'A planta mostra onde cada lutador começa. Arraste para mudar a posição.' },
-        { alvo: () => [...document.querySelectorAll('.es-aba-batalhas summary')].find(s => /Falas/.test(s.textContent)), texto: '💬 Falas: o que cada um diz no começo, na vitória e na derrota — balões de fala em cima do personagem.' },
-        { alvo: () => [...document.querySelectorAll('.es-aba-batalhas summary')].find(s => /Regras/.test(s.textContent)), texto: '⚙ Regras "quando… então…": ex. "quando a vida do inimigo ficar abaixo de 30%, ele diz uma fala e se transforma". Comece por um modelo.' },
-        { alvo: () => [...document.querySelectorAll('.es-aba-batalhas button')].find(b => /Jogar/.test(b.textContent) && b.offsetParent), texto: '▶ Jogar abre a batalha no jogo para testar. Não esqueça do 💾 Salvar.' },
+        { aba: 'batalhas', titulo: 'Batalhas', texto: 'Cada batalha do jogo fica aqui, como uma cena no Godot ou um layout no Construct: quem luta, onde, cenário, música, falas e eventos.' },
+        { alvo: '.es-bat2-projeto', texto: 'Projeto: todas as batalhas, por saga. ＋ Nova cria uma; 📖 mostra em que capítulo da história ela está.' },
+        { alvo: '.es-bat2-cena', texto: 'Cena: o que existe nesta batalha — a batalha, o cenário e cada lutador. Clique para editar no Inspetor; ＋ põe mais um no time.' },
+        { alvo: '.es-bat2-vista', texto: 'A vista usa o motor do jogo: é exatamente assim que a luta começa. Clique num lutador para escolher, arraste até outro do mesmo time para trocar a fileira, duplo clique troca o personagem.' },
+        { alvo: () => [...document.querySelectorAll('.es-bat2-barra button')].find(b => /Ensaiar/.test(b.textContent)), texto: '🎬 Ensaiar abertura toca a apresentação, as falas e os eventos do começo aqui mesmo, com som.' },
+        { alvo: '.es-bat2-baixo', texto: 'Painel de baixo: ⚙ Eventos (quando… então…, como a folha de eventos do Construct), 💬 Falas, 🎤 Apresentação e ⚠ Problemas (o que não vai funcionar no jogo).' },
+        { alvo: () => { const l = document.querySelectorAll('.es-aba-batalhas .es-lado'); return l[l.length - 1]; }, texto: 'O Inspetor mostra o que está escolhido: forma no começo, fileira e atributos só desta luta. 💾 Salvar (Ctrl+S) grava; ▶ Jogar (F5) abre no jogo.' },
+      ],
+    },
+    historia: {
+      nome: '📖 Escrever a história', desc: 'Mapa da saga, cenas com falas, entradas, fundo e escolhas.',
+      passos: [
+        { aba: 'historia', antes: () => FF.Estudio.Historia && FF.Estudio.Historia.escolher({ vista: 'mapa' }), titulo: 'História', texto: 'O mapa da saga: cada capítulo tem a cena de antes, a batalha e a cena depois da vitória. Arraste os cartões para mudar a ordem.' },
+        { alvo: '.es-hist-arvore', texto: 'A árvore leva a qualquer parte: Elenco, capítulos e as cenas de cada um. ⚠ marca o que precisa de atenção.' },
+        { antes: () => FF.Estudio.Historia && FF.Estudio.Historia.escolher({ vista: 'cena', cap: 0, cena: 'antes', ev: 0 }), alvo: '.es-hist-tela', texto: 'A prévia usa o mesmo tocador do jogo. Clique num evento da lista e ela mostra a cena naquele ponto; ▶ Tocar daqui toca com som e tempo de verdade.' },
+        { alvo: '.es-hist-paleta', texto: 'Os tipos de evento (como no Dialogic): fala, narração, personagem entra/sai, expressão, fundo, música, som, esperar, tremer, clarão, letreiro e escolhas com desvio (📍 marcador / ↪ ir para).' },
+        { alvo: '.es-hist-eventos', texto: 'A linha do tempo da cena: escreva as falas direto aqui, arraste pela alça ⋮⋮ para mudar a ordem. ↑/↓ escolhe, Delete apaga, Ctrl+D duplica, Ctrl+Z desfaz.' },
+        { alvo: () => { const l = document.querySelectorAll('.es-aba-historia .es-lado'); return l[l.length - 1]; }, texto: 'O Inspetor edita o evento escolhido: a expressão em miniaturas, o fundo entre os cenários do Z Legends 3, as opções de uma escolha…' },
       ],
     },
     personagem: {

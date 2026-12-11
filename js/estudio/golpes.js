@@ -727,7 +727,6 @@ window.FF = window.FF || {};
         case 'acerto': if (this.rajada(c)) { const ts = this.temposHits(c); return Math.max(c.d || 0, ts.length ? ts[ts.length - 1] - (c.t || 0) : 0, 0.05); } return 0;
         case 'raio': return c.d || 1.2;
         case 'trecho': { const T = FF.Linha.pedaco(c.trecho); return T ? Math.max(0.05, T.duracao || 0.5) : 0.5; }
-        case 'particulas': return (c.d || 1) + (c.vida != null && c.vida !== '' ? +c.vida : 0.6);   // soltando + a vida da última
         case 'caminho': return c.d || 0.6;
         case 'vaporizar': return c.d || 1.2;
         case 'escurecer': case 'linhas': case 'anuncio': case 'faixa': return c.d || 1.5;
@@ -890,7 +889,7 @@ window.FF = window.FF || {};
       const opcoes = {
         lutador: [['🎬 Animação', () => criar({ tipo: 'anim', anim: (s && Object.keys(s.def.anims)[0]) || 'parado' })], ['➡ Mover', () => criar({ tipo: 'mover', d: 0.22, para: 'alvo', dist: 24, animMov: 'avancar' })], ['⚡ Teleporte', () => criar({ tipo: 'teleporte', para: 'casa' })], ['〰 Caminho', () => criar(this.novoCaminho(tr))], ['🙈 Sumir', () => criar({ tipo: 'visivel', alpha: 0 })], ['👁 Aparecer', () => criar({ tipo: 'visivel', alpha: 1 })], ['💨 Vaporizar', () => criar({ tipo: 'vaporizar', d: 1.2 })]],
         sons: [['♪ Som', () => criar({ tipo: 'som', som: 'hit_small-a' })], ['🗣 Voz', () => criar({ tipo: 'voz', voz: ((this.defs[this.cfg.atacante].vozes || {}).dano || ['vgkn100'])[0] })]],
-        efeitos: [['✺ Efeito', () => criar({ tipo: 'efeito', fx: 'hit3', em: 'disparo', seguir: true, escala: 1 })], ['⚡ Raio de energia', () => criar(this.novoRaio())], ['✨ Partículas', () => criar({ tipo: 'particulas', em: 'peito', d: 0.1, forma: 'faisca', qtd: 0, rajada: 26, vida: 0.45, vel: 520, abertura: 360, gravidade: 900, tam: 4, tamFim: 1, cor: 45, corLuz: 65 })]],
+        efeitos: [['✺ Efeito', () => criar({ tipo: 'efeito', fx: 'hit3', em: 'disparo', seguir: true, escala: 1 })], ['⚡ Raio de energia', () => criar(this.novoRaio())]],
         tela: [['🧩 Pedaço reutilizável', () => this.escolherTrecho((id) => criar({ tipo: 'trecho', trecho: id }))], ['🌑 Escurecer', () => criar({ tipo: 'escurecer', d: 1.5, forca: 0.65 })], ['💨 Linhas de velocidade', () => criar({ tipo: 'linhas', d: 1.5 })], ['🎌 Anúncio do golpe', () => criar({ tipo: 'anuncio', d: 1.5 })], ['〰 Tremor', () => criar({ tipo: 'tremer', forca: 8 })], ['✦ Flash / clarão', () => criar({ tipo: 'flash', forca: 0.5 })], ['✂ Corte para a cena', () => criar({ tipo: 'corte' })], ['🖼 Retrato', () => criar({ tipo: 'retrato', d: 1.2 })], ['🎥 Câmera', () => criar({ tipo: 'camera', d: 0.3, zoom: 1.4, foco: 'alvo' })], ['💬 Mensagem', () => criar({ tipo: 'mensagem', texto: 'Texto', d: 1.3 })]],
       }[tr.tipo];
       if (opcoes && !direto) {

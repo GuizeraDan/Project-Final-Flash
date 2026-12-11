@@ -12,6 +12,7 @@
 <link rel="apple-touch-icon" href="assets/icones/apple-touch-icon.png">
 <link rel="icon" href="assets/icones/icone-192.png">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/dialogo.css">
 </head>
 <body>
 <div id="girar"><span>📱</span>Gire o celular para jogar deitado</div>
@@ -110,14 +111,7 @@
     </div>
   </div>
 
-  <div id="dialogo">
-    <div class="cap"></div>
-    <div class="caixa">
-      <canvas class="retrato" width="120" height="120"></canvas>
-      <div class="corpo"><div class="nome"></div><div class="texto"></div></div>
-    </div>
-    <div class="dica">toque / Enter para continuar · Esc para pular</div>
-  </div>
+  <div id="dialogo"></div>
 
   <button id="bt-pausa" title="Pausa / opções (Esc)" hidden>⏸</button>
   <div id="pausa" hidden>
@@ -256,6 +250,7 @@
 <script src="js/ui/treinar.js"></script>
 <script src="js/pwa.js"></script>
 <script src="js/ui/pausa.js"></script>
+<script src="js/ui/dialogo.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

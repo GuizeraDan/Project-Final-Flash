@@ -326,51 +326,6 @@ FF.EstudioProps = {
         g.appendChild(E.botao('⤵ Desmontar aqui', () => host.desmontarTrecho(c), 'Troca o pedaço por cópias dos clipes só neste golpe (para mudar só aqui)'));
         break;
       }
-      // ✨ 11/12: emissor de partículas (FF.Particulas, js/battle/efeitos_extra.js)
-      case 'particulas': {
-        const P0 = FF.Particulas.PADRAO, v0 = (k) => c[k] != null ? c[k] : P0[k];
-        const modelos = { faiscas: { forma: 'faisca', qtd: 0, rajada: 26, vida: 0.45, vel: 520, velVar: 0.5, dir: 90, abertura: 360, gravidade: 900, tam: 4, tamFim: 1, cor: 45, corLuz: 65, d: 0.1 },
-          poeira: { forma: 'ponto', qtd: 30, vida: 0.9, vel: 120, velVar: 0.6, dir: 170, abertura: 40, gravidade: -40, tam: 10, tamFim: 22, cor: 35, corLuz: 72, corSat: 25, alpha: 0.45, aditivo: false, mistura: undefined, d: 0.6 },
-          aura: { forma: 'estrela', qtd: 22, vida: 0.8, vel: 140, velVar: 0.5, dir: 90, abertura: 70, gravidade: -120, tam: 5, tamFim: 0, cor: 50, corLuz: 70, area: 22, d: 1.5 },
-          pedras: { forma: 'quadrado', qtd: 0, rajada: 14, vida: 0.9, vel: 420, velVar: 0.5, dir: 70, abertura: 80, gravidade: 1400, tam: 7, tamFim: 5, cor: 30, corLuz: 32, corSat: 30, aditivo: false, mistura: undefined, d: 0.1 },
-          energia: { forma: 'ponto', qtd: 60, vida: 0.4, vel: 60, velVar: 0.8, dir: 90, abertura: 360, gravidade: 0, tam: 4, tamFim: 0, cor: 200, corLuz: 70, area: 30, d: 1 } };
-        const lm = E.el('div', 'es-part-modelos');
-        lm.appendChild(E.el('span', 'es-dica', 'Modelos:'));
-        [['faiscas', '✦ Faíscas'], ['poeira', '☁ Poeira'], ['aura', '✨ Brilho de aura'], ['pedras', '🪨 Pedrinhas'], ['energia', '🔵 Energia juntando']].forEach(([k, n]) => lm.appendChild(E.botao(n, () => {
-          Object.entries(modelos[k]).forEach(([kk, vv]) => { if (vv === undefined) delete c[kk]; else c[kk] = vv; });
-          host.mudou('Modelo de partículas'); host.renderProps();
-        })));
-        g.appendChild(lm);
-        g.appendChild(E.campo('select', 'Preso em', c.em || 'atacante', (v) => { if (host.trocarAncora) host.trocarAncora(c, v); else { c.em = v; host.mudou('Preso em'); } }, { lista: this.EM }));
-        g.lastChild.dataset.k = 'em';
-        g.appendChild(num(c, 'dx', 'X (px)')); g.appendChild(num(c, 'dy', 'Y (px)'));
-        g.appendChild(num(c, 'area', 'Área de nascimento (px)', 'Espalha onde as partículas nascem', { min: 0 }));
-        g.appendChild(chk(c, 'seguir', 'Acompanha o lutador'));
-        g.appendChild(chk(c, 'levarJunto', 'As que já saíram andam junto'));
-        g.appendChild(num(c, 'd', 'Soltando por (s)', null, { min: 0.05, passo: 0.05 }));
-        g.appendChild(num(c, 'qtd', 'Quantidade por segundo', null, { min: 0 }));
-        g.appendChild(num(c, 'rajada', 'De uma vez no começo', 'Explosão de partículas logo que o clipe começa', { min: 0 }));
-        g.appendChild(num(c, 'vida', 'Vida de cada uma (s)', null, { min: 0.05, passo: 0.05 }));
-        g.appendChild(num(c, 'vel', 'Velocidade', null, { passo: 10 }));
-        g.appendChild(num(c, 'velVar', 'Variação da velocidade (0–1)', null, { min: 0, max: 1, passo: 0.05 }));
-        g.appendChild(num(c, 'dir', 'Direção (°)', '90 = para cima · 0 = para a frente de quem solta · 180 = para trás · 270 = para baixo', { passo: 5 }));
-        g.appendChild(num(c, 'abertura', 'Abertura (°)', '0 = todas na mesma direção · 360 = para todo lado', { min: 0, max: 360, passo: 5 }));
-        g.appendChild(num(c, 'gravidade', 'Gravidade', 'Positivo = caem · negativo = sobem', { passo: 20 }));
-        g.appendChild(sel(c, 'forma', 'Forma', FF.Particulas.FORMAS, null, P0.forma));
-        if (v0('forma') === 'sprite') g.appendChild(this.campoEfeito(c, 'fx', 'Animação', host));
-        g.appendChild(num(c, 'tam', 'Tamanho no começo', null, { min: 0.5, passo: 0.5 }));
-        g.appendChild(num(c, 'tamFim', 'Tamanho no fim', null, { min: 0, passo: 0.5 }));
-        const cor = E.campo('numero', 'Cor (matiz 0–359)', v0('cor'), set(c, 'cor', 'Cor'), { min: 0, max: 359, passo: 1, dica: '0 vermelho · 45 amarelo · 120 verde · 200 azul · 280 roxo' });
-        cor.dataset.k = 'cor'; g.appendChild(cor);
-        const amostra = E.el('span', 'es-part-cor'); amostra.style.background = 'hsl(' + v0('cor') + ',' + v0('corSat') + '%,' + v0('corLuz') + '%)'; cor.appendChild(amostra);
-        g.appendChild(num(c, 'corLuz', 'Claro/escuro (0–100)', null, { min: 0, max: 100 }));
-        g.appendChild(num(c, 'corSat', 'Saturação (0–100)', null, { min: 0, max: 100 }));
-        g.appendChild(num(c, 'alpha', 'Opacidade', null, { min: 0, max: 1, passo: 0.05 }));
-        g.appendChild(somarLuz(c, true));
-        g.appendChild(camadaLut(c));
-        g.appendChild(E.el('p', 'es-dica', 'As partículas usam sorteio com semente: o palco mostra sempre as mesmas (voltar no tempo repete igual).'));
-        break;
-      }
       case 'raio': {
         ['base', 'corpo', 'ponta'].forEach(k => { if (!c[k]) c[k] = {}; });
         g.appendChild(E.el('p', 'es-dica', '⚡ O raio se monta sozinho: a base fica na mão, o corpo vai até o fim e a ponta fica na frente. Escolha as três peças (a base e a ponta são opcionais).'));

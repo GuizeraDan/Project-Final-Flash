@@ -349,7 +349,7 @@ FF.start = async function (escolhida) {
   FF.Audio.prepararLocais();   // sons importados no Estúdio que ainda não subiram (cópia deste aparelho)
   let def;
   if (escolhida && typeof escolhida === 'object') def = escolhida;     // Batalha Livre (montada na seleção)
-  else def = await FF.Assets.loadJSON('data/battles/' + (params.get('batalha') || escolhida || 'saiyajin_01') + '.json');
+  else def = FF.testeDoEstudio('batalha', params.get('batalha') || escolhida || 'saiyajin_01') || await FF.Assets.loadJSON('data/battles/' + (params.get('batalha') || escolhida || 'saiyajin_01') + '.json');
   const stage = await FF.Assets.loadJSON('data/stages/' + def.cenario + '.json');
 
   // personagens e todos os sprites de todas as formas (transformação sem espera)
@@ -678,62 +678,21 @@ FF.aplicarVolumes = function () {
   if (FF.Audio.musica) FF.Audio.musica.volume = FF.Audio.nivel(FF.Audio.musicaNome, v.musica);
 };
 
-// ---------- diálogos do modo história ----------
-FF.Dialogo = {
-  async show(cap, falas, historia) {
-    const el = document.getElementById('dialogo');
-    const cv = el.querySelector('.retrato'), cx = cv.getContext('2d');
-    const ids = [...new Set(falas.map(f => historia.retratos[f.quem]).filter(Boolean))];
-    await Promise.all(ids.map(id => FF.Assets.loadSprite(id).catch(() => null)));
-    el.querySelector('.cap').textContent = cap || '';
-    el.classList.add('open');
-    for (let i = 0; i < falas.length; i++) {
-      const f = falas[i];
-      const spr = historia.retratos[f.quem] && FF.Assets.sprites[historia.retratos[f.quem]];
-      el.classList.toggle('sem-retrato', !spr);
-      el.querySelector('.nome').textContent = historia.nomes[f.quem] || '';
-      if (spr) {
-        const a = spr.anim('Parado') || spr.anim(Object.keys(spr.def.anims)[0]);
-        cx.clearRect(0, 0, 120, 120);
-        cx.imageSmoothingEnabled = false;
-        FF.drawFrame(cx, spr, a.frames[0], 60, 168, 3.2, !['goku', 'piccolo', 'krillin'].includes(f.quem), {});
-      }
-      const pular = await this.escrever(el.querySelector('.texto'), f.texto);
-      if (pular) break;
-      if (i === 0) el.querySelector('.cap').textContent = '';
-    }
-    el.classList.remove('open');
-  },
-  // efeito de máquina de escrever; 1º toque completa o texto, 2º avança. Esc pula a cena.
-  escrever(box, texto) {
-    return new Promise(resolve => {
-      let n = 0, cheio = false;
-      const tick = setInterval(() => { n += 2; box.textContent = texto.slice(0, n); if (n >= texto.length) { cheio = true; clearInterval(tick); } }, 30);
-      const el = document.getElementById('dialogo');
-      const avancar = () => {
-        if (!cheio) { cheio = true; clearInterval(tick); box.textContent = texto; return; }
-        fim(false);
-      };
-      const key = (e) => {
-        if (e.code === 'Escape') { e.preventDefault(); fim(true); }
-        else if (e.code === 'Enter' || e.code === 'Space') { e.preventDefault(); e.stopPropagation(); avancar(); }
-      };
-      const fim = (pular) => {
-        clearInterval(tick);
-        el.removeEventListener('click', avancar);
-        window.removeEventListener('keydown', key, true);
-        FF.Audio.play('tap_sound', 0.5);
-        resolve(pular);
-      };
-      el.addEventListener('click', avancar);
-      window.addEventListener('keydown', key, true);
-    });
-  },
-};
+// ---------- diálogos do modo história: js/ui/dialogo.js (o mesmo tocador da prévia do Estúdio) ----------
 
 // ---------- modo história: diálogo → batalha → diálogo → salva o próximo capítulo ----------
+// ▶ Jogar do Estúdio sem salvar antes (?teste=1): a batalha/história em edição vem do localStorage (ff_teste_<tipo>,
+// gravado pelo Estúdio na hora do clique; vale 15 min). Sem o rascunho, abre a versão salva.
+FF.testeDoEstudio = function (tipo, id) {
+  if (!new URLSearchParams(location.search).get('teste')) return null;
+  try {
+    const r = JSON.parse(localStorage.getItem('ff_teste_' + tipo) || 'null');
+    if (!r || Date.now() - (r.quando || 0) > 15 * 60 * 1000 || (id && r.id !== id)) return null;
+    return JSON.parse(JSON.stringify(r.def));
+  } catch (e) { return null; }
+};
 FF.jogarCapitulo = async function (n) {
-  const hist = await FF.Assets.loadJSON('data/historia.json');
+  const hist = FF.testeDoEstudio('historia') || await FF.Assets.loadJSON('data/historia.json');
   const cap = hist.capitulos.find(c => c.id === n) || hist.capitulos[0];
   const intro = document.getElementById('inicio');
   intro.classList.add('hide');

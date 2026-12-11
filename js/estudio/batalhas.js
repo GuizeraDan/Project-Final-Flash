@@ -1,277 +1,692 @@
-// Estúdio — ⚔ Batalhas e 📖 História (11/12): o jogo inteiro editável sem JSON.
-//  Batalhas: lista (do jogo + criadas), "planta" do palco com os lutadores nas posições (arrastar muda a posição),
-//    inspetor com Geral (título, cenário, música, tamanho), Lutadores (heróis e inimigos, ajustes de vida/ataque/defesa),
-//    💬 Falas (abertura, vitória, derrota), 🎤 Abertura (voz e pose de cada um) e ⚙ Regras da batalha.
-//    Grava em edicoes.batalhas[id] (campos que trocam os do arquivo) ou {novo: true, def} (batalha nova).
-//  História: capítulos em sequência (↑↓, ＋, apagar), cada um com a batalha, as falas de antes e de depois
-//    (quem fala + texto, com prévia do retrato) e quem pode falar (retrato e nome). Grava em edicoes.historia.
-// O motor aplica as duas em FF.Assets.loadJSON (comEdicao). ▶ Jogar abre o jogo na batalha/capítulo.
+// Estúdio — ⚔ aba Batalhas (refeita em 11/12, a partir da Layout View do Construct e do editor de cena 2D do Godot):
+//  • À esquerda: PROJETO (todas as batalhas por saga, com busca; ✎ = mexida no Estúdio, nova = criada aqui) e CENA
+//    (o "outliner" da batalha aberta: Batalha, Cenário e música, cada herói e cada inimigo).
+//  • No meio: a VISTA com o motor DE VERDADE (FF.Battle) mostrando a luta como ela começa — cenário, fileiras em
+//    diagonal, barras de vida — com os lutadores animando. Clique num lutador para escolher; arraste até outro do
+//    mesmo time para trocar a ordem (fileira). 🎬 Ensaiar abertura toca a apresentação, as falas e as regras do começo
+//    com som, ali mesmo.
+//  • Embaixo (como o painel de baixo do Godot / a folha de eventos do Construct): ⚙ Eventos (regras quando/então em
+//    linhas de condição | ação), 💬 Falas, 🎤 Apresentação e ⚠ Problemas (o que não vai funcionar no jogo).
+//  • À direita: o INSPETOR do que está escolhido (batalha, cenário, lutador).
+// Grava em edicoes.batalhas[id] (só os campos que mudaram) ou {novo: true, def}. O motor aplica em FF.Assets.loadJSON.
 window.FF = window.FF || {};
 
 (function () {
   const E = FF.Estudio;
   const copia = (o) => o == null ? o : JSON.parse(JSON.stringify(o));
-  const CAMPOS_BAT = ['titulo', 'saga', 'cenario', 'musica', 'escala', 'posicoes', 'herois', 'inimigos', 'ajustes', 'intro', 'falas', 'regras', 'ap', 'tutorial'];
+  const CAMPOS_BAT = ['titulo', 'saga', 'cenario', 'musica', 'escala', 'posicoes', 'herois', 'inimigos', 'ajustes', 'ajustesHerois', 'formas', 'fileiras', 'intro', 'falas', 'regras', 'ap', 'tutorial'];
+  const LADOS = [['herois', 'heroi', '🟦 Heróis'], ['inimigos', 'inimigo', '🟥 Inimigos']];
+  const FILEIRAS = [['', 'Automática (pela ordem)'], ['0', 'Frente'], ['0.5', 'Meio'], ['1', 'Fundo']];
+  const ATRIB = [['hp', 'Vida'], ['ataque', 'Ataque'], ['defesa', 'Defesa'], ['velocidade', 'Velocidade'], ['kiPorTurno', 'Ki por turno']];
+  const el = (t, c, txt) => E.el(t, c, txt);
+  const secao = (titulo) => { const s = el('section', 'es-insp-secao'); s.appendChild(el('h4', 'es-insp-cab', titulo)); return s; };
+  const NOMES_SAGA = { saiyajin: 'Saga Saiyajin', livre: 'Criadas no Estúdio', tutorial: 'Tutorial' };
 
-  async function nomesPersonagens() {
-    const ids = FF.Assets.listaPersonagens();
-    const defs = await Promise.all(ids.map(id => FF.Assets.loadCharacter(id).catch(() => null)));
-    return ids.map((id, i) => [id, (defs[i] && defs[i].nome) || id]).sort((a, b) => a[1].localeCompare(b[1], 'pt'));
-  }
   function cenarios() {
     const l = Object.keys(window.FF_BUNDLE || {}).map(k => (/^data\/stages\/(.+)\.json$/.exec(k) || [])[1]).filter(Boolean);
     return l.map(id => [id, (window.FF_BUNDLE['data/stages/' + id + '.json'] || {}).nome || id]);
   }
-  // pose parada de um personagem (para a planta e a prévia das falas)
-  async function poseDe(id) {
-    try {
-      const def = await FF.Assets.loadCharacter(id);
-      const f = def.formas[FF.Fighter && FF.Fighter.formaInicial ? FF.Fighter.formaInicial(def) : def.formaInicial] || Object.values(def.formas)[0];
-      const set = await FF.Assets.loadSprite(f.sprite);
-      const nome = (f.anims && f.anims.parado) || 'parado';
-      const a = set.anim(nome) || Object.values(set.def.anims)[0];
-      return { set, frame: a && a.frames[0], def };
-    } catch (e) { return null; }
-  }
+  const POS_H = { 1: [170], 2: [250, 150], 3: [250, 150, 350] }, POS_I = { 1: [915], 2: [870, 990], 3: [820, 930, 1020] };
 
-  // ---------------------------------------------------------------- ⚔ Batalhas
   const B = {
     id: 'batalhas', nome: 'Batalhas', icone: '⚔',
-    montar(el) {
-      this.el = el;
-      el.classList.add('es-bat');
-      const lado = E.el('aside', 'es-lado');
-      const tit = E.el('div', 'es-titulo', 'Batalhas');
-      tit.appendChild(E.botao('＋ Nova', () => this.nova(), 'Criar uma batalha nova', 'es-mais es-bt-ouro'));
-      this.lista = E.el('div', 'es-rolar es-lista');
-      lado.append(tit, this.lista);
-      const centro = E.el('div', 'es-centro');
-      this.barra = E.el('div', 'es-barra');
-      this.planta = document.createElement('canvas'); this.planta.className = 'es-bat-planta'; this.planta.width = 1084; this.planta.height = 300;
-      const dicaP = E.el('p', 'es-dica es-bat-dica', 'Arraste um lutador para mudar a posição dele na luta (de 0 a 1084, a tela antiga do jogo).');
-      this.resumo = E.el('div', 'es-rolar es-bat-resumo');
-      centro.append(this.barra, this.planta, dicaP, this.resumo);
-      const dir = E.el('aside', 'es-lado dir');
-      dir.appendChild(E.el('div', 'es-titulo', 'Propriedades da batalha'));
-      this.insp = E.el('div', 'es-rolar');
-      this.rodape = E.el('div', 'es-barra es-bat-rodape');
-      dir.append(this.insp, this.rodape);
-      el.append(lado, centro, dir);
-      if (E.ladoRedimensionavel) { E.ladoRedimensionavel(lado, 'bat_esq', 'esq'); E.ladoRedimensionavel(dir, 'bat_dir', 'dir', 460); }
-      this.arrastarPlanta();
+    montar(raiz) {
+      this.raiz = raiz;
+      raiz.classList.add('es-bat2');
+      // esquerda: projeto + cena
+      const lado = el('aside', 'es-lado es-bat2-esq');
+      const t1 = el('div', 'es-titulo', 'Projeto');
+      t1.appendChild(E.botao('＋ Nova', () => this.nova(), 'Criar uma batalha nova', 'es-mais'));
+      this.busca = document.createElement('input'); this.busca.type = 'search'; this.busca.placeholder = '🔎 Procurar batalha'; this.busca.className = 'es-bat2-busca';
+      this.busca.oninput = () => this.renderProjeto();
+      this.projeto = el('div', 'es-rolar es-bat2-projeto');
+      const t2 = el('div', 'es-titulo', 'Cena');
+      this.outliner = el('div', 'es-rolar es-bat2-cena');
+      lado.append(t1, this.busca, this.projeto, t2, this.outliner);
+      // meio: barra + vista + painel de baixo
+      const centro = el('div', 'es-centro es-bat2-centro');
+      this.barra = el('div', 'es-barra es-bat2-barra');
+      const wrap = el('div', 'es-bat2-vista');
+      this.cv = document.createElement('canvas'); this.cv.width = FF.BW || 1280; this.cv.height = FF.H || 720;
+      this.ctx = this.cv.getContext('2d');
+      wrap.appendChild(this.cv);
+      this.status = el('div', 'es-bat2-status');
+      wrap.appendChild(this.status);
+      this.baixo = el('div', 'es-bat2-baixo');
+      this.abasBaixo = el('div', 'es-bat2-abas');
+      this.corpoBaixo = el('div', 'es-rolar es-bat2-corpo');
+      this.baixo.append(this.abasBaixo, this.corpoBaixo);
+      const div = el('div', 'es-bat2-divisor'); div.title = 'Arraste para mudar a altura do painel de baixo';
+      centro.append(this.barra, wrap, div, this.baixo);
+      // direita: inspetor
+      const dir = el('aside', 'es-lado dir');
+      this.inspTit = el('div', 'es-titulo'); this.inspNome = el('span', '', 'Inspetor'); this.inspTit.appendChild(this.inspNome);
+      this.insp = el('div', 'es-rolar es-bat2-insp');
+      this.rodape = el('div', 'es-barra es-bat2-rodape');
+      dir.append(this.inspTit, this.insp, this.rodape);
+      raiz.append(lado, centro, dir);
+      if (E.ladoRedimensionavel) { E.ladoRedimensionavel(lado, 'bat2_esq', 'esq'); E.ladoRedimensionavel(dir, 'bat2_dir', 'dir', 440); }
+      if (E.colunasCompactas) E.colunasCompactas(raiz, [['Projeto', lado], ['Vista', centro], ['Inspetor', dir]], 1);   // telas ≤740 px: uma coluna por vez
+      // altura do painel de baixo
+      const hSalva = E.rascunho.ler('bat2_baixo'); if (hSalva) this.baixo.style.height = hSalva + 'px';
+      div.addEventListener('pointerdown', (e) => {
+        const y0 = e.clientY, h0 = this.baixo.getBoundingClientRect().height; div.setPointerCapture(e.pointerId);
+        const mv = (ev) => { const h = Math.max(120, Math.min(innerHeight * 0.7, h0 - (ev.clientY - y0))); this.baixo.style.height = h + 'px'; };
+        const up = () => { div.removeEventListener('pointermove', mv); div.removeEventListener('pointerup', up); E.rascunho.gravar('bat2_baixo', Math.round(this.baixo.getBoundingClientRect().height)); };
+        div.addEventListener('pointermove', mv); div.addEventListener('pointerup', up);
+      });
+      this.abaBaixo = E.rascunho.ler('bat2_aba') || 'eventos';
+      this.sel = { tipo: 'batalha' };
+      this.ligarVista();
+      this.teclas = (e) => this.tecla(e);
+      document.addEventListener('keydown', this.teclas);
     },
     async mostrar() {
-      if (!this.nomes) this.nomes = await nomesPersonagens();
-      this.renderLista();
+      if (!this.nomes) await this.carregarNomes();
+      this.renderProjeto();
       if (!this.doc) await this.abrir(E.rascunho.ler('bat_aberta') || FF.Assets.listaBatalhas()[0]);
       else this.render();
     },
-    sujo() { return !!(this.doc && JSON.stringify(this.doc) !== this.salvo); },
-    renderLista() {
-      this.lista.innerHTML = '';
-      const D = FF.Edicoes.dados().batalhas || {};
-      FF.Assets.listaBatalhas().sort().forEach(id => {
-        const ed = D[id];
-        const titulo = ed && ed.novo ? (ed.def.titulo || id) : (ed && ed.titulo) || ((window.FF_BUNDLE || {})['data/battles/' + id + '.json'] || {}).titulo || id;
-        const it = E.botao(titulo, () => this.confirmarTroca(() => this.abrir(id)), id, 'es-item' + (this.id === id ? ' sel' : ''));
-        if (ed) it.appendChild(E.el('span', 'tag' + (ed.novo ? '' : ' alt'), ed.novo ? 'nova' : '✎'));
-        it.dataset.bat = id;
-        this.lista.appendChild(it);
-      });
+    esconder() { this.pararEnsaio(); },
+    antesDeSair() { if (this.doc && this.id && this.sujo()) E.rascunho.gravar('bat2_rasc_' + this.id, { doc: this.doc, quando: Date.now() }); },
+    async carregarNomes() {
+      const ids = FF.Assets.listaPersonagens();
+      const defs = await Promise.all(ids.map(id => FF.Assets.loadCharacter(id).catch(() => null)));
+      this.defsPers = {};
+      ids.forEach((id, i) => { if (defs[i]) this.defsPers[id] = defs[i]; });
+      this.nomes = ids.filter(id => this.defsPers[id]).map(id => [id, this.defsPers[id].nome || id]).sort((a, b) => a[1].localeCompare(b[1], 'pt'));
     },
+    nomeP(id) { return ((this.nomes || []).find(x => x[0] === id) || [id, id])[1]; },
+    sujo() { return !!(this.doc && JSON.stringify(this.doc) !== this.salvo); },
+    tecla(e) {
+      if (!E.ativa || E.ativa.id !== 'batalhas' || document.querySelector('.es-modal-fundo')) return;
+      const emCampo = /^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '');
+      const ctrl = e.ctrlKey || e.metaKey;
+      if (ctrl && e.key.toLowerCase() === 's') { e.preventDefault(); this.salvar(); return; }
+      if (emCampo) return;
+      if (ctrl && e.key.toLowerCase() === 'z') { e.preventDefault(); this.desfazer(e.shiftKey); }
+      else if (ctrl && e.key.toLowerCase() === 'y') { e.preventDefault(); this.desfazer(true); }
+      else if (e.key === 'F5') { e.preventDefault(); this.jogar(); }
+      else if ((e.key === 'Delete') && this.sel.tipo === 'lutador') { e.preventDefault(); this.tirarLutador(this.sel.lado, this.sel.i); }
+    },
+    // ---------------------------------------------------------------- desfazer
+    antes() { this.pilha = this.pilha || []; this.pilha.push(JSON.stringify(this.doc)); if (this.pilha.length > 80) this.pilha.shift(); this.refazerP = []; },
+    desfazer(volta) {
+      this.pilha = this.pilha || []; this.refazerP = this.refazerP || [];
+      const de = volta ? this.refazerP : this.pilha, para = volta ? this.pilha : this.refazerP;
+      if (!de.length) return;
+      para.push(JSON.stringify(this.doc)); this.doc = JSON.parse(de.pop());
+      if (this.sel.tipo === 'lutador' && !(this.doc[this.sel.lado] || [])[this.sel.i]) this.sel = { tipo: 'batalha' };
+      this.mudou({ vista: true, tudo: true });
+      E.aviso(volta ? '↷ Refeito' : '↶ Desfeito');
+    },
+    // mudou: redesenha o que depende do documento (o, vista = refazer a luta da vista)
+    // 💾 rascunho no aparelho a cada mudança (fechar a aba ou o navegador cair não perde o trabalho)
+    guardarRascunho() {
+      clearTimeout(this._tRasc);
+      this._tRasc = setTimeout(() => {
+        if (!this.doc || !this.id) return;
+        if (this.sujo()) E.rascunho.gravar('bat2_rasc_' + this.id, { doc: this.doc, quando: Date.now() });
+        else E.rascunho.gravar('bat2_rasc_' + this.id, null);
+      }, 400);
+    },
+    mudou(o = {}) {
+      this.guardarRascunho();
+      if (o.vista) this.montarVista();
+      this.renderBarra(); this.renderProjeto(); this.renderCena(); this.renderRodape(); this.renderAbas();
+      if (o.tudo) { this.renderInsp(); this.renderBaixo(); }
+      else if (o.insp) this.renderInsp();
+      if (o.baixo) this.renderBaixo();
+    },
+    // ---------------------------------------------------------------- abrir / documento
+    async abrirId(id) { if (id && id !== this.id) await this.confirmarTroca(() => this.abrir(id)); },
     async confirmarTroca(fn) {
       if (this.sujo() && !(await E.confirmar('Trocar de batalha', 'A batalha aberta tem mudanças não salvas. Trocar mesmo assim (as mudanças se perdem)?', 'Trocar', true))) return;
-      fn();
+      await fn();
     },
     async abrir(id) {
       if (!id) return;
+      this.pararEnsaio();
       this.id = id;
       E.rascunho.gravar('bat_aberta', id);
       const def = await FF.Assets.loadJSON('data/battles/' + id + '.json').catch(() => null);
-      this.doc = copia(def || { id, titulo: id, cenario: 'campo', musica: 'tournament_theme', escala: 2.5, herois: ['goku'], inimigos: ['raditz'], posicoes: { herois: [170], inimigos: [915] } });
+      this.doc = copia(def || { id, titulo: id, cenario: 'campo', musica: 'tournament_theme', escala: 2.5, herois: ['goku'], inimigos: ['raditz'] });
       this.normalizar();
       this.salvo = JSON.stringify(this.doc);
-      this.renderLista(); this.render();
+      this.pilha = []; this.refazerP = [];
+      const rasc = E.rascunho.ler('bat2_rasc_' + id);
+      if (rasc && rasc.doc && JSON.stringify(rasc.doc) !== this.salvo) {
+        const quando = new Date(rasc.quando || Date.now()).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+        if (await E.confirmar('Rascunho encontrado', 'Esta batalha tem mudanças que não foram salvas (de ' + quando + '). Continuar de onde parou?', 'Recuperar o rascunho')) { this.pilha.push(this.salvo); this.doc = rasc.doc; this.normalizar(); }
+        else E.rascunho.gravar('bat2_rasc_' + id, null);
+      }
+      this.sel = { tipo: 'batalha' };
+      await this.montarVista();
+      this.render();
     },
     normalizar() {
       const d = this.doc;
       d.herois = d.herois || []; d.inimigos = d.inimigos || [];
-      d.posicoes = d.posicoes || { herois: [], inimigos: [] };
-      ['herois', 'inimigos'].forEach(l => { d.posicoes[l] = d.posicoes[l] || []; while (d.posicoes[l].length < d[l].length) d.posicoes[l].push(l === 'herois' ? 250 - d.posicoes[l].length * 100 : 830 + d.posicoes[l].length * 100); d.posicoes[l].length = d[l].length; });
+      this.ajustarPosicoes();
+    },
+    // posições "laterais" (a tela antiga) só valem para golpes montados na formação; a vista diagonal ignora — ficam
+    // coerentes com a quantidade de lutadores
+    ajustarPosicoes() {
+      const d = this.doc;
+      d.posicoes = d.posicoes || {};
+      ['herois', 'inimigos'].forEach(l => {
+        const n = d[l].length, base = (l === 'herois' ? POS_H : POS_I)[Math.max(1, Math.min(3, n))] || [];
+        const p = d.posicoes[l] || [];
+        if (p.length !== n) d.posicoes[l] = base.slice(0, n);
+      });
     },
     ehNova() { const ed = (FF.Edicoes.dados().batalhas || {})[this.id]; return !!(ed && ed.novo); },
-    mudou(rot) { this.render(false); if (rot) this.marcar = rot; },
-    render(inspetor = true) {
-      if (!this.doc) return;
-      const d = this.doc;
-      this.barra.innerHTML = '';
-      const t = E.el('b', 'es-bat-tit'); t.textContent = (d.titulo || this.id) + (this.sujo() ? ' ●' : '');
-      this.barra.append(t,
-        E.botao('▶ Jogar esta batalha', () => this.jogar(), 'Abre o jogo nesta batalha (com o que está salvo; salve antes)', 'es-bt-ouro'),
-        E.botao('🕘 Versões', () => FF.EstudioHistorico && FF.EstudioHistorico.abrir(['batalhas', this.id], { titulo: d.titulo || this.id, aoRestaurar: () => this.abrir(this.id) }), 'Versões anteriores salvas desta batalha'));
-      this.desenharPlanta();
-      this.renderResumo();
-      if (inspetor) this.renderInspetor();
-      this.renderRodape();
+    // listas paralelas por índice (formas iniciais e fileiras) andam junto quando a ordem muda
+    paralelas(l) { const d = this.doc; return [[d.posicoes, l], [d.formas, l], [d.fileiras, l]].filter(([o]) => o && o[l]).map(([o]) => o[l]); },
+    trocarOrdem(l, a, b) {
+      const d = this.doc; if (a === b) return;
+      this.antes();
+      const sw = (arr) => { while (arr.length <= Math.max(a, b)) arr.push(null); const x = arr[a]; arr[a] = arr[b]; arr[b] = x; };
+      sw(d[l]); this.paralelas(l).forEach(sw);
+      ['formas', 'fileiras'].forEach(k => { if (d[k] && d[k][l]) { d[k][l] = d[k][l].slice(0, d[l].length); } });
+      if (this.sel.tipo === 'lutador' && this.sel.lado === l) this.sel.i = this.sel.i === a ? b : this.sel.i === b ? a : this.sel.i;
+      this.mudou({ vista: true, insp: true });
     },
-    renderResumo() {
-      const d = this.doc, nm = (id) => ((this.nomes || []).find(x => x[0] === id) || [id, id])[1];
-      const r = this.resumo; r.innerHTML = '';
-      const lin = (rot, txt) => { const p = E.el('p', 'es-bat-lin'); p.innerHTML = '<b></b> '; p.querySelector('b').textContent = rot; p.appendChild(document.createTextNode(txt)); r.appendChild(p); };
-      lin('Heróis:', d.herois.map(nm).join(', ') || '—');
-      lin('Inimigos:', d.inimigos.map(nm).join(', ') || '—');
-      lin('Cenário e música:', (d.cenario || '—') + ' · ' + (d.musica || '—'));
-      const f = d.falas || {};
-      lin('Falas:', (f.inicio || []).length + ' de abertura · ' + (f.vitoria || []).length + ' na vitória · ' + (f.derrota || []).length + ' na derrota');
-      lin('Regras:', (d.regras || []).length ? (d.regras || []).map(x => FF.EstudioRegras.frase(x, { personagens: this.nomes })).join(' · ') : 'nenhuma');
-      const cap = (FF.Assets.json['data/historia.json'] ? (FF.Assets.comEdicao('data/historia.json', FF.Assets.json['data/historia.json']).capitulos || []) : []).filter(c => c.batalha === this.id);
-      if (cap.length) lin('Na história:', cap.map(c => c.titulo).join(', '));
+    async addLutador(l, id) {
+      const d = this.doc; if (d[l].length >= 3) return;
+      this.antes();
+      d[l].push(id || (l === 'herois' ? 'goku' : 'raditz'));
+      this.ajustarPosicoes();
+      this.sel = { tipo: 'lutador', lado: l, i: d[l].length - 1 };
+      if (d.escala == null || (d.herois.length + d.inimigos.length > 2 && d.escala === 2.5)) d.escala = 2.2;
+      this.mudou({ vista: true, insp: true, baixo: true });
+    },
+    tirarLutador(l, i) {
+      const d = this.doc;
+      this.antes();
+      d[l].splice(i, 1);
+      ['formas', 'fileiras'].forEach(k => { if (d[k] && d[k][l]) { d[k][l].splice(i, 1); if (!d[k][l].some(x => x != null)) delete d[k][l]; if (!Object.keys(d[k]).length) delete d[k]; } });
+      this.ajustarPosicoes();
+      this.sel = { tipo: 'batalha' };
+      this.mudou({ vista: true, insp: true, baixo: true });
+    },
+    // ---------------------------------------------------------------- vista (motor de verdade)
+    servicos(comSom) {
+      return {
+        audio: comSom ? { play: (...a) => FF.Audio.play(...a), voice: (...a) => FF.Audio.voice(...a), music: () => null } : { play: () => null, voice: () => null, music: () => null },
+        entrada: false,
+      };
+    },
+    async montarVista(comSom) {
+      const d = this.doc; if (!d) return;
+      const vez = (this._vez = (this._vez || 0) + 1);
+      try {
+        const ids = [...new Set(d.herois.concat(d.inimigos))].filter(id => this.defsPers && this.defsPers[id]);
+        await Promise.all(ids.map(async id => {
+          const def = this.defsPers[id];
+          await Promise.all(Object.values(def.formas).flatMap(FF.SpriteSet.spritesDaForma).map(s => FF.Assets.loadSprite(s).catch(() => null)));
+        }));
+        const stage = await FF.Assets.loadJSON('data/stages/' + (d.cenario || 'campo') + '.json').catch(() => FF.Assets.loadJSON('data/stages/campo.json'));
+        await Promise.all([FF.Assets.loadSprite(stage.sprite).catch(() => null), FF.Assets.loadImage('assets/img/hud_moderno.png').catch(() => null), FF.Assets.loadSprite('retratos').catch(() => null)]);
+        if (vez !== this._vez) return;
+        const def = copia(d); def.id = 'estudio_' + (this.id || 'bat');
+        const ui = { chooseMove: () => new Promise(() => {}), chooseTarget: (f) => Promise.resolve(f[0]), showEnd: () => {} };
+        const b = new FF.Battle(def, stage, ui, this.servicos(comSom));
+        b.semDesafios = true; b.semSparking = true;
+        d.herois.forEach((id, i) => { if (this.defsPers[id]) b.addFighter(this.defsPers[id], 'heroi', i); });
+        d.inimigos.forEach((id, i) => { if (this.defsPers[id]) b.addFighter(this.defsPers[id], 'inimigo', i); });
+        b.montarPerspectiva();
+        this.b = b;
+        this._idx = null;
+      } catch (e) { console.error(e); this.b = null; this.erroVista = e.message; }
+    },
+    quadro(dt) {
+      if (!this.b) { this.desenharVazio(); return; }
+      const g = this.ensaio ? FF.Clock.tick(dt) : dt;
+      try { this.b.update(g); } catch (e) { /* nada */ }
+      this.desenhar();
+    },
+    desenharVazio() {
+      const ctx = this.ctx; ctx.fillStyle = '#0b0d14'; ctx.fillRect(0, 0, this.cv.width, this.cv.height);
+      ctx.fillStyle = '#9aa0b4'; ctx.font = '28px system-ui'; ctx.textAlign = 'center';
+      ctx.fillText(this.erroVista ? 'Não consegui montar a luta: ' + this.erroVista : 'Carregando…', this.cv.width / 2, this.cv.height / 2); ctx.textAlign = 'left';
+    },
+    desenhar() {
+      const ctx = this.ctx, b = this.b;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.imageSmoothingEnabled = false;
+      const hud = FF.HUD.draw;
+      if (this.semHud && !this.ensaio) FF.HUD.draw = () => {};
+      try { b.draw(ctx); } catch (e) { /* nada */ } finally { FF.HUD.draw = hud; }
+      if (this.ensaio) return;
+      // seleção e nomes (como as caixas de seleção da Layout View)
+      ctx.save();
+      const sel = this.lutadorSel();
+      this.caixas().forEach(k => {
+        const f = k.f, eSel = sel === f, eSobre = this._sobre === f;
+        ctx.strokeStyle = eSel ? '#ffd84a' : eSobre ? 'rgba(255,255,255,.7)' : 'rgba(255,255,255,0)';
+        ctx.lineWidth = eSel ? 3 : 2; ctx.setLineDash(eSel ? [] : [6, 4]);
+        ctx.strokeRect(k.x, k.y, k.w, k.h);
+        if (eSel || eSobre || this.mostrarNomes) {
+          ctx.font = 'bold 18px system-ui'; ctx.textAlign = 'center';
+          const fil = ['Frente', 'Meio', 'Fundo'][[0, 0.5, 1].indexOf(f.prof)];
+          const t = f.nome + (f.sufixo || '') + (fil ? ' · ' + fil : '');
+          const w = ctx.measureText(t).width + 12;
+          ctx.fillStyle = 'rgba(10,12,20,.82)'; ctx.fillRect(k.x + k.w / 2 - w / 2, k.y + k.h + 4, w, 24);
+          ctx.fillStyle = eSel ? '#ffd84a' : '#fff'; ctx.fillText(t, k.x + k.w / 2, k.y + k.h + 22);
+        }
+      });
+      if (this._arrasto && this._arrasto.alvo) {
+        const k = this.caixas().find(x => x.f === this._arrasto.alvo);
+        if (k) { ctx.strokeStyle = '#6fd08c'; ctx.lineWidth = 4; ctx.setLineDash([]); ctx.strokeRect(k.x - 4, k.y - 4, k.w + 8, k.h + 8); }
+      }
+      ctx.restore();
+    },
+    // caixa de cada lutador na tela (para clicar/arrastar)
+    caixas() {
+      const b = this.b; if (!b) return [];
+      return b.all.map(f => { const s = f.scale || 2.5; const w = 46 * s, h = 92 * s; return { f, x: f.x - w / 2, y: f.groundY - h, w, h }; });
+    },
+    lutadorSel() {
+      if (!this.b || this.sel.tipo !== 'lutador') return null;
+      return (this.sel.lado === 'herois' ? this.b.heroes : this.b.enemies)[this.sel.i] || null;
+    },
+    indiceDe(f) { const l = f.isHero ? 'herois' : 'inimigos', i = (f.isHero ? this.b.heroes : this.b.enemies).indexOf(f); return { l, i }; },
+    ligarVista() {
+      const cv = this.cv;
+      const pt = (e) => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * cv.width / r.width, y: (e.clientY - r.top) * cv.height / r.height }; };
+      const achar = (p) => { const l = this.caixas().filter(k => p.x >= k.x && p.x <= k.x + k.w && p.y >= k.y && p.y <= k.y + k.h); return l.length ? l.sort((a, b) => b.f.prof - a.f.prof).pop().f : null; };
+      cv.addEventListener('pointermove', (e) => {
+        if (this.ensaio) return;
+        const p = pt(e), f = achar(p);
+        if (this._arrasto) {
+          const a = this._arrasto; a.moveu = a.moveu || Math.abs(p.x - a.x0) > 8;
+          a.alvo = f && f !== a.f && f.isHero === a.f.isHero ? f : null;
+          cv.style.cursor = 'grabbing';
+          return;
+        }
+        this._sobre = f; cv.style.cursor = f ? 'grab' : 'default';
+        this.status.textContent = f ? (f.nome + ' — clique para escolher; arraste até outro do mesmo time para trocar de fileira') : 'Clique num lutador para editar · fundo = propriedades da batalha';
+      });
+      cv.addEventListener('pointerleave', () => { this._sobre = null; });
+      cv.addEventListener('pointerdown', (e) => {
+        if (this.ensaio) return;
+        const p = pt(e), f = achar(p);
+        if (!f) { this.escolher({ tipo: 'batalha' }); return; }
+        const { l, i } = this.indiceDe(f);
+        this.escolher({ tipo: 'lutador', lado: l, i });
+        this._arrasto = { f, x0: p.x }; cv.setPointerCapture(e.pointerId);
+      });
+      const soltar = () => {
+        const a = this._arrasto; this._arrasto = null; this.cv.style.cursor = 'default';
+        if (a && a.moveu && a.alvo) { const x = this.indiceDe(a.f), y = this.indiceDe(a.alvo); this.trocarOrdem(x.l, x.i, y.i); E.aviso('↔ Trocaram de lugar: ' + a.f.nome + ' e ' + a.alvo.nome); }
+      };
+      cv.addEventListener('pointerup', soltar); cv.addEventListener('pointercancel', soltar);
+      cv.addEventListener('dblclick', (e) => { const f = achar(pt(e)); if (f) this.escolherPersonagem(this.indiceDe(f).l, this.indiceDe(f).i); });
+    },
+    escolher(sel) { this.sel = sel; this.renderCena(); this.renderInsp(); },
+    // ---------------------------------------------------------------- 🎬 ensaiar a abertura
+    async ensaiar() {
+      if (this.ensaio) { this.pararEnsaio(); return; }
+      Object.assign(FF.Clock, { t: 0, waits: [], freeze: 0, scale: 1, velocidade: 1, pausado: false });
+      await this.montarVista(true);
+      if (!this.b) return;
+      this.ensaio = true; this.renderBarra();
+      if (this.doc.musica) FF.Audio.music(this.doc.musica);
+      const b = this.b, vez = this._vez;
+      try { await b.intro(); } catch (e) { console.error(e); }
+      if (vez === this._vez) setTimeout(() => { if (vez === this._vez) this.pararEnsaio(); }, 400);
+    },
+    pararEnsaio() {
+      if (!this.ensaio) return;
+      this.ensaio = false;
+      FF.Audio.music(null);
+      this.montarVista();
+      this.renderBarra();
+    },
+    // ---------------------------------------------------------------- desenho das partes
+    render() {
+      if (!this.doc) return;
+      this.renderBarra(); this.renderProjeto(); this.renderCena(); this.renderInsp(); this.renderAbas(); this.renderBaixo(); this.renderRodape();
+    },
+    renderBarra() {
+      const b = this.barra; b.innerHTML = '';
+      const d = this.doc; if (!d) return;
+      const t = el('b', 'es-bat-tit'); t.textContent = (d.titulo || this.id) + (this.sujo() ? ' ●' : ''); b.appendChild(t);
+      b.append(
+        E.botao('▶ Jogar', () => this.jogar(), 'Abre o jogo nesta batalha (F5) — com o que está salvo', 'es-bt-ouro'),
+        E.botao(this.ensaio ? '⏹ Parar ensaio' : '🎬 Ensaiar abertura', () => this.ensaiar(), 'Toca a apresentação, as falas e as regras do começo aqui, com som', this.ensaio ? 'tocando' : ''),
+        E.botao('↶', () => this.desfazer(), 'Desfazer (Ctrl+Z)'), E.botao('↷', () => this.desfazer(true), 'Refazer (Ctrl+Y)'));
+      const vis = el('div', 'es-seg');
+      const tg = (rot, k, dica) => { const x = E.botao(rot, () => { this[k] = !this[k]; E.rascunho.gravar('bat2_' + k, this[k]); this.renderBarra(); }, dica, this[k] ? 'sel' : ''); vis.appendChild(x); };
+      if (this._visLido == null) { this._visLido = 1; this.semHud = !!E.rascunho.ler('bat2_semHud'); this.mostrarNomes = !!E.rascunho.ler('bat2_mostrarNomes'); }
+      tg('▤ Sem barras', 'semHud', 'Esconde as barras de vida e ki na vista');
+      tg('🏷 Nomes', 'mostrarNomes', 'Nome e fileira embaixo de cada lutador');
+      b.appendChild(vis);
+      const pr = this.problemas().length;
+      const bp = E.botao(pr ? '⚠ ' + pr : '✓ Sem problemas', () => this.irAba('problemas'), pr ? 'Ver o que não vai funcionar no jogo' : 'Nada a corrigir', pr ? 'es-bat2-aviso' : 'es-bat2-ok');
+      b.appendChild(bp);
+    },
+    renderProjeto() {
+      const p = this.projeto; if (!p) return;
+      const top = p.scrollTop; p.innerHTML = '';
+      const D = FF.Edicoes.dados().batalhas || {};
+      const q = (this.busca.value || '').trim().toLowerCase();
+      const grupos = {};
+      const usadas = this.usadasNaHistoria();
+      FF.Assets.listaBatalhas().forEach(id => {
+        const ed = D[id];
+        const base = (window.FF_BUNDLE || {})['data/battles/' + id + '.json'] || {};
+        const def = ed && ed.novo ? ed.def : Object.assign({}, base, ed || {});
+        const titulo = (def.titulo || id).replace(/^Saga \w+ — /, '');
+        if (q && !(titulo.toLowerCase().includes(q) || id.includes(q))) return;
+        const saga = def.saga || (ed && ed.novo ? 'livre' : 'outras');
+        (grupos[saga] = grupos[saga] || []).push({ id, titulo, ed, usada: usadas[id] });
+      });
+      Object.keys(grupos).sort().forEach(sg => {
+        p.appendChild(el('div', 'es-bat2-grupo', NOMES_SAGA[sg] || sg));
+        grupos[sg].sort((a, b) => a.id.localeCompare(b.id)).forEach(x => {
+          const it = E.botao('', () => this.confirmarTroca(() => this.abrir(x.id)), x.id, 'es-item es-bat2-item' + (this.id === x.id ? ' sel' : ''));
+          it.appendChild(el('span', 'es-bat2-nome', '⚔ ' + x.titulo));
+          if (x.usada) { const u = el('span', 'tag', '📖 ' + x.usada); u.title = 'Usada no capítulo ' + x.usada + ' da história'; it.appendChild(u); }
+          if (x.ed) it.appendChild(el('span', 'tag' + (x.ed.novo ? '' : ' alt'), x.ed.novo ? 'nova' : '✎'));
+          it.dataset.bat = x.id;
+          p.appendChild(it);
+        });
+      });
+      p.scrollTop = top;
+    },
+    usadasNaHistoria() {
+      const base = FF.Assets.json['data/historia.json'] || (window.FF_BUNDLE || {})['data/historia.json'];
+      const h = base ? FF.Assets.comEdicao('data/historia.json', base) : null;
+      const o = {}; ((h && h.capitulos) || []).forEach((c, i) => { if (c.batalha && !o[c.batalha]) o[c.batalha] = i + 1; });
+      return o;
+    },
+    renderCena() {
+      const o = this.outliner; if (!o || !this.doc) return;
+      o.innerHTML = '';
+      const d = this.doc;
+      const no = (txt, sel, nivel, extra) => {
+        const b = E.botao('', () => this.escolher(sel), null, 'es-bat2-no n' + nivel + (this.igualSel(sel) ? ' sel' : ''));
+        b.appendChild(document.createTextNode(txt));
+        if (extra) b.appendChild(extra);
+        o.appendChild(b); return b;
+      };
+      no('⚔ ' + (d.titulo || this.id).replace(/^Saga \w+ — /, ''), { tipo: 'batalha' }, 0);
+      no('🏞 Cenário e música', { tipo: 'cenario' }, 1);
+      LADOS.forEach(([l, , rot]) => {
+        const cab = el('div', 'es-bat2-no n1 cab', rot + ' (' + d[l].length + '/3)');
+        if (d[l].length < 3) cab.appendChild(E.botao('＋', () => this.escolherPersonagem(l, d[l].length), 'Pôr mais um lutador neste time', 'es-bat2-mais'));
+        o.appendChild(cab);
+        d[l].forEach((id, i) => {
+          const cv = document.createElement('canvas'); cv.width = 28; cv.height = 28; cv.className = 'es-bat2-rosto';
+          this.rosto(cv, id);
+          const fil = ((d.fileiras || {})[l] || [])[i];
+          const ex = el('span', 'es-bat2-no-extra', fil != null ? ['Frente', 'Meio', 'Fundo'][[0, 0.5, 1].indexOf(+fil)] : '');
+          const b = no('', { tipo: 'lutador', lado: l, i }, 2, ex);
+          b.prepend(cv, document.createTextNode(' ' + this.nomeP(id)));
+          if (!this.defsPers[id]) b.classList.add('ruim');
+        });
+      });
+    },
+    igualSel(s) { const t = this.sel; return t.tipo === s.tipo && (t.lado ?? null) === (s.lado ?? null) && (t.i ?? null) === (s.i ?? null); },
+    rosto(cv, id) {
+      const ctx = cv.getContext('2d'); ctx.imageSmoothingEnabled = false; ctx.clearRect(0, 0, cv.width, cv.height);
+      const def = this.defsPers && this.defsPers[id];
+      if (!def) { ctx.fillStyle = '#ff6b6b'; ctx.fillRect(0, 0, cv.width, cv.height); return; }
+      const desenhar = () => { try { FF.Retrato.desenhar(ctx, def, FF.Fighter.formaInicial ? FF.Fighter.formaInicial(def) : def.formaInicial, 'retrato', 0, 0, cv.width, cv.height, {}); } catch (e) { /* nada */ } };
+      if (FF.Assets.sprites.retratos) desenhar(); else FF.Assets.loadSprite('retratos').then(desenhar).catch(() => null);
     },
     renderRodape() {
-      const r = this.rodape; r.innerHTML = '';
-      r.appendChild(E.botao('💾 Salvar no jogo', () => this.salvar(), 'Grava a batalha (vale no jogo todo)', 'es-bt-ouro'));
-      if (this.ehNova()) r.appendChild(E.botao('🗑 Apagar', () => this.apagar(), 'Apagar esta batalha criada no Estúdio', 'es-bt-perigo'));
+      const r = this.rodape; if (!r) return; r.innerHTML = '';
+      r.appendChild(E.botao('💾 Salvar no jogo', () => this.salvar(), 'Grava a batalha (Ctrl+S)', 'es-bt-ouro'));
+      if (this.ehNova()) r.appendChild(E.botao('🗑', () => this.apagar(), 'Apagar esta batalha criada no Estúdio', 'es-bt-perigo'));
       else if ((FF.Edicoes.dados().batalhas || {})[this.id]) r.appendChild(E.botao('↺ Original', () => this.original(), 'Voltar ao arquivo original do jogo'));
       r.appendChild(E.botao('⧉', () => this.nova(true), 'Duplicar como batalha nova'));
+      r.appendChild(E.botao('🕘', () => FF.EstudioHistorico && FF.EstudioHistorico.abrir(['batalhas', this.id], { titulo: this.doc.titulo || this.id, aoRestaurar: () => this.abrir(this.id) }), 'Versões anteriores salvas desta batalha'));
     },
-    renderInspetor() {
-      const d = this.doc, g0 = this.insp;
-      const top = g0.scrollTop;
-      g0.innerHTML = '';
-      const nomes = this.nomes || [];
-      // Geral
-      const geral = E.grupo('Geral');
-      geral.append(
-        E.campo('texto', 'Título', d.titulo, (v) => { d.titulo = v || ''; this.mudou('Título'); }),
-        E.campo('select', 'Cenário', d.cenario, (v) => { d.cenario = v; this.mudou('Cenário'); }, { lista: cenarios() }),
-        E.campo('numero', 'Tamanho dos lutadores', d.escala, (v) => { d.escala = v || 2.5; this.mudou('Tamanho'); }, { passo: 0.1, dica: '2,5 = luta 1×1; 2,2 = times de 3' }),
-        E.campo('numero', 'AP de prêmio', d.ap, (v) => { d.ap = v; this.mudou('AP'); }, { min: 0 }));
-      const mus = E.el('div', 'es-campo'); mus.appendChild(E.el('span', 'es-rot', 'Música'));
-      mus.appendChild(E.botao('🎧 ' + (d.musica || 'escolher'), () => E.escolherSom(d.musica || '', (v) => { d.musica = v; this.render(); })));
-      mus.appendChild(E.botao('▶', () => FF.Audio.play(d.musica, null, 0.8), 'Ouvir'));
-      geral.appendChild(mus);
-      g0.appendChild(geral);
-      // Lutadores
-      const lut = E.grupo('Lutadores');
-      ['herois', 'inimigos'].forEach(l => {
-        lut.appendChild(E.el('div', 'es-sub', l === 'herois' ? '🟦 Heróis (até 3)' : '🟥 Inimigos (até 3)'));
-        d[l].forEach((id, i) => {
-          const row = E.el('div', 'es-campo es-bat-lutador');
-          const s = document.createElement('select');
-          nomes.forEach(([v, n]) => { const op = document.createElement('option'); op.value = v; op.textContent = n; s.appendChild(op); });
-          s.value = id; s.onchange = () => { d[l][i] = s.value; this.mudou('Lutador'); this.renderInspetor(); };
-          row.append(s, E.botao('✕', () => { d[l].splice(i, 1); d.posicoes[l].splice(i, 1); this.mudou('Tirar lutador'); this.renderInspetor(); }, 'Tirar'));
-          lut.appendChild(row);
-          if (l === 'inimigos') {
-            const aj = (d.ajustes = d.ajustes || {})[id] = d.ajustes[id] || {};
-            const linhaAj = E.el('div', 'es-bat-ajustes');
-            [['hp', 'Vida'], ['ataque', 'Ataque'], ['defesa', 'Defesa']].forEach(([k, n]) => linhaAj.appendChild(E.campo('numero', n, aj[k], (v) => { if (v == null) delete aj[k]; else aj[k] = v; if (!Object.keys(aj).length) delete d.ajustes[id]; this.mudou('Ajuste'); }, { placeholder: 'do personagem' })));
-            if (!Object.keys(aj).length) delete d.ajustes[id];
-            lut.appendChild(linhaAj);
-          }
-        });
-        if (d[l].length < 3) lut.appendChild(E.botao('＋ ' + (l === 'herois' ? 'Herói' : 'Inimigo'), () => { d[l].push(nomes[0] ? nomes[0][0] : 'goku'); this.normalizar(); this.mudou('Lutador'); this.renderInspetor(); }));
-      });
-      g0.appendChild(lut);
-      // Falas
-      const fal = E.grupo('💬 Falas (balões na luta)');
-      fal.appendChild(E.el('p', 'es-dica', 'Aparecem em balões sobre quem fala. Abertura: depois da apresentação, antes do "LUTE!". Vitória/derrota: no fim.'));
-      const quemOp = [['', '📢 (sem ninguém — no meio da tela)']].concat(d.herois.concat(d.inimigos).filter((v, i, a) => a.indexOf(v) === i).map(id => [id, '👤 ' + ((nomes.find(x => x[0] === id) || [id, id])[1])]));
-      [['inicio', 'Abertura'], ['vitoria', 'Vitória'], ['derrota', 'Derrota']].forEach(([k, n]) => {
-        fal.appendChild(E.el('div', 'es-sub', n));
-        this.editorFalas(fal, () => ((d.falas = d.falas || {})[k] = d.falas[k] || []), quemOp, () => { if (d.falas && !d.falas[k].length) delete d.falas[k]; if (d.falas && !Object.keys(d.falas).length) delete d.falas; });
-      });
-      g0.appendChild(fal);
-      // Abertura (vozes/poses)
-      const ab = E.grupo('🎤 Apresentação (voz e pose)');
-      ab.appendChild(E.el('p', 'es-dica', 'Antes das falas: cada lutador faz a voz e a pose dele, um depois do outro.'));
-      (d.intro = d.intro || []).forEach((x, i) => {
-        const row = E.el('div', 'es-bat-intro');
-        const s = document.createElement('select');
-        quemOp.slice(1).forEach(([v, n]) => { const op = document.createElement('option'); op.value = v; op.textContent = n; s.appendChild(op); });
-        s.value = x.quem; s.onchange = () => { x.quem = s.value; this.mudou('Apresentação'); };
-        row.append(s,
-          E.botao('🎧 ' + (x.voz ? x.voz.split('/').pop() : 'voz'), () => E.escolherSom(x.voz || '', (v) => { x.voz = v; this.renderInspetor(); })),
-          E.campo('texto', 'Pose', x.anim, (v) => { x.anim = v; this.mudou('Pose'); }, { placeholder: 'parado' }),
-          E.campo('numero', 'Espera (s)', x.esperar, (v) => { x.esperar = v; this.mudou('Espera'); }, { passo: 0.1, placeholder: '1,5' }),
-          E.botao('✕', () => { d.intro.splice(i, 1); this.mudou('Apresentação'); this.renderInspetor(); }));
-        ab.appendChild(row);
-      });
-      ab.appendChild(E.botao('＋ Apresentação', () => { d.intro.push({ quem: d.inimigos[0] || d.herois[0], esperar: 1.6 }); this.mudou('Apresentação'); this.renderInspetor(); }));
-      if (!d.intro.length) delete d.intro;
-      g0.appendChild(ab);
-      // Regras
-      const rg = E.grupo('⚙ Regras da batalha');
-      const caixa = E.el('div', 'es-regras');
-      rg.appendChild(caixa);
-      const lista = Array.isArray(d.regras) ? d.regras : [];
-      FF.EstudioRegras.editor(caixa, lista, { dono: false, personagens: nomes, golpes: [], buffs: [], aoMudar: () => { if (lista.length) d.regras = lista; else delete d.regras; this.mudou('Regras'); } });
-      g0.appendChild(rg);
-      g0.scrollTop = top;
+    // ---------------------------------------------------------------- inspetor
+    campo(pai, tipo, rot, valor, mudar, opts, o = {}) {
+      const c = E.campo(tipo, rot, valor, (v, aoVivo) => { if (!aoVivo) this.antes(); mudar(v); if (!aoVivo) this.mudou({ vista: !!o.vista, baixo: !!o.baixo }); }, opts);
+      pai.appendChild(c); return c;
     },
-    editorFalas(pai, pegar, quemOp, limpar) {
-      const box = E.el('div', 'es-falas');
+    renderInsp() {
+      const g = this.insp; if (!g || !this.doc) return;
+      const top = g.scrollTop; g.innerHTML = '';
+      if (this.sel.tipo === 'lutador' && this.doc[this.sel.lado] && this.doc[this.sel.lado][this.sel.i] != null) { this.inspNome.textContent = 'Lutador'; this.inspLutador(g, this.sel.lado, this.sel.i); }
+      else if (this.sel.tipo === 'cenario') { this.inspNome.textContent = 'Cenário e música'; this.inspCenario(g); }
+      else { this.inspNome.textContent = 'Batalha'; this.inspBatalha(g); }
+      g.scrollTop = top;
+    },
+    inspBatalha(g) {
+      const d = this.doc;
+      const s = secao('⚔ Batalha'); g.appendChild(s);
+      this.campo(s, 'texto', 'Título', d.titulo, (v) => { d.titulo = v || ''; });
+      const sagas = [...new Set(['saiyajin', 'livre', 'tutorial'].concat(FF.Assets.listaBatalhas().map(id => ((window.FF_BUNDLE || {})['data/battles/' + id + '.json'] || {}).saga).filter(Boolean)))];
+      this.campo(s, 'select', 'Grupo (saga)', d.saga || '', (v) => { d.saga = v || undefined; }, { lista: [['', '—']].concat(sagas.map(x => [x, NOMES_SAGA[x] || x])) });
+      this.campo(s, 'numero', 'AP de prêmio', d.ap, (v) => { d.ap = v; }, { min: 0, placeholder: 'automático' });
+      s.appendChild(el('code', 'es-bat2-id', 'id: ' + this.id));
+      const t = secao('🥊 Times'); g.appendChild(t);
+      LADOS.forEach(([l, , rot]) => {
+        const row = el('div', 'es-bat2-time'); row.appendChild(el('b', '', rot));
+        this.doc[l].forEach((id, i) => { const cv = document.createElement('canvas'); cv.width = 40; cv.height = 40; cv.title = this.nomeP(id); this.rosto(cv, id); cv.onclick = () => this.escolher({ tipo: 'lutador', lado: l, i }); row.appendChild(cv); });
+        if (this.doc[l].length < 3) row.appendChild(E.botao('＋', () => this.escolherPersonagem(l, this.doc[l].length), 'Pôr mais um'));
+        t.appendChild(row);
+      });
+      const u = secao('📖 Na história'); g.appendChild(u);
+      const cap = this.usadasNaHistoria()[this.id];
+      u.appendChild(el('p', 'es-dica', cap ? 'Usada no capítulo ' + cap + '.' : 'Não está em nenhum capítulo (dá para jogar pela Batalha Livre/▶ Jogar).'));
+      if (cap) u.appendChild(E.botao('📖 Abrir o capítulo', () => E.abrir('historia').then(() => E.Historia && E.Historia.escolher({ vista: 'capitulo', cap: cap - 1 }))));
+    },
+    inspCenario(g) {
+      const d = this.doc;
+      const s = secao('🏞 Cenário'); g.appendChild(s);
+      this.campo(s, 'select', 'Cenário', d.cenario || 'campo', (v) => { d.cenario = v; }, { lista: cenarios() }, { vista: true });
+      this.campo(s, 'numero', 'Tamanho dos lutadores', d.escala, (v) => { d.escala = v || 2.5; }, { passo: 0.1, dica: '2,5 = luta 1×1; 2,2 = times de 3' }, { vista: true });
+      const m = secao('🎵 Música'); g.appendChild(m);
+      const mus = el('div', 'es-campo'); mus.appendChild(el('span', 'es-rot', 'Música'));
+      mus.appendChild(E.botao('🎧 ' + (d.musica ? String(d.musica).split('/').pop() : 'escolher'), () => E.escolherSom(d.musica || '', (v) => { this.antes(); d.musica = v; this.mudou({ insp: true }); })));
+      if (d.musica) { mus.appendChild(E.botao('▶', () => FF.Audio.music(d.musica), 'Ouvir')); mus.appendChild(E.botao('⏹', () => FF.Audio.music(null), 'Parar')); }
+      m.appendChild(mus);
+    },
+    inspLutador(g, l, i) {
+      const d = this.doc, id = d[l][i], def = this.defsPers[id];
+      const s = secao((l === 'herois' ? '🟦 Herói ' : '🟥 Inimigo ') + (i + 1)); g.appendChild(s);
+      const cab = el('div', 'es-bat2-lut');
+      const cv = document.createElement('canvas'); cv.width = 72; cv.height = 72; this.rosto(cv, id);
+      const tx = el('div', ''); tx.appendChild(el('b', '', this.nomeP(id))); tx.appendChild(el('code', '', id));
+      cab.append(cv, tx, E.botao('🔁 Trocar', () => this.escolherPersonagem(l, i), 'Escolher outro personagem (ou duplo clique na vista)'));
+      s.appendChild(cab);
+      if (!def) { s.appendChild(el('p', 'es-aviso', '⚠ Esse personagem não existe mais. Troque por outro.')); return; }
+      // forma inicial
+      const formas = Object.keys(def.formas || {}).filter(f => !def.formas[f].desativada);
+      const fAtual = ((d.formas || {})[l] || [])[i] || '';
+      this.campo(s, 'select', 'Forma no começo', fAtual, (v) => {
+        d.formas = d.formas || {}; d.formas[l] = d.formas[l] || [];
+        while (d.formas[l].length < d[l].length) d.formas[l].push(null);
+        d.formas[l][i] = v || null;
+        if (!d.formas[l].some(Boolean)) delete d.formas[l]; if (!Object.keys(d.formas).length) delete d.formas;
+      }, { lista: [['', 'A inicial dele (' + (def.formas[def.formaInicial] ? (def.formas[def.formaInicial].nome || def.formaInicial) : '—') + ')']].concat(formas.map(f => [f, def.formas[f].nome || f])) }, { vista: true });
+      // fileira
+      const fil = ((d.fileiras || {})[l] || [])[i];
+      this.campo(s, 'select', 'Fileira', fil == null ? '' : String(fil), (v) => {
+        d.fileiras = d.fileiras || {}; d.fileiras[l] = d.fileiras[l] || [];
+        while (d.fileiras[l].length < d[l].length) d.fileiras[l].push(null);
+        d.fileiras[l][i] = v === '' ? null : +v;
+        if (!d.fileiras[l].some(x => x != null)) delete d.fileiras[l]; if (!Object.keys(d.fileiras).length) delete d.fileiras;
+      }, { lista: FILEIRAS, dica: 'Onde ele fica na diagonal. Automática = pela ordem do time (arraste na vista para trocar)' }, { vista: true });
+      // atributos nesta batalha
+      const a = secao('📊 Atributos nesta batalha'); g.appendChild(a);
+      a.appendChild(el('p', 'es-dica', 'Vazio = o do personagem. Vale só nesta luta (ex.: o Raditz com mais vida contra 3 heróis).'));
+      const k = l === 'herois' ? 'ajustesHerois' : 'ajustes';
+      const aj = ((d[k] || {})[id]) || {};
+      const at = def.atributos || {};
+      ATRIB.forEach(([c, n]) => this.campo(a, 'numero', n, aj[c], (v) => {
+        d[k] = d[k] || {}; d[k][id] = d[k][id] || {};
+        if (v == null) delete d[k][id][c]; else d[k][id][c] = v;
+        if (!Object.keys(d[k][id]).length) delete d[k][id]; if (!Object.keys(d[k]).length) delete d[k];
+      }, { placeholder: at[c] != null ? String(at[c]) : '—', min: 0 }, { vista: true }));
+      if (d[l].filter(x => x === id).length > 1) a.appendChild(el('p', 'es-dica', 'ℹ Há mais de um ' + this.nomeP(id) + ' neste time: os atributos valem para todos eles.'));
+      const ac = secao('Ações'); g.appendChild(ac);
+      ac.append(
+        E.botao('🧑 Abrir em Personagens', () => E.abrir('personagens').then(() => E.Personagens && E.Personagens.selecionar && E.Personagens.selecionar(id)), 'Editar a ficha dele'),
+        E.botao('🗑 Tirar da batalha', () => this.tirarLutador(l, i), 'Tirar (Delete)', 'es-bt-perigo'));
+    },
+    // seletor de personagem com os rostos (trocar ou pôr um novo no índice i)
+    escolherPersonagem(l, i) {
+      const c = el('div', 'es-bat2-escolher');
+      const busca = document.createElement('input'); busca.type = 'search'; busca.placeholder = '🔎 Procurar personagem';
+      const grade = el('div', 'es-bat2-grade');
+      c.append(busca, grade);
+      const m = E.modal((this.doc[l][i] != null ? '🔁 Trocar ' : '＋ ') + (l === 'herois' ? 'herói' : 'inimigo'), c);
       const desenhar = () => {
-        box.innerHTML = '';
-        const l = pegar();
+        grade.innerHTML = '';
+        const q = busca.value.trim().toLowerCase();
+        this.nomes.filter(([id, n]) => !q || n.toLowerCase().includes(q) || id.includes(q)).forEach(([id, n]) => {
+          const b = E.botao('', () => {
+            m.fechar();
+            if (this.doc[l][i] == null) this.addLutador(l, id);
+            else { this.antes(); this.doc[l][i] = id; this.mudou({ vista: true, insp: true, baixo: true }); }
+          }, id, 'es-bat2-pers' + (this.doc[l][i] === id ? ' sel' : ''));
+          const cv = document.createElement('canvas'); cv.width = 64; cv.height = 64; this.rosto(cv, id);
+          const d = this.defsPers[id];
+          b.append(cv, el('span', '', n), el('small', '', d && d.periodo ? d.periodo : ''));
+          grade.appendChild(b);
+        });
+      };
+      busca.oninput = desenhar; desenhar(); setTimeout(() => busca.focus(), 30);
+    },
+    // ---------------------------------------------------------------- painel de baixo
+    irAba(a) { this.abaBaixo = a; E.rascunho.gravar('bat2_aba', a); this.renderAbas(); this.renderBaixo(); },
+    renderAbas() {
+      const x = this.abasBaixo; if (!x || !this.doc) return; x.innerHTML = '';
+      const d = this.doc, f = d.falas || {};
+      const nf = (f.inicio || []).length + (f.vitoria || []).length + (f.derrota || []).length;
+      const pr = this.problemas().length;
+      [['eventos', '⚙ Eventos', (d.regras || []).length], ['falas', '💬 Falas', nf], ['apresentacao', '🎤 Apresentação', (d.intro || []).length], ['problemas', '⚠ Problemas', pr]].forEach(([k, n, c]) => {
+        const b = E.botao(n + (c ? ' (' + c + ')' : ''), () => this.irAba(k), null, 'es-bat2-aba' + (this.abaBaixo === k ? ' sel' : '') + (k === 'problemas' && pr ? ' ruim' : ''));
+        x.appendChild(b);
+      });
+    },
+    renderBaixo() {
+      const c = this.corpoBaixo; if (!c || !this.doc) return;
+      const top = c.scrollTop; c.innerHTML = '';
+      const a = this.abaBaixo;
+      if (a === 'eventos') this.baixoEventos(c);
+      else if (a === 'falas') this.baixoFalas(c);
+      else if (a === 'apresentacao') this.baixoApresentacao(c);
+      else this.baixoProblemas(c);
+      c.scrollTop = top;
+    },
+    quemOpcoes() { const d = this.doc; return d.herois.concat(d.inimigos).filter((v, i, a) => a.indexOf(v) === i).map(id => [id, this.nomeP(id)]); },
+    baixoEventos(c) {
+      const d = this.doc;
+      const lista = Array.isArray(d.regras) ? copia(d.regras) : [];
+      const caixa = el('div', 'es-regras folha');
+      c.appendChild(caixa);
+      FF.EstudioRegras.editor(caixa, lista, {
+        dono: false, folha: true, personagens: this.quemOpcoes(),
+        formas: [...new Set(d.herois.concat(d.inimigos))].flatMap(id => { const df = this.defsPers[id]; return df ? Object.keys(df.formas || {}).map(f => [f, (df.formas[f].nome || f) + ' (' + (df.nome || id) + ')']) : []; }),
+        golpes: [], buffs: [],
+        aoMudar: () => { this.antes(); if (lista.length) d.regras = copia(lista); else delete d.regras; this.mudou(); },
+      });
+    },
+    baixoFalas(c) {
+      const d = this.doc;
+      c.appendChild(el('p', 'es-dica', 'Balões sobre quem fala. Abertura: depois da apresentação, antes do "LUTE!". Vitória/derrota: no fim da luta. Para conversas maiores entre lutas, use a aba 📖 História.'));
+      const col = el('div', 'es-bat2-falas');
+      const quem = [['', '📢 Ninguém (meio da tela)']].concat(this.quemOpcoes().map(([id, n]) => [id, '👤 ' + n]));
+      [['inicio', '🎬 Abertura'], ['vitoria', '🏆 Vitória'], ['derrota', '💀 Derrota']].forEach(([k, n]) => {
+        const box = el('div', 'es-bat2-col');
+        box.appendChild(el('h5', '', n));
+        const l = ((d.falas || {})[k]) || [];
         l.forEach((x, i) => {
-          const row = E.el('div', 'es-fala');
+          const row = el('div', 'es-bat2-fala');
           const s = document.createElement('select');
-          quemOp.forEach(([v, n]) => { const op = document.createElement('option'); op.value = v; op.textContent = n; s.appendChild(op); });
-          s.value = x.quem || ''; s.onchange = () => { x.quem = s.value || undefined; this.mudou('Fala'); };
+          quem.forEach(([v, t]) => { const op = document.createElement('option'); op.value = v; op.textContent = t; s.appendChild(op); });
+          s.value = x.quem || ''; s.onchange = () => { this.antes(); x.quem = s.value || undefined; this.mudou(); };
           const tx = document.createElement('textarea'); tx.rows = 2; tx.value = x.texto || ''; tx.placeholder = 'O que ele fala…';
-          tx.onchange = () => { x.texto = tx.value; this.mudou('Fala'); };
-          row.append(s, tx,
-            E.botao('↑', () => { if (i) { l.splice(i - 1, 0, l.splice(i, 1)[0]); this.mudou('Ordem'); desenhar(); } }, 'Subir'),
-            E.botao('✕', () => { l.splice(i, 1); limpar(); this.mudou('Tirar fala'); desenhar(); }, 'Tirar'));
+          tx.onfocus = () => { tx._snap = JSON.stringify(this.doc); };
+          tx.onchange = () => { if (tx._snap) { this.pilha.push(tx._snap); this.refazerP = []; } x.texto = tx.value; this.mudou(); };
+          const ac = el('div', 'es-bat2-fala-ac');
+          ac.append(E.botao('↑', () => { if (i) { this.antes(); l.splice(i - 1, 0, l.splice(i, 1)[0]); this.mudou({ baixo: true }); } }, 'Subir'),
+            E.botao('🗑', () => { this.antes(); l.splice(i, 1); if (!l.length) { delete d.falas[k]; if (!Object.keys(d.falas).length) delete d.falas; } this.mudou({ baixo: true }); }, 'Tirar'));
+          row.append(s, tx, ac);
           box.appendChild(row);
         });
-        box.appendChild(E.botao('＋ Fala', () => { pegar().push({ quem: quemOp[1] ? quemOp[1][0] : undefined, texto: '' }); this.mudou('Nova fala'); desenhar(); }));
-        limpar();
-      };
-      desenhar();
-      pai.appendChild(box);
+        box.appendChild(E.botao('＋ Fala', () => { this.antes(); d.falas = d.falas || {}; (d.falas[k] = d.falas[k] || []).push({ quem: (k === 'vitoria' ? d.herois[0] : d.inimigos[0]) || undefined, texto: '' }); this.mudou({ baixo: true }); }));
+        col.appendChild(box);
+      });
+      c.appendChild(col);
     },
-    // planta: o chão com os lutadores nas posições (heróis olham para a direita, inimigos para a esquerda)
-    async desenharPlanta() {
-      const d = this.doc, cv = this.planta, ctx = cv.getContext('2d');
-      const vez = (this._vezPlanta = (this._vezPlanta || 0) + 1);
-      const poses = await Promise.all(d.herois.concat(d.inimigos).map(id => poseDe(id)));
-      if (vez !== this._vezPlanta) return;
-      ctx.clearRect(0, 0, cv.width, cv.height);
-      const g = ctx.createLinearGradient(0, 0, 0, cv.height); g.addColorStop(0, '#26304a'); g.addColorStop(0.62, '#3a4a6e'); g.addColorStop(0.63, '#4f7a3a'); g.addColorStop(1, '#2f4f22');
-      ctx.fillStyle = g; ctx.fillRect(0, 0, cv.width, cv.height);
-      ctx.fillStyle = 'rgba(255,255,255,0.08)'; for (let x = 0; x <= 1084; x += 100) ctx.fillRect(x, 0, 1, cv.height);
-      const chao = 250;
-      this._alvos = [];
-      const escala = Math.min(1.6, (d.escala || 2.5) * 0.6);
-      ['herois', 'inimigos'].forEach((l, li) => d[l].forEach((id, i) => {
-        const p = poses[li ? d.herois.length + i : i], x = d.posicoes[l][i];
-        if (p && p.frame) FF.drawFrame(ctx, p.set, p.frame, x, chao, escala * (p.set.def.escala || 1), l === 'inimigos');
-        else { ctx.fillStyle = li ? '#e66' : '#6ae'; ctx.fillRect(x - 15, chao - 70, 30, 70); }
-        ctx.fillStyle = li ? '#ff9a9a' : '#9ad0ff'; ctx.font = 'bold 14px system-ui'; ctx.textAlign = 'center';
-        ctx.fillText(((this.nomes || []).find(n => n[0] === id) || [id, id])[1] + ' · ' + Math.round(x), x, chao + 22);
-        this._alvos.push({ l, i, x });
+    baixoApresentacao(c) {
+      const d = this.doc;
+      c.appendChild(el('p', 'es-dica', 'No começo da luta, um de cada vez: a voz e a pose dele, e quanto tempo espera até o próximo. 🎬 Ensaiar abertura (barra de cima) mostra como fica.'));
+      const fila = el('div', 'es-bat2-intro');
+      (d.intro || []).forEach((x, i) => {
+        const k = el('div', 'es-bat2-passo');
+        k.appendChild(el('span', 'es-bat2-num', String(i + 1)));
+        const cv = document.createElement('canvas'); cv.width = 44; cv.height = 44; this.rosto(cv, x.quem); k.appendChild(cv);
+        const s = document.createElement('select');
+        this.quemOpcoes().forEach(([v, t]) => { const op = document.createElement('option'); op.value = v; op.textContent = t; s.appendChild(op); });
+        if (x.quem && !this.quemOpcoes().some(o => o[0] === x.quem)) { const op = document.createElement('option'); op.value = x.quem; op.textContent = x.quem + ' (fora da luta)'; s.appendChild(op); }
+        s.value = x.quem || ''; s.onchange = () => { this.antes(); x.quem = s.value; this.mudou({ baixo: true }); };
+        k.appendChild(s);
+        k.appendChild(E.botao(x.voz ? '🎤 ' + String(x.voz).split('/').pop() : '🎤 Voz', () => E.escolherSom(x.voz || '', (v) => { this.antes(); x.voz = v; this.mudou({ baixo: true }); }, true), 'Voz que ele fala'));
+        if (x.voz) k.appendChild(E.botao('▶', () => FF.Audio.voice(x.voz), 'Ouvir'));
+        // pose: animações do sprite da forma inicial
+        const def = this.defsPers[x.quem];
+        const ps = document.createElement('select');
+        const opPose = [['', 'pose parada']];
+        if (def) { const f = def.formas[def.formaInicial] || Object.values(def.formas)[0]; const set = FF.Assets.sprites[f.sprite]; if (set) Object.keys(set.def.anims).forEach(n => opPose.push([n, n])); }
+        if (x.anim && !opPose.some(o => o[0] === x.anim)) opPose.push([x.anim, x.anim]);
+        opPose.forEach(([v, t]) => { const op = document.createElement('option'); op.value = v; op.textContent = t; ps.appendChild(op); });
+        ps.value = x.anim || ''; ps.title = 'Pose (animação) durante a voz';
+        ps.onchange = () => { this.antes(); if (ps.value) x.anim = ps.value; else delete x.anim; this.mudou(); };
+        k.appendChild(ps);
+        const esp = document.createElement('input'); esp.type = 'number'; esp.step = 0.1; esp.min = 0; esp.value = x.esperar ?? ''; esp.placeholder = '1,5'; esp.title = 'Segundos até o próximo';
+        esp.onchange = () => { this.antes(); x.esperar = esp.value === '' ? undefined : +esp.value; this.mudou(); };
+        k.append(esp, el('span', 'es-dica', 's'));
+        k.append(E.botao('↑', () => { if (i) { this.antes(); d.intro.splice(i - 1, 0, d.intro.splice(i, 1)[0]); this.mudou({ baixo: true }); } }, 'Antes'),
+          E.botao('🗑', () => { this.antes(); d.intro.splice(i, 1); if (!d.intro.length) delete d.intro; this.mudou({ baixo: true }); }, 'Tirar'));
+        fila.appendChild(k);
+      });
+      c.appendChild(fila);
+      c.appendChild(E.botao('＋ Passo da apresentação', () => { this.antes(); (d.intro = d.intro || []).push({ quem: d.inimigos[0] || d.herois[0], esperar: 1.6 }); this.mudou({ baixo: true }); }));
+    },
+    // ---------------------------------------------------------------- ⚠ problemas
+    problemas() {
+      const d = this.doc; if (!d) return [];
+      const p = [];
+      const todos = new Set(d.herois.concat(d.inimigos));
+      if (!d.herois.length) p.push({ txt: 'Nenhum herói: a luta acaba na hora.', sel: { tipo: 'batalha' } });
+      if (!d.inimigos.length) p.push({ txt: 'Nenhum inimigo: a luta acaba na hora.', sel: { tipo: 'batalha' } });
+      LADOS.forEach(([l]) => d[l].forEach((id, i) => {
+        if (this.defsPers && !this.defsPers[id]) p.push({ txt: 'O personagem "' + id + '" não existe.', sel: { tipo: 'lutador', lado: l, i } });
+        const f = ((d.formas || {})[l] || [])[i]; const def = this.defsPers && this.defsPers[id];
+        if (f && def && !def.formas[f]) p.push({ txt: this.nomeP(id) + ' começa numa forma que não existe ("' + f + '").', sel: { tipo: 'lutador', lado: l, i } });
       }));
-      ctx.textAlign = 'left';
-    },
-    arrastarPlanta() {
-      const cv = this.planta;
-      const px = (e) => { const r = cv.getBoundingClientRect(); return (e.clientX - r.left) * cv.width / r.width; };
-      let pego = null;
-      cv.addEventListener('pointerdown', (e) => {
-        const x = px(e), a = (this._alvos || []).slice().sort((p, q) => Math.abs(p.x - x) - Math.abs(q.x - x))[0];
-        if (a && Math.abs(a.x - x) < 60) { pego = a; cv.setPointerCapture(e.pointerId); }
+      if (!d.musica) p.push({ txt: 'Sem música.', sel: { tipo: 'cenario' } });
+      (d.intro || []).forEach((x, i) => { if (!todos.has(x.quem)) p.push({ txt: 'Apresentação ' + (i + 1) + ': "' + this.nomeP(x.quem) + '" não está na luta.', aba: 'apresentacao' }); });
+      Object.entries(d.falas || {}).forEach(([k, l]) => (l || []).forEach((x, i) => {
+        if (x.quem && !todos.has(x.quem)) p.push({ txt: 'Fala de ' + ({ inicio: 'abertura', vitoria: 'vitória', derrota: 'derrota' }[k] || k) + ' ' + (i + 1) + ': "' + this.nomeP(x.quem) + '" não está na luta.', aba: 'falas' });
+        if (!(x.texto || '').trim()) p.push({ txt: 'Fala vazia (' + ({ inicio: 'abertura', vitoria: 'vitória', derrota: 'derrota' }[k] || k) + ' ' + (i + 1) + ').', aba: 'falas' });
+      }));
+      (d.regras || []).forEach((r, i) => {
+        const ids = [r.quando && r.quando.quem].concat((r.entao || []).map(a => a.quem)).filter(q => q && !['eu', 'inimigo', 'aliado', 'heroi', 'vilao', 'qualquer', 'sujeito'].includes(q));
+        ids.forEach(q => { if (!todos.has(q)) p.push({ txt: 'Evento ' + (i + 1) + ' fala de "' + this.nomeP(q) + '", que não está na luta: nunca vai acontecer.', aba: 'eventos' }); });
+        if (!(r.entao || []).length) p.push({ txt: 'Evento ' + (i + 1) + ' não faz nada (sem ação).', aba: 'eventos' });
       });
-      cv.addEventListener('pointermove', (e) => {
-        if (!pego || !this.doc) return;
-        const x = Math.max(-98, Math.min(1182, Math.round(px(e))));
-        this.doc.posicoes[pego.l][pego.i] = x;
-        this.desenharPlanta();
-      });
-      const solta = () => { if (pego) { pego = null; this.mudou('Posição'); } };
-      cv.addEventListener('pointerup', solta); cv.addEventListener('pointercancel', solta);
+      return p;
     },
+    baixoProblemas(c) {
+      const p = this.problemas();
+      if (!p.length) { c.appendChild(el('p', 'es-vazio', '✓ Nada a corrigir: a batalha deve funcionar no jogo.')); return; }
+      const ul = el('ul', 'es-bat2-problemas');
+      p.forEach(x => { const li = el('li', 'link', '⚠ ' + x.txt); li.onclick = () => { if (x.sel) this.escolher(x.sel); if (x.aba) this.irAba(x.aba); }; ul.appendChild(li); });
+      c.appendChild(ul);
+    },
+    // ---------------------------------------------------------------- salvar
     valorParaSalvar() {
       const d = copia(this.doc);
       if (this.ehNova() || !FF.Assets.json['data/battles/' + this.id + '.json']) return { novo: true, def: d };
@@ -284,7 +699,8 @@ window.FF = window.FF || {};
       const v = this.valorParaSalvar();
       E.salvarNoJogo(['batalhas', this.id], v, v ? '💾 Batalha "' + (this.doc.titulo || this.id) + '" salva.' : '💾 Igual ao original do jogo.');
       this.salvo = JSON.stringify(this.doc);
-      this.renderLista(); this.render(false);
+      E.rascunho.gravar('bat2_rasc_' + this.id, null);
+      this.mudou();
     },
     async original() {
       if (!(await E.confirmar('Voltar ao original', 'Voltar esta batalha ao arquivo original do jogo?', '↺ Voltar', true))) return;
@@ -295,189 +711,24 @@ window.FF = window.FF || {};
       if (!(await E.confirmar('Apagar batalha', 'Apagar a batalha "' + (this.doc.titulo || this.id) + '"?', '🗑 Apagar', true))) return;
       E.salvarNoJogo(['batalhas', this.id], null, '🗑 Batalha apagada.');
       this.doc = null; this.id = null;
-      this.renderLista(); await this.abrir(FF.Assets.listaBatalhas()[0]);
+      this.renderProjeto(); await this.abrir(FF.Assets.listaBatalhas()[0]);
     },
     async nova(duplicar) {
       const base = duplicar && this.doc ? copia(this.doc) : { titulo: 'Nova batalha', saga: 'livre', cenario: 'campo', musica: 'tournament_theme', escala: 2.5, herois: ['goku'], inimigos: ['raditz'], posicoes: { herois: [170], inimigos: [915] } };
       const nome = await E.pedirTexto(duplicar ? '⧉ Duplicar batalha' : '＋ Nova batalha', 'Nome da batalha', duplicar ? base.titulo + ' (cópia)' : base.titulo);
       if (!nome) return;
       let id = E.idSeguro(nome), n = 2; while (FF.Assets.listaBatalhas().includes(id)) id = E.idSeguro(nome) + '_' + n++;
-      base.titulo = nome; base.id = id;
+      base.titulo = nome; base.id = id; if (!duplicar) base.saga = 'livre';
       E.salvarNoJogo(['batalhas', id], { novo: true, def: base }, '⚔ Batalha "' + nome + '" criada.');
       await this.abrir(id);
     },
+    // ▶ Jogar: abre o jogo com a batalha COMO ESTÁ AQUI (mesmo sem salvar — rascunho de teste no aparelho)
     jogar() {
-      if (this.sujo()) E.aviso('Salve antes: o jogo abre com a versão salva.', 'erro');
-      window.open('index.html?batalha=' + encodeURIComponent(this.id), '_blank');
+      try { localStorage.setItem('ff_teste_batalha', JSON.stringify({ id: this.id, def: Object.assign(copia(this.doc), { id: this.id }), quando: Date.now() })); } catch (e) { /* sem espaço */ }
+      if (this.sujo()) E.aviso('▶ Abrindo com as mudanças não salvas (só para testar — salve com Ctrl+S para valer no jogo).');
+      window.open('index.html?batalha=' + encodeURIComponent(this.id) + '&teste=1', '_blank');
     },
   };
   E.registrarAba(B);
   E.Batalhas = B;
-
-  // ---------------------------------------------------------------- 📖 História
-  const H = {
-    id: 'historia', nome: 'História', icone: '📖',
-    montar(el) {
-      this.el = el;
-      el.classList.add('es-hist');
-      const lado = E.el('aside', 'es-lado');
-      const tit = E.el('div', 'es-titulo', 'Capítulos');
-      tit.appendChild(E.botao('＋ Capítulo', () => this.novoCap(), 'Novo capítulo no fim', 'es-mais es-bt-ouro'));
-      this.lista = E.el('div', 'es-rolar es-lista');
-      lado.append(tit, this.lista);
-      const centro = E.el('div', 'es-centro');
-      this.barra = E.el('div', 'es-barra');
-      this.corpo = E.el('div', 'es-rolar es-hist-corpo');
-      centro.append(this.barra, this.corpo);
-      const dir = E.el('aside', 'es-lado dir');
-      dir.appendChild(E.el('div', 'es-titulo', 'Quem pode falar'));
-      this.insp = E.el('div', 'es-rolar');
-      this.rodape = E.el('div', 'es-barra');
-      dir.append(this.insp, this.rodape);
-      el.append(lado, centro, dir);
-      if (E.ladoRedimensionavel) { E.ladoRedimensionavel(lado, 'hist_esq', 'esq'); E.ladoRedimensionavel(dir, 'hist_dir', 'dir', 420); }
-    },
-    async mostrar() {
-      if (!this.doc) {
-        const h = await FF.Assets.loadJSON('data/historia.json');
-        this.doc = copia(h); this.doc.capitulos = this.doc.capitulos || []; this.doc.retratos = this.doc.retratos || {}; this.doc.nomes = this.doc.nomes || {};
-        this.salvo = JSON.stringify(this.doc);
-        this.sel = 0;
-      }
-      this.render();
-    },
-    sujo() { return !!(this.doc && JSON.stringify(this.doc) !== this.salvo); },
-    mudou() { this.renderBarra(); this.renderLista(); },
-    render() { this.renderLista(); this.renderBarra(); this.renderCap(); this.renderInsp(); this.renderRodape(); },
-    renderLista() {
-      this.lista.innerHTML = '';
-      this.doc.capitulos.forEach((c, i) => {
-        const it = E.botao((i + 1) + '. ' + (c.titulo || 'Capítulo') , () => { this.sel = i; this.render(); }, null, 'es-item' + (i === this.sel ? ' sel' : ''));
-        it.dataset.cap = i;
-        this.lista.appendChild(it);
-      });
-    },
-    renderBarra() {
-      const b = this.barra; b.innerHTML = '';
-      const c = this.doc.capitulos[this.sel];
-      const t = E.el('b', 'es-bat-tit'); t.textContent = (this.doc.titulo || 'História') + (this.sujo() ? ' ●' : '');
-      b.appendChild(t);
-      if (c) {
-        b.append(
-          E.botao('↑', () => this.mover(-1), 'Capítulo antes'), E.botao('↓', () => this.mover(1), 'Capítulo depois'),
-          E.botao('▶ Jogar capítulo', () => { if (this.sujo()) E.aviso('Salve antes: o jogo abre com a versão salva.', 'erro'); window.open('index.html?historia=' + (this.sel + 1), '_blank'); }, null, 'es-bt-ouro'),
-          E.botao('🗑 Apagar capítulo', () => this.apagarCap(), null, 'es-bt-perigo'));
-      }
-      b.appendChild(E.botao('🕘 Versões', () => FF.EstudioHistorico && FF.EstudioHistorico.abrir(['historia'], { titulo: 'História', aoRestaurar: () => { this.doc = null; this.mostrar(); } }), 'Versões anteriores salvas da história'));
-    },
-    renumerar() { this.doc.capitulos.forEach((c, i) => { c.id = i + 1; }); },
-    mover(d) {
-      const l = this.doc.capitulos, i = this.sel, j = i + d;
-      if (j < 0 || j >= l.length) return;
-      l.splice(j, 0, l.splice(i, 1)[0]); this.sel = j; this.renumerar(); this.render();
-    },
-    novoCap() {
-      const l = this.doc.capitulos;
-      l.push({ id: l.length + 1, titulo: 'Capítulo ' + (l.length + 1) + ' — Novo', batalha: FF.Assets.listaBatalhas()[0], antes: [], depois: [] });
-      this.sel = l.length - 1; this.render();
-    },
-    async apagarCap() {
-      const c = this.doc.capitulos[this.sel];
-      if (!(await E.confirmar('Apagar capítulo', 'Apagar "' + c.titulo + '"? (só sai da história; a batalha continua existindo)', '🗑 Apagar', true))) return;
-      this.doc.capitulos.splice(this.sel, 1); this.sel = Math.max(0, this.sel - 1); this.renumerar(); this.render();
-    },
-    quemOpcoes() { return Object.keys(Object.assign({}, this.doc.retratos, this.doc.nomes)).map(k => [k, this.doc.nomes[k] || (k === 'narrador' ? '📜 Narrador' : k)]); },
-    renderCap() {
-      const corpo = this.corpo; corpo.innerHTML = '';
-      const c = this.doc.capitulos[this.sel];
-      if (!c) { corpo.appendChild(E.el('p', 'es-vazio', 'Nenhum capítulo. Clique em ＋ Capítulo.')); return; }
-      const cab = E.el('div', 'es-hist-cab');
-      cab.append(
-        E.campo('texto', 'Título', c.titulo, (v) => { c.titulo = v || ''; this.mudou(); }),
-        E.campo('select', 'Batalha', c.batalha, (v) => { c.batalha = v; this.mudou(); }, { lista: FF.Assets.listaBatalhas().map(id => [id, id]) }),
-        E.botao('⚔ Abrir a batalha', () => { E.abrir('batalhas').then(() => E.Batalhas.confirmarTroca(() => E.Batalhas.abrir(c.batalha))); }));
-      corpo.appendChild(cab);
-      [['antes', '💬 Antes da luta'], ['depois', '🏆 Depois da vitória']].forEach(([k, n]) => {
-        corpo.appendChild(E.el('h3', 'es-hist-sec', n));
-        c[k] = c[k] || [];
-        const box = E.el('div', 'es-falas es-hist-falas');
-        const desenhar = () => {
-          box.innerHTML = '';
-          c[k].forEach((f, i) => {
-            const row = E.el('div', 'es-fala es-hist-fala');
-            const rt = document.createElement('canvas'); rt.width = 56; rt.height = 56; rt.className = 'es-hist-retrato';
-            this.retrato(rt, f.quem);
-            const s = document.createElement('select');
-            this.quemOpcoes().forEach(([v, nn]) => { const op = document.createElement('option'); op.value = v; op.textContent = nn; s.appendChild(op); });
-            s.value = f.quem; s.onchange = () => { f.quem = s.value; this.retrato(rt, f.quem); this.mudou(); };
-            const tx = document.createElement('textarea'); tx.rows = 2; tx.value = f.texto || ''; tx.placeholder = 'O que ele fala…';
-            tx.onchange = () => { f.texto = tx.value; this.mudou(); };
-            row.append(rt, s, tx,
-              E.botao('↑', () => { if (i) { c[k].splice(i - 1, 0, c[k].splice(i, 1)[0]); this.mudou(); desenhar(); } }, 'Subir'),
-              E.botao('↓', () => { if (i < c[k].length - 1) { c[k].splice(i + 1, 0, c[k].splice(i, 1)[0]); this.mudou(); desenhar(); } }, 'Descer'),
-              E.botao('✕', () => { c[k].splice(i, 1); this.mudou(); desenhar(); }, 'Tirar'));
-            box.appendChild(row);
-          });
-          box.appendChild(E.botao('＋ Fala', () => { c[k].push({ quem: (c[k][c[k].length - 1] || {}).quem || 'narrador', texto: '' }); this.mudou(); desenhar(); }));
-        };
-        desenhar();
-        corpo.appendChild(box);
-      });
-    },
-    async retrato(cv, quem) {
-      const ctx = cv.getContext('2d'); ctx.clearRect(0, 0, cv.width, cv.height);
-      ctx.fillStyle = '#11131a'; ctx.fillRect(0, 0, cv.width, cv.height);
-      const sid = this.doc.retratos[quem];
-      if (!sid) { ctx.fillStyle = '#a9aec2'; ctx.font = '26px system-ui'; ctx.textAlign = 'center'; ctx.fillText('📜', cv.width / 2, cv.height / 2 + 9); return; }
-      try {
-        const set = await FF.Assets.loadSprite(sid);
-        const a = set.anim('parado') || set.anim('Parado') || Object.values(set.def.anims)[0];
-        const f = a.frames[0];
-        const k = Math.min(cv.width / f[3], cv.height / f[4]) * 1.6;
-        ctx.save(); ctx.beginPath(); ctx.rect(0, 0, cv.width, cv.height); ctx.clip();
-        FF.drawFrame(ctx, set, f, cv.width / 2, cv.height * 1.35, k);
-        ctx.restore();
-      } catch (e) { /* sem retrato */ }
-    },
-    renderInsp() {
-      const g = this.insp; g.innerHTML = '';
-      g.appendChild(E.campo('texto', 'Título da saga', this.doc.titulo, (v) => { this.doc.titulo = v || ''; this.mudou(); }));
-      g.appendChild(E.el('p', 'es-dica', 'Cada um que fala precisa de um nome e, se quiser, do sprite do retrato (o quadro parado dele aparece ao lado da fala).'));
-      const sprites = FF.Assets.listaSprites ? FF.Assets.listaSprites().filter(id => !/^(bjus|kaw|ast|dw|dlz|lw|pw|twiss|spw|uh|mc|swz|zl3)_/.test(id)) : [];
-      Object.keys(Object.assign({}, this.doc.retratos, this.doc.nomes)).forEach(k => {
-        const row = E.el('div', 'es-hist-quem');
-        row.append(E.el('code', '', k),
-          E.campo('texto', 'Nome', this.doc.nomes[k], (v) => { this.doc.nomes[k] = v || ''; this.mudou(); }),
-          E.campo('select', 'Retrato', this.doc.retratos[k] || '', (v) => { this.doc.retratos[k] = v || null; this.mudou(); this.renderCap(); }, { lista: [['', '— sem retrato —']].concat(sprites.map(s => [s, s])) }),
-          E.botao('✕', () => { delete this.doc.retratos[k]; delete this.doc.nomes[k]; this.render(); }, 'Tirar'));
-        g.appendChild(row);
-      });
-      g.appendChild(E.botao('＋ Quem fala', async () => {
-        const id = E.idSeguro((await E.pedirTexto('＋ Quem fala', 'Id (ex.: kaio, bulma)', '') || '').trim());
-        if (!id || id === 'item') return;
-        this.doc.nomes[id] = id; this.doc.retratos[id] = null; this.render();
-      }));
-    },
-    renderRodape() {
-      const r = this.rodape; r.innerHTML = '';
-      r.appendChild(E.botao('💾 Salvar no jogo', () => this.salvar(), 'Grava a história (vale no jogo todo)', 'es-bt-ouro'));
-      if (Object.keys(FF.Edicoes.dados().historia || {}).length) r.appendChild(E.botao('↺ Original', () => this.original(), 'Voltar à história original do jogo'));
-    },
-    salvar() {
-      this.renumerar();
-      const orig = FF.Assets.json['data/historia.json'] || {};
-      const o = {};
-      ['titulo', 'retratos', 'nomes', 'capitulos'].forEach(k => { if (JSON.stringify(this.doc[k]) !== JSON.stringify(orig[k])) o[k] = copia(this.doc[k]); });
-      E.salvarNoJogo(['historia'], Object.keys(o).length ? o : null, Object.keys(o).length ? '💾 História salva.' : '💾 Igual à original.');
-      this.salvo = JSON.stringify(this.doc);
-      this.render();
-    },
-    async original() {
-      if (!(await E.confirmar('Voltar ao original', 'Voltar a história à original do jogo? Os capítulos e falas editados se perdem.', '↺ Voltar', true))) return;
-      E.salvarNoJogo(['historia'], null, '↺ História voltou à original.');
-      this.doc = null; await this.mostrar();
-    },
-  };
-  E.registrarAba(H);
-  E.Historia = H;
 })();

@@ -10,7 +10,7 @@ const RAIZ = path.resolve(__dirname, '..', '..');
 // janela útil do navegador maximizado (tela menos barra de tarefas e barra do navegador)
 // fullhd/2k = Windows em 100%; *_125 = Windows em 125% (o padrão de muitos monitores 2K e notebooks)
 const TELAS = [['fullhd', 1920, 969, 1], ['2k', 2560, 1329, 1], ['2k_125', 2048, 1063, 1.25], ['fullhd_125', 1536, 775, 1.25]];
-const ABAS = ['golpes', 'sprites', 'personagens', 'sons', 'favoritos', 'projeto'];
+const ABAS = ['golpes', 'sprites', 'personagens', 'sons', 'batalhas', 'historia', 'favoritos', 'projeto'];
 
 const LEVANTAR = () => {
   const vis = (el) => { const r = el.getBoundingClientRect(); if (r.width < 2 || r.height < 2) return null; if (el.closest('details:not([open])') && el.tagName !== 'SUMMARY') return null; const cs = getComputedStyle(el); if (cs.visibility === 'hidden' || cs.display === 'none' || +cs.opacity === 0) return null; if (el.closest('[hidden], [inert]')) return null; return r; };

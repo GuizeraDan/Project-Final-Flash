@@ -30,6 +30,16 @@
       ir: async () => { await E().abrir('golpes'); G().abrirCena(q, t, 'padrao'); } })));
     L.push({ ic: '💀', tipo: 'Cena', nome: 'Cena de KO', extra: 'padrão', ir: async () => { await E().abrir('golpes'); await G().abrirKO('padrao'); } });
     if (G() && G().abrirSparking) L.push({ ic: '⚡', tipo: 'Cena', nome: 'Entrada no Sparking', extra: 'padrão', ir: async () => { await E().abrir('golpes'); G().abrirSparking('padrao'); } });
+    // ⚔ batalhas e 📖 capítulos da história
+    FF.Assets.listaBatalhas().forEach(id => {
+      const ed = ((FF.Edicoes.dados().batalhas) || {})[id], base = (window.FF_BUNDLE || {})['data/battles/' + id + '.json'] || {};
+      const t = ((ed && ed.novo ? ed.def.titulo : (ed && ed.titulo) || base.titulo) || id).replace(/^Saga \w+ — /, '');
+      L.push({ ic: '⚔', tipo: 'Batalha', nome: t, extra: id, ir: async () => { await E().abrir('batalhas'); await E().Batalhas.abrirId(id); } });
+    });
+    try {
+      const h = FF.Assets.comEdicao('data/historia.json', FF.Assets.json['data/historia.json'] || (window.FF_BUNDLE || {})['data/historia.json'] || {});
+      (h.capitulos || []).forEach((c, i) => L.push({ ic: '📖', tipo: 'Capítulo', nome: c.titulo || ('Capítulo ' + (i + 1)), extra: 'história', ir: async () => { await E().abrir('historia'); E().Historia.escolher({ vista: 'capitulo', cap: i }); } }));
+    } catch (e) { /* sem história */ }
     // sprites (o nome que aparece na coluna) e sons
     (FF.Assets.listaSprites ? FF.Assets.listaSprites() : []).forEach(sid => L.push({ ic: '🖼', tipo: 'Sprite', nome: (FF.Assets.nomeSprite && FF.Assets.nomeSprite(sid)) || sid, extra: sid,
       ir: () => E().editarSprite(sid) }));
@@ -40,7 +50,7 @@
   }
 
   // pontuação simples: começa com > palavra inteira > contém; personagens/golpes antes dos sprites
-  const PESO = { Personagem: 0, Golpe: 1, Habilidade: 1, Cena: 2, Sprite: 3, Som: 4 };
+  const PESO = { Personagem: 0, Batalha: 0, Capítulo: 0, Golpe: 1, Habilidade: 1, Cena: 2, Sprite: 3, Som: 4 };
   function filtrar(L, q) {
     const t = sem(q).trim();
     if (!t) return L.filter(x => x.tipo !== 'Sprite' && x.tipo !== 'Som').slice(0, 60);

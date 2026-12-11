@@ -1,0 +1,26 @@
+/* 📖 Tocador das cenas da história (js/ui/dialogo.js) — o mesmo no jogo (#dialogo) e na prévia do Estúdio.
+   Medidas em cqw: o elemento pai precisa de container-type: inline-size (o palco do jogo já tem; a prévia do Estúdio também). */
+.ff-dlg { position: absolute; inset: 0; overflow: hidden; cursor: pointer; user-select: none; font-family: inherit; background: #05030f; }
+#dialogo { display: none; z-index: 20; }
+#dialogo.open { display: block; }
+.ff-dlg-cena { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+.ff-dlg-cap { position: absolute; top: 3cqw; left: 0; right: 0; text-align: center; font-size: 3cqw; font-weight: 900; color: #ffd84a; text-shadow: 0 0.3cqw 0 #a0400a, 0 0 1cqw #000; opacity: 0; transition: opacity .25s; pointer-events: none; }
+.ff-dlg-cap.on { opacity: 1; }
+.ff-dlg-titulo { position: absolute; left: 0; right: 0; top: 40%; text-align: center; font-size: 4.4cqw; font-weight: 900; letter-spacing: 0.1em; color: #fff; text-shadow: 0 0 1.4cqw rgba(255,216,74,.9), 0 0.35cqw 0 #a0400a; opacity: 0; transform: scale(1.15); transition: opacity .35s, transform .35s; pointer-events: none; }
+.ff-dlg-titulo.on { opacity: 1; transform: none; }
+.ff-dlg-caixa { position: absolute; left: 2cqw; right: 2cqw; bottom: 3.2cqw; display: flex; gap: 1.5cqw; align-items: center; background: rgba(20,14,50,0.92); border: 0.3cqw solid #ffd84a; border-radius: 1.2cqw; padding: 1.2cqw 1.6cqw; min-height: 11cqw; box-sizing: border-box; opacity: 0; transform: translateY(1cqw); transition: opacity .18s, transform .18s; pointer-events: none; }
+.ff-dlg-caixa.on { opacity: 1; transform: none; }
+.ff-dlg-rosto { width: 10cqw; height: 10cqw; background: radial-gradient(#4a3a8a, #1a1030); border-radius: 0.8cqw; border: 0.2cqw solid #8a7ad0; image-rendering: pixelated; flex: none; }
+.ff-dlg-caixa.sem-rosto .ff-dlg-rosto { display: none; }
+.ff-dlg-corpo { flex: 1; min-width: 0; }
+.ff-dlg-nome { font-size: 2cqw; font-weight: 900; color: #ffd84a; margin-bottom: 0.4cqw; min-height: 1em; }
+.ff-dlg-texto { font-size: 1.9cqw; line-height: 1.35; color: #fff; white-space: pre-wrap; }
+.ff-dlg.narra .ff-dlg-texto { font-style: italic; color: #e0d8ff; }
+.ff-dlg.narra .ff-dlg-nome { display: none; }
+.ff-dlg-dica { position: absolute; right: 2.4cqw; bottom: 0.8cqw; font-size: 1.2cqw; color: #fff; opacity: 0; pointer-events: none; }
+.ff-dlg-dica.on { opacity: 0.7; }
+.ff-dlg-escolhas { position: absolute; left: 25%; right: 25%; top: 22%; display: flex; flex-direction: column; gap: 1cqw; }
+.ff-dlg-escolhas:empty { display: none; }
+.ff-dlg-pergunta { text-align: center; font-size: 2.2cqw; font-weight: 900; color: #ffd84a; text-shadow: 0 0.25cqw 0 #000; margin-bottom: 0.6cqw; }
+.ff-dlg-opcao { font: inherit; font-size: 1.9cqw; font-weight: 700; color: #fff; text-align: left; background: rgba(20,14,50,0.94); border: 0.25cqw solid #8a7ad0; border-radius: 1cqw; padding: 1cqw 1.6cqw; cursor: pointer; }
+.ff-dlg-opcao:hover, .ff-dlg-opcao:focus-visible { border-color: #ffd84a; background: rgba(60,40,120,0.96); outline: none; }

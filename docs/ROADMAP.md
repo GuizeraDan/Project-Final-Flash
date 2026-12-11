@@ -68,4 +68,6 @@ Prioridade de cima para baixo. Marque `[x]` ao concluir e anote detalhes no DIAR
 ## ✅ 11/12 — itens para igualar Godot/Construct
 - [x] Abas Batalhas e História · [x] Regras quando/então · [x] Curvas/pontos-chave · [x] Partículas · [x] Herança e pedaços reutilizáveis · [x] Versões por item · [x] Depurador · [x] Somar luz · [x] Mixer · [x] HUD · [x] Guias · [x] Toque
 - [ ] Dividir battle.js / golpes.js em arquivos menores (adiado)
-- [ ] Próximos: regras com mais ações (transformar, trocar música, câmera), editor de cenário, exportar o jogo como pacote
+- [x] Regras: transformar, trocar música, vencer/perder (11/12)
+- [x] Batalhas e História refeitas no estilo Construct/Godot/Dialogic (11/12)
+- [ ] Próximos: escolhas da história com efeito fora da cena (variáveis), editor de cenário, exportar o jogo como pacote, converter artes antigas para WebP

@@ -144,7 +144,7 @@ window.FF = window.FF || {};
         } catch (e) { erros.push(cam.split('/').pop() + ' (' + (e.message || 'inválida') + ')'); }
       }
       // referências a imagens usr que não vêm no pacote nem existem neste aparelho/no site
-      const txt = JSON.stringify(proj.edicoes), refs = new Set((txt.match(/assets\/img\/usr\/[^"]+?\.png/g) || []));
+      const txt = JSON.stringify(proj.edicoes), refs = new Set((txt.match(/assets\/img\/usr\/[^"]+?\.(png|webp)/g) || []));
       const faltam = [];
       for (const r of refs) if (!blobs[r] && !(await FF.ImagensUsr.ler(r))) faltam.push(r);
       return { blobs, erros, faltam };

@@ -171,6 +171,9 @@ FF.Battle = class {
       f.escudosMax = Math.max(1, e.n || 3); f.escudos = f.escudosMax;
       f.fraquezas = (e.fraquezas || ['corpo']).slice(); f.fraqVistas = new Set();
     }
+    // fileira escolhida na aba Batalhas do Estúdio (def.fileiras = {herois: [0|0.5|1|null…], inimigos: […]}): fica nela
+    const fil = ((this.def.fileiras || {})[lado === 'heroi' ? 'herois' : 'inimigos'] || [])[lista.length];
+    if (fil === 0 || fil === 0.5 || fil === 1) f.profFixa = fil;
     lista.push(f);
     return f;
   }

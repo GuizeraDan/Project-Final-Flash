@@ -18,10 +18,19 @@ FF.EstudioArte = {
       cv.width = Math.max(1, Math.round(im.naturalWidth * k)); cv.height = Math.max(1, Math.round(im.naturalHeight * k));
       const c = cv.getContext('2d'); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
       c.drawImage(im, 0, 0, cv.width, cv.height);
-      const blob = gerarBlob ? await new Promise(ok => cv.toBlob(ok, 'image/png')) : null;
+      const blob = gerarBlob ? await this.comprimir(cv) : null;
       return { img: cv, blob };
     } finally { URL.revokeObjectURL(url); }
   },
+
+  // ⚡ (11/12) artes guardadas em WebP (≈10× menor que PNG: o banner do Goku tinha 1,5 MB e carregava na tela de título).
+  // Navegador que não gera WebP devolve PNG — a extensão do arquivo segue o tipo do blob (ext(blob)).
+  async comprimir(cv) {
+    const webp = await new Promise(ok => { try { cv.toBlob(ok, 'image/webp', 0.94); } catch (e) { ok(null); } });
+    if (webp && webp.type === 'image/webp') return webp;
+    return new Promise(ok => cv.toBlob(ok, 'image/png'));
+  },
+  ext(blob) { return blob && blob.type === 'image/webp' ? '.webp' : '.png'; },
 
   abrir(o) {
     const E = this.E(), C = FF.Cartao;
@@ -159,7 +168,7 @@ FF.EstudioArte = {
       try {
         let img = o.atual?.img;
         if (blob) {
-          img = 'assets/img/usr/arte_' + String(o.chave || 'x').replace(/[^\w-]/g, '_') + '_' + Date.now().toString(36) + '.png';
+          img = 'assets/img/usr/arte_' + String(o.chave || 'x').replace(/[^\w-]/g, '_') + '_' + Date.now().toString(36) + FF.EstudioArte.ext(blob);
           await FF.ImagensUsr.gravar(img, blob, false);
           if (fechado) { await FF.ImagensUsr._op('readwrite', store => store.delete(img)); return; }
           FF.Assets.images[img] = im;
@@ -360,10 +369,10 @@ Object.assign(FF.EstudioArte, {
       const imagem = recorte;
       ok.disabled = true; arq.disabled = true;
       try {
-        const blob = await new Promise(resolve => imagem.toBlob(resolve, 'image/png'));
-        if (!blob) throw new Error('PNG indisponível');
+        const blob = await FF.EstudioArte.comprimir(imagem);
+        if (!blob) throw new Error('imagem indisponível');
         const chave = String(o.chave).replace(/[^\w-]/g, '_');
-        const img = 'assets/img/usr/supremo_' + chave + '_' + Date.now().toString(36) + '.png';
+        const img = 'assets/img/usr/supremo_' + chave + '_' + Date.now().toString(36) + FF.EstudioArte.ext(blob);
         await FF.ImagensUsr.gravar(img, blob, false);
         if (fechado) { await FF.ImagensUsr._op('readwrite', st => st.delete(img)); return; }
         FF.Assets.images[img] = imagem;

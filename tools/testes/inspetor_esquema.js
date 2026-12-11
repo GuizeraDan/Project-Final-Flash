@@ -20,7 +20,7 @@ const path = require('path');
     const T = ['anim', 'visivel', 'vaporizar', 'mover', 'teleporte', 'caminho', 'efeito', 'camada', 'cutscene', 'raio', 'projetil', 'camera', 'tremer', 'corte', 'flash', 'escurecer', 'linhas', 'anuncio', 'cartao', 'faixa', 'retrato', 'mensagem', 'som', 'voz', 'acerto', 'acao'];
     return { sem: T.filter(t => !FF.EsquemaClipes.familiaDe[t]), familias: FF.EsquemaClipes.FAMILIAS.length };
   });
-  ok(S.familias === 12 && !S.sem.length, '12 famílias cobrem os tipos do motor (11/12: + Partículas e Pedaço)' + (S.sem.length ? ' (faltam ' + S.sem + ')' : ''));
+  ok(S.familias === 11 && !S.sem.length, '11 famílias cobrem os tipos do motor (11/12: + Pedaço)' + (S.sem.length ? ' (faltam ' + S.sem + ')' : ''));
   // cada tipo de clipe do golpe: abrir o inspetor nos dois modos, sem mudar o golpe; campos sem grupo conhecido
   const r = await p.evaluate(async () => {
     const G = FF.Estudio.Golpes, E = FF.Estudio, out = { tipos: {}, mudou: [], semEsquema: new Set(), erros: [] };

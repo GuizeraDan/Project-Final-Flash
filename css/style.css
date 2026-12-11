@@ -44,16 +44,6 @@ body { display: flex; align-items: center; justify-content: center; font-family:
 #fim #proximo, #fim #trocar { display: none; }
 #fim.historia #proximo, #fim.livre #trocar { display: inline-block; }
 /* diálogo do modo história */
-#dialogo { position: absolute; inset: 0; display: none; flex-direction: column; justify-content: flex-end; padding: 2cqw; box-sizing: border-box; background: radial-gradient(ellipse at 50% 30%, rgba(70,50,140,0.55), rgba(5,3,15,0.92) 75%); cursor: pointer; z-index: 20; }
-#dialogo.open { display: flex; }
-#dialogo .cap { position: absolute; top: 3cqw; left: 0; right: 0; text-align: center; font-size: 3cqw; font-weight: 900; color: #ffd84a; text-shadow: 0 0.3cqw 0 #a0400a, 0 0 1cqw #000; }
-#dialogo .caixa { display: flex; gap: 1.5cqw; align-items: center; background: rgba(20,14,50,0.92); border: 0.3cqw solid #ffd84a; border-radius: 1.2cqw; padding: 1.2cqw 1.6cqw; min-height: 11cqw; }
-#dialogo .retrato { width: 10cqw; height: 10cqw; background: radial-gradient(#4a3a8a, #1a1030); border-radius: 0.8cqw; border: 0.2cqw solid #8a7ad0; image-rendering: pixelated; flex: none; }
-#dialogo.sem-retrato .retrato { display: none; }
-#dialogo .nome { font-size: 2cqw; font-weight: 900; color: #ffd84a; margin-bottom: 0.4cqw; }
-#dialogo .texto { font-size: 1.9cqw; line-height: 1.35; color: #fff; }
-#dialogo.sem-retrato .texto { font-style: italic; color: #e0d8ff; }
-#dialogo .dica { text-align: right; font-size: 1.2cqw; opacity: 0.7; margin-top: 0.5cqw; }
 
 /* Treinamento (AP) */
 .ap-total { font-size: 2cqw; font-weight: 900; color: #ffd84a; text-align: center; }

@@ -12,7 +12,6 @@
     { id: 'movimento', nome: 'Movimento', ic: '➡', tipos: { mover: 'Deslizar', teleporte: 'Sumir e aparecer', caminho: 'Curva por pontos' } },
     { id: 'sprite', nome: 'Sprite', ic: '✺', tipos: { efeito: 'Efeito', camada: 'Camada livre', cutscene: 'Tomada (cutscene)' } },
     { id: 'raio', nome: 'Raio', ic: '⚡', tipos: { raio: 'Raio de energia' } },
-    { id: 'particulas', nome: 'Partículas', ic: '✨', tipos: { particulas: 'Emissor de partículas' } },
     { id: 'projetil', nome: 'Projétil', ic: '➶', tipos: { projetil: 'Projétil' } },
     { id: 'camera', nome: 'Câmera', ic: '🎥', tipos: { camera: 'Zoom e foco', tremer: 'Tremor', corte: 'Corte de cena' } },
     { id: 'tela', nome: 'Tela', ic: '✦', tipos: { flash: 'Clarão', escurecer: 'Escurecer', linhas: 'Linhas de velocidade' } },
@@ -29,7 +28,7 @@
     lutador: ['anim', 'visivel', 'vaporizar', 'mover', 'teleporte', 'caminho'],
     tela: ['camera', 'tremer', 'corte', 'flash', 'escurecer', 'linhas', 'anuncio', 'cartao', 'faixa', 'retrato', 'mensagem', 'trecho'],
     sons: ['som', 'voz'],
-    efeitos: ['efeito', 'raio', 'particulas'],
+    efeitos: ['efeito', 'raio'],
   };
 
   // grupo de cada campo pelo nome (vale para todos os tipos) — 's' = aparece no modo simples
@@ -58,7 +57,6 @@
     camera: { curva: [G.tempo, 's'] },
     camada: { curva: [G.tempo] },
     efeito: { curva: [G.tempo] },
-    particulas: { d: [G.tempo, 's'], cor: [G.apar, 's'] },
     retrato: { de: [G.onde, 's'] },
     visivel: { alpha: [null, 's'] },
     tremer: { forca: [null, 's'] },
