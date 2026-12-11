@@ -9,15 +9,15 @@ const { chromium } = require('playwright');
   await p.goto('file://' + require('path').resolve(__dirname, '..', '..') + '/estudio.html?aba=golpes&personagem=goku&golpe=combo');
   await p.waitForFunction(() => FF.Estudio.pronto && FF.Estudio.Golpes && FF.Estudio.Golpes.doc && FF.Estudio.Golpes.palco._b, null, { timeout: 30000 });
   const ok = (c, m) => { console.log((c ? 'ok: ' : 'FALHOU: ') + m); if (!c) process.exitCode = 1; };
-  const pad = await p.evaluate(() => ['normal', 'rush', 'supremo'].map(t => FF.CenaGolpe.padrao('entrada', t).trilhas.some(tr => tr.clipes.some(c => c.tipo === 'cartao'))));
-  ok(pad.every(Boolean), 'entradas padrão já trazem o clipe 🪪 Cartão ' + JSON.stringify(pad));
+  const pad = await p.evaluate(() => ['normal', 'rush', 'supremo'].map(t => FF.CenaGolpe.padrao('entrada', t).trilhas.some(tr => tr.clipes.some(c => c.tipo === 'cartao' || c.tipo === 'anuncio'))));   // 06/12: cartão e faixa viraram o clipe 🎌 anúncio
+  ok(pad.every(Boolean), 'entradas padrão já trazem o clipe do anúncio (cartão) ' + JSON.stringify(pad));
   // palco: abrir a entrada Rush (todos) mostra o cartão no instante do clipe
   const pv = await p.evaluate(async () => {
     const G = FF.Estudio.Golpes;
     const orig = FF.CenaGolpe.salva.bind(FF.CenaGolpe); window._salvaOrig = orig;
     FF.CenaGolpe.salva = (q, t, id) => (q === 'entrada' && t === 'rush') ? null : orig(q, t, id);   // usa a padrão do jogo
     G.abrirCena('entrada', 'rush', 'padrao'); await new Promise(r => setTimeout(r, 300));
-    const tem = G.doc.linha.trilhas.some(tr => tr.clipes.some(c => c.tipo === 'cartao'));
+    const tem = G.doc.linha.trilhas.some(tr => tr.clipes.some(c => c.tipo === 'cartao' || c.tipo === 'anuncio'));
     G.irPara(0.2); const antes = !!G.palco._b.cartaoAtk; G.irPara(0.8); const ca = G.palco._b.cartaoAtk;
     return { tem, antes, depois: !!ca, texto: ca && ca.texto };
   });

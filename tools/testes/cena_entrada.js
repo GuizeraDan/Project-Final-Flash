@@ -42,10 +42,10 @@ const { chromium } = require('playwright');
     f._spkPose = false; f.rage = 100; f.busy = false; f.react = null; f.update(0.01);
     const r = { pose: f.anim.name === pose, aura: (f.auraAtual() || {}).fx === fx };
     // o palco já saiu do modo batalha: o relógio anda aqui
-    let fim = false, n = 0; const t0 = FF.Clock.t;
+    let fim = false, n = 0, soma = 0;   // soma dos passos: o laço do Estúdio pode reposicionar FF.Clock.t no meio (máquina lenta)
     FF.Sparking.tocar(B, f, B.alvo).then(() => { fim = true; });
-    while (!fim && n++ < 200) { const g = FF.Clock.tick(0.05); B.update(g); await new Promise(res => setTimeout(res, 0)); }
-    r.tempo = Math.round((FF.Clock.t - t0) * 1000);
+    while (!fim && n++ < 200) { const g = FF.Clock.tick(0.05); soma += g; B.update(g); await new Promise(res => setTimeout(res, 0)); }
+    r.tempo = Math.round(soma * 1000);
     f.busy = false; f.idle(); f.rage = 0; f.update(0.01); r.volta = f.anim.name !== pose && !(f.auraAtual() && f.auraAtual().fx === fx); r.depois = [f.anim.name, f.auraAtual() && f.auraAtual().fx, f.busy, !!f.react];
     return r;
   });

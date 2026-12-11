@@ -54,9 +54,13 @@ Prioridade de cima para baixo. Marque `[x]` ao concluir e anote detalhes no DIAR
 - [x] Cápsulas equipáveis; notas/bônus no fim da luta; falas no meio da luta; câmera dramática no supremo.
 
 ## Bloco 6 — Pendências da tarefa agendada (2026-11-16)
-- [ ] `tools/testes/estudio_melhorias.js`: 8 verificações falham desde antes de 2026-11-16 (dados do usuário mudaram: efeitos do Bills renomeados, golpes editados). Atualizar o teste para os dados atuais.
-- [ ] `tools/testes/estudio_seletor.js` procura o menu clássico (`#menu .cmd-golpes`), que não existe mais no menu Minimalista.
+- [x] `tools/testes/estudio_melhorias.js`: 8 verificações falham desde antes de 2026-11-16 (dados do usuário mudaram: efeitos do Bills renomeados, golpes editados). Atualizar o teste para os dados atuais.
+- [x] `tools/testes/estudio_seletor.js` procura o menu clássico (`#menu .cmd-golpes`), que não existe mais no menu Minimalista.
 - [ ] Capítulo 2 (Saibamen) ainda curto (~6 rodadas no Normal mesmo com 1300 de vida cada): pensar em Saibamen que explodem/agarram em vez de mais vida.
 - [ ] Capítulo 1 no Difícil é cara ou coroa para o jogador automático (Goku sozinho): talvez uma Semente dos Deuses só no Difícil, ou o Raditz defender menos (`guardaIA`).
 - [ ] Medir o desenho da Genki Dama/supremos grandes (o medidor desta vez cobriu batalha 3x3, Kaioken, aura, Percepção e vaporizar).
-- [ ] Palco do Estúdio redesenha a cada quadro mesmo parado (~1 ms): desenhar só quando algo muda.
+- [x] (10/12: já desenha só quando muda — chave em `quadro()`) Palco do Estúdio redesenha a cada quadro mesmo parado (~1 ms): desenhar só quando algo muda.
+
+- [ ] Desempenho: logo depois de um golpe, enquanto as barras de vida descem, o HUD redesenha o painel inteiro a cada quadro (`panelModernoDireto`): com CPU 4× o quadro parado passa de ~3 ms para ~8 ms (p95 16 ms). Desenhar só a barra que anima por cima do painel guardado.
+- [ ] Estúdio: `data/acervo/organizacao.js` (1,1 MB) e `indice.js` (1,3 MB) carregam antes de abrir; dá para adiar a organização para depois da primeira tela.
+- [ ] Edições: a seção `golpes` (67 KB) pode virar um arquivo por personagem se crescer.

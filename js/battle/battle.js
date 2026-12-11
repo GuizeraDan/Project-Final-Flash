@@ -182,10 +182,20 @@ FF.Battle = class {
     if (m.velocidade === 'rapido') return 25;
     if (m.velocidade === 'lento') return -25;
     if (m.supremo) return -40;
-    if (m.tipo === 'transformacao' || /"transformar"/.test(JSON.stringify(m.roteiro || []))) return -25;
+    if (m.tipo === 'transformacao' || FF.Battle.roteiroTransforma(m.roteiro)) return -25;
     if (/carregar/i.test(m.nome || '')) return -15;
     if (m.tipo === 'corpo') return 10;
     return 0;
+  }
+
+  // ⚡ 10/12: a ordem da rodada é prevista a cada quadro; transformar o roteiro inteiro em texto toda vez custava ~2% da CPU
+  // parado. Guardado por roteiro (objeto novo ao salvar = conta de novo).
+  static roteiroTransforma(r) {
+    if (!r || typeof r !== 'object') return false;
+    const W = FF.Battle._transfCache || (FF.Battle._transfCache = new WeakMap());
+    let v = W.get(r);
+    if (v === undefined) { v = /"transformar"/.test(JSON.stringify(r)); W.set(r, v); }
+    return v;
   }
 
   // ícone da intenção do inimigo: 💥 supremo · ⚡ carregar ki · 👊 corpo a corpo · 🔥 energia · ✨ suporte/forma

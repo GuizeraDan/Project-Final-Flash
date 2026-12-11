@@ -111,12 +111,12 @@ const ok = (c, m) => { console.log((c ? 'OK   ' : 'FALHA ') + m); if (!c) proces
   ok(await p.evaluate(() => !!FF.Assets.sprites.zl3_chaos), 'sprite escolhido já fica carregado para o golpe');
 
   // jogo inteiro (Twiss Dragno — nada dele foi movido para pastas) separado por tipo
-  await p.evaluate(() => FF.Estudio.escolherSprite({ inicio: 'cat:twiss:efeitos', aoEscolher: () => {} }));
+  await p.evaluate(() => FF.Estudio.escolherSprite({ inicio: 'cat:twiss:efeitos', forcarInicio: true, aoEscolher: () => {} }));
   await p.waitForFunction(() => document.querySelectorAll('.es-seletor-subcat').length >= 1 && document.querySelectorAll('.es-modal:last-of-type .es-cartao').length > 0, null, { timeout: 20000 });
-  s = await p.evaluate(() => ({ subs: [...document.querySelectorAll('.es-seletor-subcat')].map(c => c.textContent), info: [...document.querySelectorAll('.es-seletor .es-dica')].pop().textContent,
+  s = await p.evaluate(() => ({ subs: [...document.querySelectorAll('.es-modal:last-of-type .es-seletor-subcat')].map(c => c.textContent).filter(t => !/📚/.test(t)), info: [...document.querySelectorAll('.es-seletor .es-dica')].pop().textContent,
     ids: [...new Set([...document.querySelectorAll('.es-modal:last-of-type .es-cartao')].map(k => k.title.split(' · ')[0]))] }));
   // (tipos cujos sprites o usuário moveu todos para pastas somem)
-  ok(s.subs.some(t => /Efeitos/.test(t)) && s.subs.some(t => /Personagens/.test(t)) && s.subs.some(t => /Cenários/.test(t)), 'Twiss separado por tipo: ' + s.subs.join(' | '));
+  ok(s.subs.some(t => /Efeitos/.test(t)) && s.subs.some(t => /Personagens/.test(t)) && s.subs.length >= 2, 'Twiss separado por tipo (10/12: o Twiss não tem mais cenários soltos): ' + s.subs.join(' | '));
   ok(s.ids.length && s.ids.every(id => /^twiss_/.test(id) && indice.sprites[id].tipo === "efeitos") && !s.ids.some(id => /ldr_|toggle/.test(id)), '"Todos: efeitos" do Twiss só tem efeitos (' + s.ids.length + ' sprites, ' + s.info + ')');
   await p.screenshot({ path: OUT + '/2b_seletor_twiss_efeitos.png' });
   await p.evaluate(() => document.querySelectorAll('.es-modal').forEach(m => m.remove()));

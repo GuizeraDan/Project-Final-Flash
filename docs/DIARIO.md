@@ -1052,3 +1052,8 @@ O importador de banner abre com o modelo inclinado pronto. A mesma máscara guia
 - Repaginação: tema grafite neutro com acento dourado só no que está escolhido e nas ações principais, abas do topo como espaços de trabalho, docks com o mesmo cabeçalho, barras planas, inspetor em seções de largura total, roxos antigos trocados.
 - Sessão da fase 1 repetida: edicoes_base_lixeira, separar_ref, estudio_organizar, repetidas e biblioteca_projeto passam; a auditoria de telas não acusa nada (antes acusava 4 falsos "sobrepostos" na aba Sons — eram botões cortados pela lista que rola).
 - Falta (ideias): dividir golpes por personagem se a seção crescer muito; fotos do visual no celular.
+
+## 10/12 — revisão geral depois das 7 fases
+- Suíte inteira (75 testes) rodada: 3 desatualizados consertados (cartao_entrada esperava o clipe 🪪 antigo — hoje 🎌 anúncio; acervo esperava cenários soltos no Twiss e não forçava a fonte do seletor; cena_entrada media o tempo pelo relógio que o laço do Estúdio reposiciona em máquina lenta). Nenhum erro de console em nenhuma aba.
+- Otimizações: a previsão da ordem da rodada (a cada quadro) transformava o roteiro do golpe em texto toda vez — agora guarda o resultado; o jogo não carrega mais as 4 seções que só o Estúdio usa (favoritos e pastas, ~20 KB); o service worker passou a guardar os 11 arquivos do Estúdio que faltavam para abrir sem internet.
+- Medidas: jogo pronto em ~0,8 s (10 MB de memória); Estúdio ~0,6–1,8 s por aba (36–45 MB); luta 3×3 a 60 fps no PC; com CPU 4× 49–60 fps (ver ROADMAP: barras animando depois do golpe).
