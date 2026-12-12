@@ -18,7 +18,8 @@ FF.Cartas = {
     impulso: { sprite: 'zl3_dragonball', anim: 'Default', quadro: 0 },
     cats: {
       corpo: { nome: 'Corpo a corpo', icone: { sprite: 'zl3_hud_control', anim: 'Default', quadro: 8 }, a1: '#7a2e1c', a2: '#260b06', brilho: '#ff7a4a' },
-      energia: { nome: 'Golpes de Ki', icone: { sprite: 'zl3_hud_control', anim: 'Default', quadro: 12 }, a1: '#1e5d93', a2: '#0b2440', brilho: '#5cc8ff' },
+      energia: { nome: 'Golpes de Ki', icone: { sprite: 'dw_sactx_512x512_etc2_control_ui_pack_14ae2d2c', anim: 'Todos', quadro: 5 },   // (bola de ki, pedido do usuário 11/12)
+      a1: '#1e5d93', a2: '#0b2440', brilho: '#5cc8ff' },
       ki: { nome: 'Carregar Ki', icone: { sprite: 'zl3_hud_control', anim: 'Default', quadro: 11 }, a1: '#6a5714', a2: '#221b04', brilho: '#ffd65a' },
       supremo: { nome: 'Supremo', icone: { sprite: 'zl3_hud_control', anim: 'Super', quadro: 0 }, a1: '#7a5a12', a2: '#271b02', brilho: '#ffcf5a' },
       formas: { nome: 'Transformações', icone: { sprite: 'zl3_hud_control', anim: 'Default', quadro: 13 }, a1: '#56287a', a2: '#1b0a29', brilho: '#c88bff' },
