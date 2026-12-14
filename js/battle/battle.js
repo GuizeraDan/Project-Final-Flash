@@ -2051,6 +2051,8 @@ FF.Battle = class {
     x.fillStyle = g; x.beginPath(); x.arc(32, 32, 32, 0, Math.PI * 2); x.fill();
     return (FF._sombra = c);
   }
+  // passo à frente do lutador escolhido no seletor de ações (o desenho e a sombra andam juntos)
+  deslocPasso(f) { return f.passoMenu ? (FF.Comando && FF.Comando.ligado() ? FF.Comando.deslocamento(f) : 18 * f.dir * f.passoMenu) : 0; }
   desenharSombras(ctx) {
     if (typeof document !== 'undefined' && !FF.sombraGradiente) {
       const img = FF.Battle.sombraPronta(), a0 = ctx.globalAlpha;
@@ -2059,7 +2061,7 @@ FF.Battle = class {
         const alto = Math.max(0, f.groundY - (f.y + (f.offY || 0)));
         const k = Math.max(0.35, 1 - alto / 160);
         const rx = 21 * f.scale * k, ry = 5.5 * f.scale * k;
-        const x = f.x + (f.offX || 0), y = f.groundY + 1;
+        const x = f.x + (f.offX || 0) + this.deslocPasso(f), y = f.groundY + 1;
         ctx.globalAlpha = a0 * Math.min(1, f.alpha * k);
         ctx.drawImage(img, x - rx, y - ry, rx * 2, ry * 2);
       }
@@ -2071,7 +2073,7 @@ FF.Battle = class {
       const alto = Math.max(0, f.groundY - (f.y + (f.offY || 0)));
       const k = Math.max(0.35, 1 - alto / 160);
       const rx = 21 * f.scale * k, ry = 5.5 * f.scale * k;
-      const x = f.x + (f.offX || 0), y = f.groundY + 1;
+      const x = f.x + (f.offX || 0) + this.deslocPasso(f), y = f.groundY + 1;
       const g = ctx.createRadialGradient(x, y, 0, x, y, rx);
       g.addColorStop(0, 'rgba(10,20,10,' + (0.55 * f.alpha * k).toFixed(3) + ')');
       g.addColorStop(0.7, 'rgba(10,20,10,' + (0.35 * f.alpha * k).toFixed(3) + ')');
@@ -2344,7 +2346,7 @@ FF.Battle = class {
           if (!f.passoMenu && !destaque) f.tempoPassoMenu = 0;
         }
         // 🎯 seletor estilo Octopath: quem escolhe dá um passo à frente com um anel dourado no chão; quem está sob o mouse ganha um anel claro
-        const passoX = f.passoMenu ? (FF.Comando && FF.Comando.ligado() ? FF.Comando.deslocamento(f) : 18 * f.dir * f.passoMenu) : 0;
+        const passoX = this.deslocPasso(f);
         if (destaque || this.heroiSobre === f) this.anelComando(ctx, f, passoX, destaque ? Math.max(0.25, f.passoMenu || 0) : 0.45, destaque);
         if (f.passoMenu) { ctx.save(); ctx.translate(passoX, 0); }
         if (vista.silhueta) { ctx.save(); ctx.filter = 'brightness(0)'; f.draw(ctx, this.fx); ctx.restore(); }   // 019: só a silhueta

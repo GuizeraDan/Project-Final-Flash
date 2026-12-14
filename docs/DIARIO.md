@@ -1096,3 +1096,6 @@ O importador de banner abre com o modelo inclinado pronto. A mesma máscara guia
 - Feito: `js/ui/cartas.js` + `css/cartas.css` (desenhista compartilhado), seletor refeito (`comando.js`/`comando.css`), seção de edições `interface`, Estúdio `js/estudio/cartas_ui.js` (🃏 Carta do golpe + ⚙ Estilo das cartas e medalhões), fonte Anton local. Detalhes no CLAUDE.md.
 - Testes: novo `cartas.js`; passaram `comando_octopath`, `menu_treino`, `jogo_112`, `experimentos`, `edicoes_secoes` (24 seções), `edicoes_enviar`, `estudio`, `replay`, `inspetor_todos` (59 golpes), auditoria do jogo e a luta do portão.
 - Ponto de restauração: ramo `restauracao-2026-12-11d`.
+
+## 14/12/2026 — sombra no passo à frente
+- A sombra ficava parada quando o lutador dava o passo à frente no seletor: `Battle.deslocPasso(f)` (o mesmo deslocamento do desenho) agora também vale em `desenharSombras`.
