@@ -333,7 +333,8 @@ FF.Battle = class {
     this.stats = { maiorCombo: 0, danoRecebido: 0, guardasPerfeitas: 0, criticos: 0, quebras: 0, contra: 0, embates: 0, supremoFinal: false, ataqueZ: false, rodadas: 0 };
     // Radar do Dragão: revela as fraquezas de todos os inimigos
     if (this.heroes.some(h => (h.capsulas || []).includes('radar'))) this.enemies.forEach(e => e.fraquezas && e.fraquezas.forEach(t => e.fraqVistas.add(t)));
-    this.audio.music(this.def.musica);
+    if (FF.Musica && this.audio === FF.Audio && this.def.id !== 'estudio') { FF.Musica.tela('batalha', { batalha: this.def.musica }); FF.Musica.luta.iniciar(this); }
+    else this.audio.music(this.def.musica);
     await this.intro();
     while (!this.over) {
       // ordem de turno pela velocidade (empate: heróis primeiro)
@@ -671,6 +672,7 @@ FF.Battle = class {
     // 🎬 entrada da cena (por tipo e por quem solta, editável no Estúdio): o clipe "corte" troca a formação pela cena.
     // Sem cena (opção do jogador), o Supremo ainda toca a entrada dele (a antiga abertura), sem o corte
     const tipoCena = FF.Battle.categoria(move), vaiCena = this.querCena(actor, target, move);
+    this._musSupremo = tipoCena === 'supremo' || move.supremo ? actor : null;   // (música da luta: estado Supremo enquanto ele age)
     let cena = null;
     this.cartaoAtk = null; this._entradaSemAnuncio = false; this._anuncioFeito = null;
     this._anuncioNoRoteiro = (move.roteiro || []).some(p => p.linha && FF.Linha.clipes(p.linha, target).some(({ c }) =>
@@ -1054,7 +1056,10 @@ FF.Battle = class {
     this.banner(win ? 'VITÓRIA!' : 'DERROTA...', 3);
     const falasFim = this.def.falas && (win ? this.def.falas.vitoria : this.def.falas.derrota);   // 💬 aba Batalhas
     if (falasFim && falasFim.length && FF.Falas) { await FF.Clock.wait(1.4); await FF.Falas.tocar(this, falasFim); }
-    if (win) this.audio.music('results_victory_theme');
+    if (FF.Musica && this.audio === FF.Audio && this.def.id !== 'estudio') {
+      if (FF.Musica.luta.b === this && FF.Musica.luta.ativo) FF.Musica.luta.fim(win);
+      else { FF.Musica.luta.parar(); FF.Musica.tela(win ? 'vitoria' : 'derrota'); }
+    } else if (win) this.audio.music('results_victory_theme');
     else this.audio.music(null);
     for (const w of winners.filter(x => !x.ko)) {
       w.busy = true;
@@ -2170,14 +2175,18 @@ FF.Battle = class {
     const m = FF.Audio && FF.Audio.musica; if (!m || !FF.Exp || this.def.id === 'estudio') return;
     if (FF.Exp.ligado('audioFuncao')) {
       const anel = this.qtes.some(q => q.result === undefined);
-      const alvo = FF.Audio.nivel(FF.Audio.musicaNome, FF.Audio.volMusica, (anel ? 0.35 : 1) * (FF.Audio.mix ? FF.Audio.mix('musica') : 1));
-      if (Math.abs(m.volume - alvo) > 0.01) m.volume = Math.max(0, Math.min(1, m.volume + (alvo - m.volume) * 0.25));
+      if (FF.Musica) FF.Musica.anel += ((anel ? 0.35 : 1) - FF.Musica.anel) * 0.25;
+      else {
+        const alvo = FF.Audio.nivel(FF.Audio.musicaNome, FF.Audio.volMusica, (anel ? 0.35 : 1) * (FF.Audio.mix ? FF.Audio.mix('musica') : 1));
+        if (Math.abs(m.volume - alvo) > 0.01) m.volume = Math.max(0, Math.min(1, m.volume + (alvo - m.volume) * 0.25));
+      }
     }
-    if (FF.Exp.ligado('musicaVirada')) {
+    if (FF.Exp.ligado('musicaVirada') && !(FF.Musica && FF.Musica.luta.b === this && FF.Musica.luta.ativo)) {   // (a Música que reage na luta já faz isso)
       const virada = this.heroes.some(h => !h.ko && (h.hp < h.hpMax * 0.25 || h.rageCheia));
       if (virada !== !!this._virada) {
         this._virada = virada;
-        try { m.preservesPitch = true; m.playbackRate = virada ? 1.08 : 1; } catch (e) { /* nada */ }
+        const fx = FF.Musica && FF.Musica.atual(); if (fx) fx.taxa = virada ? 1.08 : 1;
+        else try { m.preservesPitch = true; m.playbackRate = virada ? 1.08 : 1; } catch (e) { /* nada */ }
         if (virada) this.audio.play('battle_ready', 0.6);
       }
     }
@@ -2191,6 +2200,7 @@ FF.Battle = class {
   update(dt) {
     this.all.forEach(f => f.update(dt));
     this.ajustarMusica();
+    if (FF.Musica && FF.Musica.luta.b === this) FF.Musica.luta.avaliar(this, dt);
     const tr = this.treino;
     if (tr) for (const f of this.heroes) {   // treino: ki infinito / fúria sempre cheia (seu lutador); vida infinita não deixa cair
       if (tr.kiInf) f.ki = f.kiMax;

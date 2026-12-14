@@ -225,6 +225,7 @@ FF.Audio = {
   // abaixa a música enquanto alguém fala ("ducking"); volta sozinha suave
   abaixarMusica(seg) {
     const pct = +this.mixer().abaixar;
+    if (FF.Musica) return FF.Musica.abaixar(seg, pct);
     const a = this.musica;
     if (!a || !(pct > 0)) return;
     const base = this.volumeMusica(), baixo = base * Math.max(0, 1 - pct / 100);
@@ -267,7 +268,9 @@ FF.Audio = {
   // situação (para conferir/testes): quantos elementos, buffers e sons tocando
   estado() { return { webAudio: !!this.webAudio(), ctx: this._ctx ? this._ctx.state : null, elementos: this._nElem, buffers: this._buf.size, tocando: this._ativos.length }; },
 
-  music(name) {
+  // 🎵 a música passa pelo FF.Musica (js/core/musica.js): troca com fade, introdução + loop, música por tela e da luta
+  music(name, o) {
+    if (FF.Musica) return FF.Musica.tocar(name || null, Object.assign({ fade: 0.6 }, o || {}));
     if (this.musica && this.musicaNome === name) {   // já é esta: não reinicia (se o navegador bloqueou, tenta tocar)
       if (this.musica.paused) this.musica.play().catch(() => {});
       return this.musica;
@@ -291,6 +294,6 @@ FF.Audio = {
   // música dos menus (tela de título, submenus) e da seleção da Batalha Livre (arquivos enviados pelo usuário)
   MENU: 'menu_chala',
   SELECAO: 'selecao_chala',
-  musicaMenu() { return this.music(this.MENU); },
-  musicaSelecao() { return this.music(this.SELECAO); },
+  musicaMenu(tela) { return FF.Musica ? FF.Musica.tela(tela || 'menu') : this.music(this.MENU); },
+  musicaSelecao() { return FF.Musica ? FF.Musica.tela('selecao') : this.music(this.SELECAO); },
 };

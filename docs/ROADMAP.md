@@ -76,3 +76,6 @@ Prioridade de cima para baixo. Marque `[x]` ao concluir e anote detalhes no DIAR
 - [x] Regras: transformar, trocar música, vencer/perder (11/12)
 - [x] Batalhas e História refeitas no estilo Construct/Godot/Dialogic (11/12)
 - [ ] Próximos: escolhas da história com efeito fora da cena (variáveis), editor de cenário, exportar o jogo como pacote, converter artes antigas para WebP
+
+- [x] 🎵 Trilha sonora: música por tela, ajuste (intro + loop, marcadores, BPM) e música que reage na luta (14/12)
+- [ ] Trilha: escolher música por capítulo da História e transições entre músicas diferentes por trecho de ligação

@@ -696,6 +696,7 @@ FF.jogarCapitulo = async function (n) {
   const cap = hist.capitulos.find(c => c.id === n) || hist.capitulos[0];
   const intro = document.getElementById('inicio');
   intro.classList.add('hide');
+  if (FF.Musica) FF.Musica.tela('historia');
   await FF.Dialogo.show(cap.titulo, cap.antes || [], hist);
   FF.modoHistoria = { hist, cap };
   const battle = await FF.start(cap.batalha);
@@ -882,7 +883,7 @@ window.addEventListener('load', () => {
     if (e.type === 'keydown' && e.code !== 'Enter' && e.code !== 'Space') return;
     e.preventDefault();
     FF.Audio.play('menuopen', 0.7);
-    FF.Audio.musicaMenu();
+    FF.Audio.musicaMenu('menu');
     window.removeEventListener('keydown', abrir);
     intro.removeEventListener('click', abrir);
     const save = FF.Save.get();
@@ -899,7 +900,7 @@ window.addEventListener('load', () => {
   if (params.get('treinar')) { history.replaceState(null, '', location.pathname); window.removeEventListener('keydown', abrir); intro.removeEventListener('click', abrir); intro.className = 'selecao'; FF.Selecao.abrir('treino'); FF.Voltar.armar(); }
   // música já na tela "Toque ou aperte Enter" (se o navegador bloquear o som antes de um toque,
   // ela começa no primeiro toque/tecla)
-  FF.Audio.musicaMenu();
+  FF.Audio.musicaMenu('abertura');
 
   // setas para navegar entre os botões do menu visível
   window.addEventListener('keydown', (e) => {

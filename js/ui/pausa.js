@@ -54,7 +54,7 @@ FF.Pausa = {
     if (this.aberta || !this.disponivel()) return;
     this.aberta = true;
     FF.Clock.pausado = true;
-    if (FF.Audio.musica) FF.Audio.musica.volume = FF.Audio.nivel(FF.Audio.musicaNome, FF.Audio.volMusica, 0.35 * FF.Audio.mix('musica'));
+    if (FF.Musica) FF.Musica.abafar = 0.35; else if (FF.Audio.musica) FF.Audio.musica.volume = FF.Audio.nivel(FF.Audio.musicaNome, FF.Audio.volMusica, 0.35 * FF.Audio.mix('musica'));
     const el = document.getElementById('pausa');
     this.tela('principal');
     const mh = FF.modoHistoria;
@@ -71,7 +71,7 @@ FF.Pausa = {
     if (!this.aberta) return;
     this.aberta = false;
     FF.Clock.pausado = false;
-    if (FF.Audio.musica) FF.Audio.musica.volume = FF.Audio.volumeMusica();
+    if (FF.Musica) FF.Musica.abafar = 1; else if (FF.Audio.musica) FF.Audio.musica.volume = FF.Audio.volumeMusica();
     document.getElementById('pausa').hidden = true;
     document.getElementById('jogo').classList.remove('pausado');
   },
@@ -102,7 +102,7 @@ FF.Pausa = {
     el.querySelectorAll('[data-vol]').forEach(x => (v[x.dataset.vol] = x.value / 100));
     FF.Save.set({ volumes: v });
     FF.aplicarVolumes();
-    if (FF.Audio.musica) FF.Audio.musica.volume = FF.Audio.nivel(FF.Audio.musicaNome, FF.Audio.volMusica, 0.35 * FF.Audio.mix('musica'));   // ainda pausado
+    if (FF.Musica) FF.Musica.abafar = 0.35; else if (FF.Audio.musica) FF.Audio.musica.volume = FF.Audio.nivel(FF.Audio.musicaNome, FF.Audio.volMusica, 0.35 * FF.Audio.mix('musica'));   // ainda pausado
     if (r.dataset.vol === 'sfx') FF.Audio.play('tap_sound');
     if (r.dataset.vol === 'voz') FF.Audio.voice('vgkn400');
   },

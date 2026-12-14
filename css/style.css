@@ -884,3 +884,9 @@ button, select, input, label, [data-acao], [data-golpe], [data-p] { touch-action
 #menu.mg-arco.mg-aberto .mg-golpes {animation:ffComando .16s ease-out both}
 @keyframes ffComando {from {opacity:0;transform:translateX(-.65cqw)} to {opacity:1;transform:translateX(0)}}
 @media(prefers-reduced-motion:reduce){#menu.mg-arco * {animation-duration:.001s!important;transition-duration:.001s!important}}
+
+/* 🎵 nome da música ao entrar numa tela (Estúdio → Sons → Trilha sonora → "Mostrar o nome") */
+#ff-mus-nome { position: absolute; right: 2cqw; top: 1.6cqw; z-index: 30; pointer-events: none; padding: .5cqw 1.6cqw .5cqw 1.2cqw;
+  background: linear-gradient(90deg, transparent, rgba(8, 8, 9, .85) 18%); color: #e9e3d7; font: 600 1.1cqw/1.2 sans-serif; letter-spacing: .06em;
+  border-bottom: 1px solid rgba(201, 162, 74, .55); opacity: 0; transform: translateY(-.6cqw); transition: opacity .35s, transform .35s; }
+#ff-mus-nome.vis { opacity: 1; transform: none; }

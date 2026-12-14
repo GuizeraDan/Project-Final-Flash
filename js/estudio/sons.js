@@ -11,9 +11,16 @@ FF.Estudio.registrarAba({
     bt.classList.add('es-bt-mixer');
     const imp = [...el.querySelectorAll('button')].find(b => /Importar som/.test(b.textContent));
     if (imp && imp.parentElement) imp.parentElement.insertBefore(bt, imp); else el.prepend(bt);
+    // 🎵 Trilha sonora (música por tela, ajuste das músicas, música que reage na luta) — js/estudio/trilha.js
+    const bt2 = FF.Estudio.botao('🎵 Trilha sonora', () => FF.EstudioTrilha.abrir(el), 'Qual música toca em cada tela, introdução e loop das músicas e a música que muda durante a luta');
+    bt2.classList.add('es-bt-mixer', 'es-bt-trilha');
+    bt.after(bt2);
+    el.style.position = el.style.position || 'relative';
+    const q = new URLSearchParams(location.search).get('trilha');
+    if (q) setTimeout(() => FF.EstudioTrilha.abrir(el, { telas: 'telas', musica: 'musica', luta: 'luta', 1: 'telas' }[q] || 'telas'), 50);
   },
   mostrar() { this.biblioteca.atualizar(); },
-  esconder() { this.biblioteca.suspender(); },
+  esconder() { this.biblioteca.suspender(); if (FF.EstudioTrilha && FF.EstudioTrilha.raiz) { FF.EstudioTrilha.pararTeste(); FF.Musica && FF.Musica.parar(0.4); } },
   mixer() {
     const E = FF.Estudio;
     const atual = Object.assign({ musica: 100, efeitos: 100, vozes: 100, abaixar: 0 }, E.copia(FF.Edicoes.dados().audio || {}));

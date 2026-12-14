@@ -1099,3 +1099,11 @@ O importador de banner abre com o modelo inclinado pronto. A mesma máscara guia
 
 ## 14/12/2026 — sombra no passo à frente
 - A sombra ficava parada quando o lutador dava o passo à frente no seletor: `Battle.deslocPasso(f)` (o mesmo deslocamento do desenho) agora também vale em `desenharSombras`.
+
+
+## 14/12 — 🎵 Trilha sonora (modelos aprovados)
+- Pesquisa de como o Construct (Audio por layout, tags, fade) e o Godot (música que continua entre cenas, AudioStreamInteractive com transições no compasso, loop com introdução) tratam música → 3 modelos aprovados pelo usuário.
+- Motor `FF.Musica` (js/core/musica.js): música por tela, introdução + loop, marcadores, ritmo, música que reage na luta (Perigo/Sparking/Supremo/Vitória/Derrota) com transições no tempo/compasso; seção de edições nova `trilha`.
+- Estúdio: Sons → 🎵 Trilha sonora com as 3 vistas (Música por tela, Ajuste das músicas, Música que reage na luta + simulador).
+- Testes: `tools/testes/trilha.js` novo; regressão ok (batalha, áudio, replay, edições, cartas, seletor, treino, jogo_112, estudio).
+- Falta: o usuário conferir BPM/clímax estimados; músicas novas só entram pelo acervo (＋ Escolher outra música).
