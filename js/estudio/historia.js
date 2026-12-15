@@ -20,8 +20,8 @@ window.FF = window.FF || {};
   const copia = (o) => o == null ? o : JSON.parse(JSON.stringify(o));
   const CAMPOS = ['titulo', 'retratos', 'nomes', 'cores', 'lados', 'capitulos'];
   const NCEN = 29;   // cenários do Z Legends 3 usáveis como fundo (os 3 últimos quadros são "aleatório")
-  const PALETA = ['fala', 'narra', 'entra', 'sai', 'expr', 'fundo', 'musica', 'som', 'esperar', 'tremer', 'flash', 'titulo', 'escolha', 'marcador', 'ir', 'fim'];
-  const COR_TIPO = { fala: '#e9b949', narra: '#b9a6ff', entra: '#6fd08c', sai: '#6fd08c', expr: '#6fd08c', fundo: '#5fb7e8', musica: '#e88a5f', som: '#e88a5f',
+  const PALETA = ['fala', 'narra', 'entra', 'sai', 'expr', 'ajustar', 'fundo', 'musica', 'som', 'esperar', 'tremer', 'flash', 'titulo', 'escolha', 'marcador', 'ir', 'fim'];
+  const COR_TIPO = { fala: '#e9b949', narra: '#b9a6ff', entra: '#6fd08c', sai: '#6fd08c', expr: '#6fd08c', ajustar: '#6fd08c', fundo: '#5fb7e8', musica: '#e88a5f', som: '#e88a5f',
     esperar: '#9aa0b4', tremer: '#ff6b6b', flash: '#ff6b6b', titulo: '#e9b949', escolha: '#d77be8', marcador: '#d77be8', ir: '#d77be8', fim: '#9aa0b4' };
   const el = (t, c, txt) => E.el(t, c, txt);
   const secao = (titulo) => { const s = el('section', 'es-insp-secao'); s.appendChild(el('h4', 'es-insp-cab', titulo)); return s; };
@@ -98,6 +98,7 @@ window.FF = window.FF || {};
       if (!E.ativa || E.ativa.id !== 'historia' || document.querySelector('.es-modal-fundo')) return;
       const emCampo = /^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '') || (e.target && e.target.isContentEditable);
       const ctrl = e.ctrlKey || e.metaKey;
+      if (this.sel.vista === 'mapas' && this.teclaMapa && this.teclaMapa(e, emCampo, ctrl)) return;
       if (ctrl && e.key.toLowerCase() === 'z' && !emCampo) { e.preventDefault(); this.desfazer(e.shiftKey); return; }
       if (ctrl && e.key.toLowerCase() === 'y' && !emCampo) { e.preventDefault(); this.desfazer(true); return; }
       if (ctrl && e.key.toLowerCase() === 's') { e.preventDefault(); this.salvar(); return; }
@@ -149,6 +150,7 @@ window.FF = window.FF || {};
       };
       no('🗺 ' + (this.doc.titulo || 'Saga'), { vista: 'mapa' }, 0);
       no('👥 Elenco', { vista: 'elenco' }, 0, String(Object.keys(Object.assign({}, this.doc.retratos, this.doc.nomes)).length));
+      if (this.arvoreMapas) this.arvoreMapas(no);   // 🏝 Mapas (js/estudio/mapas_ui.js)
       this.doc.capitulos.forEach((c, i) => {
         const pr = this.problemas(c);
         const [num, nome] = String(c.titulo || ('Capítulo ' + (i + 1))).split(/\s+—\s+/);
@@ -159,7 +161,7 @@ window.FF = window.FF || {};
       });
       a.scrollTop = top;
     },
-    igual(s) { const t = this.sel; return t.vista === s.vista && (t.cap ?? null) === (s.cap ?? null) && (t.cena ?? null) === (s.cena ?? null) && (t.foco ?? null) === (s.foco ?? null); },
+    igual(s) { const t = this.sel; return t.vista === s.vista && (t.mapa ?? null) === (s.mapa ?? null) && (t.cap ?? null) === (s.cap ?? null) && (t.cena ?? null) === (s.cena ?? null) && (t.foco ?? null) === (s.foco ?? null); },
     nomeBatalha(id) {
       const ed = (FF.Edicoes.dados().batalhas || {})[id];
       const t = ed && ed.novo ? ed.def.titulo : (ed && ed.titulo) || ((window.FF_BUNDLE || {})['data/battles/' + id + '.json'] || {}).titulo;
@@ -171,15 +173,17 @@ window.FF = window.FF || {};
       const c = this.cap();
       t.textContent = (this.doc.titulo || 'História') + (c ? ' › ' + (c.titulo || '') : '') + (this.sel.cena ? ' › ' + (this.sel.cena === 'antes' ? 'Antes da luta' : 'Depois da vitória') : '') + (this.sujo() ? ' ●' : '');
       b.appendChild(t);
-      const vistas = [['mapa', '🗺 Mapa'], ['elenco', '👥 Elenco']];
+      const vistas = [['mapa', '🗺 Mapa'], ['elenco', '👥 Elenco'], ['mapas', '🏝 Mapas']];
       const seg = el('div', 'es-seg');
-      vistas.forEach(([v, n]) => { const x = E.botao(n, () => this.escolher({ vista: v }), null, this.sel.vista === v ? 'sel' : ''); seg.appendChild(x); });
+      vistas.forEach(([v, n]) => { const x = E.botao(n, () => this.escolher(v === 'mapas' ? { vista: v, mapa: this.sel.mapa || (FF.Assets.listaMapas()[0]) } : { vista: v }), null, this.sel.vista === v ? 'sel' : ''); seg.appendChild(x); });
+      if (this.sel.vista === 'mapas' && this.barraMapa) { b.appendChild(seg); this.barraMapa(b); return; }
       b.appendChild(seg);
       b.append(E.botao('↶', () => this.desfazer(), 'Desfazer (Ctrl+Z)'), E.botao('↷', () => this.desfazer(true), 'Refazer (Ctrl+Y)'));
       if (c) b.appendChild(E.botao('▶ Jogar capítulo', () => this.jogar(), 'Abre o jogo neste capítulo (com o que está salvo)'));
     },
     renderRodape() {
       const r = this.rodape; r.innerHTML = '';
+      if (this.sel.vista === 'mapas' && this.rodapeMapa) return this.rodapeMapa(r);
       r.appendChild(E.botao('💾 Salvar no jogo', () => this.salvar(), 'Grava a história (Ctrl+S)', 'es-bt-ouro'));
       if (Object.keys(FF.Edicoes.dados().historia || {}).length) r.appendChild(E.botao('↺ Original', () => this.original(), 'Voltar à história original do jogo'));
       r.appendChild(E.botao('🕘', () => FF.EstudioHistorico && FF.EstudioHistorico.abrir(['historia'], { titulo: 'História', aoRestaurar: () => { this.doc = null; this.mostrar(); } }), 'Versões anteriores salvas da história'));
@@ -192,6 +196,7 @@ window.FF = window.FF || {};
       if (this.sel.vista === 'elenco') return this.vistaElenco(v);
       if (this.sel.vista === 'capitulo') return this.vistaCapitulo(v);
       if (this.sel.vista === 'cena') return this.vistaCena(v);
+      if (this.sel.vista === 'mapas' && this.vistaMapas) return this.vistaMapas(v);
     },
     // ---------------------------------------------------------------- 🗺 mapa
     vistaMapa(v) {
@@ -294,11 +299,15 @@ window.FF = window.FF || {};
       const barraP = el('div', 'es-barra es-hist-prev-barra');
       this.btTocar = E.botao('▶ Tocar daqui', () => this.tocar(this.sel.ev || 0), 'Toca a cena com som e tempo de verdade a partir do evento escolhido (Esc para)', 'es-bt-ouro');
       barraP.append(this.btTocar, E.botao('⏮ Do começo', () => this.tocar(0), 'Toca a cena inteira'), E.botao('⏹', () => this.parar(), 'Parar'));
-      barraP.appendChild(el('span', 'es-dica', 'Clique num evento para ver a cena naquele ponto.'));
+      barraP.appendChild(el('span', 'es-dica', 'Clique num evento para ver a cena · arraste os personagens na prévia · canto = tamanho'));
+      if (this.prenderChao == null) this.prenderChao = E.rascunho.ler('hist2_chao', true) !== false;
+      const btChao = E.botao('🧲 Prender no chão', () => { this.prenderChao = !this.prenderChao; E.rascunho.gravar('hist2_chao', this.prenderChao); btChao.classList.toggle('sel', this.prenderChao); }, 'Ligado: arrastar só muda o lugar na horizontal (os pés ficam no chão)', this.prenderChao ? 'sel' : '');
+      barraP.appendChild(btChao);
       prev.appendChild(barraP);
       if (this.palco) this.palco.destruir();
       const alvo = el('div', ''); tela.appendChild(alvo);   // o tocador vira .ff-dlg (absoluto, cobre a tela 16:9)
       this.palco = D.criar(alvo, this.doc, {});
+      this.montarSobre(tela);
       // linha do tempo
       const lt = el('div', 'es-hist-linha');
       const pal = el('div', 'es-hist-paleta');
@@ -313,9 +322,10 @@ window.FF = window.FF || {};
       const t = D.tipo(ev), N = this.doc.nomes, nm = (q) => (N[q] != null && N[q] !== '' ? N[q] : q) || '—';
       const lado = { esq: 'à esquerda', meio: 'no meio', dir: 'à direita' };
       switch (t) {
-        case 'entra': return nm(ev.quem) + ' entra ' + (lado[ev.lado] || 'no lado dele') + (ev.expr ? ' (' + ev.expr + ')' : '');
+        case 'entra': return nm(ev.quem) + ' entra ' + (lado[ev.lado] || 'no lado dele') + (ev.expr ? ' (' + ev.expr + ')' : '') + this.resumoPos(ev);
         case 'sai': return ev.quem ? nm(ev.quem) + ' sai' : 'Todos saem de cena';
-        case 'expr': return nm(ev.quem) + ' → ' + (ev.expr || 'normal');
+        case 'expr': return nm(ev.quem) + ' → ' + (ev.expr || 'normal') + this.resumoPos(ev);
+        case 'ajustar': return nm(ev.quem) + (this.resumoPos(ev) || ' (sem mudança)');
         case 'fundo': return ev.cor ? 'Fundo de cor ' + ev.cor : ev.cen != null && ev.cen !== '' ? 'Cenário nº ' + (+ev.cen + 1) : 'Fundo padrão';
         case 'musica': return ev.id ? '♪ ' + String(ev.id).split('/').pop() : 'Parar a música';
         case 'som': return ev.id ? String(ev.id).split('/').pop() : '(escolha o som)';
@@ -329,6 +339,18 @@ window.FF = window.FF || {};
         case 'fim': return 'A cena termina aqui';
       }
       return '';
+    },
+    // " · sprite X · 33% · 120%…" para a lista de eventos
+    resumoPos(ev) {
+      const p = ev.pos || {}, l = [];
+      if (ev.sprite) l.push('🎞 ' + (FF.Assets.nomeSprite ? FF.Assets.nomeSprite(ev.sprite) || ev.sprite : ev.sprite) + (ev.expr ? ' · ' + ev.expr : ''));
+      if (p.lado) l.push({ esq: 'à esquerda', meio: 'no meio', dir: 'à direita' }[p.lado]);
+      if (p.x != null) l.push('lugar ' + Math.round(p.x * 100) + '%' + (p.y ? ', no alto ' + Math.round(p.y * 100) + '%' : ''));
+      if (p.esc != null) l.push('tamanho ' + Math.round(p.esc * 100) + '%');
+      if (p.flip != null) l.push(p.flip ? 'virado ←' : 'virado →');
+      if (p.camada) l.push(p.camada === 'frente' ? 'na frente' : 'atrás');
+      if (p.mov === 'desliza') l.push('desliza');
+      return l.length ? ' · ' + l.join(' · ') : '';
     },
     renderEventos() {
       const l = this.eventos(), box = this.lista; if (!l || !box) return;
@@ -356,6 +378,7 @@ window.FF = window.FF || {};
           tx.addEventListener('input', () => { ajustar(); ev.texto = tx.value; this.mostrarNoPalco(); });
           tx.addEventListener('change', () => { if (tx._antes !== tx.value && tx._snap) { this.pilha.push(tx._snap); this.refazer = []; tx._snap = JSON.stringify(this.doc); tx._antes = tx.value; } this.mudou({ insp: true }); });
           row.appendChild(tx); requestAnimationFrame(ajustar);
+          if (t === 'fala' && (ev.pos || ev.sprite)) { const ch = el('span', 'es-hist-chip', ev.so ? '📍 só nesta fala' : '📍 posição própria'); ch.title = this.resumoPos(ev).slice(3); row.appendChild(ch); }
         } else {
           row.appendChild(el('span', 'es-hist-tipo', D.TIPOS[t].nome));
           row.appendChild(el('span', 'es-hist-res', this.resumoEv(ev)));
@@ -440,6 +463,7 @@ window.FF = window.FF || {};
         case 'entra': return { tipo: 'entra', quem: q, lado: 'esq' };
         case 'sai': return { tipo: 'sai', quem: q };
         case 'expr': return { tipo: 'expr', quem: q, expr: '' };
+        case 'ajustar': return { tipo: 'ajustar', quem: this._quemSel || q, pos: {} };
         case 'fundo': return { tipo: 'fundo', cen: 0 };
         case 'musica': return { tipo: 'musica', id: '' };
         case 'som': return { tipo: 'som', id: '' };
@@ -529,6 +553,7 @@ window.FF = window.FF || {};
       const s = this.sel;
       if (s.vista === 'cena' && s.ev != null && this.eventos() && this.eventos()[s.ev]) { this.inspNome.textContent = 'Evento'; this.inspEvento(g, this.eventos()[s.ev]); }
       else if (s.vista === 'elenco' && s.pers) { this.inspNome.textContent = 'Personagem'; this.inspPers(g, s.pers); }
+      else if (s.vista === 'mapas' && this.inspMapa) { this.inspMapa(g); }
       else if (s.cap != null && this.cap()) { this.inspNome.textContent = 'Capítulo'; this.inspCap(g, this.cap()); }
       else { this.inspNome.textContent = 'Saga'; this.inspSaga(g); }
       g.scrollTop = top;
@@ -578,31 +603,198 @@ window.FF = window.FF || {};
       }, null, 'es-bt-perigo'));
     },
     // grade de expressões (animações do sprite do retrato), com prévia; escolher chama mudar(nome)
-    gradeExpr(pai, quem, atual, mudar) {
-      const sid = this.doc.retratos[quem];
-      if (!sid) { pai.appendChild(el('p', 'es-dica', 'Sem sprite no Elenco: escolha um em 👥 Elenco para ter expressões.')); return; }
+    gradeExpr(pai, quem, atual, mudar, sidEv) {
+      const sid = sidEv || this.doc.retratos[quem];
+      if (!sid) { pai.appendChild(el('p', 'es-dica', 'Sem sprite: escolha um na biblioteca (botão acima) ou em 👥 Elenco.')); return; }
+      let busca = null;
+      if (mudar) { busca = document.createElement('input'); busca.type = 'search'; busca.className = 'es-hist-busca-anim'; busca.placeholder = '🔎 buscar animação…'; pai.appendChild(busca); }
       const grade = el('div', 'es-hist-expr');
       pai.appendChild(grade);
       FF.Assets.loadSprite(sid).then(set => {
         const nomes = Object.keys(set.def.anims);
+        if (busca) busca.oninput = () => { const q = busca.value.trim().toLowerCase(); grade.querySelectorAll('.es-hist-expr-it').forEach(b => { b.hidden = !!q && !(b.dataset.nome || 'normal').toLowerCase().includes(q); }); };
         const add = (nome, rot) => {
           const b = E.botao('', () => mudar && mudar(nome), mudar ? 'Usar esta expressão' : nome, 'es-hist-expr-it' + ((atual || '') === (nome || '') && mudar ? ' sel' : ''));
           const cv = document.createElement('canvas'); cv.width = 64; cv.height = 64;
           const ctx = cv.getContext('2d'); ctx.imageSmoothingEnabled = false;
           const a = nome ? set.anim(nome) : (set.anim('parado') || set.anim('Parado') || set.anim(nomes[0])), f = a && a.frames[Math.floor(a.frames.length / 2)];
           if (f) FF.drawFrame(ctx, set, f, 32, 60, Math.min(56 / f[4], 56 / f[3]), false, {});
-          b.append(cv, el('span', '', rot || nome));
+          b.append(cv, el('span', '', rot || nome)); b.dataset.nome = nome || '';
           grade.appendChild(b);
         };
         if (mudar) add('', 'normal');
-        nomes.slice(0, 80).forEach(n => add(n));
+        nomes.slice(0, 400).forEach(n => add(n));
       }).catch(() => grade.appendChild(el('p', 'es-dica', 'Não consegui abrir o sprite ' + sid + '.')));
+    },
+    // ---------------------------------------------------------------- 🧍 personagem na cena (15/12, modelo 1 aprovado)
+    // Tipos que podem mudar o personagem: fala, entra, expr e ajustar (sprite da biblioteca, animação, lugar, tamanho…)
+    PODE_VESTIR: ['fala', 'entra', 'expr', 'ajustar'],
+    // evento que recebe o ajuste do personagem "quem": o escolhido (se for dele) ou um 🧍 Mover/Ajustar novo logo depois
+    evAjuste(quem, criar) {
+      const l = this.eventos(); if (!l || !quem) return null;
+      const ev = l[this.sel.ev];
+      if (ev && ev.quem === quem && this.PODE_VESTIR.includes(D.tipo(ev))) return ev;
+      if (!criar) return null;
+      const i = this.sel.ev == null ? l.length : this.sel.ev + 1;
+      const novo = { tipo: 'ajustar', quem, pos: {} };
+      l.splice(i, 0, novo); this.sel.ev = i;
+      E.aviso('🧍 Criei um "Mover/Ajustar" para ' + (this.doc.nomes[quem] || quem) + ' (evento ' + (i + 1) + '): vale daqui em diante.', 'ok');
+      return novo;
+    },
+    persNoPalco(quem) { return this.palco && this.palco.pers.find(p => p.id === quem && !p.saindo); },
+    faixaPos(pai, rot, valor, min, max, passo, fmt, mudar, dica) {
+      const row = el('label', 'es-campo es-hist-faixa'); if (dica) row.title = dica;
+      row.appendChild(el('span', 'es-rot', rot));
+      const inp = document.createElement('input'); inp.type = 'range'; inp.min = min; inp.max = max; inp.step = passo; inp.value = valor;
+      const v = el('span', 'es-hist-faixa-v', fmt(+valor));
+      let snap = false;
+      inp.oninput = () => { if (!snap) { this.antes(); snap = true; } v.textContent = fmt(+inp.value); mudar(+inp.value, true); this.mostrarNoPalcoJa(); };
+      inp.onchange = () => { snap = false; mudar(+inp.value, false); this.mudou(); this.renderEventos(); };
+      row.append(inp, v); pai.appendChild(row); return row;
+    },
+    chipsPos(pai, rot, ops, atual, mudar) {
+      const c = el('div', 'es-campo'); c.appendChild(el('span', 'es-rot', rot));
+      const seg = el('div', 'es-seg');
+      ops.forEach(([v, n, dica]) => seg.appendChild(E.botao(n, () => { this.antes(); mudar(v); this.mudou({ insp: true }); this.renderEventos(); this.mostrarNoPalco(); }, dica, atual === v ? 'sel' : '')));
+      c.appendChild(seg); pai.appendChild(c);
+    },
+    // desenha a prévia na hora (o sprite já está carregado: sem esperar o "preparar")
+    mostrarNoPalcoJa() {
+      if (!this.palco || this.tocando) return;
+      const l = this.eventos() || [];
+      this.palco.estadoEm(l, Math.min(this.sel.ev == null ? 0 : this.sel.ev, Math.max(0, l.length - 1)));
+    },
+    escolherSpriteEv(ev) {
+      const sid = ev.sprite || this.doc.retratos[ev.quem];
+      E.escolherSprite({ titulo: 'Sprite de ' + (this.doc.nomes[ev.quem] || ev.quem) + ' nesta cena', inicio: sid || 'cat:personagens', atual: sid ? { sprite: sid, anim: ev.expr } : null,
+        aoEscolher: (anim, novo) => { this.antes(); if (novo && novo !== this.doc.retratos[ev.quem]) ev.sprite = novo; else delete ev.sprite; if (anim) ev.expr = anim; else delete ev.expr; this._quemSel = ev.quem; this.mudou({ insp: true }); this.renderEventos(); this.mostrarNoPalco(); } });
+    },
+    inspPersonagem(g, ev) {
+      if (!ev.quem) return;
+      const nome = this.doc.nomes[ev.quem] || ev.quem, t = D.tipo(ev);
+      const sx = secao('🧍 ' + nome + ' na cena'); g.appendChild(sx);
+      const sid = ev.sprite || this.doc.retratos[ev.quem];
+      const card = el('div', 'es-hist-sprcard');
+      const cv = document.createElement('canvas'); cv.width = 64; cv.height = 64; card.appendChild(cv);
+      const tx = el('div', 'es-hist-sprnome');
+      tx.appendChild(el('b', '', sid || 'sem sprite'));
+      tx.appendChild(el('small', '', ev.sprite ? '🎞 escolhido nesta cena' : '👥 do Elenco'));
+      card.appendChild(tx); sx.appendChild(card);
+      if (sid) FF.Assets.loadSprite(sid).then(set => { const c = cv.getContext('2d'); c.imageSmoothingEnabled = false; const a = (ev.expr && set.anim(ev.expr)) || set.anim('parado') || set.anim('Parado') || set.anim(Object.keys(set.def.anims)[0]); const f = a && a.frames[0]; if (f) FF.drawFrame(c, set, f, 32, 62, Math.min(58 / f[4], 58 / f[3]), false, {}); }).catch(() => {});
+      const bts = el('div', 'es-hist-sprbts');
+      bts.append(E.botao('🎞 Escolher na biblioteca…', () => this.escolherSpriteEv(ev), 'Qualquer sprite da biblioteca (pastas, ⭐, acervo, do jogo); vale para esta cena, o Elenco não muda', 'es-bt-ouro'));
+      if (ev.sprite) bts.append(E.botao('↺ Do Elenco', () => { this.antes(); delete ev.sprite; delete ev.expr; this.mudou({ insp: true }); this.renderEventos(); this.mostrarNoPalco(); }, 'Volta para o sprite do Elenco'));
+      sx.appendChild(bts);
+      sx.appendChild(el('div', 'es-rot es-hist-sub', 'Animação'));
+      this.gradeExpr(sx, ev.quem, ev.expr, (n) => { this.antes(); if (n) ev.expr = n; else delete ev.expr; this.mudou({ insp: true }); this.renderEventos(); this.mostrarNoPalco(); }, ev.sprite);
+      // 📐 posição e tamanho
+      const sp = secao('📐 Posição e tamanho'); sp.classList.add('es-hist-pos'); g.appendChild(sp);
+      const pos = ev.pos || {};
+      const garantir = () => (ev.pos = ev.pos || {});
+      const limpar = () => { if (ev.pos && !Object.keys(ev.pos).length) delete ev.pos; };
+      const vivo = this.persNoPalco(ev.quem), box = vivo && vivo._box;
+      const ladoAtual = t === 'entra' && pos.x == null ? (ev.lado || '') : pos.x != null ? 'livre' : (pos.lado || (t === 'entra' ? ev.lado : '') || '');
+      this.chipsPos(sp, 'Lugar', [['esq', 'Esquerda'], ['meio', 'Meio'], ['dir', 'Direita'], ['livre', 'Livre', 'Onde você arrastar na prévia']], ladoAtual, (v) => {
+        const p = garantir();
+        if (v === 'livre') { p.x = box ? +(box.pe.x / D.W).toFixed(3) : 0.5; delete p.lado; }
+        else if (t === 'entra') { ev.lado = v; delete p.x; delete p.lado; }
+        else { p.lado = v; delete p.x; }
+        limpar();
+      });
+      const xv = pos.x != null ? pos.x : box ? box.pe.x / D.W : 0.5;
+      this.faixaPos(sp, 'Horizontal', Math.round(xv * 100), 0, 100, 1, v => v + '%', (v) => { const p = garantir(); p.x = v / 100; delete p.lado; }, 'Arraste o personagem na prévia, ou use aqui');
+      this.faixaPos(sp, 'Altura', Math.round((pos.y || 0) * 100), 0, 70, 1, v => v ? v + '%' : 'no chão', (v) => { const p = garantir(); if (v) p.y = v / 100; else delete p.y; limpar(); });
+      this.faixaPos(sp, 'Tamanho', Math.round((pos.esc || 1) * 100), 20, 300, 5, v => v + '%', (v) => { const p = garantir(); if (v !== 100) p.esc = v / 100; else delete p.esc; limpar(); });
+      const flipAtual = pos.flip == null ? '' : pos.flip ? 'esq' : 'dir';
+      this.chipsPos(sp, 'Virado para', [['', 'Automático', 'Olha para o meio da tela'], ['dir', '→ Direita'], ['esq', '← Esquerda']], flipAtual, (v) => { const p = garantir(); if (!v) delete p.flip; else p.flip = v === 'esq'; limpar(); });
+      this.chipsPos(sp, 'Camada', [['atras', 'Atrás'], ['', 'Normal'], ['frente', 'Na frente']], pos.camada || '', (v) => { const p = garantir(); if (v) p.camada = v; else delete p.camada; limpar(); });
+      if (t === 'fala') this.chipsPos(sp, 'Vale', [['', 'Daqui em diante'], ['so', 'Só nesta fala', 'Depois desta fala volta como estava']], ev.so ? 'so' : '', (v) => { if (v) ev.so = true; else delete ev.so; });
+      this.chipsPos(sp, 'Movimento', [['', 'Pula'], ['desliza', 'Desliza', 'Anda até o lugar novo']], pos.mov || '', (v) => { const p = garantir(); if (v) p.mov = v; else delete p.mov; limpar(); });
+      sp.appendChild(E.botao('↺ Voltar ao lugar e tamanho padrão', () => { this.antes(); delete ev.pos; this.mudou({ insp: true }); this.renderEventos(); this.mostrarNoPalco(); }));
+      sp.appendChild(el('p', 'es-dica', 'Arraste o personagem na prévia para mudar o lugar; puxe um canto para o tamanho. Os campos acompanham.'));
+    },
+    // camada da prévia por cima do tocador: escolher, arrastar, cantos de tamanho e barrinha (↔ ⬆ 🎞 ↺)
+    montarSobre(tela) {
+      const sobre = el('div', 'es-hist-sobre'); tela.appendChild(sobre);
+      const caixa = el('div', 'es-hist-selbox'); sobre.appendChild(caixa);
+      ['nw', 'ne', 'sw', 'se'].forEach(c => { const h = el('i', 'es-hist-alca-esc ' + c); h.dataset.canto = c; caixa.appendChild(h); });
+      const rot = el('span', 'es-hist-selrot'); caixa.appendChild(rot);
+      const chao = el('div', 'es-hist-chao'); sobre.appendChild(chao);
+      const barra = el('div', 'es-hist-selbarra'); caixa.appendChild(barra);
+      const acao = (fn) => (e) => { e.stopPropagation(); const q = this.quemSel(); if (!q) return; this.antes(); const ev = this.evAjuste(q, true); fn(ev, this.persNoPalco(q)); this.mudou({ insp: true }); this.renderEventos(); this.mostrarNoPalco(); };
+      barra.append(
+        E.botao('↔', acao((ev, p) => { ev.pos = ev.pos || {}; ev.pos.flip = !(p && p._box ? p._box.flip : false); }), 'Virar para o outro lado'),
+        E.botao('⬆ Frente', acao((ev) => { ev.pos = ev.pos || {}; ev.pos.camada = ev.pos.camada === 'frente' ? 'atras' : ev.pos.camada === 'atras' ? undefined : 'frente'; if (!ev.pos.camada) delete ev.pos.camada; }), 'Camada: na frente → atrás → normal'),
+        E.botao('🎞', (e) => { e.stopPropagation(); const q = this.quemSel(); if (!q) return; this.antes(); const ev = this.evAjuste(q, true); this.mudou(); this.renderEventos(); this.escolherSpriteEv(ev); }, 'Trocar o sprite (biblioteca)'),
+        E.botao('↺', acao((ev) => { delete ev.pos; delete ev.sprite; }), 'Voltar ao padrão'));
+      this.sobre = { el: sobre, caixa, rot, chao, barra };
+      const pt = (e) => { const r = sobre.getBoundingClientRect(); return { x: (e.clientX - r.left) * D.W / r.width, y: (e.clientY - r.top) * D.H / r.height }; };
+      const acharPers = (q) => {
+        const l = (this.palco ? this.palco.pers : []).filter(p => p._box && !p.saindo);
+        const ordem = { atras: -1, frente: 1 };
+        l.sort((a, b) => (ordem[(b.pos || {}).camada] || 0) - (ordem[(a.pos || {}).camada] || 0));
+        return l.find(p => q.x >= p._box.x && q.x <= p._box.x + p._box.w && q.y >= p._box.y && q.y <= p._box.y + p._box.h);
+      };
+      let arr = null;
+      sobre.addEventListener('pointerdown', (e) => {
+        if (this.tocando || e.button !== 0 || e.target.closest('button')) return;
+        const q = pt(e), canto = e.target.dataset && e.target.dataset.canto;
+        const selP = this.persNoPalco(this.quemSel());
+        if (canto && selP && selP._box) { arr = { modo: 'esc', quem: selP.id, ini: q, pe: selP._box.pe, d0: Math.max(10, Math.hypot(q.x - selP._box.pe.x, q.y - selP._box.pe.y)), esc0: (selP.pos && selP.pos.esc) || 1, criado: false }; }
+        else {
+          const p = acharPers(q);
+          if (!p) { this._quemSel = null; return; }
+          this._quemSel = p.id;
+          arr = { modo: 'mover', quem: p.id, ini: q, dx: p._box.pe.x - q.x, dy: p._box.pe.y - q.y, criado: false };
+        }
+        sobre.setPointerCapture(e.pointerId); e.preventDefault();
+      });
+      sobre.addEventListener('pointermove', (e) => {
+        const q = pt(e);
+        if (!arr) { sobre.style.cursor = acharPers(q) ? 'move' : 'default'; return; }
+        if (!arr.criado) { if (Math.hypot(q.x - arr.ini.x, q.y - arr.ini.y) < 4) return; this.antes(); arr.ev = this.evAjuste(arr.quem, true); arr.criado = true; if (this.sel.ev != null) this.renderEventos(); }
+        const ev = arr.ev; ev.pos = ev.pos || {};
+        if (arr.modo === 'mover') {
+          const x = Math.max(0, Math.min(D.W, q.x + arr.dx)), chaoY = D.H * D.CHAO;
+          ev.pos.x = +(x / D.W).toFixed(3); delete ev.pos.lado;
+          const alto = this.prenderChao ? 0 : Math.max(0, Math.min(0.7, (chaoY - (q.y + arr.dy)) / D.H));
+          if (alto > 0.01) ev.pos.y = +alto.toFixed(3); else delete ev.pos.y;
+        } else {
+          const d = Math.hypot(q.x - arr.pe.x, q.y - arr.pe.y);
+          ev.pos.esc = +Math.max(0.2, Math.min(3, arr.esc0 * d / arr.d0)).toFixed(2);
+        }
+        this.mostrarNoPalcoJa();
+      });
+      const fim = () => { if (!arr) return; const c = arr.criado; arr = null; if (c) { this.mudou({ insp: true }); this.renderEventos(); } else this.renderInsp(); };
+      sobre.addEventListener('pointerup', fim); sobre.addEventListener('pointercancel', fim);
+      const laco = () => {
+        if (!this.sobre || this.sobre.el !== sobre || !sobre.isConnected) return;
+        this.atualizarSobre();
+        requestAnimationFrame(laco);
+      };
+      requestAnimationFrame(laco);
+    },
+    quemSel() {
+      const l = this.eventos() || [], ev = l[this.sel.ev];
+      if (ev && ev.quem && this.PODE_VESTIR.includes(D.tipo(ev)) && this.persNoPalco(ev.quem)) return ev.quem;
+      return this._quemSel && this.persNoPalco(this._quemSel) ? this._quemSel : null;
+    },
+    atualizarSobre() {
+      const S = this.sobre; if (!S) return;
+      S.el.style.pointerEvents = this.tocando ? 'none' : '';
+      const q = this.tocando ? null : this.quemSel(), p = q && this.persNoPalco(q), b = p && p._box;
+      S.caixa.hidden = !b; S.chao.hidden = !b;
+      if (!b) return;
+      const k = S.el.clientWidth / D.W;
+      Object.assign(S.caixa.style, { left: (b.x * k - 4) + 'px', top: (b.y * k - 4) + 'px', width: (b.w * k + 8) + 'px', height: (b.h * k + 8) + 'px' });
+      Object.assign(S.chao.style, { left: (b.pe.x * k - 30) + 'px', top: (b.pe.y * k) + 'px' });
+      S.rot.textContent = (this.doc.nomes[q] || q) + ' · ' + Math.round(((p.pos && p.pos.esc) || 1) * 100) + '%';
     },
     inspEvento(g, ev) {
       const t = D.tipo(ev);
       const s = secao(D.TIPOS[t].ic + ' ' + D.TIPOS[t].nome); g.appendChild(s);
       const quem = (rot, comTodos) => { const c = el('div', 'es-campo'); c.appendChild(el('span', 'es-rot', rot || 'Quem')); c.appendChild(this.selQuem(ev.quem, (q) => { this.antes(); ev.quem = q; this.mudou({ insp: true }); this.renderEventos(); this.mostrarNoPalco(); }, comTodos)); s.appendChild(c); };
-      const expr = () => { const sx = secao('🙂 Expressão'); g.appendChild(sx); this.gradeExpr(sx, ev.quem, ev.expr, (n) => { this.antes(); if (n) ev.expr = n; else delete ev.expr; this.mudou({ insp: true }); this.renderEventos(); this.mostrarNoPalco(); }); };
+      const expr = () => this.inspPersonagem(g, ev);
       const lado = () => {
         const c = el('div', 'es-campo'); c.appendChild(el('span', 'es-rot', 'Lado'));
         const seg = el('div', 'es-seg');
@@ -625,7 +817,7 @@ window.FF = window.FF || {};
         case 'narra': this.campo(s, 'area', 'Texto', ev.texto, (v) => { ev.texto = v || ''; }, { linhas: 4 }); break;
         case 'entra': quem(); lado(); expr(); break;
         case 'sai': quem('Quem sai', true); break;
-        case 'expr': quem(); expr(); break;
+        case 'expr': case 'ajustar': quem(); expr(); break;
         case 'fundo': {
           const grade = el('div', 'es-hist-fundos');
           const opt = (cls, desenhar, ativo, fn, tit) => { const b = E.botao('', fn, tit, 'es-hist-fundo ' + cls + (ativo ? ' sel' : '')); const cv = document.createElement('canvas'); cv.width = 96; cv.height = 54; desenhar(cv.getContext('2d')); b.appendChild(cv); grade.appendChild(b); };

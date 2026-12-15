@@ -8,12 +8,15 @@
 .ff-dlg-cap.on { opacity: 1; }
 .ff-dlg-titulo { position: absolute; left: 0; right: 0; top: 40%; text-align: center; font-size: 4.4cqw; font-weight: 900; letter-spacing: 0.1em; color: #fff; text-shadow: 0 0 1.4cqw rgba(255,216,74,.9), 0 0.35cqw 0 #a0400a; opacity: 0; transform: scale(1.15); transition: opacity .35s, transform .35s; pointer-events: none; }
 .ff-dlg-titulo.on { opacity: 1; transform: none; }
-.ff-dlg-caixa { position: absolute; left: 2cqw; right: 2cqw; bottom: 3.2cqw; display: flex; gap: 1.5cqw; align-items: center; background: rgba(20,14,50,0.92); border: 0.3cqw solid #ffd84a; border-radius: 1.2cqw; padding: 1.2cqw 1.6cqw; min-height: 11cqw; box-sizing: border-box; opacity: 0; transform: translateY(1cqw); transition: opacity .18s, transform .18s; pointer-events: none; }
+.ff-dlg-caixa { position: absolute; left: 2cqw; right: 2cqw; bottom: 3.2cqw; display: flex; gap: 1.5cqw; align-items: center; background: rgba(20,14,50,0.92); border: 0.3cqw solid #ffd84a; border-radius: 1.2cqw; padding: 1.8cqw 2.2cqw 1.3cqw; min-height: 8cqw; box-sizing: border-box; opacity: 0; transform: translateY(1cqw); transition: opacity .18s, transform .18s; pointer-events: none; }
 .ff-dlg-caixa.on { opacity: 1; transform: none; }
-.ff-dlg-rosto { width: 10cqw; height: 10cqw; background: radial-gradient(#4a3a8a, #1a1030); border-radius: 0.8cqw; border: 0.2cqw solid #8a7ad0; image-rendering: pixelated; flex: none; }
+.ff-dlg-rosto { display: none; width: 10cqw; height: 10cqw; background: radial-gradient(#4a3a8a, #1a1030); border-radius: 0.8cqw; border: 0.2cqw solid #8a7ad0; image-rendering: pixelated; flex: none; }
 .ff-dlg-caixa.sem-rosto .ff-dlg-rosto { display: none; }
 .ff-dlg-corpo { flex: 1; min-width: 0; }
-.ff-dlg-nome { font-size: 2cqw; font-weight: 900; color: #ffd84a; margin-bottom: 0.4cqw; min-height: 1em; }
+/* (15/12, escolha do usuário: opção C) sem o rosto; o nome fica numa etiqueta presa na borda de cima da caixa,
+   na cor do personagem (Elenco → cor do nome) e com a letra clara ou escura pelo contraste */
+.ff-dlg-nome { position: absolute; top: -2cqw; left: 2cqw; font-size: 1.7cqw; font-weight: 900; line-height: 1.2; color: #1a1030; background: #ffd84a; padding: 0.35cqw 1.4cqw; border-radius: 0.6cqw 0.6cqw 0 0; }
+.ff-dlg-nome:empty { display: none; }
 .ff-dlg-texto { font-size: 1.9cqw; line-height: 1.35; color: #fff; white-space: pre-wrap; }
 .ff-dlg.narra .ff-dlg-texto { font-style: italic; color: #e0d8ff; }
 .ff-dlg.narra .ff-dlg-nome { display: none; }

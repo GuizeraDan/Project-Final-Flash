@@ -701,31 +701,33 @@ FF.jogarCapitulo = async function (n) {
   intro.classList.add('hide');
   if (FF.Musica) FF.Musica.tela('historia');
   const cenas = cap.antes || [];
-  const corte = cenas.findIndex(e => e.tipo === 'marcador' && e.nome === 'ilha_mestre');
+  // 🏝 mapa de exploração no meio da cena: um 📍 Marcador com o id de um mapa (data/mapas/<id>.json; ex.: ilha_mestre)
+  const mapas = FF.Assets.listaMapas ? FF.Assets.listaMapas() : [];
+  const corte = cenas.findIndex(e => e.tipo === 'marcador' && mapas.includes(e.nome));
   let luta = cap.batalha;
-  if (n === 1 && corte >= 0 && !new URLSearchParams(location.search).has('teste')) {
-    const ilha = { ...FF.Save.get().ilha };
-    if (ilha.retentar && ilha.lobo) {   // perdeu para o Raditz e pediu "Tentar de novo": direto para a luta (15/12)
-      ilha.retentar = false; FF.Save.set({ ilha });
-      const dados = await FF.Assets.loadJSON('data/battles/' + luta + '.json');
-      luta = await FF.prepararLutaIlha(dados, ilha);
+  if (corte >= 0 && FF.explorarMapa && !new URLSearchParams(location.search).has('teste')) {
+    const mapa = await FF.Mapas.carregar(cenas[corte].nome), chave = FF.Mapas.chave(mapa);
+    const estado = { ...FF.Save.get()[chave] };
+    if (estado.retentar) {   // perdeu a luta do capítulo e pediu "Tentar de novo": direto para a luta (15/12)
+      estado.retentar = false; FF.Save.set({ [chave]: estado });
     } else {
-      if (!ilha.abertura) {
+      if (!estado.abertura) {
         await FF.Dialogo.show(cap.titulo, cenas.slice(0, corte), hist);
-        ilha.abertura = true;
-        FF.Save.set({ ilha, capitulo: FF.Save.get().capitulo || 1 });
+        estado.abertura = true;
+        FF.Save.set({ [chave]: estado, capitulo: FF.Save.get().capitulo || n });
       }
-      const atividade = await FF.explorarIlha(ilha);
+      const r = await FF.explorarMapa(mapa, estado);
       if (FF.Musica) FF.Musica.tela('historia');
-      if (atividade === 'resgate' && ilha.lobo) {
-        await FF.Dialogo.show('O sinal de quatro estrelas', cenas.slice(corte + 1), hist);
+      if (r && r.tipo === 'luta' && r.destino.atividade.batalha) {
+        luta = r.destino.atividade.batalha;
+        FF.encontroIlha = { destino: r.destino, estado, mapa };
       } else {
-        luta = atividade === 'treino' ? 'ilha_treino' : 'ilha_lobo';
-        FF.encontroIlha = { atividade, ilha };
+        await FF.Dialogo.show(r && r.destino ? r.destino.nome : '', cenas.slice(corte + 1), hist);
       }
-      const dados = await FF.Assets.loadJSON('data/battles/' + luta + '.json');
-      luta = await FF.prepararLutaIlha(dados, ilha);
     }
+    const dados = await FF.Assets.loadJSON('data/battles/' + luta + '.json');
+    luta = await FF.prepararLutaMapa(dados, mapa, estado);
+    FF._mapaCap = { chave };
   } else {
     await FF.Dialogo.show(cap.titulo, cenas, hist);
   }
@@ -778,7 +780,7 @@ FF.UI.showEnd = async function (win) {
   try { if (FF.battle) FF.Revanche.html(FF.Revanche.registrar(FF.battle, win)); } catch (e) { /* nada */ }
   if (FF.encontroIlha) {
     _showEnd(win);
-    FF.fimEncontroIlha(win);
+    FF.fimEncontroMapa(win);
     return;
   }
   const mh = FF.modoHistoria;
@@ -808,8 +810,8 @@ FF.UI.showEnd = async function (win) {
   const prox = mh.hist.capitulos.find(c => c.id === mh.cap.id + 1);
   if (win) {
     FF.Save.set({ capitulo: prox ? prox.id : mh.cap.id, concluidos: Math.max(FF.Save.get().concluidos || 0, mh.cap.id) });
-    if (mh.cap.batalha === 'ilha_raditz' && !new URLSearchParams(location.search).has('teste')) {
-      FF.Save.set({ ilha: { ...FF.Save.get().ilha, resgatado: true } });
+    if (FF._mapaCap && !new URLSearchParams(location.search).has('teste')) {   // capítulo com mapa: missão cumprida
+      const k = FF._mapaCap.chave; FF.Save.set({ [k]: { ...FF.Save.get()[k], resgatado: true } });
     }
     await FF.Dialogo.show('', mh.cap.depois || [], mh.hist);
   }
@@ -819,9 +821,10 @@ FF.UI.showEnd = async function (win) {
   _showEnd(win);
   if (win && !prox) el.querySelector('h2').textContent = 'Fim da Saga Saiyajin!';
   // capítulo da Ilha do Mestre: "Tentar de novo" volta direto à luta contra o Raditz, sem andar pelo mapa (15/12)
-  if (!win && mh.cap.batalha === 'ilha_raditz' && FF.Save.get().ilha?.lobo && !new URLSearchParams(location.search).has('teste')) {
-    apEl.textContent = 'Tentar de novo volta direto à luta. Para pescar ou treinar antes, use Menu → Continuar.';
-    document.getElementById('denovo').onclick = () => { FF.Save.set({ ilha: { ...FF.Save.get().ilha, retentar: true } }); location.reload(); };
+  if (!win && FF._mapaCap && !new URLSearchParams(location.search).has('teste')) {
+    const k = FF._mapaCap.chave;
+    apEl.textContent = 'Tentar de novo volta direto à luta. Para voltar ao mapa antes (pescar, treinar…), use Menu → Continuar.';
+    document.getElementById('denovo').onclick = () => { FF.Save.set({ [k]: { ...FF.Save.get()[k], retentar: true } }); location.reload(); };
   }
 };
 

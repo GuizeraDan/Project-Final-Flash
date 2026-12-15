@@ -42,16 +42,26 @@ FF.Assets = {
     const m = /^data\/battles\/(.+)\.json$/.exec(path);
     if (m && D.batalhas && D.batalhas[m[1]]) return { tipo: 'batalha', id: m[1], ed: D.batalhas[m[1]] };
     if (path === 'data/historia.json' && D.historia && Object.keys(D.historia).length) return { tipo: 'historia', ed: D.historia };
+    const mm = /^data\/mapas\/(.+)\.json$/.exec(path);   // (15/12) mapas de exploração editados no Estúdio
+    if (mm && D.mapas && D.mapas[mm[1]] && Object.keys(D.mapas[mm[1]]).length) return { tipo: 'mapa', id: mm[1], ed: D.mapas[mm[1]] };
     return null;
   },
   comEdicao(path, data) {
     const x = this.edicaoJSON(path);
     if (!x) return data;
     const copia = (o) => JSON.parse(JSON.stringify(o));
-    if (x.tipo === 'batalha' && x.ed.novo) return Object.assign(copia(x.ed.def || {}), { id: x.id });
+    if ((x.tipo === 'batalha' || x.tipo === 'mapa') && x.ed.novo) return Object.assign(copia(x.ed.def || {}), { id: x.id });
     const out = Object.assign(copia(data || {}), copia(x.ed));
     delete out.novo;
     return out;
+  },
+  // ids dos mapas de exploração (data/mapas/*.json + os criados no Estúdio)
+  listaMapas() {
+    const s = new Set();
+    Object.keys(window.FF_BUNDLE || {}).forEach(k => { const m = /^data\/mapas\/(.+)\.json$/.exec(k); if (m) s.add(m[1]); });
+    const D = FF.Edicoes && FF.Edicoes.dados ? FF.Edicoes.dados() : null;
+    Object.entries((D && D.mapas) || {}).forEach(([id, v]) => { if (v && v.novo) s.add(id); else if (v && v.apagado) s.delete(id); });
+    return [...s];
   },
   // ids de batalhas: as do jogo (bundle) + as criadas no Estúdio
   listaBatalhas() {
@@ -63,7 +73,7 @@ FF.Assets = {
   },
   async loadJSON(path) {
     const x = this.edicaoJSON(path);
-    if (x && x.tipo === 'batalha' && x.ed.novo) return this.comEdicao(path, null);
+    if (x && (x.tipo === 'batalha' || x.tipo === 'mapa') && x.ed.novo) return this.comEdicao(path, null);
     if (this.json[path]) return this.comEdicao(path, this.json[path]);
     let data;
     if (window.FF_BUNDLE && window.FF_BUNDLE[path]) {

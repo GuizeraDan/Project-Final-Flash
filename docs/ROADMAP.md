@@ -79,3 +79,6 @@ Prioridade de cima para baixo. Marque `[x]` ao concluir e anote detalhes no DIAR
 
 - [x] 🎵 Trilha sonora: música por tela, ajuste (intro + loop, marcadores, BPM) e música que reage na luta (14/12)
 - [ ] Trilha: escolher música por capítulo da História e transições entre músicas diferentes por trecho de ligação
+- [x] Cenas: personagens livres (qualquer sprite, lugar, tamanho) e caixa de fala com etiqueta (15/12)
+- [x] Editor visual dos mapas de exploração (História → 🏝 Mapas) (15/12)
+- [ ] Mapas: criar mapa novo com arte importada; posição/tamanho padrão por personagem no Elenco

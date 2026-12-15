@@ -1126,3 +1126,10 @@ O importador de banner abre com o modelo inclinado pronto. A mesma máscara guia
 - Perdeu para o Raditz: "Tentar de novo" vai direto à luta. Capítulo 1 pelo menu no meio da missão: a abertura toca de novo.
 - História → ⚠ Problemas avisa se o marcador ilha_mestre sumir. Teste novo `tools/testes/ilha.js`; `batalhas_historia.js` ajustado ao capítulo novo.
 - Em modelo para aprovação: editor visual da ilha no Estúdio e personagens livres nas cenas (qualquer sprite da biblioteca, arrastar/tamanho/espelhar na prévia).
+
+## 15/12 (tarde) — caixa de fala C, personagens livres nas cenas e editor de mapas
+- Caixa de fala sem rosto, nome numa etiqueta em cima (opção C escolhida pelo usuário), no jogo e na prévia da História.
+- Modelo 1 aprovado: qualquer sprite da biblioteca por cena, animações com busca, arrastar/tamanho/virar/camada na prévia, evento 🧍 Mover/Ajustar, "daqui em diante" ou "só nesta fala".
+- Modelo 2 aprovado: Ilha do Mestre guiada por dados (sem números fixos no código) e editor visual em História → 🏝 Mapas (pontos, caminhos, áreas, personagens, atividades, prêmios, missão, testar). Seção de edições `mapas`.
+- Testes: `mapas_estudio.js` novo; ilha, batalhas_historia, trilha, edicoes_secoes/enviar, estudio, audio e o portão da batalha (também pelo capítulo 1) passando.
+- Falta (próximas ideias): criar mapa novo com arte importada; padrão de posição/tamanho por personagem no Elenco (o usuário não respondeu ainda); dificuldade da luta do Raditz (2.300 de vida) sem resposta.

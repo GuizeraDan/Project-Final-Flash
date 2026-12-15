@@ -890,35 +890,3 @@ button, select, input, label, [data-acao], [data-golpe], [data-p] { touch-action
   background: linear-gradient(90deg, transparent, rgba(8, 8, 9, .85) 18%); color: #e9e3d7; font: 600 1.1cqw/1.2 sans-serif; letter-spacing: .06em;
   border-bottom: 1px solid rgba(201, 162, 74, .55); opacity: 0; transform: translateY(-.6cqw); transition: opacity .35s, transform .35s; }
 #ff-mus-nome.vis { opacity: 1; transform: none; }
-
-/* Ilha do Mestre — as ações ficam fora do terreno. */
-#ilha-mestre {
-  width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0;
-  border: 0; padding: 0; background: #061326; color: white; font: 15px Arial, sans-serif;
-}
-#ilha-mestre[open] { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
-#ilha-mestre div { position: relative; width: min(100vw, (100dvh - 90px) * 1672 / 941); }
-#ilha-mestre canvas { display: block; width: 100%; height: auto; }
-#ilha-mestre strong { position: absolute; transform: translate(-50%,-100%); padding: 7px 12px; background: #071932ed; border-bottom: 3px solid #ffbf28; pointer-events: none; white-space: nowrap; }
-#ilha-mestre nav { display: flex; justify-content: center; flex-wrap: wrap; gap: 5px; }
-#ilha-mestre button { padding: 9px 13px; background: #132c46; color: white; font: bold 14px Arial; border: 1px solid #39516c; border-radius: 4px; cursor: pointer; }
-#ilha-mestre button:last-child { border-color: #ffc448; }
-#ilha-mestre button:hover, #ilha-mestre [aria-pressed=true] { background: #ffc448; color: #14213a; }
-#ilha-mestre span { color: #c9dfec; text-align: center; }
-@media(max-width: 720px), (max-height: 480px) {
-  #ilha-mestre button { font-size: 12px; padding: 7px; }
-  #ilha-mestre div { width: min(100vw, (100dvh - 118px) * 1672 / 941); }
-  #ilha-mestre { font-size: 12px; }
-}
-#ilha-mestre div.ilha-objetivo, #ilha-mestre div.ilha-pesca {
-  position: absolute; top: 3%; left: 2%; width: max-content; max-width: 96%;
-  background: #081e38e8; border-left: 4px solid #ffbe25; color: #fff5df;
-  padding: .55em .85em; font-weight: bold; pointer-events: none;
-}
-#ilha-mestre div.ilha-pesca { top: 67%; left: 50%; transform: translateX(-50%); text-align: center; }
-#ilha-mestre .ilha-pesca div { width: min(300px,65vw); margin-top: 9px; height: 15px;
-  background: linear-gradient(to right,#30789f 57%,#ffc532 57% 81%,#30789f 81%); }
-#ilha-mestre .ilha-pesca i { position:absolute; top:-4px; bottom:-4px; width:5px; background:white; box-shadow:0 0 3px #111; }
-#ilha-mestre nav button:last-child { background:#ffd15b; color:#132c46; }
-#ilha-mestre nav button:last-child:hover { background:#ffe6a0; }
-#ilha-mestre[open] { overflow:auto; justify-content:safe center; }

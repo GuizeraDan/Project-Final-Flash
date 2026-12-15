@@ -1216,3 +1216,47 @@ body.estudio .es-lista button.es-item:hover { background: var(--hover); }
 .es-tri-lt { position: relative; height: 30px; margin-top: 10px; }
 .es-tri-lt .bl { position: absolute; top: 0; height: 22px; border-radius: 3px; font-size: 11px; font-weight: 700; color: #101219; display: flex; align-items: center; padding: 0 6px; white-space: nowrap; overflow: hidden; }
 .es-tri-lt .pend { position: absolute; right: 0; top: 24px; padding: 0; }
+
+/* 🧍 História → personagens livres na cena (15/12, modelo 1 aprovado) */
+.es-hist-sobre { position: absolute; inset: 0; z-index: 5; touch-action: none; }
+.es-hist-selbox { position: absolute; border: 2px dashed var(--acento, #f2c14e); border-radius: 3px; pointer-events: none; }
+.es-hist-selbox[hidden], .es-hist-chao[hidden] { display: none; }
+.es-hist-alca-esc { position: absolute; width: 11px; height: 11px; background: var(--acento, #f2c14e); border: 1px solid #000; pointer-events: auto; }
+.es-hist-alca-esc.nw { left: -6px; top: -6px; cursor: nwse-resize; } .es-hist-alca-esc.se { right: -6px; bottom: -6px; cursor: nwse-resize; }
+.es-hist-alca-esc.ne { right: -6px; top: -6px; cursor: nesw-resize; } .es-hist-alca-esc.sw { left: -6px; bottom: -6px; cursor: nesw-resize; }
+.es-hist-selrot { position: absolute; left: 50%; bottom: -24px; transform: translateX(-50%); white-space: nowrap; font: 700 11px system-ui, sans-serif; color: var(--acento, #f2c14e); background: #0d0f15cc; border-radius: 3px; padding: 2px 6px; }
+.es-hist-selbarra { position: absolute; left: 50%; top: -36px; transform: translateX(-50%); display: flex; gap: 3px; padding: 3px; background: #0d0f15ee; border: 1px solid var(--linha2, #444b60); border-radius: 5px; pointer-events: auto; white-space: nowrap; }
+.es-hist-selbarra button { padding: 1px 7px; min-height: 22px; }
+.es-hist-chao { position: absolute; width: 60px; height: 2px; background: #7fd88f; box-shadow: 0 0 6px #7fd88f; pointer-events: none; }
+.es-hist-sprcard { display: flex; align-items: center; gap: 10px; padding: 4px 0; }
+.es-hist-sprcard canvas { background: var(--campo, #11131a); border: 1px solid var(--linha, #363c4e); border-radius: 4px; image-rendering: pixelated; flex: none; }
+.es-hist-sprnome { display: flex; flex-direction: column; min-width: 0; } .es-hist-sprnome b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .es-hist-sprnome small { color: var(--apagado, #a9aec2); }
+.es-hist-sprbts { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
+.es-hist-sub { display: block; margin: 4px 0; }
+.es-hist-busca-anim { width: 100%; box-sizing: border-box; margin-bottom: 6px; }
+.es-hist-faixa input[type=range] { flex: 1; min-width: 0; accent-color: var(--acento, #f2c14e); }
+.es-hist-faixa-v { min-width: 56px; text-align: right; font-size: 12px; }
+.es-hist-chip { flex: none; font-size: 11px; color: var(--acento, #f2c14e); border: 1px solid var(--acento, #f2c14e); border-radius: 4px; padding: 1px 6px; background: var(--acento-fundo, rgba(242,193,78,.14)); white-space: nowrap; }
+.es-hist-expr-it[hidden] { display: none; }
+.es-hist-pos .es-campo { display: block; }
+.es-hist-pos .es-campo > .es-rot { display: block; margin-bottom: 4px; }
+.es-hist-pos .es-seg { flex-wrap: wrap; }
+.es-hist-pos .es-hist-faixa { display: grid; grid-template-columns: 78px minmax(0, 1fr) 56px; align-items: center; gap: 6px; }
+.es-hist-pos .es-hist-faixa > .es-rot { margin: 0; }
+
+/* 🏝 História → Mapas (js/estudio/mapas_ui.js, 15/12, modelo 2 aprovado) */
+.es-hist-vista[data-vista="mapas"] { display: flex; flex-direction: column; min-height: 0; overflow: auto; }
+.es-mp-ferr { flex: none; gap: 5px; flex-wrap: wrap; }
+.es-mp-ferr .es-esp { flex: 1; }
+.es-mp-caixa { flex: none; padding: 10px; }
+.es-mp-cv { display: block; width: 100%; height: auto; border: 1px solid var(--linha, #363c4e); border-radius: 4px; image-rendering: auto; touch-action: none; }
+.es-mp-resumo { flex: none; display: flex; gap: 18px; align-items: flex-start; margin: 0 10px 10px; padding: 10px 12px; background: var(--painel, #222632); border: 1px solid var(--linha, #363c4e); border-radius: 6px; min-height: 40px; }
+.es-mp-resumo-tx { display: flex; flex-direction: column; gap: 3px; color: var(--apagado, #a9aec2); font-size: 12px; }
+.es-mp-resumo-tx b { color: var(--texto, #e9ebf3); }
+.es-mp-pesca { flex: none; width: 300px; background: #081e38; border-left: 4px solid #ffbe25; padding: 8px 10px; text-align: center; color: #fff5df; font-weight: 700; font-size: 13px; }
+.es-mp-pesca-bar { height: 12px; margin-top: 6px; }
+.es-mp-item { display: flex !important; justify-content: space-between; width: 100%; text-align: left; margin: 2px 0; }
+.es-mp-item small { color: var(--apagado, #a9aec2); margin-left: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.es-mp-obj { display: grid; grid-template-columns: minmax(0, 1fr) 110px auto; gap: 4px; margin: 3px 0; }
+.es-mp-secao .es-mp-chips { display: block; } .es-mp-secao .es-mp-chips > .es-rot { display: block; margin-bottom: 4px; } .es-mp-secao .es-seg { flex-wrap: wrap; }
+.es-mp-secao .es-mp-faixa { display: grid; grid-template-columns: 96px minmax(0, 1fr) 62px; align-items: center; gap: 6px; }

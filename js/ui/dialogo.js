@@ -8,6 +8,12 @@
 //   {tipo:'entra', quem, lado, expr?}   ➡ personagem entra (lado: esq | meio | dir)
 //   {tipo:'sai', quem}                  ⬅ sai (quem vazio = todos saem)
 //   {tipo:'expr', quem, expr}           🙂 troca a expressão (animação) sem falar
+//   {tipo:'ajustar', quem, …}           🧍 muda o personagem sem falar (sprite, animação, lugar, tamanho…)
+//   (15/12) fala, entra, expr e ajustar aceitam também:
+//     sprite: id de QUALQUER sprite da biblioteca (vazio = o do Elenco); expr = animação desse sprite
+//     pos: {x (0–1 da largura; sem = pelo lado), y (0–1 da altura acima do chão), esc (× tamanho), flip (true/false; sem = pelo lado),
+//           camada ('atras'|'frente'), lado ('esq'|'meio'|'dir', volta para o lado e esquece o x), mov ('desliza' = anda até lá)}
+//           — valor null apaga o campo (volta ao padrão). Vale daqui em diante; numa fala com so: true vale só durante ela.
 //   {tipo:'fundo', cen?, cor?}          🖼 fundo: cen = nº do cenário do Z Legends 3 (sprite cenarios_preview), cor = cor lisa
 //   {tipo:'musica', id}                 🎵 música (vazio = para)  ·  {tipo:'som', id} 🔊 som
 //   {tipo:'esperar', s}                 ⏱ pausa  ·  {tipo:'tremer', s, forca} 💥  ·  {tipo:'flash', cor} ⚪
@@ -19,12 +25,20 @@ window.FF = window.FF || {};
 
 FF.Dialogo = {
   W: 1280, H: 720,
+  CHAO: 0.74,   // linha do chão das cenas (fração da altura)
   HEROIS_ESQ: ['goku', 'piccolo', 'krillin', 'gohan', 'tienshinhan', 'yamcha', 'chaos', 'bulma', 'kame', 'narrador'],
   TIPOS: {
     fala: { ic: '💬', nome: 'Fala' }, narra: { ic: '📜', nome: 'Narração' }, entra: { ic: '➡', nome: 'Entra' }, sai: { ic: '⬅', nome: 'Sai' },
-    expr: { ic: '🙂', nome: 'Expressão' }, fundo: { ic: '🖼', nome: 'Fundo' }, musica: { ic: '🎵', nome: 'Música' }, som: { ic: '🔊', nome: 'Som' },
+    expr: { ic: '🙂', nome: 'Expressão' }, ajustar: { ic: '🧍', nome: 'Mover/Ajustar' }, fundo: { ic: '🖼', nome: 'Fundo' }, musica: { ic: '🎵', nome: 'Música' }, som: { ic: '🔊', nome: 'Som' },
     esperar: { ic: '⏱', nome: 'Esperar' }, tremer: { ic: '💥', nome: 'Tremer' }, flash: { ic: '⚪', nome: 'Clarão' }, titulo: { ic: '🏷', nome: 'Letreiro' },
     escolha: { ic: '🔀', nome: 'Escolha' }, marcador: { ic: '📍', nome: 'Marcador' }, ir: { ic: '↪', nome: 'Ir para' }, fim: { ic: '⏹', nome: 'Fim da cena' },
+  },
+  // cor clara? (para escolher a letra da etiqueta do nome)
+  clara(cor) {
+    const m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(String(cor || '').trim()); if (!m) return true;
+    let h = m[1]; if (h.length === 3) h = h.split('').map(c => c + c).join('');
+    const [r, g, b] = [0, 2, 4].map(i => parseInt(h.substr(i, 2), 16));
+    return (0.299 * r + 0.587 * g + 0.114 * b) > 150;
   },
   tipo(ev) { return (ev && ev.tipo) || (ev && ev.quem === 'narrador' ? 'narra' : 'fala'); },
 
@@ -41,8 +55,10 @@ FF.Dialogo = {
   // sprites/fichas que a cena usa (carregados antes de tocar)
   async preparar(eventos, hist) {
     const quem = new Set();
-    (eventos || []).forEach(ev => { if (ev && ev.quem) quem.add(ev.quem); });
+    const extra = new Set();
+    (eventos || []).forEach(ev => { if (ev && ev.quem) quem.add(ev.quem); if (ev && ev.sprite) extra.add(ev.sprite); });
     const pend = [this.fundos(), FF.Assets.loadSprite('retratos').catch(() => null)];
+    extra.forEach(sid => pend.push(FF.Assets.loadSprite(sid).catch(() => null)));
     quem.forEach(q => {
       const sid = (hist.retratos || {})[q];
       if (sid) pend.push(FF.Assets.loadSprite(sid).catch(() => null));
@@ -102,7 +118,8 @@ FF.Dialogo.Palco = class {
   // ---------------------------------------------------------------- estado
   zerar() {
     this.fundo = null;          // {cen} | {cor}
-    this.pers = [];             // [{id, lado, expr, anim, a (0→1 entrando), saindo}]
+    this.pers = [];             // [{id, lado, expr, anim, a (0→1 entrando), saindo, sprite?, pos?}]
+    this._so = null;
     this.falando = null;
     this.tremor = 0; this.forcaTremor = 0; this.clarao = 0; this.corClarao = '#fff';
     this.letreiroT = 0;
@@ -116,21 +133,46 @@ FF.Dialogo.Palco = class {
     return FF.Dialogo.HEROIS_ESQ.includes(id) ? 'esq' : 'dir';
   }
   spriteDe(id) { const sid = (this.hist.retratos || {})[id]; return sid ? FF.Assets.sprites[sid] : null; }
+  // sprite que o personagem está usando agora (o escolhido numa cena ou o do Elenco)
+  sidDe(p) { return (p && p.sprite) || (this.hist.retratos || {})[p && p.id] || null; }
+  setDe(p) { const sid = this.sidDe(p); return sid ? FF.Assets.sprites[sid] : null; }
+  // aplica sprite/pos de um evento no personagem (daqui em diante)
+  vestir(p, ev) {
+    if (!p || !ev) return;
+    let mudouSprite = false;
+    if ('sprite' in ev) { const n = ev.sprite || null; if (n !== (p.sprite || null)) { p.sprite = n; mudouSprite = true; } }
+    if (ev.pos) {
+      p.pos = Object.assign({}, p.pos);
+      Object.keys(ev.pos).forEach(k => { if (k === 'mov') return; if (ev.pos[k] == null) delete p.pos[k]; else p.pos[k] = ev.pos[k]; });
+      if (ev.pos.lado) { p.lado = ev.pos.lado; delete p.pos.x; delete p.pos.lado; }
+      p.desliza = ev.pos.mov === 'desliza';
+    }
+    if (mudouSprite || ev.expr !== undefined) this.trocarExpr(p, ev.expr !== undefined ? ev.expr : p.expr, mudouSprite);
+  }
+  foto(p) { return { sprite: p.sprite, pos: p.pos ? Object.assign({}, p.pos) : undefined, expr: p.expr, lado: p.lado }; }
+  voltarFoto(p, f) { p.sprite = f.sprite; p.pos = f.pos; p.lado = f.lado; this.trocarExpr(p, f.expr, true); }
   animDe(set, expr) {
     if (!set) return null;
     return (expr && set.anim(expr)) || set.anim('parado') || set.anim('Parado') || set.anim(Object.keys(set.def.anims)[0]);
   }
-  entrar(id, lado, expr, rapido) {
+  entrar(id, lado, expr, rapido, ev) {
     let p = this.pers.find(x => x.id === id && !x.saindo);
     if (!p) { p = { id, lado: lado || this.ladoPadrao(id), a: rapido ? 1 : 0 }; this.pers.push(p); }
     if (lado) p.lado = lado;
-    this.trocarExpr(p, expr);
+    if (ev) {
+      if ('sprite' in ev) p.sprite = ev.sprite || null;
+      this.trocarExpr(p, expr, true);
+      const resto = Object.assign({}, ev); delete resto.sprite; delete resto.expr;
+      this.vestir(p, resto);
+    }
+    else this.trocarExpr(p, expr);
     return p;
   }
-  trocarExpr(p, expr) {
-    const set = this.spriteDe(p.id);
+  trocarExpr(p, expr, forcar) {
+    const set = this.setDe(p);
     if (!set) return;
-    if (p.anim && p.expr === expr) return;
+    if (p.anim && p.expr === expr && !forcar && p._sid === this.sidDe(p)) return;
+    p._sid = this.sidDe(p);
     p.expr = expr || null;
     const a = this.animDe(set, expr);
     if (!a) return;
@@ -148,9 +190,13 @@ FF.Dialogo.Palco = class {
   aplicar(ev, rapido) {
     const t = FF.Dialogo.tipo(ev);
     switch (t) {
-      case 'entra': if (ev.quem) this.entrar(ev.quem, ev.lado, ev.expr, rapido); break;
+      case 'entra': if (ev.quem) this.entrar(ev.quem, ev.lado, ev.expr, rapido, ev); break;
       case 'sai': this.sair(ev.quem, rapido); break;
-      case 'expr': { const p = this.pers.find(x => x.id === ev.quem && !x.saindo) || (ev.quem ? this.entrar(ev.quem, null, null, rapido) : null); if (p) this.trocarExpr(p, ev.expr); break; }
+      case 'expr': case 'ajustar': {
+        const p = this.pers.find(x => x.id === ev.quem && !x.saindo) || (ev.quem ? this.entrar(ev.quem, null, null, rapido, { sprite: ev.sprite }) : null);
+        if (p) { this.vestir(p, ev); if (t === 'expr') this.trocarExpr(p, ev.expr); }
+        break;
+      }
       case 'fundo': this.fundo = ev.cor ? { cor: ev.cor } : ev.cen != null && ev.cen !== '' ? { cen: +ev.cen } : null; break;
       case 'musica': if (!rapido && FF.Audio) { if (ev.id) FF.Audio.music(ev.id); else if (FF.Audio.music) FF.Audio.music(null); } this.musica = ev.id || null; break;
       case 'som': if (!rapido && ev.id && FF.Audio) FF.Audio.play(ev.id); break;
@@ -163,14 +209,26 @@ FF.Dialogo.Palco = class {
     const narra = FF.Dialogo.tipo(ev) === 'narra';
     this.el.classList.toggle('narra', narra);
     this.falando = narra ? null : ev.quem;
-    if (!narra && ev.quem && this.spriteDe(ev.quem)) { const p = this.entrar(ev.quem, null, ev.expr, false); void p; }
-    else if (!narra && ev.quem) { const p = this.pers.find(x => x.id === ev.quem); if (p) this.trocarExpr(p, ev.expr); }
+    if (!narra) this.vestirFala(ev, false);
     const nomes = this.hist.nomes || {};
     this.nome.textContent = narra ? '' : (nomes[ev.quem] != null ? nomes[ev.quem] : ev.quem || '');
-    this.nome.style.color = ((this.hist.cores || {})[ev.quem]) || '';
-    this.desenharRosto(narra ? null : ev.quem);
+    // etiqueta do nome (15/12): fundo na cor do personagem, letra escura em cor clara e clara em cor escura
+    const cor = ((this.hist.cores || {})[ev.quem]) || '';
+    this.nome.style.background = cor;
+    this.nome.style.color = cor ? (FF.Dialogo.clara(cor) ? '#1a1030' : '#fff') : '';
     this.mostrarCaixa(true);
   }
+  // quem fala entra sozinho (se tem sprite) e veste o que a fala pede; "só nesta fala" guarda como estava para voltar depois
+  vestirFala(ev, rapido, semSo) {
+    if (!ev.quem) return null;
+    let p = this.pers.find(x => x.id === ev.quem && !x.saindo);
+    if (!p && (this.spriteDe(ev.quem) || ev.sprite)) p = this.entrar(ev.quem, null, null, rapido, ev.sprite ? { sprite: ev.sprite } : null);
+    if (!p) return null;
+    if (ev.so && !semSo) { this._so = { p, foto: this.foto(p) }; }
+    if (!ev.so || !semSo) this.vestir(p, ev);
+    return p;
+  }
+  desfazerSo() { if (this._so) { const { p, foto } = this._so; this._so = null; if (this.pers.includes(p)) this.voltarFoto(p, foto); } }
   desenharRosto(id) {
     const cx = this.rosto.getContext('2d');
     cx.clearRect(0, 0, 120, 120); cx.imageSmoothingEnabled = false;
@@ -191,7 +249,7 @@ FF.Dialogo.Palco = class {
     this.zerar();
     for (let k = 0; k < i && k < eventos.length; k++) {
       const ev = eventos[k], t = FF.Dialogo.tipo(ev);
-      if (t === 'fala') { if (ev.quem && this.spriteDe(ev.quem)) this.entrar(ev.quem, null, ev.expr, true); }
+      if (t === 'fala') this.vestirFala(ev, true, true);   // "só nesta fala" das falas de antes já voltou
       else if (t !== 'narra') this.aplicar(ev, true);
     }
     this.pers.forEach(p => { p.a = 1; });
@@ -224,6 +282,7 @@ FF.Dialogo.Palco = class {
         this.prepararFala(ev);
         if (ev.voz && FF.Audio) FF.Audio.voice(ev.voz);
         const r = await this.escrever(ev.texto || '');
+        this.desfazerSo();
         if (r === 'pular' || r === 'parar') break;
         if (primeiraFala) { this.cap.classList.remove('on'); primeiraFala = false; }
       } else if (t === 'esperar') {
@@ -333,23 +392,38 @@ FF.Dialogo.Palco = class {
       ctx.fillStyle = g; ctx.fillRect(-20, -20, W + 40, H + 40);
     }
     // personagens (de corpo inteiro, em pé no chão da cena; quem fala fica claro, os outros escurecem um pouco)
+    // (15/12) cada um pode ter lugar livre (pos.x/y), tamanho (pos.esc), lado para onde olha (pos.flip) e camada
     const porLado = { esq: [], meio: [], dir: [] };
-    this.pers.forEach(p => (porLado[p.lado] || porLado.dir).push(p));
+    this.pers.forEach(p => { if (!p.pos || p.pos.x == null) (porLado[p.lado] || porLado.dir).push(p); });
     const base = { esq: 0.22, meio: 0.5, dir: 0.78 }, passoX = { esq: -0.13, meio: 0.13, dir: 0.13 };
-    const chao = H * 0.74;
-    Object.keys(porLado).forEach(lado => porLado[lado].forEach((p, k) => {
-      const set = this.spriteDe(p.id), fr = p.anim && p.anim.frame();
+    const chao = H * FF.Dialogo.CHAO;
+    const ordem = { atras: -1, frente: 1 };
+    const lista = this.pers.slice().sort((a, b) => (ordem[(a.pos || {}).camada] || 0) - (ordem[(b.pos || {}).camada] || 0));
+    lista.forEach(p => {
+      const set = this.setDe(p), fr = p.anim && p.anim.frame();
+      p._box = null;
       if (!set || !fr) return;
+      const pos = p.pos || {};
       const alt = Math.max(30, fr[4]);
-      const esc = Math.min(5.2, (H * 0.52) / alt) * (set.def.escala || 1);
-      const x = W * (base[lado] + passoX[lado] * k) + (1 - p.a) * (lado === 'esq' ? -60 : 60);
+      const auto = Math.min(5.2, (H * 0.52) / alt) * (set.def.escala || 1);
+      const esc = auto * (+pos.esc || 1);
+      const lado = porLado[p.lado] ? p.lado : 'dir';
+      const k = Math.max(0, (porLado[lado] || []).indexOf(p));
+      const tx = pos.x != null ? W * pos.x : W * (base[lado] + passoX[lado] * k);
+      const ty = chao - (+pos.y || 0) * H;
+      if (p._cx == null || !p.desliza) { p._cx = tx; p._cy = ty; } else { p._cx += (tx - p._cx) * 0.14; p._cy += (ty - p._cy) * 0.14; }
+      const x = p._cx + (1 - p.a) * (lado === 'esq' ? -60 : 60), y = p._cy;
+      const flip = pos.flip != null ? !!pos.flip : lado === 'dir';
       ctx.save();
       ctx.globalAlpha = p.a;
       const apagado = this.falando && this.falando !== p.id;
       if (apagado) { if ('filter' in ctx) ctx.filter = 'brightness(0.55)'; else ctx.globalAlpha = p.a * 0.7; }
-      FF.drawFrame(ctx, set, fr, x, chao, esc, lado === 'dir', {});
+      FF.drawFrame(ctx, set, fr, x, y, esc, flip, {});
       ctx.restore();
-    }));
+      // caixa do desenho (para o Estúdio escolher e arrastar na prévia), em pixels da tela 1280×720
+      const w = fr[3] * esc, h = fr[4] * esc, ax = (flip ? fr[3] - fr[5] : fr[5]) * esc, ay = fr[6] * esc;
+      p._box = { x: x - ax, y: y - ay, w, h, pe: { x, y }, auto, esc, flip, lado };
+    });
     if (this.clarao > 0) { ctx.globalAlpha = this.clarao; ctx.fillStyle = this.corClarao; ctx.fillRect(-20, -20, W + 40, H + 40); ctx.globalAlpha = 1; }
     ctx.setTransform(1, 0, 0, 1, 0, 0);
   }
