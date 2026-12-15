@@ -1133,3 +1133,9 @@ O importador de banner abre com o modelo inclinado pronto. A mesma máscara guia
 - Modelo 2 aprovado: Ilha do Mestre guiada por dados (sem números fixos no código) e editor visual em História → 🏝 Mapas (pontos, caminhos, áreas, personagens, atividades, prêmios, missão, testar). Seção de edições `mapas`.
 - Testes: `mapas_estudio.js` novo; ilha, batalhas_historia, trilha, edicoes_secoes/enviar, estudio, audio e o portão da batalha (também pelo capítulo 1) passando.
 - Falta (próximas ideias): criar mapa novo com arte importada; padrão de posição/tamanho por personagem no Elenco (o usuário não respondeu ainda); dificuldade da luta do Raditz (2.300 de vida) sem resposta.
+
+### Pesca na cachoeira da Ilha do Mestre
+- Integração da prévia aprovada. A linha pode ser lançada pela água, pelo botão ou com Espaço. A contagem começa na primeira puxada. A faixa verde se move mais rápido nas raridades altas.
+- Diário com 15 espécies, uma isca gratuita e quatro compráveis. Cada vitória em combate com recompensa rende 100 Z, inclusive nos encontros da ilha. O saldo, o estoque e o diário continuam entre capítulos. Goku equipa um bônus por vez na missão.
+- Estúdio com as duas modalidades de pesca e seis animações na pasta Pesca/Goku. O teste de mapa começa com 100 Z fictícios.
+- Restauração antes da integração no ramo restauracao-pre-pesca-v3, commit 51a26a85.

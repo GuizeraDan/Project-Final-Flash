@@ -4,8 +4,8 @@
 const { chromium } = require('playwright'); const path = require('path');
 (async () => {
   const raiz = path.resolve(__dirname, '..', '..');
-  const url = 'file://' + raiz + '/index.html';
-  const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--autoplay-policy=no-user-gesture-required'] });
+  const url = (process.env.FF_TEST_URL || 'file://' + raiz) + '/index.html';
+  const b = await chromium.launch({ executablePath: require('fs').existsSync('/usr/bin/google-chrome') ? '/usr/bin/google-chrome' : '/usr/bin/chromium', args: ['--autoplay-policy=no-user-gesture-required'] });
   let falhas = 0; const ok = (c, t) => { console.log((c ? 'OK   ' : 'FALHOU ') + t); if (!c) falhas++; };
   const c = await b.newContext({ viewport: { width: 1280, height: 720 } });
   const p = await c.newPage(); const erros = []; p.on('pageerror', e => erros.push(e.message));
@@ -25,15 +25,55 @@ const { chromium } = require('playwright'); const path = require('path');
     await p.locator('#ilha-mestre nav button', { hasText: 'Cachoeira' }).click();
     await p.waitForFunction(() => !document.querySelector('#ilha-mestre nav button:last-child').hidden && /Pescar/.test(document.querySelector('#ilha-mestre nav button:last-child').textContent), null, { timeout: 20000 });
     await p.locator('#ilha-mestre nav button:last-child').click();
-    await p.waitForFunction(() => { const l = parseFloat(document.querySelector('.ilha-pesca i').style.left); return l >= 62 && l <= 76; }, null, { timeout: 10000, polling: 10 });
+    const jogo = p.frameLocator('#dialogo-pesca iframe');
+    await jogo.locator('#cast').waitFor({timeout: 8000});
+    ok(await jogo.locator('#wallet').innerText() === '0 Z', 'sem Zeni simulado');
+    await jogo.locator('#cast').click();
+    await jogo.locator('#pull').waitFor({timeout: 6000});
+    const frame = p.frames().find(f => f.url().endsWith('pesca.html'));
+    await frame.evaluate(async () => {
+      while (!document.querySelector('#fight').hidden) {
+        const el = id => document.getElementById(id);
+        if (parseFloat(el('needle').style.left) < parseFloat(el('safe').style.left) + parseFloat(el('safe').style.width)/2 - 1) el('pull').click();
+        await new Promise(r => setTimeout(r, 90));
+      }
+    });
+    await jogo.locator('#use').click();
+    await jogo.locator('#voltar').click();
+    await p.waitForSelector('#dialogo-pesca', { state: 'detached' });
+    ok(await p.evaluate(() => {
+      const {ilha, pesca} = FF.Save.get();
+      return ilha.peixe === true && pesca.caught[ilha.peixeAtivo] === 1;
+    }), 'captura e bônus equipados');
+    ok(await p.evaluate(async () => {
+      const m = await FF.Mapas.carregar('ilha_mestre'), d = FF.Pesca.dados();
+      const ficha = (await FF.Assets.loadCharacter('goku')).atributos;
+      for (const f of d.fish) {
+        const aj = await FF.Mapas.premios(m, {peixe:true, peixeAtivo:f.id, treino:true}, {id:'ilha_raditz'});
+        for (const [k, a] of Object.entries(d.atributos)) {
+          if ((aj.goku[a] ?? ficha[a]) !== ficha[a] + (f.buff[k] || 0) + (k === 'atk' ? 10 : 0)) return false;
+        }
+      }
+      const antigo = await FF.Mapas.premios(m, {peixe:true}, {});
+      return antigo.goku.kiInicial === ficha.kiInicial + 15;
+    }), '15 bônus com treino, sem duplicar o prêmio antigo e preservando saves');
+    await p.evaluate(() => { const luta = {}; FF.Pesca.premiar(luta); FF.Pesca.premiar(luta); });
     await p.locator('#ilha-mestre nav button:last-child').click();
-    ok(await p.evaluate(() => FF.Save.get().ilha.peixe === true), 'puxar na faixa dourada pega o peixe');
+    await jogo.locator('#market').click();
+    await jogo.locator('.bait .buy').nth(1).click();
+    await jogo.locator('#close').click();
+    await jogo.locator('#voltar').click();
+    await p.waitForSelector('#dialogo-pesca', { state: 'detached' });
     // 3) "Tentar de novo" depois de perder para o Raditz
     await p.evaluate(() => FF.Save.set({ ilha: { ...FF.Save.get().ilha, lobo: true, retentar: true } }));
     await p.goto(url + '?historia=1');
     await p.waitForFunction(() => FF.battle && FF.battle.heroes.length, null, { timeout: 60000 });
     const r = await p.evaluate(() => ({ id: FF.battle.def.id, mapa: !!document.querySelector('#ilha-mestre'), herois: FF.battle.heroes.map(h => h.def.id), ki: FF.battle.heroes[0].ki, kiBase: FF.battle.heroes[0].def.atributos.kiInicial, retentar: FF.Save.get().ilha.retentar }));
     ok(r.id === 'ilha_raditz' && !r.mapa && r.herois.join() === 'goku,piccolo', 'com "Tentar de novo" vai direto à luta contra o Raditz ' + JSON.stringify(r));
+    ok(await p.evaluate(() => {
+      const {pesca,ilha} = FF.Save.get();
+      return pesca.money === 80 && pesca.stock[1] === 1 && pesca.caught[ilha.peixeAtivo] === 1;
+    }), 'diário, bônus, compra e Zeni salvos após recarregar');
     ok(r.retentar === false, 'o pedido de tentar de novo vale uma vez só');
     // derrota: a tela de fim explica e o botão marca o "tentar de novo"
     await p.evaluate(() => FF.UI.showEnd(false));

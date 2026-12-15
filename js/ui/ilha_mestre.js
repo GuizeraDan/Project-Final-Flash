@@ -8,7 +8,7 @@
 //    irPara (id do destino do botão dos lugares "nada"), botaoIr,
 //    destinos [{id, ponto, nome, icone, area [cx, cy, rx, ry], texto, liberado? {depois: marca},
 //      atividade {tipo, botao, botaoFeito, marca, textoFeito, objetivoFeito,
-//        pesca: faixa [de, até] (%), volta (s), msgOk, msgFalha · luta: batalha, depois ('historia'), botaoDepois,
+//        pesca: modalidade diario ou classica (padrão), faixa [de, até] (%), volta (s), msgOk, msgFalha · luta: batalha, depois ('historia'), botaoDepois,
 //        tituloVitoria, tituloDerrota, msgVitoria, msgDerrota · premio {quem, atributo, valor, vale ('ilha' | id da batalha), acumula}}}]}
 // O estado (FF.Save[save]) guarda abertura, local (ponto), as marcas (peixe, treino, lobo…), retentar e resgatado.
 window.FF = window.FF || {};
@@ -32,6 +32,8 @@ FF.Mapas = {
     const aj = {};
     for (const d of m.destinos || []) {
       const A = this.atividade(d), P = A.premio, n = this.feito(estado, A.marca);
+      // O prêmio fixo só se aplica à pesca clássica e a saves anteriores ao diário.
+      if (FF.Pesca.diario(A) && 'peixeAtivo' in estado) continue;
       if (!P || !n || !P.quem || !P.atributo) continue;
       if (P.vale && P.vale !== 'ilha' && P.vale !== def.id) continue;
       const at = (await FF.Assets.loadCharacter(P.quem)).atributos || {};
@@ -41,6 +43,7 @@ FF.Mapas = {
       if (P.atributo === 'kiInicial' && at.kiMax) v = Math.min(at.kiMax, v);
       q[P.atributo] = v;
     }
+    if (m.destinos.some(d => FF.Pesca.diario(this.atividade(d)))) await FF.Pesca.aplicar(estado, def, aj);
     return aj;
   },
 };
@@ -92,6 +95,11 @@ FF.explorarMapa = async function (mapa, estado, o) {
     if (A.tipo === 'pesca') {
       acao.textContent = feito ? (A.botaoFeito || A.botao || 'Pescar') : (A.botao || 'Pescar');
       if (feito && A.textoFeito) status.textContent = A.textoFeito;
+      if (FF.Pesca.diario(A)) {
+        const peixe = FF.Pesca.ativo(estado);
+        if (peixe) status.textContent = 'Bônus de Goku • ' + peixe.name;
+        status.textContent += ' · ' + (estado.pescaTeste || FF.Pesca.inventario(o.teste)).money + ' Z';
+      }
     } else if (A.tipo === 'luta') {
       if (feito && A.depois === 'historia') acao.textContent = A.botaoDepois || 'Seguir ▶';
       else acao.textContent = feito ? (A.botaoFeito || A.botao || 'Lutar') : (A.botao || 'Lutar');
@@ -164,6 +172,12 @@ FF.explorarMapa = async function (mapa, estado, o) {
   function pararPesca() { inicioPesca = null; pesca.hidden = true; }
   function pescar(d) {
     const A = M.atividade(d);
+    if (FF.Pesca.diario(A)) {
+      acao.disabled = true;
+      return FF.Pesca.abrir(estado, A, o.teste, () => { salvar(); atualizar(); })
+        .catch(e => { console.error(e); status.textContent = 'Não foi possível abrir a pesca. Tente novamente.'; })
+        .finally(() => { acao.disabled = false; acao.focus(); });
+    }
     if (inicioPesca === null) {
       faixa = A.faixa || [57, 81]; volta = +A.volta || 1.35;
       pesca.querySelector('div').style.background = `linear-gradient(to right,#30789f ${faixa[0]}%,#ffc532 ${faixa[0]}% ${faixa[1]}%,#30789f ${faixa[1]}%)`;
@@ -209,6 +223,7 @@ FF.explorarMapa = async function (mapa, estado, o) {
 
   function quadro(t) {
     if (!tela.open) return;
+    if (acao.disabled) { raf = requestAnimationFrame(quadro); return; }
     const passo = (+J.velocidade || 315) * Math.min(0.05, (t - anterior) / 1000);
     anterior = t;
     if (inicioPesca !== null) {
@@ -270,7 +285,7 @@ FF.fimEncontroMapa = function (venceu) {
   }
   const fim = document.getElementById('fim');
   fim.querySelector('h2').textContent = venceu ? (A.tituloVitoria || 'Vitória!') : (A.tituloDerrota || 'Derrota');
-  fim.querySelector('#ap-ganho').textContent = venceu ? (A.msgVitoria || '') : (A.msgDerrota || 'Volte ao mapa e tente novamente.');
+  fim.querySelector('#ap-ganho').textContent = venceu ? (A.msgVitoria || 'Vitória!') + FF.Pesca.premiar(FF.battle) : (A.msgDerrota || 'Volte ao mapa e tente novamente.');
   fim.querySelector('#denovo span').textContent = 'Voltar ao mapa';
 };
 FF.fimEncontroIlha = FF.fimEncontroMapa;

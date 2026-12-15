@@ -803,7 +803,7 @@ FF.UI.showEnd = async function (win) {
       if (nt.multAP > 1) { const i = document.createElement('i'); i.className = 'ap'; i.textContent = 'AP ×' + String(nt.multAP).replace('.', ','); lst.appendChild(i); }
     }
     FF.Save.set({ ap: (FF.Save.get().ap || 0) + ganho, pergaminhos: (FF.Save.get().pergaminhos || 0) + perg });
-    apEl.textContent = '+' + ganho + ' AP · +' + perg + ' 📜 (gaste em Personalização)';
+    apEl.textContent = '+' + ganho + ' AP · +' + perg + ' 📜 (gaste em Personalização)' + FF.Pesca.premiar(FF.battle);
   } else { apEl.textContent = ''; const nEl = document.getElementById('nota'); if (nEl) nEl.innerHTML = ''; }
   if (!mh) return _showEnd(win);
   const el = document.getElementById('fim');
@@ -997,7 +997,7 @@ window.addEventListener('load', () => {
     if (ac === 'voltar' && intro.className === 'novojogo' && FF.NovoJogo.saga) return FF.NovoJogo.abrir(mostrar, ir);
     if (ac === 'voltar') return mostrar('menu');
     if (ac === 'apagar') {
-      if (confirm('Apagar o progresso (capítulos, AP e treinamento)?')) { const v = FF.Save.get().volumes; FF.Save.apagar(); if (v) FF.Save.set({ volumes: v }); }
+      if (confirm('Apagar capítulos, AP, treinamento, Zeni e diário de pesca?')) { const v = FF.Save.get().volumes; FF.Save.apagar(); if (v) FF.Save.set({ volumes: v }); }
       return;
     }
     if (ac === 'opcoes') {

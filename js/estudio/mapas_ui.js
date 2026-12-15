@@ -286,7 +286,9 @@ window.FF = window.FF || {};
         return;
       }
       const d = m.doc.destinos[s.i], A = FF.Mapas.atividade(d);
-      if (A.tipo === 'pesca') {
+      if (FF.Pesca.diario(A)) {
+        box.appendChild(el('b', 'es-dica', '15 espécies • Iscas em Zeni • Um bônus de Goku por vez'));
+      } else if (A.tipo === 'pesca') {
         const f = A.faixa || [57, 81];
         const pv = el('div', 'es-mp-pesca'); pv.appendChild(el('b', '', 'Puxe na faixa dourada'));
         const bar = el('div', 'es-mp-pesca-bar'); bar.style.background = `linear-gradient(90deg,#30789f ${f[0]}%,#ffc532 ${f[0]}% ${f[1]}%,#30789f ${f[1]}%)`; pv.appendChild(bar);
@@ -296,7 +298,7 @@ window.FF = window.FF || {};
       const nomeAtv = { nada: 'Só texto', pesca: 'Pesca', luta: 'Luta: ' + this.nomeBatalha(A.batalha), historia: 'Segue a história' }[A.tipo] || A.tipo;
       t.appendChild(el('b', '', 'Ao chegar em ' + (d.nome || '?') + ' · ' + nomeAtv));
       t.appendChild(el('div', '', '“' + (d.texto || '') + '”'));
-      if (A.premio && A.premio.quem) t.appendChild(el('div', '', '🎁 ' + (this.doc.nomes[A.premio.quem] || A.premio.quem) + ' +' + (A.premio.valor || 0) + ' de ' + ((ATRIBUTOS.find(a => a[0] === A.premio.atributo) || [0, A.premio.atributo])[1]) + (A.premio.vale && A.premio.vale !== 'ilha' ? ' (só em ' + this.nomeBatalha(A.premio.vale) + ')' : ' (lutas do mapa)')));
+      if (!FF.Pesca.diario(A) && A.premio && A.premio.quem) t.appendChild(el('div', '', '🎁 ' + (this.doc.nomes[A.premio.quem] || A.premio.quem) + ' +' + (A.premio.valor || 0) + ' de ' + ((ATRIBUTOS.find(a => a[0] === A.premio.atributo) || [0, A.premio.atributo])[1]) + (A.premio.vale && A.premio.vale !== 'ilha' ? ' (só em ' + this.nomeBatalha(A.premio.vale) + ')' : ' (lutas do mapa)')));
       box.appendChild(t);
     },
     // ---------------------------------------------------------------- inspetor
@@ -369,7 +371,7 @@ window.FF = window.FF || {};
       this.campoMapa(l, 'area', 'Texto ao chegar', d.texto, (v) => { d.texto = v || ''; }, { linhas: 2 });
       l.appendChild(el('p', 'es-dica', 'Área de clique: arraste a elipse e os quadradinhos no mapa.'));
       const at = secao('🎯 O que acontece aqui'); g.appendChild(at);
-      this.chipsMapa(at, 'Atividade', TIPOS_ATV, A.tipo || 'nada', (v) => { A.tipo = v; if (v === 'pesca') { A.faixa = A.faixa || [57, 81]; A.volta = A.volta || 1.35; A.botao = A.botao || 'Pescar'; A.marca = A.marca || d.id; } if (v === 'luta') { A.botao = A.botao || 'Lutar'; A.marca = A.marca || d.id; A.batalha = A.batalha || FF.Assets.listaBatalhas()[0]; } });
+      this.chipsMapa(at, 'Atividade', TIPOS_ATV, A.tipo || 'nada', (v) => { A.tipo = v; if (v === 'pesca') { A.modalidade ||= 'diario'; A.faixa = A.faixa || [57, 81]; A.volta = A.volta || 1.35; A.botao = A.botao || 'Pescar'; A.marca = A.marca || d.id; } if (v === 'luta') { A.botao = A.botao || 'Lutar'; A.marca = A.marca || d.id; A.batalha = A.batalha || FF.Assets.listaBatalhas()[0]; } });
       if (A.tipo === 'pesca' || A.tipo === 'luta' || A.tipo === 'historia') this.campoMapa(at, 'texto', 'Botão', A.botao, (v) => { if (v) A.botao = v; else delete A.botao; });
       if (A.tipo === 'pesca' || A.tipo === 'luta') {
         this.campoMapa(at, 'texto', 'Botão depois de feito', A.botaoFeito, (v) => { if (v) A.botaoFeito = v; else delete A.botaoFeito; });
@@ -377,6 +379,11 @@ window.FF = window.FF || {};
         this.campoMapa(at, 'area', 'Texto depois de feito', A.textoFeito, (v) => { if (v) A.textoFeito = v; else delete A.textoFeito; }, { linhas: 2 });
       }
       if (A.tipo === 'pesca') {
+        this.chipsMapa(at, 'Pescaria', [['diario', 'Diário e iscas'], ['classica', 'Faixa dourada']], A.modalidade || 'classica', v => { A.modalidade = v; });
+        if (FF.Pesca.diario(A)) {
+          at.appendChild(el('p', 'es-dica', 'Use Testar mapa para pescar com 100 Z de teste. O progresso do jogo fica intacto.'));
+          return;
+        }
         const f = A.faixa = A.faixa || [57, 81];
         this.faixaMapa(at, 'Faixa dourada', Math.round(f[1] - f[0]), 5, 60, (v) => { const meio = (f[0] + f[1]) / 2; A.faixa = [Math.max(0, Math.round(meio - v / 2)), Math.min(100, Math.round(meio + v / 2))]; }, v => v + '%');
         this.faixaMapa(at, 'Onde fica', Math.round((f[0] + f[1]) / 2), 10, 90, (v) => { const w = f[1] - f[0]; A.faixa = [Math.max(0, Math.round(v - w / 2)), Math.min(100, Math.round(v + w / 2))]; }, v => v + '%');

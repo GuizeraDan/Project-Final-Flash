@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="pt-BR">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /><title>
+    Final Flash • Pesca na Ilha do Mestre
+  </title>
+  <link rel="stylesheet" href="css/pesca.css" />
+  <body hidden>
+    <noscript>Baixe o HTML e abra no navegador com JavaScript ativado para pescar.</noscript>
+    <main>
+      <canvas id="water" width="1672" height="941"></canvas>
+      <header>
+        <div>
+          <small>Ilha do Mestre &nbsp; / &nbsp; Diário de pesca</small>
+          <h1>Pesca na cachoeira</h1>
+        </div>
+        <button id="sound" title="Som" aria-label="Som">♪ ×</button><button id="voltar">← Mapa</button
+        ><button id="wallet"></button><button id="book">Peixes <b id="count"></b></button>
+      </header>
+      <div id="tip" hidden></div>
+      <footer id="dock">
+        <div id="info" class="panel">
+          <div id="icons">
+            <img id="icon" alt="" />
+            <div>
+              <small id="region"></small>
+              <h2 id="area"></h2>
+              <p id="explain"></p>
+            </div>
+          </div>
+          <p id="bonus" hidden></p>
+        </div>
+        <button class="secondary" id="market">Loja de iscas</button
+        ><button id="cast" class="gold">Lançar linha <em>ESPAÇO</em></button>
+      </footer>
+      <div id="fight" class="panel" hidden>
+        <div class="row line">
+          <span id="attempt"></span><span id="life"></span><button id="quit" class="secondary">Recolher</button>
+        </div>
+        <div id="progress"><div id="fill"></div></div>
+        <div id="track">
+          <div id="meter"></div>
+          <div id="safe"></div>
+          <div id="needle"></div>
+        </div>
+        <div class="row">
+          <p id="help">Mordeu! Aperte Puxar várias vezes. Dê pausas para manter a marca no verde.</p>
+          <button id="pull" class="gold">Puxar! <em>ESPAÇO</em></button>
+        </div>
+      </div>
+      <div id="shade" hidden>
+        <div id="guide" class="panel" hidden>
+          <div class="row">
+            <h2>Diário de pesca</h2>
+            <p id="total"></p>
+            <button class="secondary" id="back">Voltar ×</button>
+          </div>
+          <div id="grid"></div>
+          <p>Escolha um peixe descoberto para consultar o bônus. Só um pode ficar ativo por vez.</p>
+        </div>
+        <div id="shop" class="panel" hidden>
+          <div class="row">
+            <h2>Loja de iscas</h2>
+            <h2 id="balance" style="color: #ffda68"></h2>
+            <button id="close" class="secondary">Voltar ×</button>
+          </div>
+          <p>Chances por arremesso. Cada isca paga serve uma vez. Qualquer espécie pode morder.</p>
+          <div id="store"></div>
+          <div class="row">
+            <div><p id="notice" aria-live="polite"></p></div>
+          </div>
+        </div>
+        <div id="result" class="panel" hidden>
+          <div id="stamp"></div>
+          <small id="tier"></small><img id="catchImg" alt="" />
+          <h2 id="title"></h2>
+          <p id="stats"></p>
+          <p id="details"></p>
+          <div class="row">
+            <button id="again" class="secondary">Voltar</button><button id="use" class="gold"></button>
+          </div>
+        </div>
+      </div>
+    </main>
+    <script src="js/ui/pescaria.js"></script>
+  </body>
+</html>

@@ -7,14 +7,14 @@
 const { chromium } = require('playwright'); const path = require('path');
 (async () => {
   const raiz = path.resolve(__dirname, '..', '..');
-  const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--autoplay-policy=no-user-gesture-required'] });
+  const b = await chromium.launch({ executablePath: require('fs').existsSync('/usr/bin/google-chrome') ? '/usr/bin/google-chrome' : '/usr/bin/chromium', args: ['--autoplay-policy=no-user-gesture-required'] });
   let falhas = 0; const ok = (c, t) => { console.log((c ? 'OK   ' : 'FALHOU ') + t); if (!c) falhas++; };
   const semEd = () => { let v; Object.defineProperty(window, 'FF_EDICOES', { configurable: true, get: () => v, set: (x) => { if (x) { delete x.historia; delete x.mapas; } v = x; } }); };
   try {
     const c = await b.newContext({ viewport: { width: 1600, height: 900 } });
     await c.addInitScript(semEd);
     const p = await c.newPage(); const erros = []; p.on('pageerror', e => erros.push(e.message));
-    await p.goto('file://' + raiz + '/estudio.html?aba=historia');
+    await p.goto((process.env.FF_TEST_URL || 'file://' + raiz) + '/estudio.html?aba=historia');
     await p.waitForFunction(() => window.FF && FF.Estudio && FF.Estudio.Historia && FF.Estudio.Historia.doc, null, { timeout: 60000 });
     await p.evaluate(() => { FF.Edicoes.enviar = async () => ({ ok: true }); FF.Estudio.Historia.escolher({ vista: 'mapas', mapa: 'ilha_mestre' }); });
     await p.waitForSelector('.es-mp-cv', { timeout: 20000 }); await p.waitForTimeout(1500);
@@ -25,6 +25,7 @@ const { chromium } = require('playwright'); const path = require('path');
     await p.mouse.move(...em(697, 200)); await p.mouse.down(); await p.mouse.move(...em(737, 220), { steps: 5 }); await p.mouse.up();
     ok(await p.evaluate(() => { const a = FF.Estudio.Historia.mp().doc.destinos[2].area; return a[0] === 737 && a[1] === 242; }), 'arrastar a elipse move a área de clique');
     // faixa dourada pelo inspetor
+    await p.locator('.es-mp-chips button', {hasText:'Faixa dourada'}).click();
     await p.evaluate(() => { const f = [...document.querySelectorAll('.es-mp-faixa')].find(x => /Faixa dourada/.test(x.textContent)).querySelector('input'); f.value = 40; f.dispatchEvent(new Event('input')); f.dispatchEvent(new Event('change')); });
     ok(await p.evaluate(() => { const f = FF.Estudio.Historia.mp().doc.destinos[2].atividade.faixa; return f[1] - f[0] === 40; }), 'faixa dourada da pesca ajustada no inspetor');
     await p.evaluate(() => { const H = FF.Estudio.Historia, m = H.mp(); H.mapaAntes(); m.doc.destinos[2].atividade.premio.valor = 40; H.mapaMudou({ insp: true }); });
@@ -48,9 +49,9 @@ const { chromium } = require('playwright'); const path = require('path');
     // jogo: o mapa editado vale (prêmio de 40 de Ki)
     const pend = await p.evaluate(() => localStorage.getItem('ff_edicoes_pendentes'));
     const g = await (await b.newContext({ viewport: { width: 1280, height: 720 } })).newPage(); g.on('pageerror', e => erros.push('jogo: ' + e.message));
-    await g.goto('file://' + raiz + '/index.html'); await g.evaluate((v) => { localStorage.setItem('ff_edicoes_pendentes', v); }, pend);
+    await g.goto((process.env.FF_TEST_URL || 'file://' + raiz) + '/index.html'); await g.evaluate((v) => { localStorage.setItem('ff_edicoes_pendentes', v); }, pend);
     await g.evaluate(() => FF.Save.set({ ilha: { abertura: true, lobo: true, peixe: true, retentar: true } }));
-    await g.goto('file://' + raiz + '/index.html?historia=1');
+    await g.goto((process.env.FF_TEST_URL || 'file://' + raiz) + '/index.html?historia=1');
     await g.waitForFunction(() => FF.battle && FF.battle.heroes.length, null, { timeout: 60000 });
     const jg = await g.evaluate(async () => ({ ki: FF.battle.heroes[0].ki, area: (await FF.Mapas.carregar('ilha_mestre')).destinos[2].area }));
     ok(jg.ki === 70 && jg.area[0] === 737, 'o jogo usa o mapa editado (Ki inicial 30 + 40 = ' + jg.ki + ')');

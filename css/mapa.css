@@ -30,3 +30,9 @@
 #ilha-mestre nav button:last-child { background:#ffd15b; color:#132c46; }
 #ilha-mestre nav button:last-child:hover { background:#ffe6a0; }
 #ilha-mestre[open] { overflow:auto; justify-content:safe center; }
+
+#dialogo-pesca, #dialogo-pesca iframe {
+  width: 100vw; height: 100dvh; max-width: none; max-height: none;
+  border: none; padding: 0; margin: 0; background: #07152a; overflow: hidden;
+}
+#dialogo-pesca iframe { display: block; }

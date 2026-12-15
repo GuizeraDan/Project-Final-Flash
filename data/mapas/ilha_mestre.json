@@ -177,9 +177,10 @@
     102,
     114
    ],
-   "texto": "Pesque para ganhar +15 de Ki inicial nesta missão.",
+   "texto": "Pesque e equipe um bônus para Goku nas lutas da ilha.",
    "atividade": {
     "tipo": "pesca",
+    "modalidade": "diario",
     "botao": "Pescar",
     "botaoFeito": "Pescar novamente",
     "marca": "peixe",
@@ -188,7 +189,7 @@
      81
     ],
     "volta": 1.35,
-    "textoFeito": "Peixe guardado • +15 de Ki inicial nas lutas da ilha.",
+    "textoFeito": "Abra o diário para escolher um bônus.",
     "msgOk": "Pegou um peixe! +15 de Ki inicial nesta missão. Bônus não cumulativo.",
     "msgFalha": "O peixe escapou. Tente outra vez!",
     "premio": {
