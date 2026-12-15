@@ -1140,3 +1140,8 @@ O importador de banner abre com o modelo inclinado pronto. A mesma máscara guia
 - Estúdio com as duas modalidades de pesca e seis animações na pasta Pesca/Goku. O teste de mapa começa com 100 Z fictícios.
 - Restauração antes da integração no ramo restauracao-pre-pesca-v3, commit 51a26a85.
 - Chão das cenas mais baixo (`FF.Dialogo.CHAO` 0,74 → 0,9): pés na areia do cenário, os personagens podem ficar atrás da caixa de fala (pedido do usuário).
+
+### 15/12 (tarde) — Cais com pescaria: conserto e prévias
+- O usuário pôs pescaria no Cais e disse que o editor quebrava ao testar. Não reproduziu aqui (arquivo e servidor local, com as edições dele): o Cais abre a pesca nas duas modalidades e o editor continua funcionando. Causa provável: o site estava no meio da atualização (a pesca subiu às 14:46) e carregou parte do código sem `FF.Pesca`/`data/pesca.json`. Agora `FF.pescaDiario(a)` (ilha_mestre.js) e `FF.Pesca.pronto()` protegem mapa, editor e fim de luta: sem os dados da pesca, o lugar vira pesca da faixa dourada em vez de quebrar.
+- Observado nas edições dele: a Kame House também ficou com "Pesca · Diário" (marca `casa`) — perguntar se foi de propósito.
+- Prévias (não implementado): cenário do cais recortado da própria arte do mapa (x 100, y 500, 780 px → 1672×941), zonas da água (Raso / Pedras / Fundo), arremesso com força, fisgada com beliscadas e anel, duas opções de disputa (A linha tensa com comportamentos por peixe e Puxão de Ki · B barra do peixe), diário com abas por lugar e 15 peixes do mar (desenhados em código, 64×36), recorde de tamanho e repetidos virando Zeni. Esperando a escolha do usuário.

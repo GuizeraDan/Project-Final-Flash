@@ -1,8 +1,12 @@
 // Carteira, estoque e diário pertencem ao jogador. O bônus vale só no mapa atual.
 window.FF = window.FF || {};
 FF.Pesca = {
+  // Sem os dados da pesca no bundle (site no meio de uma atualização), cai na pesca da faixa dourada em vez de quebrar.
+  pronto() {
+    return !!(window.FF_BUNDLE && FF_BUNDLE['data/pesca.json']);
+  },
   diario(a) {
-    return a.tipo === 'pesca' && a.modalidade === 'diario';
+    return !!a && a.tipo === 'pesca' && a.modalidade === 'diario' && this.pronto();
   },
   dados() {
     return FF_BUNDLE['data/pesca.json'];
@@ -17,7 +21,7 @@ FF.Pesca = {
     };
   },
   premiar(luta) {
-    if (!luta || luta.zeniPago || new URLSearchParams(location.search).has('teste')) return '';
+    if (!this.pronto() || !luta || luta.zeniPago || new URLSearchParams(location.search).has('teste')) return '';
     luta.zeniPago = true;
     const pesca = this.inventario(false);
     pesca.money += 100;
@@ -25,7 +29,7 @@ FF.Pesca = {
     return ' · +100 Z';
   },
   ativo(estado) {
-    return this.dados().fish[estado.peixeAtivo];
+    return this.pronto() ? this.dados().fish[estado.peixeAtivo] : null;
   },
   async aplicar(estado, def, aj) {
     const peixe = this.ativo(estado);

@@ -803,7 +803,7 @@ FF.UI.showEnd = async function (win) {
       if (nt.multAP > 1) { const i = document.createElement('i'); i.className = 'ap'; i.textContent = 'AP ×' + String(nt.multAP).replace('.', ','); lst.appendChild(i); }
     }
     FF.Save.set({ ap: (FF.Save.get().ap || 0) + ganho, pergaminhos: (FF.Save.get().pergaminhos || 0) + perg });
-    apEl.textContent = '+' + ganho + ' AP · +' + perg + ' 📜 (gaste em Personalização)' + FF.Pesca.premiar(FF.battle);
+    apEl.textContent = '+' + ganho + ' AP · +' + perg + ' 📜 (gaste em Personalização)' + (FF.Pesca ? FF.Pesca.premiar(FF.battle) : '');
   } else { apEl.textContent = ''; const nEl = document.getElementById('nota'); if (nEl) nEl.innerHTML = ''; }
   if (!mh) return _showEnd(win);
   const el = document.getElementById('fim');

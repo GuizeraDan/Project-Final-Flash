@@ -286,7 +286,7 @@ window.FF = window.FF || {};
         return;
       }
       const d = m.doc.destinos[s.i], A = FF.Mapas.atividade(d);
-      if (FF.Pesca.diario(A)) {
+      if (FF.pescaDiario(A)) {
         box.appendChild(el('b', 'es-dica', '15 espécies • Iscas em Zeni • Um bônus de Goku por vez'));
       } else if (A.tipo === 'pesca') {
         const f = A.faixa || [57, 81];
@@ -298,7 +298,7 @@ window.FF = window.FF || {};
       const nomeAtv = { nada: 'Só texto', pesca: 'Pesca', luta: 'Luta: ' + this.nomeBatalha(A.batalha), historia: 'Segue a história' }[A.tipo] || A.tipo;
       t.appendChild(el('b', '', 'Ao chegar em ' + (d.nome || '?') + ' · ' + nomeAtv));
       t.appendChild(el('div', '', '“' + (d.texto || '') + '”'));
-      if (!FF.Pesca.diario(A) && A.premio && A.premio.quem) t.appendChild(el('div', '', '🎁 ' + (this.doc.nomes[A.premio.quem] || A.premio.quem) + ' +' + (A.premio.valor || 0) + ' de ' + ((ATRIBUTOS.find(a => a[0] === A.premio.atributo) || [0, A.premio.atributo])[1]) + (A.premio.vale && A.premio.vale !== 'ilha' ? ' (só em ' + this.nomeBatalha(A.premio.vale) + ')' : ' (lutas do mapa)')));
+      if (!FF.pescaDiario(A) && A.premio && A.premio.quem) t.appendChild(el('div', '', '🎁 ' + (this.doc.nomes[A.premio.quem] || A.premio.quem) + ' +' + (A.premio.valor || 0) + ' de ' + ((ATRIBUTOS.find(a => a[0] === A.premio.atributo) || [0, A.premio.atributo])[1]) + (A.premio.vale && A.premio.vale !== 'ilha' ? ' (só em ' + this.nomeBatalha(A.premio.vale) + ')' : ' (lutas do mapa)')));
       box.appendChild(t);
     },
     // ---------------------------------------------------------------- inspetor
@@ -380,7 +380,7 @@ window.FF = window.FF || {};
       }
       if (A.tipo === 'pesca') {
         this.chipsMapa(at, 'Pescaria', [['diario', 'Diário e iscas'], ['classica', 'Faixa dourada']], A.modalidade || 'classica', v => { A.modalidade = v; });
-        if (FF.Pesca.diario(A)) {
+        if (FF.pescaDiario(A)) {
           at.appendChild(el('p', 'es-dica', 'Use Testar mapa para pescar com 100 Z de teste. O progresso do jogo fica intacto.'));
           return;
         }

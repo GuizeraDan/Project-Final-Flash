@@ -12,6 +12,8 @@
 //        tituloVitoria, tituloDerrota, msgVitoria, msgDerrota · premio {quem, atributo, valor, vale ('ilha' | id da batalha), acumula}}}]}
 // O estado (FF.Save[save]) guarda abertura, local (ponto), as marcas (peixe, treino, lobo…), retentar e resgatado.
 window.FF = window.FF || {};
+// Pesca com diário e iscas (js/ui/pesca.js). Se a pesca não carregou, o lugar vira pesca da faixa dourada em vez de quebrar o mapa/editor.
+FF.pescaDiario = (a) => !!(FF.Pesca && FF.Pesca.diario(a));
 
 FF.Mapas = {
   async carregar(id) { const m = await FF.Assets.loadJSON('data/mapas/' + id + '.json'); return Object.assign({ id }, m); },
@@ -33,7 +35,7 @@ FF.Mapas = {
     for (const d of m.destinos || []) {
       const A = this.atividade(d), P = A.premio, n = this.feito(estado, A.marca);
       // O prêmio fixo só se aplica à pesca clássica e a saves anteriores ao diário.
-      if (FF.Pesca.diario(A) && 'peixeAtivo' in estado) continue;
+      if (FF.pescaDiario(A) && 'peixeAtivo' in estado) continue;
       if (!P || !n || !P.quem || !P.atributo) continue;
       if (P.vale && P.vale !== 'ilha' && P.vale !== def.id) continue;
       const at = (await FF.Assets.loadCharacter(P.quem)).atributos || {};
@@ -43,7 +45,7 @@ FF.Mapas = {
       if (P.atributo === 'kiInicial' && at.kiMax) v = Math.min(at.kiMax, v);
       q[P.atributo] = v;
     }
-    if (m.destinos.some(d => FF.Pesca.diario(this.atividade(d)))) await FF.Pesca.aplicar(estado, def, aj);
+    if (m.destinos.some(d => FF.pescaDiario(this.atividade(d)))) await FF.Pesca.aplicar(estado, def, aj);
     return aj;
   },
 };
@@ -95,7 +97,7 @@ FF.explorarMapa = async function (mapa, estado, o) {
     if (A.tipo === 'pesca') {
       acao.textContent = feito ? (A.botaoFeito || A.botao || 'Pescar') : (A.botao || 'Pescar');
       if (feito && A.textoFeito) status.textContent = A.textoFeito;
-      if (FF.Pesca.diario(A)) {
+      if (FF.pescaDiario(A)) {
         const peixe = FF.Pesca.ativo(estado);
         if (peixe) status.textContent = 'Bônus de Goku • ' + peixe.name;
         status.textContent += ' · ' + (estado.pescaTeste || FF.Pesca.inventario(o.teste)).money + ' Z';
@@ -172,7 +174,7 @@ FF.explorarMapa = async function (mapa, estado, o) {
   function pararPesca() { inicioPesca = null; pesca.hidden = true; }
   function pescar(d) {
     const A = M.atividade(d);
-    if (FF.Pesca.diario(A)) {
+    if (FF.pescaDiario(A)) {
       acao.disabled = true;
       return FF.Pesca.abrir(estado, A, o.teste, () => { salvar(); atualizar(); })
         .catch(e => { console.error(e); status.textContent = 'Não foi possível abrir a pesca. Tente novamente.'; })
@@ -285,7 +287,7 @@ FF.fimEncontroMapa = function (venceu) {
   }
   const fim = document.getElementById('fim');
   fim.querySelector('h2').textContent = venceu ? (A.tituloVitoria || 'Vitória!') : (A.tituloDerrota || 'Derrota');
-  fim.querySelector('#ap-ganho').textContent = venceu ? (A.msgVitoria || 'Vitória!') + FF.Pesca.premiar(FF.battle) : (A.msgDerrota || 'Volte ao mapa e tente novamente.');
+  fim.querySelector('#ap-ganho').textContent = venceu ? (A.msgVitoria || 'Vitória!') + (FF.Pesca ? FF.Pesca.premiar(FF.battle) : '') : (A.msgDerrota || 'Volte ao mapa e tente novamente.');
   fim.querySelector('#denovo span').textContent = 'Voltar ao mapa';
 };
 FF.fimEncontroIlha = FF.fimEncontroMapa;
