@@ -128,6 +128,10 @@ window.FF = window.FF || {};
           if (t === 'escolha') (ev.opcoes || []).forEach(o => { if (o.ir && !marc.has(o.ir)) p.push({ onde: k, i, txt: 'Opção leva a um marcador que não existe ("' + o.ir + '").' }); });
         });
       });
+      // (15/12) a Ilha do Mestre abre no marcador "ilha_mestre" do capítulo 1: sem ele o mapa some sem aviso
+      if (c.id === 1 && c.batalha === 'ilha_raditz' && !(c.antes || []).some(x => x.tipo === 'marcador' && x.nome === 'ilha_mestre')) {
+        p.push({ onde: 'antes', txt: 'Falta o marcador "ilha_mestre": é nele que o mapa da Ilha do Mestre abre. Sem ele o jogo pula o mapa e a luta do lobo.' });
+      }
       return p;
     },
     // ---------------------------------------------------------------- desenho geral

@@ -1,11 +1,13 @@
 // Primeiro mapa da história. Só grava marcos do resgate e destinos alcançados.
 FF.explorarIlha = async function (ilha) {
+  if (FF.Musica) FF.Musica.tela('mapa');   // Estúdio → Sons → 🎵 Trilha sonora → tela "Mapa"
   const mapa = await FF.Assets.loadJSON('data/mapas/ilha_mestre.json');
   const { pontos, pais, destinos } = mapa;
   const fundo = new Image();
   fundo.src = mapa.fundo;
   const [goku, kuririn, piccolo] = await Promise.all([
-    ...['gokubase', 'krillin', 'piccolo'].map(id => FF.Assets.loadSprite(id)), fundo.decode()
+    ...['gokubase', 'krillin', 'piccolo'].map(id => FF.Assets.loadSprite(id)),
+    fundo.decode().catch(e => console.error('Ilha do Mestre: arte não carregou', mapa.fundo, e))   // sem a arte, o mapa abre mesmo assim
   ]);
   const tela = document.createElement('dialog');
   tela.id = 'ilha-mestre';
@@ -13,8 +15,8 @@ FF.explorarIlha = async function (ilha) {
   tela.innerHTML = '<div><canvas aria-label="Ilha do Mestre"></canvas><strong hidden></strong></div>' +
     '<nav aria-label="Destinos"></nav><span role="status"></span>';
   const canvas = tela.querySelector('canvas'), ctx = canvas.getContext('2d');
-  canvas.width = fundo.naturalWidth;
-  canvas.height = fundo.naturalHeight;
+  canvas.width = fundo.naturalWidth || 1672;   // tamanho da arte (coordenadas do mapa)
+  canvas.height = fundo.naturalHeight || 941;
   ctx.imageSmoothingEnabled = false;
   const nav = tela.querySelector('nav'), dica = tela.querySelector('strong'), status = tela.querySelector('span');
   let atual = destinos.find(d => d.ponto === ilha.local)?.ponto || 0, [x, y] = pontos[atual], direcao = -1, destino = destinos.find(d => d.ponto === atual), rota = [];
@@ -172,7 +174,7 @@ FF.explorarIlha = async function (ilha) {
         y += (ny-y)*passo/dist;
       }
     }
-    ctx.drawImage(fundo, 0, 0);
+    if (fundo.naturalWidth) ctx.drawImage(fundo, 0, 0); else { ctx.fillStyle = '#0b3a66'; ctx.fillRect(0, 0, canvas.width, canvas.height); }
     desenhar(piccolo, 'Parado', 1455, 346, 1.37, -1, t);
     desenhar(kuririn, 'Parado', 270, 728, 1.65, 1, t);
     desenhar(goku, rota.length ? 'MovimentoParaFrente' : 'Parado', x, y, 1.05 + .0007*y, direcao, t);

@@ -1117,3 +1117,12 @@ O importador de banner abre com o modelo inclinado pronto. A mesma máscara guia
 - A pesca concede 15 de Ki inicial para Goku e a vitória sobre Piccolo dá 10 de ataque contra Raditz. Os dois bônus são opcionais e não acumulam. As fichas originais permanecem intactas.
 - Arte da gruta da prévia de cenários, lobo de Mini Champion (mc_lobo) e Gohan de Power Warrior (pw_gohankidaltstand), com quadros e pivôs locais. Treino e lobo usam o mesmo sistema de combate sem conceder AP ou liberar capítulos.
 - Restauração no GitHub antes da integração: restauracao-pre-resgate-gohan (b8e2fb51). Base com o capítulo integrado: restauracao-resgate-gohan. Para voltar à versão anterior sem apagar edições posteriores do Estúdio, reverta somente o commit de integração e regenere o bundle.
+
+## 15/12 — Ilha do Mestre: ajustes da análise
+- Imagens da ilha e da gruta em WebP (3,2 MB → 622 KB; 1,8 MB → 362 KB).
+- Trilha sonora ganhou a tela 🗺 Mapa (8 telas); o mapa usa ela.
+- Chão da gruta sem degraus (projeção suavizada na resolução real).
+- Texto de depuração do Z Legends 3 ("FRAMES… / PLAYER 0 DISABLED") apagado de 2 prévias de cenário (6 e 12); cópias em tools/backup.
+- Perdeu para o Raditz: "Tentar de novo" vai direto à luta. Capítulo 1 pelo menu no meio da missão: a abertura toca de novo.
+- História → ⚠ Problemas avisa se o marcador ilha_mestre sumir. Teste novo `tools/testes/ilha.js`; `batalhas_historia.js` ajustado ao capítulo novo.
+- Em modelo para aprovação: editor visual da ilha no Estúdio e personagens livres nas cenas (qualquer sprite da biblioteca, arrastar/tamanho/espelhar na prévia).

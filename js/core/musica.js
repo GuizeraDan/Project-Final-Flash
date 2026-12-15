@@ -18,13 +18,14 @@ FF.Musica = {
   // ---------------------------------------------------------------- padrões
   TELAS: [
     ['abertura', 'Abertura', '🎬', 'tela de título'], ['menu', 'Menu', '📜', 'principal e opções'], ['selecao', 'Seleção', '🧑‍🤝‍🧑', 'batalha livre e treino'],
-    ['historia', 'História', '🗺', 'capítulos e cenas'], ['batalha', 'Batalha', '⚔', 'cada luta pode trocar'], ['vitoria', 'Vitória', '🏆', 'resultado'], ['derrota', 'Derrota', '💀', 'tentar de novo'],
+    ['historia', 'História', '📖', 'capítulos e cenas'], ['mapa', 'Mapa', '🗺', 'Ilha do Mestre e outros mapas'], ['batalha', 'Batalha', '⚔', 'cada luta pode trocar'], ['vitoria', 'Vitória', '🏆', 'resultado'], ['derrota', 'Derrota', '💀', 'tentar de novo'],
   ],
   PADRAO_TELAS: {
     abertura: { musica: 'menu_chala', ao: 'trocar' },
     menu: { musica: 'menu_chala', ao: 'trocar' },
     selecao: { musica: 'selecao_chala', ao: 'trocar' },
     historia: { musica: null, ao: 'continuar' },
+    mapa: { musica: null, ao: 'continuar' },   // (15/12) Ilha do Mestre: sem escolha, continua a da história
     batalha: { musica: '@batalha', ao: 'trocar' },
     vitoria: { musica: 'results_victory_theme', ao: 'trocar' },
     derrota: { musica: null, ao: 'silencio' },

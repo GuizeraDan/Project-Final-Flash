@@ -237,7 +237,7 @@ FF.EstudioTrilha = {
     const pl = this.el('div', 'es-tri-player');
     const lin = this.el('div', 'lin');
     const btT = this.txt('button', 'es-tri-bt', '▶'), btP = this.txt('button', 'es-tri-bt', '⏹');
-    const CAMINHOS = [['Abertura → Menu → Seleção → Batalha → Vitória', ['abertura', 'menu', 'selecao', 'batalha', 'vitoria']], ['Menu → História → Batalha → Derrota → Menu', ['menu', 'historia', 'batalha', 'derrota', 'menu']]];
+    const CAMINHOS = [['Abertura → Menu → Seleção → Batalha → Vitória', ['abertura', 'menu', 'selecao', 'batalha', 'vitoria']], ['Menu → História → Mapa → Batalha → Derrota', ['menu', 'historia', 'mapa', 'batalha', 'derrota']]];
     this._caminho = this._caminho || 0;
     const chs = this.chips(CAMINHOS.map((c, i) => [i, c[0]]), this._caminho, (v) => { this._caminho = v; this.mostrar('telas'); });
     const info = this.txt('span', 'info', 'ouve as trocas como no jogo (cada tela 6 s)');

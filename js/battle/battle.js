@@ -2418,15 +2418,21 @@ FF.Battle = class {
     const set = this.stageSprite, st = this.stage;
     if (st?.panorama && set?.has(st.panorama)) {
       // Separa o piso do fundo e o projeta da linha do horizonte até a frente.
-      const [i, x, y, w, h] = set.anim(st.panorama).frames[0];
-      const piso = Math.round(h * st.inicioPiso), fim = Math.round(h * (st.fimPiso || 1));
+      // (15/12) Arte pintada, não pixel art: desenha suavizado e linha a linha na resolução real da tela,
+      // com a linha de origem fracionada — antes cada linha da arte virava um degrau de ~3 px (chão quadriculado).
+      const [i, x, y, w, h] = set.anim(st.panorama).frames[0], img = set.images[i];
+      const piso = h * st.inicioPiso, fim = h * (st.fimPiso || 1);
       const borda = Math.round(st.horizonte * H) || hz;
-      g.drawImage(set.images[i], x, y, w, piso, 0, 0, W, borda);
-      for (let r = borda; r < H; r++) {
-        const v = (r - borda) / (H - borda), largura = w / (1 + .18 * v * v);
-        const linha = piso + Math.floor((fim - piso) * Math.pow(v, 1.12));
-        g.drawImage(set.images[i], x+(w-largura)/2, y+linha, largura, 1, 0, r, W, 1.1);
+      g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+      g.drawImage(img, x, y, w, piso, 0, 0, W, borda);
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      const b0 = Math.round(borda * R), H1 = c.height, W1 = c.width;
+      for (let r = b0; r < H1; r++) {
+        const v = (r - b0) / Math.max(1, H1 - b0), largura = w / (1 + .18 * v * v);
+        const linha = piso + (fim - piso - 1) * Math.pow(v, 1.12);
+        g.drawImage(img, x + (w - largura) / 2, y + linha, largura, 1, 0, r, W1, 1.5);
       }
+      g.setTransform(R, 0, 0, R, 0, 0);
       return c;
     }
     // céu: a base dos arbustos (linha 400 da imagem) no horizonte

@@ -485,7 +485,10 @@ FF.NovoJogo = {
         e.stopPropagation();
         FF.Audio.play('decide_charasel', 0.6);
         if (c.id === 1 && save.capitulo > 1 && !confirm('Começar do capítulo 1? Seu progresso de capítulos continua salvo (Continuar volta para o capítulo ' + save.capitulo + ').')) return;
-        FF.Save.set({ capitulo: c.id, ...(c.id === 1 && save.ilha?.resgatado ? { ilha: null } : {}) });
+        // capítulo 1 pelo menu = recomeçar: Gohan já resgatado zera a ilha; no meio da missão, a abertura toca de novo
+        // e o que já foi feito na ilha (peixe, treino, lobo) continua valendo (15/12)
+        const ilha1 = c.id !== 1 || !save.ilha ? {} : { ilha: save.ilha.resgatado ? null : { ...save.ilha, abertura: false, retentar: false } };
+        FF.Save.set({ capitulo: c.id, ...ilha1 });
         ir('?historia=' + c.id);
       };
       box.appendChild(b);
@@ -702,20 +705,27 @@ FF.jogarCapitulo = async function (n) {
   let luta = cap.batalha;
   if (n === 1 && corte >= 0 && !new URLSearchParams(location.search).has('teste')) {
     const ilha = { ...FF.Save.get().ilha };
-    if (!ilha.abertura) {
-      await FF.Dialogo.show(cap.titulo, cenas.slice(0, corte), hist);
-      ilha.abertura = true;
-      FF.Save.set({ ilha, capitulo: FF.Save.get().capitulo || 1 });
-    }
-    const atividade = await FF.explorarIlha(ilha);
-    if (atividade === 'resgate' && ilha.lobo) {
-      await FF.Dialogo.show('O sinal de quatro estrelas', cenas.slice(corte + 1), hist);
+    if (ilha.retentar && ilha.lobo) {   // perdeu para o Raditz e pediu "Tentar de novo": direto para a luta (15/12)
+      ilha.retentar = false; FF.Save.set({ ilha });
+      const dados = await FF.Assets.loadJSON('data/battles/' + luta + '.json');
+      luta = await FF.prepararLutaIlha(dados, ilha);
     } else {
-      luta = atividade === 'treino' ? 'ilha_treino' : 'ilha_lobo';
-      FF.encontroIlha = { atividade, ilha };
+      if (!ilha.abertura) {
+        await FF.Dialogo.show(cap.titulo, cenas.slice(0, corte), hist);
+        ilha.abertura = true;
+        FF.Save.set({ ilha, capitulo: FF.Save.get().capitulo || 1 });
+      }
+      const atividade = await FF.explorarIlha(ilha);
+      if (FF.Musica) FF.Musica.tela('historia');
+      if (atividade === 'resgate' && ilha.lobo) {
+        await FF.Dialogo.show('O sinal de quatro estrelas', cenas.slice(corte + 1), hist);
+      } else {
+        luta = atividade === 'treino' ? 'ilha_treino' : 'ilha_lobo';
+        FF.encontroIlha = { atividade, ilha };
+      }
+      const dados = await FF.Assets.loadJSON('data/battles/' + luta + '.json');
+      luta = await FF.prepararLutaIlha(dados, ilha);
     }
-    const dados = await FF.Assets.loadJSON('data/battles/' + luta + '.json');
-    luta = await FF.prepararLutaIlha(dados, ilha);
   } else {
     await FF.Dialogo.show(cap.titulo, cenas, hist);
   }
@@ -808,6 +818,11 @@ FF.UI.showEnd = async function (win) {
   (document.querySelector('#denovo span') || document.getElementById('denovo')).textContent = win ? 'Lutar de novo' : 'Tentar de novo';
   _showEnd(win);
   if (win && !prox) el.querySelector('h2').textContent = 'Fim da Saga Saiyajin!';
+  // capítulo da Ilha do Mestre: "Tentar de novo" volta direto à luta contra o Raditz, sem andar pelo mapa (15/12)
+  if (!win && mh.cap.batalha === 'ilha_raditz' && FF.Save.get().ilha?.lobo && !new URLSearchParams(location.search).has('teste')) {
+    apEl.textContent = 'Tentar de novo volta direto à luta. Para pescar ou treinar antes, use Menu → Continuar.';
+    document.getElementById('denovo').onclick = () => { FF.Save.set({ ilha: { ...FF.Save.get().ilha, retentar: true } }); location.reload(); };
+  }
 };
 
 // arte estática da tela de título: banners do Z Legends 3 (Goku de um lado, Vegeta do outro)
