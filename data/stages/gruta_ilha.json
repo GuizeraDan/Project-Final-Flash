@@ -1,0 +1,10 @@
+{
+ "id": "gruta_ilha",
+ "nome": "Gruta da Ilha",
+ "sprite": "gruta_ilha",
+ "panorama": "fundo",
+ "inicioPiso": 0.718,
+ "horizonte": 0.575,
+ "fimPiso": 0.849,
+ "chaoY": 478
+}

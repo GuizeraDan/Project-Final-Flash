@@ -1,0 +1,28 @@
+{
+ "id": "ilha_treino",
+ "saga": "saiyajin",
+ "titulo": "Treino com Piccolo",
+ "cenario": "campo",
+ "musica": "tournament_theme",
+ "escala": 2.3,
+ "posicoes": {
+  "herois": [
+   210
+  ],
+  "inimigos": [
+   940
+  ]
+ },
+ "herois": [
+  "goku"
+ ],
+ "inimigos": [
+  "piccolo"
+ ],
+ "ajustes": {
+  "piccolo": {
+   "hp": 630,
+   "ataque": 75
+  }
+ }
+}

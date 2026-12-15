@@ -8,7 +8,8 @@
   "nappa": "nappa",
   "vegeta": "vegeta_saiyajin",
   "saibaman": "saibaman",
-  "narrador": null
+  "narrador": null,
+  "gohan": "gohan_ilha"
  },
  "nomes": {
   "goku": "Goku",
@@ -18,47 +19,213 @@
   "nappa": "Nappa",
   "vegeta": "Vegeta",
   "saibaman": "Saibaman",
-  "narrador": ""
+  "narrador": "",
+  "gohan": "Gohan"
  },
  "capitulos": [
   {
    "id": 1,
-   "titulo": "Capítulo 1 — O visitante do espaço",
-   "batalha": "saiyajin_01",
+   "titulo": "Capítulo 1 — O resgate de Gohan",
+   "batalha": "ilha_raditz",
    "antes": [
     {
+     "tipo": "fundo",
+     "cen": 6
+    },
+    {
      "quem": "narrador",
-     "texto": "Anos de paz se passaram desde o último Torneio de Artes Marciais. Até que uma nave caiu em uma plantação distante..."
-    },
-    {
-     "quem": "raditz",
-     "texto": "Então este é o planeta que você deveria ter conquistado, Kakarotto. Pelo visto, esqueceu quem você é."
+     "texto": "Cinco anos depois do último Torneio de Artes Marciais, Goku chega à Kame House com uma surpresa."
     },
     {
      "quem": "goku",
-     "texto": "Kakarotto? Meu nome é Goku! E não faço ideia do que você está falando."
+     "texto": "Kuririn! Esse aqui é o meu filho, Gohan."
     },
     {
-     "quem": "raditz",
-     "texto": "Você é um guerreiro Saiyajin, como eu. Seu próprio irmão veio buscá-lo. Venha por bem... ou por mal."
+     "quem": "gohan",
+     "texto": "Oi… Papai, posso ir ver os peixinhos?"
+    },
+    {
+     "quem": "krillin",
+     "texto": "Claro! Só cuida desse chapéu. A esfera que tem nele é de verdade?"
     },
     {
      "quem": "goku",
-     "texto": "Se você acha que vou ajudar alguém a destruir a Terra, pode tirar o cavalinho da chuva. Vamos lutar!"
+     "texto": "É a de quatro estrelas. Dei a ele o nome do meu avô e a esfera que era dele."
+    },
+    {
+     "tipo": "tremer",
+     "s": 0.4,
+     "forca": 6
+    },
+    {
+     "tipo": "sai",
+     "quem": "krillin"
+    },
+    {
+     "quem": "narrador",
+     "texto": "Uma rajada varre a praia. Um estranho com uma cauda pousa entre Goku e o mar."
+    },
+    {
+     "quem": "raditz",
+     "texto": "Kakarotto! Sou Raditz, seu irmão. Mandaram você para conquistar este planeta. Por que esses terráqueos ainda estão vivos?"
+    },
+    {
+     "quem": "goku",
+     "texto": "Meu nome é Goku. E você vai sair daqui agora!"
+    },
+    {
+     "tipo": "flash",
+     "cor": "#fff"
+    },
+    {
+     "quem": "narrador",
+     "texto": "Com um golpe, Raditz derruba Goku e agarra Gohan."
+    },
+    {
+     "quem": "gohan",
+     "texto": "Papai! Me ajuda!"
+    },
+    {
+     "quem": "raditz",
+     "texto": "Você tem até amanhã para provar que é um Saiyajin. Quero cem terráqueos mortos, ou nunca mais verá seu filho."
+    },
+    {
+     "tipo": "sai",
+     "quem": "gohan"
+    },
+    {
+     "tipo": "sai",
+     "quem": "raditz"
+    },
+    {
+     "quem": "narrador",
+     "texto": "Raditz some no horizonte com Gohan. Goku se levanta, ainda sem fôlego."
+    },
+    {
+     "quem": "goku",
+     "texto": "A esfera do chapéu! Kuririn, pega o radar da Bulma!"
+    },
+    {
+     "quem": "krillin",
+     "texto": "O sinal está a leste. Some atrás das rochas. Tenta de novo na saída da gruta!"
+    },
+    {
+     "tipo": "sai",
+     "quem": "krillin"
+    },
+    {
+     "quem": "piccolo",
+     "texto": "Eu também senti a força dele. Sozinhos, nenhum de nós tem chance. Vou esperar você na clareira."
+    },
+    {
+     "quem": "goku",
+     "texto": "Uma trégua, então. Aguenta firme, Gohan. Eu vou te buscar!"
+    },
+    {
+     "tipo": "marcador",
+     "nome": "ilha_mestre"
+    },
+    {
+     "tipo": "fundo",
+     "cen": 2
+    },
+    {
+     "quem": "narrador",
+     "texto": "Do outro lado da gruta, o radar fixa o sinal de quatro estrelas. Goku e Piccolo voam até uma cratera."
+    },
+    {
+     "quem": "goku",
+     "texto": "O sinal vem daquela nave. Gohan! Consegue me ouvir?"
+    },
+    {
+     "quem": "gohan",
+     "texto": "Papai! Tá escuro aqui dentro!"
+    },
+    {
+     "tipo": "sai",
+     "quem": "gohan"
+    },
+    {
+     "quem": "raditz",
+     "texto": "Veio buscar o garoto de mãos vazias, Kakarotto?"
+    },
+    {
+     "quem": "piccolo",
+     "texto": "Goku, mantenha seu irmão ocupado. Preciso de tempo para concentrar meu ataque."
+    },
+    {
+     "quem": "goku",
+     "texto": "Pode deixar. Dessa vez a gente luta junto!"
     }
    ],
    "depois": [
     {
-     "quem": "raditz",
-     "texto": "Impossível... um Saiyajin de classe baixa me derrubando? Não pense que acabou. Outros dois virão, muito mais fortes que eu."
+     "tipo": "fundo",
+     "cen": 2
     },
     {
-     "quem": "piccolo",
-     "texto": "Se o que ele disse é verdade, temos um ano até a chegada deles. Goku, você vai precisar treinar como nunca."
+     "quem": "narrador",
+     "texto": "Do fundo da cápsula, Gohan ouve o pai gritar. Uma explosão de energia arrebenta a escotilha."
+    },
+    {
+     "quem": "gohan",
+     "texto": "SOLTA O MEU PAI!"
+    },
+    {
+     "tipo": "flash",
+     "cor": "#fff"
+    },
+    {
+     "quem": "narrador",
+     "texto": "Gohan atinge a armadura de Raditz e cai na relva. Goku aproveita a abertura e imobiliza o irmão."
+    },
+    {
+     "tipo": "sai",
+     "quem": "gohan"
     },
     {
      "quem": "goku",
-     "texto": "Um ano, hein? Já estou ficando animado!"
+     "texto": "Piccolo! Agora!"
+    },
+    {
+     "quem": "piccolo",
+     "texto": "Se eu disparar, vou acertar você também!"
+    },
+    {
+     "quem": "goku",
+     "texto": "Eu sei. Cuida do Gohan!"
+    },
+    {
+     "tipo": "flash",
+     "cor": "#ffffff"
+    },
+    {
+     "tipo": "sai",
+     "quem": "goku"
+    },
+    {
+     "quem": "narrador",
+     "texto": "O Makankosappo atravessa os dois irmãos. Gohan está livre."
+    },
+    {
+     "quem": "raditz",
+     "texto": "Meu rastreador transmitiu tudo… Até a conversa sobre as Esferas do Dragão. Em um ano, os outros dois Saiyajins estarão aqui."
+    },
+    {
+     "tipo": "sai",
+     "quem": "raditz"
+    },
+    {
+     "quem": "narrador",
+     "texto": "Kuririn chega a tempo de se despedir de Goku. Os amigos prometem reuni-lo ao filho com as Esferas do Dragão."
+    },
+    {
+     "quem": "piccolo",
+     "texto": "Aquele poder… O garoto nem sabe o que fez. Tenho um ano para ensiná-lo a controlar isso."
+    },
+    {
+     "quem": "narrador",
+     "texto": "Gohan foi resgatado. Enquanto Piccolo prepara o menino para a invasão, Goku parte para treinar no Outro Mundo."
     }
    ]
   },
@@ -177,5 +344,9 @@
     }
    ]
   }
- ]
+ ],
+ "lados": {
+  "gohan": "meio",
+  "piccolo": "esq"
+ }
 }

@@ -485,7 +485,7 @@ FF.NovoJogo = {
         e.stopPropagation();
         FF.Audio.play('decide_charasel', 0.6);
         if (c.id === 1 && save.capitulo > 1 && !confirm('Começar do capítulo 1? Seu progresso de capítulos continua salvo (Continuar volta para o capítulo ' + save.capitulo + ').')) return;
-        FF.Save.set({ capitulo: c.id });
+        FF.Save.set({ capitulo: c.id, ...(c.id === 1 && save.ilha?.resgatado ? { ilha: null } : {}) });
         ir('?historia=' + c.id);
       };
       box.appendChild(b);
@@ -697,9 +697,30 @@ FF.jogarCapitulo = async function (n) {
   const intro = document.getElementById('inicio');
   intro.classList.add('hide');
   if (FF.Musica) FF.Musica.tela('historia');
-  await FF.Dialogo.show(cap.titulo, cap.antes || [], hist);
-  FF.modoHistoria = { hist, cap };
-  const battle = await FF.start(cap.batalha);
+  const cenas = cap.antes || [];
+  const corte = cenas.findIndex(e => e.tipo === 'marcador' && e.nome === 'ilha_mestre');
+  let luta = cap.batalha;
+  if (n === 1 && corte >= 0 && !new URLSearchParams(location.search).has('teste')) {
+    const ilha = { ...FF.Save.get().ilha };
+    if (!ilha.abertura) {
+      await FF.Dialogo.show(cap.titulo, cenas.slice(0, corte), hist);
+      ilha.abertura = true;
+      FF.Save.set({ ilha, capitulo: FF.Save.get().capitulo || 1 });
+    }
+    const atividade = await FF.explorarIlha(ilha);
+    if (atividade === 'resgate' && ilha.lobo) {
+      await FF.Dialogo.show('O sinal de quatro estrelas', cenas.slice(corte + 1), hist);
+    } else {
+      luta = atividade === 'treino' ? 'ilha_treino' : 'ilha_lobo';
+      FF.encontroIlha = { atividade, ilha };
+    }
+    const dados = await FF.Assets.loadJSON('data/battles/' + luta + '.json');
+    luta = await FF.prepararLutaIlha(dados, ilha);
+  } else {
+    await FF.Dialogo.show(cap.titulo, cenas, hist);
+  }
+  if (!FF.encontroIlha) FF.modoHistoria = { hist, cap };
+  const battle = await FF.start(luta);
   battle.run();
   FF.Pausa.mostrarBotao();
   FF.Voltar.armar();
@@ -745,6 +766,11 @@ const _showEnd = FF.UI.showEnd.bind(FF.UI);
 FF.UI.showEnd = async function (win) {
   document.getElementById('bt-pausa').hidden = true;
   try { if (FF.battle) FF.Revanche.html(FF.Revanche.registrar(FF.battle, win)); } catch (e) { /* nada */ }
+  if (FF.encontroIlha) {
+    _showEnd(win);
+    FF.fimEncontroIlha(win);
+    return;
+  }
   const mh = FF.modoHistoria;
   const apEl = document.getElementById('ap-ganho');
   if (FF.battle && FF.battle.def && FF.battle.def.treino) {   // treino: sem nota nem prêmio
@@ -772,6 +798,9 @@ FF.UI.showEnd = async function (win) {
   const prox = mh.hist.capitulos.find(c => c.id === mh.cap.id + 1);
   if (win) {
     FF.Save.set({ capitulo: prox ? prox.id : mh.cap.id, concluidos: Math.max(FF.Save.get().concluidos || 0, mh.cap.id) });
+    if (mh.cap.batalha === 'ilha_raditz' && !new URLSearchParams(location.search).has('teste')) {
+      FF.Save.set({ ilha: { ...FF.Save.get().ilha, resgatado: true } });
+    }
     await FF.Dialogo.show('', mh.cap.depois || [], mh.hist);
   }
   el.classList.add('historia');

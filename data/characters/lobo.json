@@ -1,0 +1,171 @@
+{
+ "id": "lobo",
+ "nome": "Lobo da Gruta",
+ "formaInicial": "base",
+ "atributos": {
+  "hp": 720,
+  "ataque": 61,
+  "defesa": 43,
+  "kiMax": 100,
+  "kiInicial": 0,
+  "kiPorTurno": 5,
+  "velocidade": 8
+ },
+ "vozes": {},
+ "formas": {
+  "base": {
+   "nome": "Lobo da Gruta",
+   "sprite": "lobo_gruta",
+   "anims": {
+    "parado": "Parado",
+    "dano1": "Dano",
+    "dano2": "Dano",
+    "guarda": "Parado",
+    "lancado": "Salto",
+    "caido": "Caido",
+    "avancar": "Corrida",
+    "recuar": "Corrida",
+    "teleporte": "Corrida"
+   },
+   "golpes": [
+    "bote"
+   ],
+   "vitoria": [
+    {
+     "anim": "Parado",
+     "duracao": 60
+    }
+   ]
+  }
+ },
+ "ia": [
+  {
+   "golpe": "bote",
+   "peso": 1
+  }
+ ],
+ "golpes": {
+  "bote": {
+   "nome": "Bote",
+   "poder": 1.15,
+   "roteiro": [
+    {
+     "linha": {
+      "duracao": 1.5,
+      "trilhas": [
+       {
+        "id": "atacante",
+        "tipo": "lutador",
+        "quem": "atacante",
+        "nome": "Quem solta",
+        "clipes": [
+         {
+          "tipo": "mover",
+          "t": 0,
+          "d": 0.45,
+          "para": "alvo",
+          "dist": 38,
+          "animMov": "avancar",
+          "id": "atacante0"
+         },
+         {
+          "tipo": "anim",
+          "t": 0.45,
+          "anim": "Salto",
+          "segurar": 0.36,
+          "id": "atacante1"
+         },
+         {
+          "tipo": "mover",
+          "t": 0.92,
+          "d": 0.46,
+          "para": "casa",
+          "animMov": "recuar",
+          "id": "atacante2"
+         }
+        ]
+       },
+       {
+        "id": "alvo",
+        "tipo": "lutador",
+        "quem": "alvo",
+        "nome": "Alvo",
+        "clipes": []
+       },
+       {
+        "id": "efeitos",
+        "tipo": "efeitos",
+        "nome": "Efeitos",
+        "clipes": []
+       },
+       {
+        "id": "projeteis",
+        "tipo": "projeteis",
+        "nome": "Projéteis",
+        "clipes": []
+       },
+       {
+        "id": "camadas",
+        "tipo": "camadas",
+        "nome": "Camadas livres",
+        "clipes": []
+       },
+       {
+        "id": "sons",
+        "tipo": "sons",
+        "nome": "Sons e vozes",
+        "clipes": [
+         {
+          "tipo": "som",
+          "t": 0.58,
+          "som": "nappa_saibaplant_kick",
+          "id": "sons0"
+         }
+        ]
+       },
+       {
+        "id": "acertos",
+        "tipo": "acertos",
+        "nome": "Acertos",
+        "clipes": [
+         {
+          "tipo": "acerto",
+          "t": 0.58,
+          "fracao": 1,
+          "forca": "media",
+          "anel": true,
+          "id": "acertos0"
+         }
+        ]
+       },
+       {
+        "id": "tela",
+        "tipo": "tela",
+        "nome": "Tela (tremor, flash, câmera)",
+        "clipes": []
+       },
+       {
+        "id": "cutscenes",
+        "tipo": "cutscenes",
+        "nome": "Cutscenes",
+        "clipes": []
+       },
+       {
+        "id": "acoes",
+        "tipo": "acoes",
+        "nome": "Ações (ki, buff, transformar…)",
+        "clipes": []
+       }
+      ]
+     }
+    }
+   ]
+  }
+ },
+ "escudos": {
+  "n": 1,
+  "fraquezas": [
+   "corpo"
+  ]
+ }
+}

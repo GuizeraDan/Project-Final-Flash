@@ -1,0 +1,30 @@
+{
+ "id": "ilha_raditz",
+ "saga": "saiyajin",
+ "titulo": "O resgate de Gohan",
+ "cenario": "campo",
+ "musica": "tournament_theme",
+ "escala": 2.3,
+ "posicoes": {
+  "herois": [
+   210,
+   375
+  ],
+  "inimigos": [
+   940
+  ]
+ },
+ "herois": [
+  "goku",
+  "piccolo"
+ ],
+ "inimigos": [
+  "raditz"
+ ],
+ "ajustes": {
+  "raditz": {
+   "hp": 2300,
+   "ataque": 110
+  }
+ }
+}

@@ -296,3 +296,6 @@ O menu de batalha usa medalhões em arco, por afinidade, com categorias contextu
 - 🖼 Artes importadas (cartão, banner, retrato, imagem do supremo) agora são guardadas em **WebP** (`FF.EstudioArte.comprimir/ext`, qualidade 0,94; navegador sem WebP → PNG): ~10× menores (o banner PNG do Goku tinha 1,5 MB e carregava na tela de título). As antigas continuam PNG.
 - 🎓 Guias: `batalha` e `historia` refeitos para as telas novas.
 Categorias do arco usam a ficha do lutador e os passos da habilidade para distinguir recuperação de Ki, técnicas e buffs.
+
+### Ilha do Mestre
+O capítulo 1 abre FF.explorarIlha (js/ui/ilha_mestre.js) no marcador ilha_mestre de cap.antes, entre dois diálogos. A prévia ?teste=1 do Estúdio pula o mapa. data/mapas/ilha_mestre.json usa coordenadas da arte de 1672 × 941. Cada ponto tem um pai em direção à casa (-1 na raiz). Ao editar, preserve a árvore e regenere o bundle. FF.Save.get().ilha registra a abertura, o destino, a pesca, o treino, o lobo e o resgate. Apenas a vitória em ilha_raditz conclui o capítulo.

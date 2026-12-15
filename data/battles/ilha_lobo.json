@@ -1,0 +1,23 @@
+{
+ "id": "ilha_lobo",
+ "saga": "saiyajin",
+ "titulo": "A passagem da gruta",
+ "cenario": "gruta_ilha",
+ "musica": "tournament_theme",
+ "escala": 2.3,
+ "posicoes": {
+  "herois": [
+   210
+  ],
+  "inimigos": [
+   940
+  ]
+ },
+ "herois": [
+  "goku"
+ ],
+ "inimigos": [
+  "lobo"
+ ],
+ "ajustes": {}
+}

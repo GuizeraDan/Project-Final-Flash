@@ -1,0 +1,24 @@
+{
+ "id": "gruta_ilha",
+ "atlases": [
+  "assets/img/gruta_ilha.png"
+ ],
+ "anims": {
+  "fundo": {
+   "fps": 1,
+   "loop": false,
+   "frames": [
+    [
+     0,
+     0,
+     0,
+     1280,
+     720,
+     640,
+     720,
+     1
+    ]
+   ]
+  }
+ }
+}

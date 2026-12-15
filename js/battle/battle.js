@@ -2416,6 +2416,19 @@ FF.Battle = class {
     const c = document.createElement('canvas'); c.width = Math.round(W * R); c.height = Math.round(H * R);
     const g = c.getContext('2d'); g.setTransform(R, 0, 0, R, 0, 0); g.imageSmoothingEnabled = false;
     const set = this.stageSprite, st = this.stage;
+    if (st?.panorama && set?.has(st.panorama)) {
+      // Separa o piso do fundo e o projeta da linha do horizonte até a frente.
+      const [i, x, y, w, h] = set.anim(st.panorama).frames[0];
+      const piso = Math.round(h * st.inicioPiso), fim = Math.round(h * (st.fimPiso || 1));
+      const borda = Math.round(st.horizonte * H) || hz;
+      g.drawImage(set.images[i], x, y, w, piso, 0, 0, W, borda);
+      for (let r = borda; r < H; r++) {
+        const v = (r - borda) / (H - borda), largura = w / (1 + .18 * v * v);
+        const linha = piso + Math.floor((fim - piso) * Math.pow(v, 1.12));
+        g.drawImage(set.images[i], x+(w-largura)/2, y+linha, largura, 1, 0, r, W, 1.1);
+      }
+      return c;
+    }
     // céu: a base dos arbustos (linha 400 da imagem) no horizonte
     try {
       const ceu = set.anim(st.ceu || 'ceu').frames[0];

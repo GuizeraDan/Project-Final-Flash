@@ -1107,3 +1107,13 @@ O importador de banner abre com o modelo inclinado pronto. A mesma máscara guia
 - Estúdio: Sons → 🎵 Trilha sonora com as 3 vistas (Música por tela, Ajuste das músicas, Música que reage na luta + simulador).
 - Testes: `tools/testes/trilha.js` novo; regressão ok (batalha, áudio, replay, edições, cartas, seletor, treino, jogo_112, estudio).
 - Falta: o usuário conferir BPM/clímax estimados; músicas novas só entram pelo acervo (＋ Escolher outra música).
+
+### História — Ilha do Mestre, etapa 1
+- Integração local da arte V4 e cinco destinos ao capítulo 1. “Seguir história” mantém a abertura e batalha existentes. Sem alteração de progresso, novas missões ou mudanças no Estúdio.
+- Teste em navegador dos destinos, retorno ao diálogo, capítulo 2 e prévia do Estúdio. O teste de batalha aceita FF_TEST_URL para rodar em servidor local.
+
+### História — O resgate de Gohan
+- O capítulo 1 usa o marcador ilha_mestre entre o rapto e a cena da cratera. A gruta dá acesso ao lobo e, depois da vitória, ao confronto de Goku e Piccolo com Raditz. A cena final libera o capítulo 2.
+- A pesca concede 15 de Ki inicial para Goku e a vitória sobre Piccolo dá 10 de ataque contra Raditz. Os dois bônus são opcionais e não acumulam. As fichas originais permanecem intactas.
+- Arte da gruta da prévia de cenários, lobo de Mini Champion (mc_lobo) e Gohan de Power Warrior (pw_gohankidaltstand), com quadros e pivôs locais. Treino e lobo usam o mesmo sistema de combate sem conceder AP ou liberar capítulos.
+- Restauração no GitHub antes da integração: restauracao-pre-resgate-gohan (b8e2fb51). Base com o capítulo integrado: restauracao-resgate-gohan. Para voltar à versão anterior sem apagar edições posteriores do Estúdio, reverta somente o commit de integração e regenere o bundle.

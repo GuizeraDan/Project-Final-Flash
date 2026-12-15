@@ -1,0 +1,16 @@
+{
+  "fundo": "assets/img/ilha_mestre.png",
+  "pontos": [
+    [400,712], [496,650], [547,588], [842,420], [902,397], [1074,362],
+    [1194,298], [1212,249], [1190,215], [1240,175], [1315,145], [1366,356],
+    [783,350], [738,314], [300,765], [270,826]
+  ],
+  "pais": [-1,0,1,2,3,4,5,6,7,8,9,5,4,12,0,14],
+  "destinos": [
+    {"ponto":0,"nome":"Kame House","area":[282,598,189,153],"texto":"Kuririn espera junto à casa."},
+    {"ponto":15,"nome":"Cais","area":[317,814,117,60],"texto":"O barco está atracado."},
+    {"ponto":13,"nome":"Cachoeira","area":[697,222,102,114],"texto":"A trilha termina junto à cachoeira."},
+    {"ponto":11,"nome":"Treino","area":[1373,352,166,78],"texto":"Piccolo espera na clareira."},
+    {"ponto":10,"nome":"Gruta","area":[1320,121,91,76],"texto":"A trilha termina na entrada da gruta."}
+  ]
+}
