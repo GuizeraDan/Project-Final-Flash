@@ -191,15 +191,23 @@ const { chromium } = require('playwright'); const path = require('path');
     const el = document.getElementById('dialogo');
     const prom = FF.Dialogo.show(h.capitulos[0].titulo, h.capitulos[0].antes, h);
     let fundo = null, caixa = false, escolha = 0;
-    for (let i = 0; i < 80; i++) {
+    for (let i = 0; i < 400; i++) {   // (o capítulo 1 ficou mais longo em 15/12: resgate de Gohan)
       await new Promise(r => setTimeout(r, 60));
       caixa = caixa || !!el.querySelector('.ff-dlg-caixa.on');
-      escolha = escolha || el.querySelectorAll('.ff-dlg-opcao').length;
+      const ops = el.querySelectorAll('.ff-dlg-opcao');
+      escolha = escolha || ops.length;
       if (caixa) { el.click(); el.click(); }
       if (escolha) break;
     }
     window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', bubbles: true }));
     await prom;
+    // (desde 15/12 o capítulo 1 começa com um fundo e a escolha inserida pode vir antes da 1ª fala: confere a caixa numa fala solta)
+    if (!caixa) {
+      const p2 = FF.Dialogo.show('', [{ quem: 'goku', texto: 'Teste da caixa' }], h);
+      for (let i = 0; i < 40 && !caixa; i++) { await new Promise(r => setTimeout(r, 60)); caixa = !!el.querySelector('.ff-dlg-caixa.on'); }
+      window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', bubbles: true }));
+      await p2;
+    }
     return { aberto: el.classList.contains('open'), caixa, escolha, canvas: !!el.querySelector('canvas.ff-dlg-cena') };
   });
   ok(j1.canvas && j1.caixa && j1.escolha === 2 && !j1.aberto, 'jogo: a cena toca no #dialogo com o mesmo tocador (caixa de fala, escolha com 2 opções, Esc fecha)');
