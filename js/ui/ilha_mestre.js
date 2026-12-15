@@ -16,7 +16,23 @@ window.FF = window.FF || {};
 FF.pescaDiario = (a) => !!(FF.Pesca && FF.Pesca.diario(a));
 
 FF.Mapas = {
-  async carregar(id) { const m = await FF.Assets.loadJSON('data/mapas/' + id + '.json'); return Object.assign({ id }, m); },
+  async carregar(id) {
+    const doc = structuredClone(await FF.Assets.loadJSON('data/mapas/' + id + '.json'));
+    if (id === 'ilha_mestre') {
+      // Migra somente as opções antigas de pesca. O Estúdio grava o local escolhido explicitamente.
+      for (const d of doc.destinos) {
+        const a = d.atividade;
+        if (d.id === 'cais') {
+          d.id = 'praia';
+          if (d.nome === 'Cais') Object.assign(d, {nome:'Praia', icone:'🎣', area:[426,757,85,40]});
+          if (a?.tipo === 'pesca' && (!a.local || a.local === 'cais')) Object.assign(a, { modalidade: 'diario', local: 'praia' });
+        }
+        if (a?.tipo !== 'pesca' || a.local) continue;
+        if (d.id === 'casa' && a.marca === 'casa' && a.modalidade === 'diario') d.atividade = { tipo: 'nada' };
+      }
+    }
+    return Object.assign({ id }, doc);
+  },
   chave(m) { return m.save || ('mapa_' + m.id); },
   // quantas vezes a marca foi feita (true conta 1)
   feito(estado, marca) { const v = marca ? (estado || {})[marca] : 0; return v === true ? 1 : (+v || 0); },
@@ -162,6 +178,21 @@ FF.explorarMapa = async function (mapa, estado, o) {
   const acao = document.createElement('button'), sair = document.createElement('button');
   sair.textContent = o.teste ? 'Fechar' : 'Menu';
   sair.onclick = () => { if (o.teste) fechar(null); else location.assign(location.pathname); };
+  const ambiente = mapa.atlas ? FF.ambienteMapa(mapa.atlas) : null;
+  let viajando = false;
+  if (ambiente) {
+    const abrir = document.createElement('button');
+    abrir.textContent = '🌐 Mapa-múndi';
+    abrir.onclick = async () => {
+      if (viajando || rota.length || acao.disabled) return;
+      pararPesca();
+      viajando = true;
+      const praia = destinos.find(d => FF.pescaDiario(d.atividade) && d.atividade.local === 'praia' && M.liberado(mapa, estado, d));
+      try { await FF.abrirAtlas(mapa.atlas, ambiente, praia && (() => pescar(praia))); }
+      finally { viajando = false; atualizar(); abrir.focus(); }
+    };
+    nav.append(abrir);
+  }
   nav.append(sair, acao);
   tela.oncancel = e => { e.preventDefault(); pararPesca(); atualizar(); };
   const pesca = document.createElement('div');
@@ -225,7 +256,7 @@ FF.explorarMapa = async function (mapa, estado, o) {
 
   function quadro(t) {
     if (!tela.open) return;
-    if (acao.disabled) { raf = requestAnimationFrame(quadro); return; }
+    if (acao.disabled || viajando) { raf = requestAnimationFrame(quadro); return; }
     const passo = (+J.velocidade || 315) * Math.min(0.05, (t - anterior) / 1000);
     anterior = t;
     if (inicioPesca !== null) {
@@ -256,11 +287,13 @@ FF.explorarMapa = async function (mapa, estado, o) {
   document.body.append(tela);
   try {
     tela.showModal();
+    ambiente?.mudar("ilha");
     indicar(null);
     quadro(performance.now());
     await new Promise(resolve => { tela.onclose = resolve; });
     return resultado;
   } finally {
+    ambiente?.fechar();
     cancelAnimationFrame(raf);
     tela.remove();
   }

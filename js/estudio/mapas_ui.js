@@ -288,7 +288,7 @@ window.FF = window.FF || {};
       const d = m.doc.destinos[s.i], A = FF.Mapas.atividade(d);
       if (FF.pescaDiario(A)) {
         const Lp = FF.Pesca.dados().locais[FF.Pesca.local(A)] || {};
-        box.appendChild(el('b', 'es-dica', (Lp.nome || 'Pesca') + ' • 15 espécies • ' + (Lp.zonas || []).map(z => z.nome).join(', ') + ' • Um bônus de Goku por vez'));
+        box.appendChild(el('b', 'es-dica', (Lp.nome || 'Pesca') + ' • ' + FF.Pesca.dados().fish.filter(f => (f.local || 'cachoeira') === FF.Pesca.local(A)).length + ' espécies • ' + (Lp.zonas || []).map(z => z.nome).join(', ') + ' • Um bônus de Goku por vez'));
       } else if (A.tipo === 'pesca') {
         const f = A.faixa || [57, 81];
         const pv = el('div', 'es-mp-pesca'); pv.appendChild(el('b', '', 'Puxe na faixa dourada'));
@@ -332,6 +332,16 @@ window.FF = window.FF || {};
       this.campoMapa(a, 'texto', 'Nome', D.nome, (v) => { D.nome = v || m.id; });
       this.campoMapa(a, 'select', 'Começa em', D.inicio || 0, (v) => { D.inicio = +v; }, { lista: D.pontos.map((p, i) => [i, 'bolinha ' + i + (D.destinos.find(d => d.ponto === i) ? ' (' + D.destinos.find(d => d.ponto === i).nome + ')' : '')]) });
       a.appendChild(el('p', 'es-dica', 'Arte: ' + (D.fundo || '—') + ' · ' + (D.tamanho || [1672, 941]).join(' × ')));
+      if (D.atlas) {
+        const config = D.atlas, painel = secao('🌐 Mapa-múndi e ambiente');
+        g.appendChild(painel);
+        this.botaoSprite(painel,'Líder em voo',config,'lider','animLider');
+        this.botaoSprite(painel,'Parceiro',config,'parceiro','animParceiro');
+        for (const [k, nome, min, max] of [['aves','Pássaros (%)',0,100], ['mar','Ondas (%)',0,100], ['vento','Vento em viagem (%)',0,100], ['escala','Tamanho em voo (%)',40,160], ['rastro','Rastro (%)',0,200]]) {
+          this.campoMapa(painel, 'numero', nome, config[k], v => { config[k] = Math.max(min, Math.min(max, Number(v)||0)); }, { min, max, passo: 5 });
+        }
+        painel.appendChild(el('p','es-dica','Em Sons → Trilha sonora, escolha as músicas de Mapa, Mapa-múndi e Acima das nuvens. Para experimentar, use Testar mapa → Mapa-múndi.'));
+      }
       const ds = secao('📍 Destinos'); g.appendChild(ds);
       D.destinos.forEach((d, i) => { const b = E.botao((d.icone || '📍') + ' ' + (d.nome || '?'), () => { m.sel = { tipo: 'destino', i }; this.desenharMapa(); this.renderInsp(); this.resumoMapa(); }, null, 'es-mp-item'); b.appendChild(el('small', '', { nada: 'Só texto', pesca: 'Pesca', luta: 'Luta', historia: 'História' }[FF.Mapas.atividade(d).tipo] || '')); ds.appendChild(b); });
       ds.appendChild(E.botao('＋ Destino', () => {
@@ -383,7 +393,7 @@ window.FF = window.FF || {};
         this.chipsMapa(at, 'Pescaria', [['diario', 'Linha tensa e diário'], ['classica', 'Faixa dourada']], A.modalidade || 'classica', v => { A.modalidade = v; });
       }
       if (FF.pescaDiario(A)) {
-        // 15/12: lugar da pesca (data/pesca.json → locais): cenário, zonas da água e os 15 peixes de lá
+        // 15/12: lugar da pesca (data/pesca.json → locais): cenário, zonas da água e as espécies de lá
         const locais = Object.entries(FF.Pesca.dados().locais || {}).map(([k, L]) => [k, L.nome.replace(/^Pesca (na|no) /, '').replace(/^./, c => c.toUpperCase())]);
         this.chipsMapa(at, 'Lugar da pesca', locais, FF.Pesca.local(A), v => { A.local = v; });
         at.appendChild(el('p', 'es-dica', 'Use Testar mapa para pescar com 100 Z de teste. O progresso do jogo fica intacto.'));

@@ -819,3 +819,10 @@ main.painel-cima #fa { bottom: auto; top: 13%; }
 #tam .menor { font-size: 1cqw; color: #a9c7dc; font-weight: normal; }
 #zeniTxt { font-size: 1cqw; color: #ffe06a; margin-top: 0.8cqw; }
 #details { white-space: pre-line; }
+/* O diário cresce com as espécies, mantendo o comando de voltar acessível. */
+#guide {max-height:94dvh;display:flex;flex-direction:column}
+#guide[hidden] {display:none}
+#grid {overflow-y:auto;min-height:0;overscroll-behavior:contain}
+@media (max-aspect-ratio: 2/3) and (min-height:700px) {
+  body.praia canvas#water {left:-8vw;width:110vw;height:61.91vw;top:calc((100% - 61.91vw)*.45)}
+}

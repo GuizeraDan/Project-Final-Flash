@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="pt-BR">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /><title>
+    Final Flash • Atlas da Terra
+  </title>
+  <style>
+    @font-face {
+      font-family: FF;
+      src: url(assets/fonts/Anton-Regular.ttf);
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #050e1b;
+      color: #fff;
+      font:
+        15px Arial,
+        sans-serif;
+      display: grid;
+      place-items: center;
+      min-height: 100dvh;
+    }
+    main {
+      width: min(100vw, max(720px, calc((100dvh - 145px) * 1.777)), 1672px);
+    }
+    header,
+    footer,
+    nav,
+    aside {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    header,
+    footer {
+      justify-content: space-between;
+      padding: 10px 12px;
+    }
+    header {
+      border-bottom: 2px solid #ffc13d;
+    }
+    footer {
+      background: linear-gradient(110deg, #112945, #09182d);
+      min-height: 83px;
+      border-top: 2px solid #395575;
+    }
+    b,
+    h2,
+    button {
+      font: normal 18px FF;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    b {
+      font-size: 22px;
+      font-style: italic;
+      color: #ffcf4e;
+      white-space: nowrap;
+    }
+    h2 {
+      margin: 2px 0;
+      font-size: 22px;
+    }
+    small {
+      color: #ffcf55;
+      text-transform: uppercase;
+      font: bold 11px Arial;
+      letter-spacing: 0.13em;
+    }
+    p {
+      font-size: 14px;
+      margin: 0;
+      color: #daebff;
+    }
+    button {
+      color: white;
+      background: #142c4a;
+      border: 1px solid #4a6785;
+      border-radius: 4px;
+      padding: 8px 15px;
+      font-size: 15px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    button:hover,
+    button:focus-visible {
+      border-color: white;
+      filter: brightness(1.19);
+    }
+    button[aria-pressed='true'],
+    #go {
+      color: #071526;
+      background: linear-gradient(#ffdf68, #ffae16);
+      border-color: #fff096;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      touch-action: manipulation;
+    }
+    #go {
+      font-size: 18px;
+      padding: 10px 21px;
+    }
+    #go:disabled {
+      filter: grayscale(0.9);
+      cursor: auto;
+    }
+    select {
+      border: 1px solid #436987;
+      background: #0f2440;
+      color: #fff;
+      border-radius: 4px;
+      padding: 9px;
+      font-size: 14px;
+    }
+    aside {
+      gap: 18px;
+    }
+    #hint,
+    #vol,
+    [hidden] {
+      display: none !important;
+    }
+    @media (max-width: 830px) {
+      header,
+      footer {
+        flex-wrap: wrap;
+        gap: 7px;
+        padding: 7px;
+      }
+      header small {
+        display: none;
+      }
+      b {
+        font-size: 18px;
+      }
+      button,
+      #go {
+        padding: 8px 10px;
+        font-size: 14px;
+      }
+      h2 {
+        font-size: 18px;
+      }
+      p {
+        font-size: 13px;
+      }
+      nav {
+        gap: 4px;
+      }
+      select {
+        max-width: 35vw;
+      }
+      footer nav {
+        flex-wrap: wrap;
+      }
+      footer nav {
+        margin-left: auto;
+      }
+      aside {
+        gap: 4px;
+      }
+    }
+    @media (max-height: 500px) and (orientation: landscape) {
+      header {
+        display: none;
+      }
+      main {
+        width: min(100vw, calc((100dvh - 62px) * 1.777));
+      }
+      footer {
+        min-height: 56px;
+      }
+      footer p,
+      footer small {
+        display: none;
+      }
+    }
+    #subir {
+      background: #ffc442;
+      color: #152333;
+    }
+    footer {
+      flex-wrap: wrap;
+    }
+  </style>
+  <main>
+    <header>
+      <aside><b>Final Flash</b><small>Saga Saiyajin &nbsp; / &nbsp; 01 &nbsp; O resgate de Gohan</small></aside>
+      <nav><button id="sair">← História</button><button id="map">Mapa-múndi</button></nav>
+    </header>
+    <canvas width="1672" height="941" aria-label="Mapa da Terra"></canvas>
+    <footer>
+      <div>
+        <small id="tag"></small>
+        <h2></h2>
+        <p id="txt"></p>
+      </div>
+      <nav id="local"><button>Ilha</button><button>Casa</button><button>Praia</button></nav>
+      <button id="pescar" hidden>🎣 Pescar na praia</button>
+      <nav id="world">
+        <select aria-label="Escolher destino"></select
+        ><button id="home">Ver ilha</button><button id="go">Voar</button>
+      </nav>
+      <button id="replay" hidden>Rever subida</button><button id="subir" hidden>Rever subida</button
+      ><button id="back" hidden>Voltar ao mapa</button><button id="skip" hidden>Pular voo</button>
+    </footer>
+    <input id="vol" value="60" /><span id="hint"></span>
+  </main>
+  <script src="js/ui/praia.js"></script>
+  <script src="js/ui/atlas.js"></script>
+</html>

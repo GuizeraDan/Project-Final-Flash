@@ -15,8 +15,13 @@ ARQ = os.path.join(RAIZ, 'data', 'pesca.json')
 C = 8
 
 
-def agua(caminho, tirar):
-    im = Image.open(os.path.join(RAIZ, caminho)).convert('RGB').resize((1672, 941), Image.NEAREST)
+def agua(caminho, tirar, camera=None):
+    im = Image.open(os.path.join(RAIZ, caminho)).convert('RGB')
+    if camera:
+        x, y, w = camera
+        k = im.width / 668
+        im = im.crop((x*k, y*k, (x+w)*k, y*k+w*im.height/668))
+    im = im.resize((1672, 941), Image.NEAREST)
     px = im.load()
     linhas = []
     for j in range(941 // C + 1):
@@ -45,7 +50,7 @@ def agua(caminho, tirar):
 def main():
     d = json.load(open(ARQ, encoding='utf-8'))
     for k, L in d['locais'].items():
-        L['agua'] = agua(L['fundo'], L.get('tirar', []))
+        L['agua'] = agua(L['fundo'], L.get('tirar', []), L.get('camera'))
         print(k, sum(n for l in L['agua'] for _, n in l), 'células de água')
     txt = json.dumps(d, ensure_ascii=False, separators=(',', ':'))
     open(ARQ, 'w', encoding='utf-8').write(txt + '\n')

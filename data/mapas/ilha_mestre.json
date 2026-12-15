@@ -64,12 +64,12 @@
    314
   ],
   [
-   300,
-   765
+   400,
+   735
   ],
   [
-   270,
-   826
+   426,
+   757
   ]
  ],
  "pais": [
@@ -151,24 +151,24 @@
    }
   },
   {
-   "id": "cais",
+   "id": "praia",
    "ponto": 15,
-   "nome": "Cais",
-   "icone": "⚓",
+   "nome": "Praia",
+   "icone": "🎣",
    "area": [
-    317,
-    814,
-    117,
-    60
+    426,
+    757,
+    85,
+    40
    ],
    "texto": "Raditz voou para leste. Daqui o radar não pega o sinal.",
    "atividade": {
     "tipo": "pesca",
+    "local": "praia",
     "modalidade": "diario",
-    "local": "cais",
-    "botao": "Pescar",
+    "marca": "cais",
     "botaoFeito": "Pescar novamente",
-    "marca": "cais"
+    "botao": "Pescar"
    }
   },
   {
@@ -263,5 +263,16 @@
     "msgDerrota": "Volte à ilha e tente novamente."
    }
   }
- ]
+ ],
+ "atlas": {
+  "aves": 55,
+  "mar": 55,
+  "vento": 40,
+  "escala": 100,
+  "rastro": 100,
+  "lider": "gokubase",
+  "animLider": "Dash",
+  "parceiro": "piccolo",
+  "animParceiro": "Dash"
+ }
 }

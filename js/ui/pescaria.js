@@ -14,7 +14,9 @@ window.addEventListener('message', function iniciar(e) {
     show = (k, on) => ($(k).hidden = !on),
     rar = ['Comum', 'Incomum', 'Raro', 'Épico', 'Lendário'],
     colors = ['#cbd8e4', '#6ef1a2', '#68c9ff', '#d69aff', '#ffca44'];
-  const { fish, baits, base } = dados;
+  const { fish, base } = dados;
+  const baits = dados.baits.map(([nome, texto, chances, preco], i) =>
+    [nome, texto, LC.chances?.[i] || chances, preco]);
   save.rec ||= [];
   const effects = (f) =>
     Object.entries(f.buff)
@@ -641,13 +643,13 @@ window.addEventListener('message', function iniciar(e) {
     abas.innerHTML = '';
     for (const [k, Lk] of Object.entries(dados.locais)) {
       const doLugar = fish.filter((f) => (f.local || 'cachoeira') === k), b = document.createElement('button');
-      b.textContent = (k === 'cais' ? '⚓ ' : '🎣 ') + Lk.nome.replace(/^Pesca (na|no) /, '').replace(/^./, (c) => c.toUpperCase()) + '  ' + doLugar.filter((f) => save.caught[f.id]).length + '/' + doLugar.length;
+      b.textContent = (k === 'praia' ? '🏝 ' : '🎣 ') + Lk.nome.replace(/^Pesca (na|no) /, '').replace(/^./, (c) => c.toUpperCase()) + '  ' + doLugar.filter((f) => save.caught[f.id]).length + '/' + doLugar.length;
       b.className = k === aba ? 'on' : '';
       b.onclick = () => guide(k);
       abas.append(b);
     }
     $('grid').innerHTML = '';
-    for (const f of fish.filter((f) => (f.local || 'cachoeira') === aba)) {
+    for (const f of fish.filter((f) => (f.local || 'cachoeira') === aba).sort((a,b) => a.r-b.r || a.id-b.id)) {
       const n = save.caught[f.id], b = document.createElement('button');
       b.className = 'fish' + (n ? '' : ' locked') + (save.active === f.id ? ' new' : '');
       b.style.setProperty('--color', colors[f.r]);
@@ -676,7 +678,7 @@ window.addEventListener('message', function iniciar(e) {
   $('back').onclick = idle;
   function shop(msg = 'Use o Zeni das batalhas (e dos peixes repetidos) para comprar iscas.') {
     view('shop');
-    $('notice').textContent = msg;
+    $('notice').textContent = msg + (LC.chances ? ' Chances no Recife e no Fundo. Não há lendários no Raso ou Médio.' : '');
     $('balance').textContent = save.money + ' Z';
     $('store').innerHTML = '';
     baits.forEach(([name, desc, odds, price], i) => {
@@ -796,6 +798,10 @@ window.addEventListener('message', function iniciar(e) {
       mira = [a[0] + Math.cos(ang) * r, a[1] + Math.sin(ang) * r];
     }
     ctx.clearRect(0, 0, 1672, 941);
+    if (fundo?.naturalWidth) {
+      const [x,y,w] = LC.camera, k = fundo.naturalWidth / 668;
+      ctx.drawImage(fundo,x*k,y*k,w*k,w*fundo.naturalHeight/668,0,0,1672,941);
+    }
     for (let i = 0; i < pontosAgua.length; i += 2) {
       const [x, y] = pontosAgua[i], l = Math.sin(tempo * 2 + i * 78);
       if (l > 0.6) linha([x, y], [x + 10 * l, y], 0, 'rgba(220,255,255,' + (l - 0.55) + ')', 2);
@@ -953,7 +959,12 @@ window.addEventListener('message', function iniciar(e) {
 
   // ------------------------------------------------------------------ começo
   const mainEl = document.querySelector('main');
-  mainEl.style.backgroundImage = 'url(' + LC.fundo + ')';
+  const fundo = LC.camera ? new Image() : null;
+  if (fundo) {
+    fundo.src = LC.fundo;
+    mainEl.style.backgroundImage = 'none';
+    document.body.classList.add('praia');
+  } else mainEl.style.backgroundImage = 'url(' + LC.fundo + ')';
   mainEl.classList.toggle('pixelado', !!LC.pixelado);
   mainEl.classList.toggle('painel-cima', LC.painel === 'cima');
   document.querySelector('header h1').textContent = LC.nome;

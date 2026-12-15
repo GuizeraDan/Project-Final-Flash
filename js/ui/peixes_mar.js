@@ -1,4 +1,4 @@
-// Desenho em pixel (64×36, de frente para a esquerda) dos 15 peixes do mar do cais (pesca, 15/12). Usado por js/ui/pescaria.js.
+// Desenho em pixel (64×36, de frente para a esquerda) dos peixes da praia (pesca, 15/12). Usado por js/ui/pescaria.js.
 window.PeixesMar = (function () {
   const W = 64, H = 36, O = '#091528', BR = '#fff9df';
   const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
@@ -53,6 +53,74 @@ window.PeixesMar = (function () {
   };
 
   const ESPECIES = {
+    manjuba(T,c,d) {
+      cauda(T,'garfo',45,18,c,d);
+      T.poli(c,24,16,30,9,33,15);
+      corpo(T,{nariz:7,fim:46,alt:oval(4),c,d,padrao:(x,j)=>j===0?BR:null});
+      olho(T,11,15);
+    },
+    gobio(T,c,d) {
+      cauda(T,'redonda',44,18,c,d);
+      T.poli(d,17,13,21,5,27,14,34,7,42,16);
+      T.poli(c,8,22,15,30,26,25);
+      corpo(T,{nariz:5,fim:46,alt:oval(8,1.42,1.15),c,d,padrao:(x,j)=>x>18&&j<2&&x%8<3?mix(c,O,.5):null});
+      olho(T,10,9,true);
+    },
+    donzela(T,c,d) {
+      cauda(T,'leque',39,18,c,'#ffca26');
+      T.poli(d,13,13,22,3,40,8,35,20,41,29,26,29);
+      corpo(T,{nariz:9,fim:42,alt:oval(11),c,d,padrao:(x,j)=>x>30&&j<0&&j>-5&&x<36?O:null});
+      olho(T,14,13);
+    },
+    voador(T,c,d) {
+      cauda(T,'lua',46,18,c,d);
+      T.poli(c,17,17,49,1,39,16);
+      corpo(T,{nariz:5,fim:48,alt:oval(5),c,d});
+      T.poli(d,18,17,51,26,47,32,29,28);
+      for(let i=0;i<3;i++) T.linha(19,18,31+i*8,27+i,c);
+      olho(T,9,14);
+    },
+    borboleta(T,c,d) {
+      cauda(T,'redonda',41,18,c,d);
+      T.poli(c,17,10,38,2,39,29,20,32);
+      corpo(T,{nariz:6,fim:44,alt:oval(13,1.22,.56),c,d,padrao:(x,j)=>[14,26,36].some(v=>Math.abs(x+j*.28-v)<2)?O:null});
+      T.disco(34,12,4,4,BR);T.disco(34,12,3,3,O);olho(T,12,14);
+    },
+    salmonete(T,c,d) {
+      cauda(T,'garfo',44,18,c,d);
+      T.poli(c,18,13,24,5,29,13,34,7,38,16);
+      corpo(T,{nariz:7,fim:46,alt:oval(8),c,d,padrao:(x,j)=>j===-2?'#ffcd39':null});
+      T.linha(9,21,2,30,d);T.linha(11,22,7,32,d);olho(T,11,12);
+    },
+    bonito(T,c,d) {
+      cauda(T,'lua',46,18,c,d);
+      T.poli(c,15,15,22,4,35,14);
+      corpo(T,{nariz:4,fim:48,alt:oval(8),c,d,padrao:(x,j)=>j>0&&x>18&&j%3===1?c:null});
+      T.poli(O,16,18,30,23,22,23);olho(T,9,13);
+    },
+    leao(T,c,d) {
+      cauda(T,'leque',40,18,c,d);
+      for(let i=0;i<7;i++){
+        T.poli(i%2?d:c,14+i*4,15,11+i*6,2+i,20+i*4,15);
+        T.linha(18+i*3,19,12+i*6,33-i%2*3,d);
+      }
+      corpo(T,{nariz:7,fim:44,alt:oval(10),c,d,padrao:(x,j)=>(x+Math.floor(j*.5))%7<2?BR:null});
+      olho(T,11,13,true);
+    },
+    arraia(T,c,d) {
+      T.linha(35,18,55,21,c);T.linha(55,21,62,13,c);
+      T.poli(c,6,18,28,1,39,18,29,34);
+      T.poli(d,9,18,27,6,21,18,28,29);
+      corpo(T,{nariz:5,fim:40,alt:oval(6),c,d,padrao:(x,j)=>x%6===0&&j%4===0?BR:null});
+      olho(T,10,14);
+    },
+    veleiro(T,c,d) {
+      cauda(T,'lua',48,18,c,d);
+      T.poli(c,16,16,23,1,39,3,46,17);
+      for(let x=23;x<41;x+=4) T.linha(x,4,x-3,14,d);
+      corpo(T,{nariz:13,fim:50,alt:oval(7),c,d,padrao:(x,j)=>j===0?BR:null});
+      T.linha(1,16,16,17,d);T.poli(d,24,20,40,30,30,22);olho(T,17,14);
+    },
     sardinha(T, c, d) {
       cauda(T, 'garfo', 46, 18, c, d);
       T.poli(mix(c, O, 0.3), 24, 13, 30, 8, 34, 13);

@@ -1,7 +1,7 @@
-// 🎣 Pesca nova (15/12, opção A "linha tensa"): Cachoeira e Cais pelo mapa da Ilha do Mestre, no jogo de verdade.
+// 🎣 Pesca nova (15/12, opção A "linha tensa"): Cachoeira e Praia pelo mapa da Ilha do Mestre, no jogo de verdade.
 // Em cada lugar: mira, segura para lançar, fisga no "!", puxa segurando/soltando pela agulha até pegar; o diário tem
-// abas por lugar e o save guarda o peixe, o recorde (cm) e o bônus. Também: save antigo de 15 peixes vira 30 e o
-// Estúdio mostra "Lugar da pesca" no Cais. Fotos: /tmp/pesca_<lugar>_mira.png, _luta.png, _diario.png
+// abas por lugar e o save guarda o peixe, o recorde (cm) e o bônus. Também: save antigo de 15 peixes vira 40 e o
+// Estúdio mostra "Lugar da pesca" no Praia. Fotos: /tmp/pesca_<lugar>_mira.png, _luta.png, _diario.png
 const { chromium } = require('playwright'); const path = require('path');
 (async () => {
   const raiz = path.resolve(__dirname, '..', '..'), url = process.env.FF_TEST_URL || 'file://' + raiz;
@@ -15,8 +15,8 @@ const { chromium } = require('playwright'); const path = require('path');
     await p.goto(url + '/index.html'); await p.waitForFunction(() => window.FF && FF.Pesca && FF.Save);
     // save antigo: diário de 15, sem recordes
     await p.evaluate(() => FF.Save.set({ ilha: { abertura: true }, pesca: { money: 300, stock: [0, 0, 0, 0, 0], bait: 0, caught: [0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] } }));
-    ok(await p.evaluate(() => { const i = FF.Pesca.inventario(false); return i.caught.length === 30 && i.rec.length === 30 && i.caught[2] === 1; }), 'save antigo de 15 peixes vira diário de 30 com recordes');
-    for (const [lugar, alvo] of [['Cachoeira', [1300, 600]], ['Cais', [1400, 800]]]) {
+    ok(await p.evaluate(() => { const i = FF.Pesca.inventario(false); return i.caught.length === 40 && i.rec.length === 40 && i.caught[2] === 1; }), 'save antigo de 15 peixes vira diário de 40 com recordes');
+    for (const [lugar, alvo] of [['Cachoeira', [1300, 600]], ['Praia', [1500, 570]]]) {
       await p.evaluate(async () => { const m = await FF.Mapas.carregar('ilha_mestre'); FF.explorarMapa(m, FF.Save.get().ilha, {}); });
       await p.waitForSelector('#ilha-mestre[open]');
       await p.locator('#ilha-mestre nav button', { hasText: new RegExp('^' + lugar + '$') }).click();
@@ -26,7 +26,7 @@ const { chromium } = require('playwright'); const path = require('path');
       await jogo.locator('#cast').waitFor({ timeout: 8000 });
       const frame = p.frames().filter(f => f.url().endsWith('pesca.html') && !f.isDetached()).pop();
       await p.waitForTimeout(600);
-      ok(await frame.evaluate((l) => window.__pesca().local === l.toLowerCase() && document.querySelector('h1').textContent.includes(l === 'Cais' ? 'cais' : 'cachoeira'), lugar), lugar + ': abre a pesca do lugar certo');
+      ok(await frame.evaluate((l) => window.__pesca().local === l.toLowerCase() && document.querySelector('h1').textContent.includes(l === 'Praia' ? 'praia' : 'cachoeira'), lugar), lugar + ': abre a pesca do lugar certo');
       const box = await p.locator('#dialogo-pesca iframe').boundingBox();
       let pegou = false, tempo = 0;
       for (let tent = 0; tent < 4 && !pegou; tent++) {
@@ -54,10 +54,10 @@ const { chromium } = require('playwright'); const path = require('path');
       }
       ok(pegou, lugar + ': pegou o peixe puxando pela agulha (' + tempo.toFixed(1) + ' s de disputa)');
       const peixe = await frame.evaluate(() => window.__pesca().peixe);
-      ok(lugar === 'Cais' ? peixe >= 15 : peixe < 15, lugar + ': o peixe é do lugar (nº ' + (peixe + 1) + ')');
+      ok(lugar === 'Praia' ? peixe >= 15 : peixe < 15, lugar + ': o peixe é do lugar (nº ' + (peixe + 1) + ')');
       await jogo.locator('#use').click();
       await jogo.locator('#book').click(); await p.waitForTimeout(300);
-      ok(await frame.evaluate((l) => document.querySelector('#abas .on').textContent.includes(l) && document.querySelectorAll('#grid .fish').length === 15, lugar), lugar + ': diário abre na aba do lugar com 15 peixes');
+      ok(await frame.evaluate((l) => document.querySelector('#abas .on').textContent.includes(l) && document.querySelectorAll('#grid .fish').length === (l === 'Praia' ? 25 : 15), lugar), lugar + ': diário abre na aba do lugar com todas as espécies');
       await p.screenshot({ path: `/tmp/pesca_${lugar}_diario.png` });
       await jogo.locator('#back').click(); await jogo.locator('#voltar').click();
       await p.waitForSelector('#dialogo-pesca', { state: 'detached' });
@@ -65,15 +65,15 @@ const { chromium } = require('playwright'); const path = require('path');
       await p.evaluate(() => document.querySelector('#ilha-mestre').close()); await p.waitForTimeout(600);
     }
     ok(!erros.length, 'sem erros no jogo ' + erros.join(' | '));
-    // Estúdio: o Cais tem "Lugar da pesca"
+    // Estúdio: a Praia tem "Lugar da pesca"
     const e = await c.newPage(); const errE = []; e.on('pageerror', x => errE.push(x.message));
     await e.goto(url + '/estudio.html?aba=historia');
     await e.waitForFunction(() => window.FF && FF.Estudio && FF.Estudio.Historia && FF.Estudio.Historia.doc, null, { timeout: 60000 });
     await e.evaluate(() => { FF.Edicoes.enviar = async () => ({ ok: true }); FF.Estudio.Historia.escolher({ vista: 'mapas', mapa: 'ilha_mestre' }); });
     await e.waitForSelector('.es-mp-cv', { timeout: 20000 });
-    await e.evaluate(() => { const H = FF.Estudio.Historia, m = H.mp(); m.sel = { tipo: 'destino', i: m.doc.destinos.findIndex(d => d.id === 'cais') }; H.render(); });
+    await e.evaluate(() => { const H = FF.Estudio.Historia, m = H.mp(); m.sel = { tipo: 'destino', i: m.doc.destinos.findIndex(d => d.id === 'praia') }; H.render(); });
     await e.waitForTimeout(500);
-    ok(await e.evaluate(() => /Lugar da pesca/.test(document.querySelector('.es-hist-insp').innerText) && [...document.querySelectorAll('.es-mp-chips button')].some(b => /Cais/.test(b.textContent) && /on|sel|ativo/.test(b.className))), 'Estúdio: o Cais mostra "Lugar da pesca" com Cais escolhido');
+    ok(await e.evaluate(() => /Lugar da pesca/.test(document.querySelector('.es-hist-insp').innerText) && [...document.querySelectorAll('.es-mp-chips button')].some(b => /Praia/.test(b.textContent) && /on|sel|ativo/.test(b.className))), 'Estúdio: a Praia mostra "Lugar da pesca" com Praia selecionada');
     ok(!errE.length, 'sem erros no Estúdio ' + errE.join(' | '));
   } catch (err) { console.log('FALHOU (exceção)', err.message); falhas++; }
   await b.close();

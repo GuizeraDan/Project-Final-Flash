@@ -67,7 +67,7 @@ const { chromium } = require('playwright'); const path = require('path');
       }
       const antigo = await FF.Mapas.premios(m, {peixe:true}, {});
       return antigo.goku.kiInicial === ficha.kiInicial + 15;
-    }), '30 bônus (cachoeira e cais) com treino, sem duplicar o prêmio antigo e preservando saves');
+    }), '40 bônus (cachoeira e praia) com treino, sem duplicar o prêmio antigo e preservando saves');
     await p.evaluate(() => { const luta = {}; FF.Pesca.premiar(luta); FF.Pesca.premiar(luta); });
     await p.locator('#ilha-mestre nav button:last-child').click();
     await jogo.locator('#market').click();

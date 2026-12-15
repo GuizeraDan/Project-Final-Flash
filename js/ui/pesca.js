@@ -14,6 +14,7 @@ FF.Pesca = {
   // Lugar da pesca da atividade (data/pesca.json → locais); sem o campo, a cachoeira (mapas antigos).
   local(a) {
     const l = this.pronto() && this.dados().locais;
+    if (l?.praia && ['cais', 'mar'].includes(a?.local)) return 'praia';
     return l && a && l[a.local] ? a.local : 'cachoeira';
   },
   inventario(teste) {
@@ -26,7 +27,7 @@ FF.Pesca = {
         rec: d.fish.map(() => 0),
         ...(teste ? {} : FF.Save.get().pesca),
       };
-    // 15/12: o diário passou de 15 para 30 peixes (cais) e ganhou recordes de tamanho — completa saves antigos.
+    // Novos índices são acrescentados sem deslocar o diário e os recordes antigos.
     for (const k of ['caught', 'rec']) inv[k] = d.fish.map((_, i) => (inv[k] && inv[k][i]) || 0);
     return inv;
   },
