@@ -1,8 +1,6 @@
 <!doctype html>
 <html lang="pt-BR">
-  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /><title>
-    Final Flash • Pesca na Ilha do Mestre
-  </title>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /><title>Final Flash • Pesca</title>
   <link rel="stylesheet" href="css/pesca.css" />
   <body hidden>
     <noscript>Baixe o HTML e abra no navegador com JavaScript ativado para pescar.</noscript>
@@ -11,12 +9,21 @@
       <header>
         <div>
           <small>Ilha do Mestre &nbsp; / &nbsp; Diário de pesca</small>
-          <h1>Pesca na cachoeira</h1>
+          <h1>Pesca</h1>
         </div>
         <button id="sound" title="Som" aria-label="Som">♪ ×</button><button id="voltar">← Mapa</button
         ><button id="wallet"></button><button id="book">Peixes <b id="count"></b></button>
       </header>
       <div id="tip" hidden></div>
+      <div id="aviso" hidden></div>
+      <div id="ajuda" class="panel" hidden>
+        <small>Como pescar</small>
+        <p><b>Mire</b> com o mouse (ou ← →) e <b>segure</b> o clique ou o Espaço: a força sobe e desce. Solte para lançar. Cada parte da água tem peixes diferentes.</p>
+        <p>Tremidinhas na boia são <b>beliscadas</b>: não puxe! Quando ela <b>afundar</b> com o <b>!</b>, aperte antes do anel fechar.</p>
+        <p><b>Segure</b> para recolher a linha e <b>solte</b> quando o ponteiro chegar no vermelho. Z = Puxão de Ki.</p>
+        <button class="secondary" id="fecharAjuda">Entendi ×</button>
+      </div>
+      <div id="forca" class="panel" hidden><div class="b"><div id="forcaFill"></div></div></div>
       <footer id="dock">
         <div id="info" class="panel">
           <div id="icons">
@@ -30,21 +37,21 @@
           <p id="bonus" hidden></p>
         </div>
         <button class="secondary" id="market">Loja de iscas</button
-        ><button id="cast" class="gold">Lançar linha <em>ESPAÇO</em></button>
+        ><button id="cast" class="gold">Lançar linha <em>SEGURE ESPAÇO</em></button>
       </footer>
-      <div id="fight" class="panel" hidden>
-        <div class="row line">
-          <span id="attempt"></span><span id="life"></span><button id="quit" class="secondary">Recolher</button>
+      <div id="fa" class="panel" hidden>
+        <div class="top">
+          <span><span id="faTit"></span><span class="chip comp" id="faComp"></span><span class="chip zona" id="faZona"></span></span>
+          <span id="faAviso"></span><button id="quit" class="secondary">Recolher</button>
         </div>
-        <div id="progress"><div id="fill"></div></div>
-        <div id="track">
-          <div id="meter"></div>
-          <div id="safe"></div>
-          <div id="needle"></div>
+        <div id="tens">
+          <div class="frouxa"></div><div class="boa" id="tensBoa"></div><div class="ruim"></div><span id="agulha"></span>
         </div>
-        <div class="row">
-          <p id="help">Mordeu! Aperte Puxar várias vezes. Dê pausas para manter a marca no verde.</p>
-          <button id="pull" class="gold">Puxar! <em>ESPAÇO</em></button>
+        <div class="rot"><span class="frouxa">Frouxa · o peixe se solta</span><span id="rotBoa" class="boa">Firme · você puxa</span><span class="ruim">Perigo · arrebenta</span></div>
+        <div class="barras">
+          <div class="mini"><small id="distTxt"></small><div class="dist"><div class="trilho"></div><span class="ic" style="left: 1.6cqw">⚓</span><span class="ic" id="distPeixe">🐟</span></div></div>
+          <div class="mini"><small id="folTxt"></small><div class="b"><div id="folFill"></div></div><small id="extraTxt"></small></div>
+          <div class="acoes"><button id="ki"><div id="kiFill"></div><span>Puxão de Ki · Z</span></button><button class="gold puxar" id="puxarA">Segure p/ puxar <em>ESPAÇO</em></button></div>
         </div>
       </div>
       <div id="shade" hidden>
@@ -54,8 +61,9 @@
             <p id="total"></p>
             <button class="secondary" id="back">Voltar ×</button>
           </div>
+          <div id="abas"></div>
           <div id="grid"></div>
-          <p>Escolha um peixe descoberto para consultar o bônus. Só um pode ficar ativo por vez.</p>
+          <p>Repetidos viram Zeni na hora (Comum 5 · Incomum 10 · Raro 20 · Épico 40 · Lendário 80). Só um bônus ativo por vez.</p>
         </div>
         <div id="shop" class="panel" hidden>
           <div class="row">
@@ -63,7 +71,7 @@
             <h2 id="balance" style="color: #ffda68"></h2>
             <button id="close" class="secondary">Voltar ×</button>
           </div>
-          <p>Chances por arremesso. Cada isca paga serve uma vez. Qualquer espécie pode morder.</p>
+          <p>Chances de raridade por arremesso; a parte da água também muda o peixe. Cada isca paga serve uma vez.</p>
           <div id="store"></div>
           <div class="row">
             <div><p id="notice" aria-live="polite"></p></div>
@@ -73,14 +81,17 @@
           <div id="stamp"></div>
           <small id="tier"></small><img id="catchImg" alt="" />
           <h2 id="title"></h2>
+          <p id="tam"></p>
           <p id="stats"></p>
           <p id="details"></p>
           <div class="row">
             <button id="again" class="secondary">Voltar</button><button id="use" class="gold"></button>
           </div>
+          <p id="zeniTxt"></p>
         </div>
       </div>
     </main>
+    <script src="js/ui/peixes_mar.js"></script>
     <script src="js/ui/pescaria.js"></script>
   </body>
 </html>

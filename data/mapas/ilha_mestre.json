@@ -163,7 +163,12 @@
    ],
    "texto": "Raditz voou para leste. Daqui o radar não pega o sinal.",
    "atividade": {
-    "tipo": "nada"
+    "tipo": "pesca",
+    "modalidade": "diario",
+    "local": "cais",
+    "botao": "Pescar",
+    "botaoFeito": "Pescar novamente",
+    "marca": "cais"
    }
   },
   {

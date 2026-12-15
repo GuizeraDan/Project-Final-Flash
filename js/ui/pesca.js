@@ -11,14 +11,24 @@ FF.Pesca = {
   dados() {
     return FF_BUNDLE['data/pesca.json'];
   },
+  // Lugar da pesca da atividade (data/pesca.json → locais); sem o campo, a cachoeira (mapas antigos).
+  local(a) {
+    const l = this.pronto() && this.dados().locais;
+    return l && a && l[a.local] ? a.local : 'cachoeira';
+  },
   inventario(teste) {
-    return {
-      money: teste ? 100 : 0,
-      stock: this.dados().baits.map(() => 0),
-      bait: 0,
-      caught: this.dados().fish.map(() => 0),
-      ...(teste ? {} : FF.Save.get().pesca),
-    };
+    const d = this.dados(),
+      inv = {
+        money: teste ? 100 : 0,
+        stock: d.baits.map(() => 0),
+        bait: 0,
+        caught: d.fish.map(() => 0),
+        rec: d.fish.map(() => 0),
+        ...(teste ? {} : FF.Save.get().pesca),
+      };
+    // 15/12: o diário passou de 15 para 30 peixes (cais) e ganhou recordes de tamanho — completa saves antigos.
+    for (const k of ['caught', 'rec']) inv[k] = d.fish.map((_, i) => (inv[k] && inv[k][i]) || 0);
+    return inv;
   },
   premiar(luta) {
     if (!this.pronto() || !luta || luta.zeniPago || new URLSearchParams(location.search).has('teste')) return '';
@@ -50,7 +60,8 @@ FF.Pesca = {
       dados.base[k][1] = ficha[atributo] ?? dados.base[k][1];
     const anims = FF_BUNDLE['data/sprites/pesca_goku.json'].anims;
     const bank = { anims, names: Object.keys(anims), tips: dados.tips };
-    const save = teste ? estado.pescaTeste || this.inventario(true) : this.inventario(false);
+    const save = teste && estado.pescaTeste ? { ...this.inventario(true), ...estado.pescaTeste } : this.inventario(teste);
+    for (const k of ['caught', 'rec']) save[k] = dados.fish.map((_, i) => (save[k] && save[k][i]) || 0);
     // Save antigo da ilha: a carpa concede os mesmos 15 de Ki inicial.
     if (atividade.marca && estado[atividade.marca] && !('peixeAtivo' in estado)) {
       estado.peixeAtivo = 7;
@@ -60,7 +71,8 @@ FF.Pesca = {
     const janela = document.createElement('dialog'),
       jogo = document.createElement('iframe');
     janela.id = 'dialogo-pesca';
-    jogo.title = 'Pesca na cachoeira';
+    const local = this.local(atividade);
+    jogo.title = (dados.locais[local] || {}).nome || 'Pesca';
     const { port1, port2 } = new MessageChannel();
     port1.onmessage = ({ data }) => {
       if (data.voltar) return janela.close();
@@ -72,7 +84,7 @@ FF.Pesca = {
       atualizar();
     };
     jogo.onload = () => {
-      jogo.contentWindow.postMessage({ tipo: 'pesca', save, dados, bank }, '*', [port2]);
+      jogo.contentWindow.postMessage({ tipo: 'pesca', save, dados, bank, local }, '*', [port2]);
       jogo.focus();
     };
     jogo.src = 'pesca.html';

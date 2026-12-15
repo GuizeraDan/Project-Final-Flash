@@ -756,3 +756,66 @@ p,
     bottom: 6%;
   }
 }
+
+/* ---------- Pesca nova (15/12, opção A "linha tensa"): mira, zonas, fisgada e disputa ---------- */
+main.pixelado { image-rendering: pixelated; }
+main { background-size: 100% 100%; }
+#tip { z-index: 3; }
+#tip b { font-weight: bold; }
+#aviso { position: absolute; font: normal 2.6cqw FF, Impact, sans-serif; letter-spacing: 0.05em; text-transform: uppercase; color: #fff; text-shadow: 0.15cqw 0.15cqw #06142d, 0 0 1cqw #ff4a2a; transform: translate(-50%, -50%) rotate(-6deg); pointer-events: none; white-space: nowrap; z-index: 3; }
+#ajuda { position: absolute; left: 2.4%; top: 15%; width: 28cqw; padding: 1cqw 1.3cqw; border-left: 0.35cqw solid #ffca3c; }
+#ajuda p { font-size: 1cqw; }
+#ajuda b { color: #ffe285; }
+#ajuda button { margin-top: 0.6cqw; font-size: 0.95cqw; padding: 0.4cqw 0.8cqw; }
+#forca { position: absolute; width: 9cqw; padding: 0.35cqw; transform: translateX(-50%); }
+#forca .b { height: 0.9cqw; border-radius: 3px; background: #182c4a; position: relative; overflow: hidden; }
+#forcaFill { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, #7ff3e0, #68c9ff 45%, #9f8cff 80%); }
+.chip { display: inline-block; font: bold 0.85cqw Arial; letter-spacing: 0.06em; text-transform: uppercase; padding: 0.2cqw 0.55cqw; border-radius: 0.3cqw; margin-left: 0.5cqw; vertical-align: middle; background: #ffca44; color: #1a1030; }
+.chip.comp { background: #3a1430; color: #ffb0c8; }
+.chip.zona { background: #3a2614; color: #ffb36b; }
+.chip:empty { display: none; }
+#fa { position: absolute; bottom: 2.5%; left: 30%; width: 68%; padding: 0.8cqw 1.3cqw; }
+main.painel-cima #fa { bottom: auto; top: 13%; }
+#fa .top { display: flex; justify-content: space-between; align-items: center; gap: 1cqw; font: bold 1.15cqw Arial; }
+#faTit { color: #ffe080; }
+#faAviso { color: #ff8f6a; flex: 1; text-align: center; }
+#quit { padding: 0.5cqw 1cqw; }
+#tens { position: relative; height: 2.2cqw; margin: 0.6cqw 0 0.3cqw; border-radius: 0.5cqw; overflow: hidden; border: 1px solid #93bdd483; display: flex; }
+#tens div { height: 100%; }
+#tens .frouxa { width: 28%; background: repeating-linear-gradient(115deg, #2f78c7 0 0.6cqw, #3b88d6 0.6cqw 1.2cqw); }
+#tens .boa { width: 47%; background: repeating-linear-gradient(115deg, #13bf78 0 0.6cqw, #31dd86 0.6cqw 1.2cqw); }
+#tens .ruim { flex: 1; background: repeating-linear-gradient(115deg, #c9302a 0 0.6cqw, #ef4a35 0.6cqw 1.2cqw); }
+#agulha { position: absolute; top: 0; width: 0.5cqw; height: 100%; background: #fff; box-shadow: 0 0 0 0.12cqw #06142d, 0 0 0.6cqw #fff; transform: translateX(-50%); }
+#tens.perigo { animation: ff-pisca 0.25s infinite alternate; }
+@keyframes ff-pisca { to { filter: brightness(1.5); } }
+#fa .rot { display: flex; font: bold 0.8cqw Arial; letter-spacing: 0.08em; text-transform: uppercase; color: #a9c7dc; }
+#fa .rot span { text-align: center; }
+#fa .rot .frouxa { width: 28%; }
+#fa .rot .boa { width: 47%; color: #7dffae; }
+#fa .rot .ruim { flex: 1; color: #ff9c86; }
+#fa .barras { display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: 1.1cqw; margin-top: 0.5cqw; align-items: center; }
+#fa .mini small { margin-bottom: 0.3cqw; }
+#fa .mini .b { height: 0.8cqw; background: #182c4a; border-radius: 4px; overflow: hidden; }
+#folFill { height: 100%; background: linear-gradient(90deg, #ff9b52, #ffd350); }
+#extraTxt { margin-top: 0.4cqw; color: #ff9c86 !important; }
+#fa .dist { position: relative; height: 2.2cqw; }
+#fa .dist .trilho { position: absolute; left: 1.6cqw; right: 1.6cqw; top: 50%; border-top: 0.2cqw dashed #6f93b0; }
+#fa .dist .ic { position: absolute; top: 0; font-size: 1.5cqw; transform: translateX(-50%); }
+#ki { position: relative; overflow: hidden; font: normal 1.1cqw FF, Impact, sans-serif; letter-spacing: 0.05em; text-transform: uppercase; padding: 0.6cqw 1cqw; border-radius: 0.4cqw; border: 0.13cqw solid #bff7ff; color: #05203a; background: #1b3d5c; transform: skew(-7deg); }
+#ki span { position: relative; }
+#kiFill { position: absolute; inset: 0 auto 0 0; background: linear-gradient(#cfffff, #4fd6ff 70%); }
+#ki.cheio { box-shadow: 0 0 1.2cqw #4fd6ff; animation: ff-pisca 0.4s infinite alternate; }
+#fa .acoes { display: flex; gap: 0.8cqw; justify-content: flex-end; }
+#fa .puxar { min-width: 14cqw; font-size: 1.45cqw; padding: 0.6cqw 1.2cqw; touch-action: none; }
+#fa .puxar.on { filter: brightness(1.25); translate: 0 0.2cqw; }
+#abas { display: flex; gap: 0.6cqw; margin: 0.8cqw 0 0; }
+#abas button { padding: 0.6cqw 1.4cqw; border-radius: 0.4cqw 0.4cqw 0 0; font-size: 1.15cqw; border: 1px solid #accad655; border-bottom: none; background: #0c2140; }
+#abas button.on { background: #1b3b60; color: #ffd350; box-shadow: inset 0 0.2cqw #ffca3c; }
+.fish .tags { display: block; margin-top: 0.15cqw; }
+.fish .tags em { font: bold 0.78cqw Arial; font-style: normal; letter-spacing: 0.06em; text-transform: uppercase; color: #9cc5e2; background: #0a1a33; border-radius: 0.25cqw; padding: 0.1cqw 0.4cqw; margin-right: 0.3cqw; }
+.fish.locked img { filter: brightness(0) drop-shadow(0 0 0.1cqw #5d8bb3); }
+#grid .fish.locked img { display: block; }
+#tam { font: bold 1.5cqw Arial; color: #fff; margin: 0.3cqw 0; }
+#tam .menor { font-size: 1cqw; color: #a9c7dc; font-weight: normal; }
+#zeniTxt { font-size: 1cqw; color: #ffe06a; margin-top: 0.8cqw; }
+#details { white-space: pre-line; }

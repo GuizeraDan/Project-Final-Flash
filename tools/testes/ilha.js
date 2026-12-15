@@ -28,16 +28,27 @@ const { chromium } = require('playwright'); const path = require('path');
     const jogo = p.frameLocator('#dialogo-pesca iframe');
     await jogo.locator('#cast').waitFor({timeout: 8000});
     ok(await jogo.locator('#wallet').innerText() === '0 Z', 'sem Zeni simulado');
-    await jogo.locator('#cast').click();
-    await jogo.locator('#pull').waitFor({timeout: 6000});
-    const frame = p.frames().find(f => f.url().endsWith('pesca.html'));
+    // 15/12: pesca nova (linha tensa) — segura o botão para lançar, fisga no "!" e puxa segurando/soltando pela agulha
+    const frame = p.frames().filter(f => f.url().endsWith('pesca.html') && !f.isDetached()).pop();
     await frame.evaluate(async () => {
-      while (!document.querySelector('#fight').hidden) {
-        const el = id => document.getElementById(id);
-        if (parseFloat(el('needle').style.left) < parseFloat(el('safe').style.left) + parseFloat(el('safe').style.width)/2 - 1) el('pull').click();
-        await new Promise(r => setTimeout(r, 90));
+      const esp = (ms) => new Promise(r => setTimeout(r, ms)), fase = () => document.body.dataset.fase, tecla = (t) => window.dispatchEvent(new KeyboardEvent(t, { code: 'Space' }));
+      for (let tent = 0; tent < 5 && fase() !== 'result'; tent++) {
+        while (fase() !== 'idle') await esp(100);
+        tecla('keydown'); await esp(450); tecla('keyup');
+        for (let i = 0; i < 200 && !['mordida', 'idle'].includes(fase()); i++) await esp(50);
+        if (fase() !== 'mordida') continue;
+        tecla('keydown'); tecla('keyup'); await esp(150);
+        let preso = false;
+        while (fase() === 'luta') {
+          const quer = parseFloat(document.getElementById('agulha').style.left) < 62;
+          if (quer !== preso) { tecla(quer ? 'keydown' : 'keyup'); preso = quer; }
+          await esp(40);
+        }
+        if (preso) tecla('keyup');
+        for (let i = 0; i < 60 && fase() === 'fim'; i++) await esp(50);
       }
     });
+    ok(await frame.evaluate(() => document.body.dataset.fase === 'result'), 'pesca nova: lançar, fisgar e puxar até pegar o peixe');
     await jogo.locator('#use').click();
     await jogo.locator('#voltar').click();
     await p.waitForSelector('#dialogo-pesca', { state: 'detached' });
@@ -56,7 +67,7 @@ const { chromium } = require('playwright'); const path = require('path');
       }
       const antigo = await FF.Mapas.premios(m, {peixe:true}, {});
       return antigo.goku.kiInicial === ficha.kiInicial + 15;
-    }), '15 bônus com treino, sem duplicar o prêmio antigo e preservando saves');
+    }), '30 bônus (cachoeira e cais) com treino, sem duplicar o prêmio antigo e preservando saves');
     await p.evaluate(() => { const luta = {}; FF.Pesca.premiar(luta); FF.Pesca.premiar(luta); });
     await p.locator('#ilha-mestre nav button:last-child').click();
     await jogo.locator('#market').click();

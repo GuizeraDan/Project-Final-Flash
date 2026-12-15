@@ -287,7 +287,8 @@ window.FF = window.FF || {};
       }
       const d = m.doc.destinos[s.i], A = FF.Mapas.atividade(d);
       if (FF.pescaDiario(A)) {
-        box.appendChild(el('b', 'es-dica', '15 espécies • Iscas em Zeni • Um bônus de Goku por vez'));
+        const Lp = FF.Pesca.dados().locais[FF.Pesca.local(A)] || {};
+        box.appendChild(el('b', 'es-dica', (Lp.nome || 'Pesca') + ' • 15 espécies • ' + (Lp.zonas || []).map(z => z.nome).join(', ') + ' • Um bônus de Goku por vez'));
       } else if (A.tipo === 'pesca') {
         const f = A.faixa || [57, 81];
         const pv = el('div', 'es-mp-pesca'); pv.appendChild(el('b', '', 'Puxe na faixa dourada'));
@@ -379,11 +380,14 @@ window.FF = window.FF || {};
         this.campoMapa(at, 'area', 'Texto depois de feito', A.textoFeito, (v) => { if (v) A.textoFeito = v; else delete A.textoFeito; }, { linhas: 2 });
       }
       if (A.tipo === 'pesca') {
-        this.chipsMapa(at, 'Pescaria', [['diario', 'Diário e iscas'], ['classica', 'Faixa dourada']], A.modalidade || 'classica', v => { A.modalidade = v; });
-        if (FF.pescaDiario(A)) {
-          at.appendChild(el('p', 'es-dica', 'Use Testar mapa para pescar com 100 Z de teste. O progresso do jogo fica intacto.'));
-          return;
-        }
+        this.chipsMapa(at, 'Pescaria', [['diario', 'Linha tensa e diário'], ['classica', 'Faixa dourada']], A.modalidade || 'classica', v => { A.modalidade = v; });
+      }
+      if (FF.pescaDiario(A)) {
+        // 15/12: lugar da pesca (data/pesca.json → locais): cenário, zonas da água e os 15 peixes de lá
+        const locais = Object.entries(FF.Pesca.dados().locais || {}).map(([k, L]) => [k, L.nome.replace(/^Pesca (na|no) /, '').replace(/^./, c => c.toUpperCase())]);
+        this.chipsMapa(at, 'Lugar da pesca', locais, FF.Pesca.local(A), v => { A.local = v; });
+        at.appendChild(el('p', 'es-dica', 'Use Testar mapa para pescar com 100 Z de teste. O progresso do jogo fica intacto.'));
+      } else if (A.tipo === 'pesca') {
         const f = A.faixa = A.faixa || [57, 81];
         this.faixaMapa(at, 'Faixa dourada', Math.round(f[1] - f[0]), 5, 60, (v) => { const meio = (f[0] + f[1]) / 2; A.faixa = [Math.max(0, Math.round(meio - v / 2)), Math.min(100, Math.round(meio + v / 2))]; }, v => v + '%');
         this.faixaMapa(at, 'Onde fica', Math.round((f[0] + f[1]) / 2), 10, 90, (v) => { const w = f[1] - f[0]; A.faixa = [Math.max(0, Math.round(v - w / 2)), Math.min(100, Math.round(v + w / 2))]; }, v => v + '%');

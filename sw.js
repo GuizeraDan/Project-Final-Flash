@@ -2,7 +2,7 @@
 // - Código e dados (html, js, css, json): rede primeiro → sempre a versão mais nova quando há internet;
 //   sem internet, usa a cópia guardada.
 // - Imagens e sons: cache primeiro (rápido) e atualiza a cópia em segundo plano.
-const CACHE = 'finalflash-v67';
+const CACHE = 'finalflash-v68';
 const CACHE_ACERVO = 'finalflash-acervo';   // imagens/sons do acervo (outro repositório): guardadas ao usar, com limite
 const MAX_ACERVO = 900;
 const LIMPAR_ACERVO = /\/assets\/img\/acervo\/(mc|uh|spw)_/;   // troque quando regravar imagens do acervo sem mudar o nome
@@ -13,7 +13,7 @@ const ESSENCIAIS = [
   'js/core/habilidades.js', 'js/ui/selecao.js', 'js/ui/menu_golpes.js', 'js/ui/cartas.js', 'css/cartas.css', 'assets/fonts/Anton-Regular.ttf', 'js/ui/comando.js', 'css/comando.css', 'js/ui/tutorial.js', 'js/ui/treinar.js', 'js/ui/pausa.js',
   'js/battle/fighter.js', 'js/battle/estados.js', 'js/battle/script.js', 'js/battle/ai.js', 'js/battle/hud.js', 'js/battle/battle.js', 'js/battle/cena.js', 'js/battle/linha.js', 'js/battle/efeitos_extra.js', 'js/battle/regras.js', 'js/battle/ko.js', 'js/core/imagens_usr.js',
   'js/pwa.js', 'js/ui/dialogo.js', 'js/ui/ilha_mestre.js',
-  'pesca.html', 'css/pesca.css', 'js/ui/pesca.js', 'js/ui/pescaria.js', 'assets/img/pesca/cachoeira.png', 'assets/img/pesca/goku.png', 'css/dialogo.css', 'css/mapa.css', 'js/main.js',
+  'pesca.html', 'css/pesca.css', 'js/ui/pesca.js', 'js/ui/pescaria.js', 'js/ui/peixes_mar.js', 'assets/img/pesca/cais.webp', 'assets/img/pesca/cachoeira.png', 'assets/img/pesca/goku.png', 'css/dialogo.css', 'css/mapa.css', 'js/main.js',
   'js/estudio/codecs.js', 'js/estudio/nucleo.js', 'js/estudio/palco.js', 'js/estudio/linha_ui.js', 'js/estudio/navegador.js', 'js/estudio/seletor.js', 'js/estudio/esquema.js', 'js/estudio/props.js', 'js/estudio/ficha.js', 'js/estudio/arte.js', 'js/estudio/golpes.js', 'js/estudio/ir_para.js', 'js/estudio/sprites_arq.js', 'js/estudio/montador.js', 'js/estudio/sprites.js', 'js/estudio/sons.js', 'js/estudio/pixel.js', 'js/estudio/usos.js', 'js/estudio/sprites_io.js', 'js/estudio/personagens.js', 'js/estudio/projeto.js',
   'data/acervo/sons.js', 'js/core/elenco.js', 'js/core/favoritos.js', 'js/core/sons_usr.js', 'js/estudio/favoritos.js', 'js/estudio/juntar.js', 'js/estudio/montagem.js', 'js/estudio/organizar.js', 'js/estudio/repetidas.js', 'js/estudio/separar.js',
   'js/estudio/transformacoes.js', 'js/estudio/regras_ui.js', 'js/estudio/batalhas.js', 'js/estudio/historia.js', 'js/estudio/mapas_ui.js', 'js/estudio/historico.js', 'js/estudio/depurador.js', 'js/estudio/guia.js',
