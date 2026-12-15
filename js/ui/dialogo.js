@@ -25,7 +25,7 @@ window.FF = window.FF || {};
 
 FF.Dialogo = {
   W: 1280, H: 720,
-  CHAO: 0.74,   // linha do chão das cenas (fração da altura)
+  CHAO: 0.9,    // linha do chão das cenas (fração da altura; 15/12: 0,74 → 0,9 a pedido do usuário — pés na areia/chão do cenário, podem ficar atrás da caixa de fala)
   HEROIS_ESQ: ['goku', 'piccolo', 'krillin', 'gohan', 'tienshinhan', 'yamcha', 'chaos', 'bulma', 'kame', 'narrador'],
   TIPOS: {
     fala: { ic: '💬', nome: 'Fala' }, narra: { ic: '📜', nome: 'Narração' }, entra: { ic: '➡', nome: 'Entra' }, sai: { ic: '⬅', nome: 'Sai' },

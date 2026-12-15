@@ -1139,3 +1139,4 @@ O importador de banner abre com o modelo inclinado pronto. A mesma máscara guia
 - Diário com 15 espécies, uma isca gratuita e quatro compráveis. Cada vitória em combate com recompensa rende 100 Z, inclusive nos encontros da ilha. O saldo, o estoque e o diário continuam entre capítulos. Goku equipa um bônus por vez na missão.
 - Estúdio com as duas modalidades de pesca e seis animações na pasta Pesca/Goku. O teste de mapa começa com 100 Z fictícios.
 - Restauração antes da integração no ramo restauracao-pre-pesca-v3, commit 51a26a85.
+- Chão das cenas mais baixo (`FF.Dialogo.CHAO` 0,74 → 0,9): pés na areia do cenário, os personagens podem ficar atrás da caixa de fala (pedido do usuário).
