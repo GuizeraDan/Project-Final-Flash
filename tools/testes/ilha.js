@@ -12,26 +12,18 @@ const { chromium } = require('playwright'); const path = require('path');
   const p = await c.newPage(); const erros = []; p.on('pageerror', e => erros.push(e.message));
   try {
     await p.goto(url); await p.evaluate(() => FF.Save.apagar());
-    // 1) diálogos → mapa-múndi (16/12: o mapa da ilha com a ponte não aparece mais no jogo; o capítulo vai direto ao atlas)
+    // 1) diálogos → já dentro do mapa da Kame House (16/12: o lugar de começo do mapa-múndi tem mapa próprio)
     await p.goto(url + '?historia=1');
-    for (let i = 0; i < 300 && !(await p.$('#atlas-terra iframe')); i++) {
+    for (let i = 0; i < 300 && !(await p.$('#ilha-mestre[open]')); i++) {
       await p.evaluate(() => { const d = document.querySelector('#dialogo'); if (d && d.classList.contains('open')) d.click(); });
       await p.waitForTimeout(80);
     }
-    ok(!!(await p.$('#atlas-terra iframe')) && !(await p.$('#ilha-mestre[open]')), 'depois da abertura abre o mapa-múndi (sem o mapa da ponte)');
-    ok(await p.evaluate(() => FF.Musica.telaAtual === 'mapa'), 'o mapa-múndi usa a tela "Mapa" da Trilha sonora');
-    const atlas = p.frameLocator('#atlas-terra iframe');
-    // 16/12: a Kame House tem mapa próprio — o atlas abre no globo (sem "← História" nem a vista parada com "Entrar na Kame House");
-    // escolher a Kame House e "Entrar ▶" (ou clicar de novo no nome) leva direto ao mapa da ilha, onde fica a pesca
-    await atlas.locator('#world').waitFor({ state: 'visible', timeout: 15000 });
-    ok(await atlas.locator('#sair').isHidden() && await atlas.locator('#missao').isHidden() && await atlas.locator('#pescar').isHidden(), 'o atlas abre no globo, sem "← História" e sem o botão "Entrar na Kame House"');
-    await p.waitForTimeout(800); await p.screenshot({ path: '/tmp/ilha_mapa.png' });
-    await atlas.locator('select').selectOption({ label: 'Kame House' });
-    ok(/entrar/i.test(await atlas.locator('#go').innerText()), 'no globo, a Kame House (onde ele está) mostra "Entrar ▶"');
-    await atlas.locator('#go').click();
     await p.waitForSelector('#ilha-mestre[open]', { timeout: 15000 });
-    ok(!(await p.$('#atlas-terra')) && /mapa-múndi/i.test(await p.locator('#ilha-mestre .ilha-voltar').innerText()), 'entrou no mapa da Kame House, com o botão "🌐 Mapa-múndi" no canto');
+    ok(!(await p.$('#atlas-terra')) && /mapa-múndi/i.test(await p.locator('#ilha-mestre .ilha-voltar').innerText()), 'depois da abertura a tela já abre no mapa da Kame House (com "🌐 Mapa-múndi" no canto)');
+    ok(await p.evaluate(() => FF.Musica.telaAtual === 'mapa'), 'o mapa usa a tela "Mapa" da Trilha sonora');
     ok(await p.evaluate(() => !document.querySelector('#ilha-mestre > nav') && document.querySelectorAll('#ilha-mestre .ilha-lugar').length === 4), 'sem barra de botões embaixo: os lugares são etiquetas no mapa');
+    await p.waitForTimeout(800); await p.screenshot({ path: '/tmp/ilha_mapa.png' });
+    const atlas = p.frameLocator('#atlas-terra iframe');
     const acaoIlha = p.locator('#ilha-mestre .ilha-acao');
     const irPescar = async () => {
       await p.locator('#ilha-mestre .ilha-lugar', { hasText: /Praia$/ }).click();
@@ -95,6 +87,10 @@ const { chromium } = require('playwright'); const path = require('path');
     await p.waitForSelector('#atlas-terra iframe', { timeout: 15000 });
     await atlas.locator('#world').waitFor({ state: 'visible', timeout: 15000 }); await p.waitForTimeout(1200);
     ok(!(await p.$('#ilha-mestre')) && !!(await p.$('#atlas-terra')), '"🌐 Mapa-múndi" volta ao globo do atlas (não entra de novo na Kame House)');
+    ok(await atlas.locator('#sair').isHidden() && await atlas.locator('#missao').isHidden(), 'o globo não tem "← História" nem botão "Entrar na Kame House"');
+    await atlas.locator('select').selectOption({ label: 'Kame House' });
+    ok(/entrar/i.test(await atlas.locator('#go').innerText()), 'no globo, a Kame House (onde ele está) mostra "Entrar ▶"');
+    await atlas.locator('select').selectOption({ label: 'Chegada de Raditz' });
     // missão: voa até a Chegada de Raditz, pousa e segue para a luta do capítulo com o bônus do peixe
     await atlas.locator('#map').click();
     await atlas.locator('#go').click();

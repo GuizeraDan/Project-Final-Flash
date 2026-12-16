@@ -497,16 +497,24 @@ FF.viajarMundo = async function (mapa, estado, o = {}) {
     if (!A || A.tipo !== 'pesca') return;
     return FF.Pesca.abrir(estado, A, o.teste, salvar).catch(e => console.error(e));
   };
+  // 16/12 (pedido do usuário): no jogo, se o lugar de começo tem mapa próprio (Kame House), a tela já abre dentro dele;
+  // o mapa-múndi só aparece pelo "🌐 Mapa-múndi". No teste do Estúdio o mapa-múndi abre direto (é ele que se está testando).
+  let primeiro = !o.teste;
   for (;;) {
-    if (FF.Musica) FF.Musica.tela('mapa');
-    const ambiente = FF.ambienteMapa(mapa.atlas || {});
     let r;
-    try {
-      r = await FF.abrirAtlas(Object.assign({}, mapa.atlas, { lugares, inicio, teste: !!o.teste }), ambiente, pescar);
-    } finally {
-      ambiente.fechar();
-      salvar();
+    const dIni = destinos[inicio], AIni = dIni && M.atividade(dIni);
+    if (primeiro && AIni && AIni.tipo === 'mapa' && AIni.mapa) r = { acao: inicio };
+    else {
+      if (FF.Musica) FF.Musica.tela('mapa');
+      const ambiente = FF.ambienteMapa(mapa.atlas || {});
+      try {
+        r = await FF.abrirAtlas(Object.assign({}, mapa.atlas, { lugares, inicio, teste: !!o.teste }), ambiente, pescar);
+      } finally {
+        ambiente.fechar();
+        salvar();
+      }
     }
+    primeiro = false;
     const d = r && r.acao != null ? destinos[r.acao] : null, A = d && M.atividade(d);
     if (A && A.tipo === 'mapa' && A.mapa) {   // entra no mapa do lugar; "🌐 Mapa-múndi" volta para cá, pousado no mesmo lugar
       const res = await FF.entrarMapa(A.mapa, estado, o, '🌐 Mapa-múndi', chave);
