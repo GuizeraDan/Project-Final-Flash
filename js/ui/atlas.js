@@ -229,7 +229,7 @@ function passaros(t) {
 }
 function desenhar() {
   if (!pronto) return;
-  if (atual === 3) {
+  if (V(atual) === 'cidade') {
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.drawImage(atlas, 234, 203, 591, 332.6, 0, 0, 1672, 941);
     return;
@@ -247,16 +247,19 @@ let canal,
   config = {};
 function ajustar() {
   const lugar =
-    tela === 'ilha' && atual === 0
+    tela === 'ilha' && V(atual) === 'ilha'
       ? 'ilha'
       : tela === 'voo'
         ? 'voo'
-        : tela === 'ilha' && atual === 5
+        : tela === 'ilha' && V(atual) === 'torre'
           ? 'ceu'
           : 'mundo';
   canal?.postMessage({ lugar });
-  $('#pescar').hidden = lugar !== 'ilha' || !config.pesca;
-  $('#missao').hidden = !config.missao || tela !== 'mundo' || atual !== config.missao.lugar;
+  // atividade do lugar onde o jogador está: pesca (🎣) ou luta/história (botão da missão)
+  const parado = tela === 'ilha' || (tela === 'mundo' && atual === alvo);
+  $('#pescar').hidden = !parado || atv(atual).tipo !== 'pesca';
+  $('#missao').hidden = !parado || !temAcao(atual);
+  if (temAcao(atual)) $('#missao').textContent = atv(atual).botao || 'Seguir ▶';
 }
 window.addEventListener('message', (e) => {
   if (e.source !== parent || !e.ports[0] || canal) return;
@@ -273,15 +276,18 @@ window.addEventListener('message', (e) => {
     });
     dupla.push(d);
   }
+  // 16/12: os lugares vêm do mapa do editor (destinos do data/mapas/mundo.json)
+  if (Array.isArray(config.lugares) && config.lugares.length) {
+    loc = config.lugares.map((l) => [l.nome, l.x, l.y, l.texto || '', l.lado || 1, l.vista || null, l.atividade || {}]);
+    encherLista();
+    atual = Math.max(0, Math.min(loc.length - 1, config.inicio || 0));
+    const m = loc.findIndex((l, i) => temAcao(i));
+    alvo = m >= 0 ? m : atual;
+  }
   iniciarAtlas();
   $('#sair').onclick = () => canal.postMessage({ sair: true });
-  $('#pescar').onclick = () => canal.postMessage({ pescar: true });
-  // Missão do capítulo (config.missao = {lugar, botao, texto}): ao pousar no lugar, o botão devolve o jogador à história.
-  if (config.missao) {
-    alvo = config.missao.lugar;
-    $('#missao').textContent = config.missao.botao || 'Seguir a missão ▶';
-    $('#missao').onclick = () => canal.postMessage({ missao: true });
-  }
+  $('#pescar').onclick = () => canal.postMessage({ pescar: atual });
+  $('#missao').onclick = () => canal.postMessage({ acao: atual });
   ajustar();
 });
 const atlas = new Image();
@@ -510,13 +516,15 @@ function santuario() {
   c.fillRect(0, 0, W, H);
   c.restore();
 }
-const loc = [
-  ['Kame House', 1382, 740, 'A casa do Mestre Kame numa pequena ilha dos mares do sul.', 1],
+// Lugares: [nome, x, y, texto, lado do nome (1 embaixo, -1 em cima), vista ao pousar ('ilha'|'cidade'|'torre'), atividade].
+// 16/12: vêm do mapa do editor (data/mapas/mundo.json → config.lugares); esta lista é a reserva.
+let loc = [
+  ['Kame House', 1382, 740, 'A casa do Mestre Kame numa pequena ilha dos mares do sul.', 1, 'ilha'],
   ['Chegada de Raditz', 1363, 225, 'A cápsula caiu nas pastagens a oeste da Cidade do Leste.', -1],
   ['Monte Paozu', 1224, 470, 'A família Son vive nas montanhas do Distrito Leste 439.', 1],
-  ['Cidade do Oeste', 514, 380, 'Sede da Corporação Cápsula e casa de Bulma.', 1],
+  ['Cidade do Oeste', 514, 380, 'Sede da Corporação Cápsula e casa de Bulma.', 1, 'cidade'],
   ['Cidade Central', 766, 257, 'O Castelo do Rei fica na maior cidade da Terra.', -1],
-  ['Torre de Karin', 246, 413, 'Bora e Upa guardam a clareira. Voe até lá para ver a subida.', 1],
+  ['Torre de Karin', 246, 413, 'Bora e Upa guardam a clareira. Voe até lá para ver a subida.', 1, 'torre'],
   ['Ilha Papaya', 730, 768, 'O templo do torneio ainda tem as marcas da luta entre Goku e Piccolo.', 1],
   [
     'Região de Frypan',
@@ -540,7 +548,14 @@ const W = 1672,
   sel = $('select'),
   azul = '#07182e',
   ouro = '#ffd051';
-loc.forEach(([nome], i) => sel.add(new Option(nome, i)));
+const V = (i) => loc[i] && loc[i][5],
+  atv = (i) => (loc[i] && loc[i][6]) || {},
+  temAcao = (i) => ['luta', 'historia'].includes(atv(i).tipo);
+function encherLista() {
+  sel.length = 0;
+  loc.forEach(([nome], i) => sel.add(new Option(nome, i)));
+}
+encherLista();
 function rotulo() {
   const local = tela === 'ilha',
     via = tela === 'voo',
@@ -551,55 +566,55 @@ function rotulo() {
   $('#map').setAttribute('aria-pressed', tela === 'mundo');
   $('#back').hidden = true;
   $('#subir').hidden = !local || atual !== 5;
-  $('#home').hidden = ![0, 3, 5].includes(atual);
-  $('#home').textContent = atual === 5 ? 'Ver torre' : atual === 3 ? 'Ver cidade' : 'Ver ilha';
+  $('#home').hidden = !V(atual);
+  $('#home').textContent = V(atual) === 'torre' ? 'Ver torre' : V(atual) === 'cidade' ? 'Ver cidade' : 'Ver ilha';
   sel.value = alvo;
-  $('#go').disabled = aqui && ![0, 3, 5].includes(atual);
+  $('#go').disabled = aqui && !V(atual);
   $('#go').textContent = aqui
-    ? atual === 0
+    ? V(atual) === 'ilha'
       ? 'Ver ilha'
-      : atual === 5
+      : V(atual) === 'torre'
         ? 'Ver torre'
-        : atual === 3
+        : V(atual) === 'cidade'
           ? 'Corp. Cápsula'
           : 'Você está aqui'
     : 'Voar ▶';
   $('#tag').textContent = local
-    ? atual === 5
+    ? V(atual) === 'torre'
       ? 'Terra Sagrada de Karin'
-      : atual === 3
+      : V(atual) === 'cidade'
         ? 'Cidade do Oeste'
         : 'Ilha do Mestre'
     : via
       ? 'Em voo'
       : aqui
         ? 'Local atual'
-        : alvo === 1
+        : temAcao(alvo)
           ? 'Missão principal'
           : 'Rota livre';
   $('h2').textContent = local
-    ? atual === 5
+    ? V(atual) === 'torre'
       ? 'Torre de Karin'
-      : atual === 3
+      : V(atual) === 'cidade'
         ? 'Corporação Cápsula'
         : 'Ilha do Mestre'
     : loc[alvo][0];
   $('#txt').textContent =
-    local && atual === 0
-      ? config.pesca
+    local && V(atual) === 'ilha'
+      ? atv(atual).tipo === 'pesca'
         ? 'Pesque na praia ou escolha um destino no mapa-múndi.'
         : 'Abra o mapa-múndi para viajar.'
       : local
-        ? atual === 5
+        ? V(atual) === 'torre'
           ? 'O palácio de Kami-Sama fica ainda mais alto, acima da torre.'
           : 'Volte ao mapa-múndi para escolher o próximo destino.'
         : via
           ? 'Partida de ' + loc[atual][0]
-          : config.missao && aqui && atual === config.missao.lugar && config.missao.texto
-            ? config.missao.texto
+          : aqui && temAcao(atual) && atv(atual).texto
+            ? atv(atual).texto
             : loc[alvo][3];
   $('#replay').hidden = true;
-  if (local && atual === 5) etapa();
+  if (local && V(atual) === 'torre') etapa();
 }
 function mundo() {
   if (tela === 'voo') return;
@@ -609,7 +624,7 @@ function mundo() {
   rotulo();
 }
 function ilha(i) {
-  if (tela === 'voo' || ![0, 3, 5].includes(atual)) return;
+  if (tela === 'voo' || !V(atual)) return;
   limite = 5;
   subida = -0.65;
   tela = 'ilha';
@@ -621,7 +636,7 @@ function ilha(i) {
 function partir() {
   if (tela !== 'mundo') return;
   if (alvo === atual) {
-    if ([0, 3, 5].includes(atual)) ilha(0);
+    if (!!V(atual)) ilha(0);
     return;
   }
   voo = 0;
@@ -632,7 +647,7 @@ function partir() {
 function pousar() {
   atual = alvo;
   tela = 'mundo';
-  if ([0, 3, 5].includes(atual)) ilha(0);
+  if (!!V(atual)) ilha(0);
   else {
     ajustar();
     rotulo();
@@ -658,7 +673,7 @@ function marca(l, i) {
   const borda = sel ? ouro : orig ? '#77fff0' : '#9fb8d5',
     larg = largura(l);
   const X = Math.max(larg / 2 + 12, Math.min(W - 12 - larg / 2, x)),
-    Y = y + lado * (i === 3 ? 123 : 71);
+    Y = y + lado * (V(i) === 'cidade' ? 123 : 71);
   c.save();
   c.font = '26px FF';
   c.textAlign = 'center';
@@ -678,7 +693,7 @@ function marca(l, i) {
     c.beginPath();
     c.ellipse(x, y + 16, 41 + 4 * sin(tempo * 3), 15, 0, 0, 2 * PI);
     c.stroke();
-    c.translate(x, i === 5 ? 175 + 5 * sin(tempo * 4) : y - 34 + 5 * sin(tempo * 4));
+    c.translate(x, V(i) === 'torre' ? 175 + 5 * sin(tempo * 4) : y - 34 + 5 * sin(tempo * 4));
     c.rotate(PI / 4);
     c.fillStyle = borda;
     c.strokeStyle = azul;
@@ -822,7 +837,7 @@ sel.onchange = () => {
 };
 cv.onclick = (e) => {
   if (tela === 'ilha') {
-    if (atual === 0 && config.pesca) {
+    if (V(atual) === 'ilha' && atv(atual).tipo === 'pesca') {
       const r = cv.getBoundingClientRect();
       const [x,y,w] = cenas[zona];
       const px = x + (e.clientX-r.left)*w/r.width;
@@ -832,7 +847,7 @@ cv.onclick = (e) => {
         return;
       }
     }
-    if (atual === 5) saltar();
+    if (V(atual) === 'torre') saltar();
     else mundo();
     return;
   }
@@ -842,11 +857,11 @@ cv.onclick = (e) => {
     Y = ((e.clientY - r.top) * H) / r.height;
   const i = loc.findIndex(
     (l, i) =>
-      (i === 5 && X > 196 && X < 285 && Y > 192 && Y < 428) ||
-      (i === 3 && X > 364 && X < 639 && Y > 295 && Y < 480) ||
+      (V(i) === 'torre' && X > 196 && X < 285 && Y > 192 && Y < 428) ||
+      (V(i) === 'cidade' && X > 364 && X < 639 && Y > 295 && Y < 480) ||
       Math.hypot(X - l[1], Y - l[2]) < 56 ||
       (Math.abs(X - Math.max(largura(l) / 2 + 12, Math.min(W - 12 - largura(l) / 2, l[1]))) < largura(l) / 2 &&
-        Math.abs(Y - l[2] - l[4] * (i === 3 ? 123 : 71)) < 28),
+        Math.abs(Y - l[2] - l[4] * (V(i) === 'cidade' ? 123 : 71)) < 28),
   );
   if (i >= 0) {
     if (alvo === i) partir();
@@ -872,7 +887,7 @@ function frame(now) {
       voo += dt;
       if (voo >= 4.6) pousar();
     }
-    if (tela === 'ilha' && atual === 5) {
+    if (tela === 'ilha' && V(atual) === 'torre') {
       if (subida < limite) {
         subida = Math.min(limite, subida + dt);
         if (subida === limite) etapa();
@@ -884,7 +899,8 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 function iniciarAtlas() {
-  ilha(0);
+  if (V(atual)) ilha(0);
+  else mundo();
   Promise.all(
     [...imagens, torreArt, temploArt, baseK, atlas, ...dupla.flatMap((d) => d.im)]
       .map((i) => i.decode().catch(() => null))

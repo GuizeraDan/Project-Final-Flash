@@ -701,7 +701,7 @@ FF.jogarCapitulo = async function (n) {
   intro.classList.add('hide');
   if (FF.Musica) FF.Musica.tela('historia');
   const cenas = cap.antes || [];
-  // 🏝 mapa de exploração no meio da cena: um 📍 Marcador com o id de um mapa (data/mapas/<id>.json; ex.: ilha_mestre)
+  // 🏝 mapa de exploração no meio da cena: um 📍 Marcador com o id de um mapa (data/mapas/<id>.json; ex.: mundo)
   const mapas = FF.Assets.listaMapas ? FF.Assets.listaMapas() : [];
   const corte = cenas.findIndex(e => e.tipo === 'marcador' && mapas.includes(e.nome));
   let luta = cap.batalha;
@@ -716,8 +716,8 @@ FF.jogarCapitulo = async function (n) {
         estado.abertura = true;
         FF.Save.set({ [chave]: estado, capitulo: FF.Save.get().capitulo || n });
       }
-      // 16/12: mapa com abrir "mundo" → direto o mapa-múndi; depois a história segue para a luta do capítulo
-      const r = mapa.abrir === 'mundo' && FF.viajarMundo ? (await FF.viajarMundo(mapa, estado), { tipo: 'historia' }) : await FF.explorarMapa(mapa, estado);
+      // 16/12: mapa do tipo "mundo" → o mapa-múndi (atlas); depois a história segue para a luta do capítulo
+      const r = mapa.tipo === 'mundo' && FF.viajarMundo ? await FF.viajarMundo(mapa, estado) : await FF.explorarMapa(mapa, estado);
       if (FF.Musica) FF.Musica.tela('historia');
       if (r && r.tipo === 'luta' && r.destino.atividade.batalha) {
         luta = r.destino.atividade.batalha;

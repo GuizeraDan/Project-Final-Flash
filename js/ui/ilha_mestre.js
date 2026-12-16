@@ -303,25 +303,37 @@ FF.explorarMapa = async function (mapa, estado, o) {
 FF.explorarIlha = async function (ilha) { const m = await FF.Mapas.carregar('ilha_mestre'); return FF.explorarMapa(m, ilha); };
 
 // Ajustes só na cópia da luta. Nenhuma ficha editada no Estúdio é alterada.
-// 🌐 16/12 (pedido do usuário): o jogo se dá pelo mapa-múndi. Um mapa com `abrir: "mundo"` não mostra a própria tela
-// (a ilha com a ponte fica só no editor, com caminhos e destinos): o capítulo abre direto o mapa-múndi (atlas.html)
-// com o ambiente de `mapa.atlas`, a pesca do primeiro destino com pesca de diário e a missão `mapa.atlas.missao`
-// ({lugar: índice do lugar no atlas, botao, texto}). Devolve 'missao' (pousou e seguiu) ou 'sair'.
+// 🌐 16/12 (pedido do usuário): o jogo se dá pelo mapa-múndi. Mapa com `tipo: "mundo"` (data/mapas/mundo.json) abre o
+// atlas (atlas.html): cada destino vira um lugar ({nome, x, y do ponto, texto, lado, vista: ilha|cidade|torre, atividade}).
+// Atividade pesca = 🎣 no lugar; luta/historia = botão ao pousar. Linhas, pontos e lugares se editam em História → Mapas,
+// como em qualquer mapa. Devolve {tipo: 'luta'|'historia', destino} (sair = 'historia', a história segue).
 FF.viajarMundo = async function (mapa, estado, o = {}) {
   const M = FF.Mapas, chave = M.chave(mapa);
   const salvar = () => { if (!o.teste) FF.Save.set({ [chave]: estado }); };
   if (FF.Musica) FF.Musica.tela('mapa');
-  const pescas = (mapa.destinos || []).filter(d => FF.pescaDiario(M.atividade(d)) && M.liberado(mapa, estado, d));
-  const praia = pescas.find(d => FF.Pesca.local(M.atividade(d)) === 'praia') || pescas[0];
-  const pescar = praia && (() => FF.Pesca.abrir(estado, M.atividade(praia), o.teste, salvar)
-    .catch(e => console.error(e)));
+  const destinos = (mapa.destinos || []).filter(d => M.liberado(mapa, estado, d) && mapa.pontos[d.ponto]);
+  const lugares = destinos.map(d => {
+    const A = M.atividade(d), [x, y] = mapa.pontos[d.ponto];
+    return { nome: d.nome, x, y, texto: d.texto, lado: d.lado || 1, vista: d.vista || null,
+      atividade: { tipo: A.tipo, botao: A.botao, texto: A.textoFeito } };
+  });
+  const inicio = Math.max(0, destinos.findIndex(d => d.ponto === (mapa.inicio || 0)));
+  const pescar = (i) => {
+    const d = destinos[i], A = d && M.atividade(d);
+    if (!A || A.tipo !== 'pesca') return;
+    return FF.Pesca.abrir(estado, A, o.teste, salvar).catch(e => console.error(e));
+  };
   const ambiente = FF.ambienteMapa(mapa.atlas || {});
+  let r;
   try {
-    return await FF.abrirAtlas(mapa.atlas || {}, ambiente, pescar);
+    r = await FF.abrirAtlas(Object.assign({}, mapa.atlas, { lugares, inicio }), ambiente, pescar);
   } finally {
     ambiente.fechar();
     salvar();
   }
+  const d = r && r.acao != null ? destinos[r.acao] : null, A = d && M.atividade(d);
+  if (A && A.tipo === 'luta' && A.batalha) return { tipo: 'luta', destino: d };
+  return { tipo: 'historia', destino: d };
 };
 
 FF.prepararLutaMapa = async function (dados, mapa, estado) {

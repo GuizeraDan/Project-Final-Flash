@@ -21,7 +21,7 @@ const { chromium } = require('playwright'); const path = require('path');
     ok(await p.evaluate(() => FF.Musica.telaAtual === 'mapa'), 'o mapa-múndi usa a tela "Mapa" da Trilha sonora');
     const atlas = p.frameLocator('#atlas-terra iframe');
     await atlas.locator('#pescar').waitFor({ state: 'visible', timeout: 15000 });
-    ok(await atlas.locator('#local button').count() === 0, 'na Kame House só a vista da ilha (sem Casa e Praia)');
+    ok(await atlas.locator('#local button').count() === 0 && !(await p.$('#ilha-mestre')), 'na Kame House só a vista da ilha (sem Casa e Praia) e sem o mapa da ponte');
     await p.waitForTimeout(800); await p.screenshot({ path: '/tmp/ilha_mapa.png' });
     // 2) pesca a partir do mapa-múndi
     await atlas.locator('#pescar').click();
@@ -57,17 +57,16 @@ const { chromium } = require('playwright'); const path = require('path');
       return ilha.peixeAtivo >= 15 && pesca.caught[ilha.peixeAtivo] === 1;
     }), 'captura e bônus equipados');
     ok(await p.evaluate(async () => {
-      const m = await FF.Mapas.carregar('ilha_mestre'), d = FF.Pesca.dados();
+      const m = await FF.Mapas.carregar('mundo'), d = FF.Pesca.dados();
       const ficha = (await FF.Assets.loadCharacter('goku')).atributos;
       for (const f of d.fish) {
-        const aj = await FF.Mapas.premios(m, {peixe:true, peixeAtivo:f.id, treino:true}, {id:'ilha_raditz'});
+        const aj = await FF.Mapas.premios(m, {peixeAtivo:f.id}, {id:'ilha_raditz'});
         for (const [k, a] of Object.entries(d.atributos)) {
-          if ((aj.goku[a] ?? ficha[a]) !== ficha[a] + (f.buff[k] || 0) + (k === 'atk' ? 10 : 0)) return false;
+          if (((aj.goku || {})[a] ?? ficha[a]) !== ficha[a] + (f.buff[k] || 0)) return false;
         }
       }
-      const antigo = await FF.Mapas.premios(m, {peixe:true}, {});
-      return antigo.goku.kiInicial === ficha.kiInicial + 15;
-    }), '40 bônus (cachoeira e praia) com treino, sem duplicar o prêmio antigo e preservando saves');
+      return true;
+    }), '40 bônus de peixe (cachoeira e praia) valem na luta do capítulo');
     await p.evaluate(() => { const luta = {}; FF.Pesca.premiar(luta); FF.Pesca.premiar(luta); });
     await atlas.locator('#pescar').click();
     await jogo.locator('#market').click();

@@ -17,11 +17,8 @@ const { chromium } = require('playwright'); const path = require('path');
     await p.evaluate(() => FF.Save.set({ ilha: { abertura: true }, pesca: { money: 300, stock: [0, 0, 0, 0, 0], bait: 0, caught: [0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] } }));
     ok(await p.evaluate(() => { const i = FF.Pesca.inventario(false); return i.caught.length === 40 && i.rec.length === 40 && i.caught[2] === 1; }), 'save antigo de 15 peixes vira diário de 40 com recordes');
     for (const [lugar, alvo] of [['Cachoeira', [1300, 600]], ['Praia', [1500, 570]]]) {
-      await p.evaluate(async () => { const m = await FF.Mapas.carregar('ilha_mestre'); FF.explorarMapa(m, FF.Save.get().ilha, {}); });
-      await p.waitForSelector('#ilha-mestre[open]');
-      await p.locator('#ilha-mestre nav button', { hasText: new RegExp('^' + lugar + '$') }).click();
-      await p.waitForFunction(() => /Pescar/.test(document.querySelector('#ilha-mestre nav button:last-child').textContent), null, { timeout: 20000 });
-      await p.locator('#ilha-mestre nav button:last-child').click();
+      // 16/12: o mapa da ponte saiu do jogo; a pesca abre direto pelo lugar (a do mapa-múndi é testada em ilha.js)
+      await p.evaluate((l) => { const est = FF.Save.get().ilha; FF.Pesca.abrir(est, { tipo: 'pesca', modalidade: 'diario', local: l.toLowerCase(), marca: l.toLowerCase() }, false, () => FF.Save.set({ ilha: est })); }, lugar);
       const jogo = p.frameLocator('#dialogo-pesca iframe');
       await jogo.locator('#cast').waitFor({ timeout: 8000 });
       const frame = p.frames().filter(f => f.url().endsWith('pesca.html') && !f.isDetached()).pop();
@@ -62,18 +59,18 @@ const { chromium } = require('playwright'); const path = require('path');
       await jogo.locator('#back').click(); await jogo.locator('#voltar').click();
       await p.waitForSelector('#dialogo-pesca', { state: 'detached' });
       ok(await p.evaluate((pe) => { const s = FF.Save.get(); return s.pesca.caught[pe] >= 1 && s.pesca.rec[pe] > 0 && s.ilha.peixeAtivo === pe; }, peixe), lugar + ': save guarda o peixe, o recorde e o bônus');
-      await p.evaluate(() => document.querySelector('#ilha-mestre').close()); await p.waitForTimeout(600);
+      await p.waitForTimeout(400);
     }
     ok(!erros.length, 'sem erros no jogo ' + erros.join(' | '));
     // Estúdio: a Praia tem "Lugar da pesca"
     const e = await c.newPage(); const errE = []; e.on('pageerror', x => errE.push(x.message));
     await e.goto(url + '/estudio.html?aba=historia');
     await e.waitForFunction(() => window.FF && FF.Estudio && FF.Estudio.Historia && FF.Estudio.Historia.doc, null, { timeout: 60000 });
-    await e.evaluate(() => { FF.Edicoes.enviar = async () => ({ ok: true }); FF.Estudio.Historia.escolher({ vista: 'mapas', mapa: 'ilha_mestre' }); });
+    await e.evaluate(() => { FF.Edicoes.enviar = async () => ({ ok: true }); FF.Estudio.Historia.escolher({ vista: 'mapas', mapa: 'mundo' }); });
     await e.waitForSelector('.es-mp-cv', { timeout: 20000 });
-    await e.evaluate(() => { const H = FF.Estudio.Historia, m = H.mp(); m.sel = { tipo: 'destino', i: m.doc.destinos.findIndex(d => d.id === 'praia') }; H.render(); });
+    await e.evaluate(() => { const H = FF.Estudio.Historia, m = H.mp(); m.sel = { tipo: 'destino', i: m.doc.destinos.findIndex(d => d.id === 'kame') }; H.render(); });
     await e.waitForTimeout(500);
-    ok(await e.evaluate(() => /Lugar da pesca/.test(document.querySelector('.es-hist-insp').innerText) && [...document.querySelectorAll('.es-mp-chips button')].some(b => /Praia/.test(b.textContent) && /on|sel|ativo/.test(b.className))), 'Estúdio: a Praia mostra "Lugar da pesca" com Praia selecionada');
+    ok(await e.evaluate(() => /Lugar da pesca/.test(document.querySelector('.es-hist-insp').innerText) && [...document.querySelectorAll('.es-mp-chips button')].some(b => /Praia/.test(b.textContent) && /on|sel|ativo/.test(b.className))), 'Estúdio: a Kame House do mapa-múndi mostra "Lugar da pesca" com Praia selecionada');
     ok(!errE.length, 'sem erros no Estúdio ' + errE.join(' | '));
   } catch (err) { console.log('FALHOU (exceção)', err.message); falhas++; }
   await b.close();

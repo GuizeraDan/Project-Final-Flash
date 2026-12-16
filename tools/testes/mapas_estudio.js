@@ -1,7 +1,7 @@
 // 🏝 Teste do editor de mapas (História → 🏝 Mapas, 15/12) e dos personagens livres nas cenas (modelo 1).
-// Estúdio: abre a Ilha do Mestre, escolhe a Cachoeira clicando na elipse, arrasta a área, muda a faixa da pesca e o prêmio,
-// arrasta uma bolinha do caminho, põe um destino novo, desfaz, salva → edicoes.mapas só com o que mudou.
-// Jogo: o mapa salvo vale (prêmio novo no Ki do Goku). Cena: arrastar o Goku na prévia grava pos.x; canto muda o tamanho;
+// Estúdio (16/12): abre o mapa-múndi, escolhe a Ilha Papaya clicando na elipse, arrasta a área, põe o nome em cima,
+// arrasta o ponto, liga um caminho, põe um lugar novo, desfaz, salva → edicoes.mapas só com o que mudou.
+// Jogo: o mapa-múndi usa os lugares editados. Cena: arrastar o Goku na prévia grava pos.x; canto muda o tamanho;
 // arrastar outro personagem cria um 🧍 Mover/Ajustar; o tocador usa o sprite escolhido na cena.
 // Fotos: /tmp/mapas_editor.png, /tmp/mapas_cena.png
 const { chromium } = require('playwright'); const path = require('path');
@@ -16,45 +16,52 @@ const { chromium } = require('playwright'); const path = require('path');
     const p = await c.newPage(); const erros = []; p.on('pageerror', e => erros.push(e.message));
     await p.goto((process.env.FF_TEST_URL || 'file://' + raiz) + '/estudio.html?aba=historia');
     await p.waitForFunction(() => window.FF && FF.Estudio && FF.Estudio.Historia && FF.Estudio.Historia.doc, null, { timeout: 60000 });
-    await p.evaluate(() => { FF.Edicoes.enviar = async () => ({ ok: true }); FF.Estudio.Historia.escolher({ vista: 'mapas', mapa: 'ilha_mestre' }); });
+    await p.evaluate(() => { FF.Edicoes.enviar = async () => ({ ok: true }); FF.Estudio.Historia.escolher({ vista: 'mapas', mapa: 'mundo' }); });
     await p.waitForSelector('.es-mp-cv', { timeout: 20000 }); await p.waitForTimeout(1500);
     const r = await p.evaluate(() => { const c = document.querySelector('.es-mp-cv').getBoundingClientRect(); return { x: c.x, y: c.y, w: c.width }; });
     const k = r.w / 1672, em = (x, y) => [r.x + x * k, r.y + y * k];
-    await p.mouse.click(...em(697, 200)); await p.waitForTimeout(300);
-    ok(await p.evaluate(() => { const m = FF.Estudio.Historia.mp(); return m.sel.tipo === 'destino' && m.doc.destinos[m.sel.i].id === 'cachoeira'; }), 'clicar na elipse escolhe o destino (Cachoeira)');
-    await p.mouse.move(...em(697, 200)); await p.mouse.down(); await p.mouse.move(...em(737, 220), { steps: 5 }); await p.mouse.up();
-    ok(await p.evaluate(() => { const a = FF.Estudio.Historia.mp().doc.destinos[2].area; return a[0] === 737 && a[1] === 242; }), 'arrastar a elipse move a área de clique');
-    // faixa dourada pelo inspetor
-    await p.locator('.es-mp-chips button', {hasText:'Faixa dourada'}).click();
-    await p.evaluate(() => { const f = [...document.querySelectorAll('.es-mp-faixa')].find(x => /Faixa dourada/.test(x.textContent)).querySelector('input'); f.value = 40; f.dispatchEvent(new Event('input')); f.dispatchEvent(new Event('change')); });
-    ok(await p.evaluate(() => { const f = FF.Estudio.Historia.mp().doc.destinos[2].atividade.faixa; return f[1] - f[0] === 40; }), 'faixa dourada da pesca ajustada no inspetor');
-    await p.evaluate(() => { const H = FF.Estudio.Historia, m = H.mp(); H.mapaAntes(); m.doc.destinos[2].atividade.premio.valor = 40; H.mapaMudou({ insp: true }); });
-    // arrastar uma bolinha do caminho
-    const pt = await p.evaluate(() => FF.Estudio.Historia.mp().doc.pontos[3]);
-    await p.mouse.move(...em(pt[0], pt[1])); await p.mouse.down(); await p.mouse.move(...em(pt[0] + 30, pt[1] + 20), { steps: 5 }); await p.mouse.up();
-    ok(await p.evaluate((pt) => { const q = FF.Estudio.Historia.mp().doc.pontos[3]; return q[0] === pt[0] + 30 && q[1] === pt[1] + 20; }, pt), 'arrastar a bolinha muda o caminho');
+    // 16/12: o mapa-múndi é um mapa como os outros: lugares (destinos), pontos e linhas editáveis
+    await p.mouse.click(...em(730, 792)); await p.waitForTimeout(300);
+    ok(await p.evaluate(() => { const m = FF.Estudio.Historia.mp(); return m.sel.tipo === 'destino' && m.doc.destinos[m.sel.i].id === 'papaya'; }), 'clicar na elipse escolhe o lugar (Ilha Papaya)');
+    await p.mouse.move(...em(730, 792)); await p.mouse.down(); await p.mouse.move(...em(770, 812), { steps: 5 }); await p.mouse.up();
+    const ar = await p.evaluate(() => FF.Estudio.Historia.mp().doc.destinos[6].area); ok(ar[0] === 770 && ar[1] === 796 && ar[2] === 58, 'arrastar a elipse move a área de clique ' + JSON.stringify(ar));
+    await p.locator('.es-mp-chips button', { hasText: 'Em cima' }).click();
+    ok(await p.evaluate(() => FF.Estudio.Historia.mp().doc.destinos[6].lado === -1), 'inspetor do lugar: nome em cima do ponto');
+    // arrastar o ponto do lugar
+    const pt = await p.evaluate(() => FF.Estudio.Historia.mp().doc.pontos[6]);
+    await p.mouse.move(...em(pt[0], pt[1])); await p.mouse.down(); await p.mouse.move(...em(pt[0] + 30, pt[1] - 20), { steps: 5 }); await p.mouse.up();
+    ok(await p.evaluate((pt) => { const q = FF.Estudio.Historia.mp().doc.pontos[6]; return q[0] === pt[0] + 30 && q[1] === pt[1] - 20; }, pt), 'arrastar o ponto muda onde o lugar fica');
+    // ligar dois pontos com a ferramenta de linha
+    await p.locator('.es-mp-ferr button', { hasText: 'Ligar caminho' }).click();
+    const p0 = await p.evaluate(() => FF.Estudio.Historia.mp().doc.pontos[0]);
+    await p.mouse.click(...em(pt[0] + 30, pt[1] - 20)); await p.mouse.click(...em(p0[0], p0[1]));
+    ok(await p.evaluate(() => { const m = FF.Estudio.Historia.mp(); return m.doc.pais[6] === 0 || m.doc.pais[0] === 6; }), 'ligar caminho funciona no mapa-múndi');
+    await p.locator('.es-mp-ferr button', { hasText: 'Mover' }).click();
     // novo destino + desfazer
     const n0 = await p.evaluate(() => FF.Estudio.Historia.mp().doc.destinos.length);
     await p.evaluate(() => { const H = FF.Estudio.Historia; H.mp().sel = { tipo: 'mapa' }; H.renderInsp(); });
     await p.locator('.es-hist-insp button', { hasText: '＋ Destino' }).click();
-    ok(await p.evaluate((n) => FF.Estudio.Historia.mp().doc.destinos.length === n + 1, n0), '＋ Destino cria um destino novo');
+    ok(await p.evaluate((n) => FF.Estudio.Historia.mp().doc.destinos.length === n + 1, n0), '＋ Destino cria um lugar novo');
     await p.keyboard.press('Control+z');
     ok(await p.evaluate((n) => FF.Estudio.Historia.mp().doc.destinos.length === n, n0), 'Ctrl+Z desfaz');
-    await p.evaluate(() => { const H = FF.Estudio.Historia; H.mp().sel = { tipo: 'destino', i: 2 }; H.render(); });
+    await p.evaluate(() => { const H = FF.Estudio.Historia; H.mp().sel = { tipo: 'destino', i: 6 }; H.render(); });
     await p.waitForTimeout(500);
     await p.screenshot({ path: '/tmp/mapas_editor.png' });
     await p.locator('.es-hist-rodape button', { hasText: 'Salvar mapa' }).click();
-    const ed = await p.evaluate(() => FF.Edicoes.dados().mapas.ilha_mestre);
-    ok(ed && ed.destinos && ed.pontos && !ed.nome && !ed.jogador, 'salvou em edicoes.mapas só o que mudou (' + Object.keys(ed || {}).join(', ') + ')');
-    // jogo: o mapa editado vale (prêmio de 40 de Ki)
+    const ed = await p.evaluate(() => FF.Edicoes.dados().mapas.mundo);
+    ok(ed && ed.destinos && ed.pontos && !ed.nome && !ed.atlas, 'salvou em edicoes.mapas só o que mudou (' + Object.keys(ed || {}).join(', ') + ')');
+    // jogo: o mapa-múndi usa os lugares editados
     const pend = await p.evaluate(() => localStorage.getItem('ff_edicoes_pendentes'));
     const g = await (await b.newContext({ viewport: { width: 1280, height: 720 } })).newPage(); g.on('pageerror', e => erros.push('jogo: ' + e.message));
     await g.goto((process.env.FF_TEST_URL || 'file://' + raiz) + '/index.html'); await g.evaluate((v) => { localStorage.setItem('ff_edicoes_pendentes', v); }, pend);
-    await g.evaluate(() => FF.Save.set({ ilha: { abertura: true, lobo: true, peixe: true, retentar: true } }));
-    await g.goto((process.env.FF_TEST_URL || 'file://' + raiz) + '/index.html?historia=1');
-    await g.waitForFunction(() => FF.battle && FF.battle.heroes.length, null, { timeout: 60000 });
-    const jg = await g.evaluate(async () => ({ ki: FF.battle.heroes[0].ki, area: (await FF.Mapas.carregar('ilha_mestre')).destinos[2].area }));
-    ok(jg.ki === 70 && jg.area[0] === 737, 'o jogo usa o mapa editado (Ki inicial 30 + 40 = ' + jg.ki + ')');
+    await g.goto((process.env.FF_TEST_URL || 'file://' + raiz) + '/index.html');
+    await g.waitForFunction(() => window.FF && FF.viajarMundo);
+    await g.evaluate(async () => { const m = await FF.Mapas.carregar('mundo'); FF.viajarMundo(m, {}, { teste: true }); });
+    await g.waitForSelector('#atlas-terra iframe'); await g.waitForTimeout(2500);
+    const fr = g.frames().find(f => f.url().endsWith('atlas.html'));
+    const lg = await fr.evaluate(() => ({ x: loc[6][1], lado: loc[6][4], nomes: [...document.querySelectorAll('select option')].map(o => o.textContent) }));
+    ok(lg.x === pt[0] + 30 && lg.lado === -1 && lg.nomes.length === 11, 'o mapa-múndi do jogo usa os lugares editados (' + JSON.stringify(lg.x) + ', lado ' + lg.lado + ')');
+    await g.close();
     // ---------- cena: personagens livres
     await p.evaluate(() => { const H = FF.Estudio.Historia; H.sel = { vista: 'cena', cap: 0, cena: 'antes', ev: 2 }; H.render(); });
     await p.waitForTimeout(2500);

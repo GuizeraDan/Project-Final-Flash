@@ -1,0 +1,288 @@
+{
+ "nome": "Mapa-múndi",
+ "tipo": "mundo",
+ "save": "ilha",
+ "fundo": "assets/img/atlas/terra.png",
+ "tamanho": [
+  1672,
+  941
+ ],
+ "inicio": 0,
+ "jogador": {
+  "sprite": "gokubase",
+  "anim": "Parado",
+  "esc": 0.55,
+  "perspectiva": 0,
+  "velocidade": 315
+ },
+ "personagens": [],
+ "pontos": [
+  [
+   1382,
+   740
+  ],
+  [
+   1363,
+   225
+  ],
+  [
+   1224,
+   470
+  ],
+  [
+   514,
+   380
+  ],
+  [
+   766,
+   257
+  ],
+  [
+   246,
+   413
+  ],
+  [
+   730,
+   768
+  ],
+  [
+   1026,
+   535
+  ],
+  [
+   325,
+   63
+  ],
+  [
+   1572,
+   293
+  ],
+  [
+   743,
+   370
+  ]
+ ],
+ "pais": [
+  -1,
+  -1,
+  -1,
+  -1,
+  -1,
+  -1,
+  -1,
+  -1,
+  -1,
+  -1,
+  -1
+ ],
+ "destinos": [
+  {
+   "id": "kame",
+   "ponto": 0,
+   "nome": "Kame House",
+   "icone": "🏝",
+   "area": [
+    1382,
+    748,
+    58,
+    40
+   ],
+   "texto": "A casa do Mestre Kame numa pequena ilha dos mares do sul.",
+   "lado": 1,
+   "vista": "ilha",
+   "atividade": {
+    "tipo": "pesca",
+    "modalidade": "diario",
+    "local": "praia",
+    "marca": "praia",
+    "botao": "Pescar",
+    "botaoFeito": "Pescar novamente"
+   }
+  },
+  {
+   "id": "raditz",
+   "ponto": 1,
+   "nome": "Chegada de Raditz",
+   "icone": "☄",
+   "area": [
+    1363,
+    233,
+    58,
+    40
+   ],
+   "texto": "A cápsula caiu nas pastagens a oeste da Cidade do Leste.",
+   "lado": -1,
+   "atividade": {
+    "tipo": "historia",
+    "botao": "Resgatar Gohan ▶",
+    "textoFeito": "O radar marca a esfera de quatro estrelas aqui. Gohan está na nave de Raditz."
+   }
+  },
+  {
+   "id": "paozu",
+   "ponto": 2,
+   "nome": "Monte Paozu",
+   "icone": "⛰",
+   "area": [
+    1224,
+    478,
+    58,
+    40
+   ],
+   "texto": "A família Son vive nas montanhas do Distrito Leste 439.",
+   "lado": 1,
+   "atividade": {
+    "tipo": "nada"
+   }
+  },
+  {
+   "id": "oeste",
+   "ponto": 3,
+   "nome": "Cidade do Oeste",
+   "icone": "🏙",
+   "area": [
+    514,
+    388,
+    58,
+    40
+   ],
+   "texto": "Sede da Corporação Cápsula e casa de Bulma.",
+   "lado": 1,
+   "vista": "cidade",
+   "atividade": {
+    "tipo": "nada"
+   }
+  },
+  {
+   "id": "central",
+   "ponto": 4,
+   "nome": "Cidade Central",
+   "icone": "🏰",
+   "area": [
+    766,
+    265,
+    58,
+    40
+   ],
+   "texto": "O Castelo do Rei fica na maior cidade da Terra.",
+   "lado": -1,
+   "atividade": {
+    "tipo": "nada"
+   }
+  },
+  {
+   "id": "karin",
+   "ponto": 5,
+   "nome": "Torre de Karin",
+   "icone": "🗼",
+   "area": [
+    246,
+    421,
+    58,
+    40
+   ],
+   "texto": "Bora e Upa guardam a clareira. Voe até lá para ver a subida.",
+   "lado": 1,
+   "vista": "torre",
+   "atividade": {
+    "tipo": "nada"
+   }
+  },
+  {
+   "id": "papaya",
+   "ponto": 6,
+   "nome": "Ilha Papaya",
+   "icone": "🏯",
+   "area": [
+    730,
+    776,
+    58,
+    40
+   ],
+   "texto": "O templo do torneio ainda tem as marcas da luta entre Goku e Piccolo.",
+   "lado": 1,
+   "atividade": {
+    "tipo": "nada"
+   }
+  },
+  {
+   "id": "frypan",
+   "ponto": 7,
+   "nome": "Região de Frypan",
+   "icone": "🔥",
+   "area": [
+    1026,
+    543,
+    58,
+    40
+   ],
+   "texto": "Antigo local da montanha que o Mestre Kame destruiu ao apagar o incêndio.",
+   "lado": 1,
+   "atividade": {
+    "tipo": "nada"
+   }
+  },
+  {
+   "id": "yunzabit",
+   "ponto": 8,
+   "nome": "Planalto de Yunzabit",
+   "icone": "🌬",
+   "area": [
+    325,
+    71,
+    58,
+    40
+   ],
+   "texto": "No extremo noroeste, os ventos varrem um planalto rochoso e desolado.",
+   "lado": 1,
+   "atividade": {
+    "tipo": "nada"
+   }
+  },
+  {
+   "id": "leste",
+   "ponto": 9,
+   "nome": "Cidade do Leste",
+   "icone": "🏙",
+   "area": [
+    1572,
+    301,
+    58,
+    40
+   ],
+   "texto": "A metrópole oriental ainda está intacta nesta fase da história.",
+   "lado": 1,
+   "atividade": {
+    "tipo": "nada"
+   }
+  },
+  {
+   "id": "diablo",
+   "ponto": 10,
+   "nome": "Deserto Diablo",
+   "icone": "🏜",
+   "area": [
+    743,
+    378,
+    58,
+    40
+   ],
+   "texto": "Árvores em forma de cogumelo marcam o antigo território de Yamcha e Pual.",
+   "lado": 1,
+   "atividade": {
+    "tipo": "nada"
+   }
+  }
+ ],
+ "atlas": {
+  "aves": 55,
+  "mar": 55,
+  "vento": 40,
+  "escala": 100,
+  "rastro": 100,
+  "lider": "gokubase",
+  "animLider": "Dash",
+  "parceiro": "piccolo",
+  "animParceiro": "Dash"
+ }
+}

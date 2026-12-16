@@ -27,16 +27,16 @@ FF.abrirAtlas = async function (config, ambiente, pescar) {
   port1.onmessage = async ({ data }) => {
     if (ocupado || !tela.open) return;
     if (data.sair) return tela.close();
-    if (data.missao) {
-      resultado = 'missao';
+    if (data.acao != null) {
+      resultado = { acao: data.acao };
       return tela.close();
     }
     if (data.lugar) ambiente.mudar(data.lugar);
-    if (data.pescar && pescar) {
+    if (data.pescar != null && data.pescar !== false && pescar) {
       ocupado = true;
       port1.postMessage({ pausa: true });
       try {
-        await pescar();
+        await pescar(data.pescar);
       } finally {
         ocupado = false;
         port1.postMessage({ pausa: false });
@@ -56,7 +56,7 @@ FF.abrirAtlas = async function (config, ambiente, pescar) {
     tela.remove();
     ambiente.mudar('ilha');
   }
-  return resultado; // 'missao' = pousou no lugar da missão e pediu para seguir; 'sair' = fechou
+  return resultado; // {acao: i} = pousou no lugar i e apertou o botão da luta/história; 'sair' = fechou
 };
 
 FF.ambienteMapa = function (config) {
