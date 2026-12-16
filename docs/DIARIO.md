@@ -1168,3 +1168,7 @@ O importador de banner abre com o modelo inclinado pronto. A mesma máscara guia
 ### 16/12 (tarde) — Mapa da Kame House e voltar no editor
 - Usuário: faltava um botão para voltar às opções anteriores no editor de mapas e ele queria o mapa da Kame House para pôr interações.
 - Feito: `data/mapas/kame.json` (casa, guarda-sol, praia com a pesca, coqueiros, Kuririn); atividade "🗺 Entrar num mapa" (mapa-múndi → Kame House → "🌐 Mapa-múndi" volta); progresso compartilhado (peixe da praia vale na luta do Raditz); editor com "← Opções do mapa", trocar de mapa na barra, "↩ Mapa-múndi", "＋ Criar mapa para este lugar". Testes ilha.js (caminho novo pela Kame House), pesca.js e mapas_estudio.js atualizados.
+
+### 16/12 (tarde) — Bonecos animados e quem anda junto nos mapas
+- Usuário: escolher parado/andando de qualquer sprite, animação tocando no mapa (estava parada) e quem anda junto; "o motor deve ser bom e intuitivo".
+- Feito: `FF.Mapas.quadroEm` (fps real, repete) no jogo e no editor; cartões Parado/Andando com prévia animada e biblioteca; andar adivinhado ao trocar o personagem; acompanhantes seguindo o rastro; "Ver andando no mapa". Teste mapas_estudio.js ganhou as conferências.

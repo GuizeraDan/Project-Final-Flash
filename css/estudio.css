@@ -1268,3 +1268,16 @@ body.estudio .es-lista button.es-item:hover { background: var(--hover); }
 .es-mp-qual select { height: var(--ctl, 26px); max-width: 220px; font-weight: 600; }
 .es-mp-fora { color: var(--acento, #e6b34a) !important; }
 .es-mp-acoes-mapa { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+
+/* 16/12: cartões de animação do editor de mapas (prévia que toca, estilo AnimatedSprite do Godot) */
+.es-mp-slots { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 6px 0; }
+.es-mp-slot { display: flex; flex-direction: column; gap: 4px; padding: 6px; border: 1px solid var(--borda, #2b3040); border-radius: 6px; background: var(--campo, #161a24); min-width: 0; }
+.es-mp-slot-cv { width: 100%; aspect-ratio: 1; height: auto; background: repeating-conic-gradient(#20242f 0 25%, #1a1e28 0 50%) 0 0 / 16px 16px; border-radius: 4px; cursor: pointer; image-rendering: pixelated; }
+.es-mp-slot-cv:hover { outline: 2px solid var(--acento, #e6b34a); }
+.es-mp-slot-info { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.es-mp-slot-info b { font-size: 12px; }
+.es-mp-slot-nome { font-size: 11px; color: var(--apagado, #a9aec2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.es-mp-slot-info button, .es-mp-slot-sel { width: 100%; font-size: 11px; height: var(--ctl-sm, 22px); }
+.es-mp-acomp { border: 1px dashed var(--borda, #2b3040); border-radius: 6px; padding: 6px; margin: 6px 0; }
+.es-mp-acomp-cab { display: flex; align-items: center; gap: 4px; }
+.es-mp-acomp-cab b { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }

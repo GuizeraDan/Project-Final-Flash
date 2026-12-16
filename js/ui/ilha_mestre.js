@@ -3,8 +3,9 @@
 // clique, destinos com atividade (nada | pesca | luta | historia) e prêmio, personagens parados na ilha, missão.
 // Formato:
 //   {nome, save (chave no FF.Save; padrão "mapa_<id>"), fundo, tamanho [w, h], pontos [[x, y]…], pais [ponto pai (−1 raiz)…],
-//    inicio (ponto), jogador {sprite, anim, animAndar, esc, perspectiva, velocidade},
-//    personagens [{nome, sprite, anim, x, y, esc, flip}], missao {titulo, objetivos [{texto, ate?: marca}]},
+//    inicio (ponto), jogador {sprite, anim (parado), spriteAndar?, animAndar, esc, perspectiva, velocidade, ritmo?,
+//      acompanhantes? [{sprite, anim, spriteAndar?, animAndar, esc?, ritmo?}] (16/12: seguem pelo caminho), distancia? (px entre eles)},
+//    personagens [{nome, sprite, anim, x, y, esc, flip, ritmo?}], missao {titulo, objetivos [{texto, ate?: marca}]},
 //    irPara (id do destino do botão dos lugares "nada"), botaoIr,
 //    destinos [{id, ponto, nome, icone, area [cx, cy, rx, ry], texto, liberado? {depois: marca},
 //      atividade {tipo (nada | pesca | luta | historia | mapa), botao, botaoFeito, marca, textoFeito, objetivoFeito,
@@ -36,6 +37,47 @@ FF.Mapas = {
     return Object.assign({ id }, doc);
   },
   chave(m) { return m.save || ('mapa_' + m.id); },
+  // ---- 16/12: animação dos bonecos no mapa (o mesmo relógio no jogo e no editor) ----
+  // quadro da animação no instante t (s), com o fps e a duração de cada quadro do sprite; no mapa sempre repete
+  // (do quadro "repetir de" do sprite, ou do começo). ritmo = multiplicador da velocidade (1 = a do sprite).
+  animDe(set, nome) { if (!set) return null; return (nome && set.anim(nome)) || set.anim('Parado') || set.anim('parado') || set.anim(Object.keys(set.def.anims)[0]); },
+  quadroEm(set, nome, t, ritmo) {
+    const a = this.animDe(set, nome), fs = a && a.frames;
+    if (!fs || !fs.length) return null;
+    const fps = (a.fps || (fs.length > 1 ? 10 : 0)) * (+ritmo > 0 ? +ritmo : 1);
+    if (!fps || fs.length === 1) return fs[0];
+    const dur = (i) => (fs[i][7] || 1) / fps;
+    let total = 0; for (let i = 0; i < fs.length; i++) total += dur(i);
+    const r = Math.min(fs.length - 1, a.repeatTo || 0);
+    let ate = 0; for (let i = 0; i < r; i++) ate += dur(i);
+    if (t >= total) { const laco = total - ate; t = laco > 0 ? ate + ((t - total) % laco) : total - 1e-6; }
+    for (let i = 0, acc = 0; i < fs.length; i++) { acc += dur(i); if (t < acc) return fs[i]; }
+    return fs[fs.length - 1];
+  },
+  // animação de andar/parado mais provável de um sprite (para escolher sozinho quando se troca o boneco)
+  adivinhar(set, qual) {
+    if (!set) return null;
+    const ns = Object.keys(set.def.anims || {});
+    const re = qual === 'andar' ? [/^(andar|andando|anda|walk|walking)/i, /movimento.*frente|movimentoparafrente/i, /(andar|walk|corr|run|mov)/i]
+      : [/^(parado|idle|stand|espera)$/i, /^(parado|idle|stand)/i, /(parado|idle|stand)/i];
+    for (const x of re) { const n = ns.find(k => x.test(k)); if (n) return n; }
+    return qual === 'andar' ? null : ns[0] || null;
+  },
+  // onde os acompanhantes começam: atrás de quem anda, pelo caminho até a raiz (ficam na estrada, não no mato)
+  trilhaInicial(mapa, inicio, n, dist) {
+    const P = mapa.pontos || [], pais = mapa.pais || [], ini = P[inicio] || [0, 0];
+    const cadeia = [ini]; for (let i = pais[inicio], k = 0; i >= 0 && P[i] && k < 99; i = pais[i], k++) cadeia.push(P[i]);
+    const r = [];
+    for (let j = 1; j <= n; j++) {
+      let falta = j * dist, q = null;
+      for (let s = 0; s + 1 < cadeia.length && !q; s++) {
+        const [ax, ay] = cadeia[s], [bx, by] = cadeia[s + 1], L = Math.hypot(bx - ax, by - ay);
+        if (falta <= L) q = [ax + (bx - ax) * falta / L, ay + (by - ay) * falta / L]; else falta -= L;
+      }
+      r.push(q || [ini[0] + j * dist * 0.6, ini[1] + 4]);   // sem caminho para trás: fica ao lado
+    }
+    return r;
+  },
   // quantas vezes a marca foi feita (true conta 1)
   feito(estado, marca) { const v = marca ? (estado || {})[marca] : 0; return v === true ? 1 : (+v || 0); },
   atividade(d) { return (d && d.atividade) || { tipo: 'nada' }; },
@@ -86,10 +128,11 @@ FF.explorarMapa = async function (mapa, estado, o) {
   if (FF.Musica) FF.Musica.tela('mapa');   // Estúdio → Sons → 🎵 Trilha sonora → tela "Mapa"
   const M = FF.Mapas, pontos = mapa.pontos || [], pais = mapa.pais || [], destinos = mapa.destinos || [];
   const J = Object.assign({ sprite: 'gokubase', anim: 'Parado', animAndar: 'MovimentoParaFrente', esc: 1.05, perspectiva: 0.0007, velocidade: 315 }, mapa.jogador);
+  const ACOMP = (J.acompanhantes || []).filter(a => a && a.sprite), DIST = +J.distancia || 70;
   const salvar = () => { if (!o.teste) FF.Save.set({ [M.chave(mapa)]: estado }); };
   const fundo = new Image();
   fundo.src = mapa.fundo;
-  const spriteIds = [...new Set([J.sprite].concat((mapa.personagens || []).map(p => p.sprite)).filter(Boolean))];
+  const spriteIds = [...new Set([J.sprite, J.spriteAndar].concat((mapa.personagens || []).map(p => p.sprite), ACOMP.flatMap(a => [a.sprite, a.spriteAndar])).filter(Boolean))];
   const sets = {};
   await Promise.all(spriteIds.map(id => FF.Assets.loadSprite(id).then(s => { sets[id] = s; }).catch(() => null)).concat([
     fundo.decode().catch(e => console.error('Mapa: arte não carregou', mapa.fundo, e))   // sem a arte, o mapa abre mesmo assim
@@ -110,6 +153,23 @@ FF.explorarMapa = async function (mapa, estado, o) {
   const inicio = pontos[lerLocal()] ? lerLocal() : (mapa.inicio || 0);
   let atual = inicio, [x, y] = pontos[atual] || [0, 0], direcao = -1, destino = destinos.find(d => d.ponto === atual) || null, rota = [];
   let anterior = 0, raf, resultado = null;
+  // 16/12: acompanhantes seguem o rastro de quem anda (como um grupo de RPG)
+  const rastro = [[x, y]].concat(M.trilhaInicial(mapa, atual, ACOMP.length, DIST));   // [0] = mais recente
+  const seguidores = ACOMP.map((a, k) => { const [sx, sy] = rastro[k + 1]; return { a, x: sx, y: sy, lado: direcao, andando: false }; });
+  function seguir() {
+    const ult = rastro[0];
+    if (Math.hypot(x - ult[0], y - ult[1]) >= 3) { rastro.unshift([x, y]); if (rastro.length > 4000) rastro.length = 4000; }
+    seguidores.forEach((s, k) => {
+      let falta = (k + 1) * DIST, q = rastro[rastro.length - 1];
+      let ax = x, ay = y;
+      for (let i = 0; i < rastro.length; i++) { const [bx, by] = rastro[i], L = Math.hypot(bx - ax, by - ay); if (falta <= L && L > 0) { q = [ax + (bx - ax) * falta / L, ay + (by - ay) * falta / L]; break; } falta -= L; ax = bx; ay = by; }
+      const dx = q[0] - s.x, dy = q[1] - s.y, moveu = Math.hypot(dx, dy) > 0.3;
+      s.andando = moveu;
+      if (Math.abs(dx) > 0.3) s.lado = dx < 0 ? -1 : 1;
+      else if (!moveu) s.lado = x < s.x ? -1 : 1;   // parado: olha para quem anda na frente
+      s.x = q[0]; s.y = q[1];
+    });
+  }
 
   function ancestrais(i) { const l = []; for (let n = 0; i >= 0 && n < 999; i = pais[i], n++) l.push(i); return l; }
   const aqui = () => destinos.find(d => d.ponto === atual) || null;
@@ -261,11 +321,11 @@ FF.explorarMapa = async function (mapa, estado, o) {
     ir(destinos.find(z => z.id === mapa.irPara));
   };
 
-  function desenhar(set, nome, px, py, escala, lado, tempo) {
+  function desenhar(set, nome, px, py, escala, lado, tempo, ritmo) {
     if (!set) return;
-    const quadros = (set.anim(nome) || set.anim('Parado') || set.anim(Object.keys(set.def.anims)[0]))?.frames;
-    if (!quadros?.length) return;
-    const [i, sx, sy, w, h, ax, ay] = quadros[Math.floor(tempo / 290) % quadros.length];
+    const f = M.quadroEm(set, nome, tempo / 1000, ritmo);   // 16/12: velocidade e duração reais de cada quadro
+    if (!f) return;
+    const [i, sx, sy, w, h, ax, ay] = f;
     ctx.save();
     ctx.translate(Math.round(px), Math.round(py));
     ctx.fillStyle = '#24173a66';
@@ -298,11 +358,15 @@ FF.explorarMapa = async function (mapa, estado, o) {
         y += (ny - y) * passo / dist;
       }
     }
+    seguir();
     if (fundo.naturalWidth) ctx.drawImage(fundo, 0, 0); else { ctx.fillStyle = '#0b3a66'; ctx.fillRect(0, 0, canvas.width, canvas.height); }
     // personagens parados e o jogador, de trás para frente (quem está mais embaixo fica na frente)
-    const todos = (mapa.personagens || []).map(p => ({ set: sets[p.sprite], anim: p.anim, x: p.x, y: p.y, esc: +p.esc || 1, lado: p.flip ? -1 : 1 }));
-    todos.push({ set: sets[J.sprite], anim: rota.length ? J.animAndar : J.anim, x, y, esc: (+J.esc || 1) + (+J.perspectiva || 0) * y, lado: direcao });
-    todos.sort((a, b) => a.y - b.y).forEach(p => desenhar(p.set, p.anim, p.x, p.y, p.esc, p.lado, t));
+    const persp = (yy) => (+J.perspectiva || 0) * yy;
+    const todos = (mapa.personagens || []).map(p => ({ set: sets[p.sprite], anim: p.anim, x: p.x, y: p.y, esc: +p.esc || 1, lado: p.flip ? -1 : 1, ritmo: p.ritmo }));
+    const andando = rota.length > 0;
+    todos.push({ set: sets[(andando && J.spriteAndar) || J.sprite], anim: andando ? J.animAndar : J.anim, x, y, esc: (+J.esc || 1) + persp(y), lado: direcao, ritmo: J.ritmo });
+    seguidores.forEach(s => { const a = s.a; todos.push({ set: sets[(s.andando && a.spriteAndar) || a.sprite], anim: s.andando ? (a.animAndar || a.anim) : a.anim, x: s.x, y: s.y, esc: (+a.esc || +J.esc || 1) + persp(s.y), lado: s.lado, ritmo: a.ritmo }); });
+    todos.sort((a, b) => a.y - b.y).forEach(p => desenhar(p.set, p.anim, p.x, p.y, p.esc, p.lado, t, p.ritmo));
     raf = requestAnimationFrame(quadro);
   }
 

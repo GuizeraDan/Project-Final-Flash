@@ -23,6 +23,9 @@ const { chromium } = require('playwright'); const path = require('path');
     // 16/12: o mapa-múndi é um mapa como os outros: lugares (destinos), pontos e linhas editáveis
     await p.mouse.click(...em(730, 792)); await p.waitForTimeout(300);
     ok(await p.evaluate(() => { const m = FF.Estudio.Historia.mp(); return m.sel.tipo === 'destino' && m.doc.destinos[m.sel.i].id === 'papaya'; }), 'clicar na elipse escolhe o lugar (Ilha Papaya)');
+    // 16/12: bonecos animados (relógio do jogo), andar adivinhado ao trocar o personagem, acompanhantes atrás no caminho
+    ok(await p.evaluate(async () => { const set = await FF.Assets.loadSprite('gokubase'), a = FF.Mapas.animDe(set, 'Parado'); const vistos = new Set(); for (let t = 0; t < 3; t += 0.05) vistos.add(FF.Mapas.quadroEm(set, 'Parado', t)); return a.frames.length < 2 || vistos.size > 1; }), 'a animação parado toca no mapa (FF.Mapas.quadroEm troca de quadro com o tempo)');
+    ok(await p.evaluate(async () => { const H = FF.Estudio.Historia, m = H.mp(), a = { sprite: 'gokubase', anim: 'Parado' }; await H.trocarBoneco(m, a, 'Parado', 'krillin'); return a.sprite === 'krillin' && !!a.animAndar && !a.spriteAndar && FF.Mapas.trilhaInicial(m.doc, 0, 2, 70).length === 2; }), 'trocar o personagem acha a animação de andar do mesmo sprite; acompanhantes ganham lugar no caminho');
     // 16/12: sempre dá para voltar às opções do mapa; a Kame House do mapa-múndi entra no mapa "kame"
     await p.locator('.es-mp-voltar').click(); await p.waitForTimeout(200);
     ok(await p.evaluate(() => FF.Estudio.Historia.mp().sel.tipo === 'mapa'), '"← Opções do mapa" volta às opções gerais');

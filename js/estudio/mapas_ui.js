@@ -195,7 +195,8 @@ window.FF = window.FF || {};
       this.desenharMapa(); this.resumoMapa();
     },
     async carregarSpritesMapa(m) {
-      const ids = [m.doc.jogador && m.doc.jogador.sprite].concat(m.doc.personagens.map(p => p.sprite)).filter(id => id && !m.sets[id]);
+      const J = m.doc.jogador || {};
+      const ids = [J.sprite, J.spriteAndar].concat(m.doc.personagens.map(p => p.sprite), (J.acompanhantes || []).flatMap(a => [a.sprite, a.spriteAndar])).filter(id => id && !m.sets[id]);
       await Promise.all([...new Set(ids)].map(id => FF.Assets.loadSprite(id).then(s => { m.sets[id] = s; }).catch(() => { m.sets[id] = null; })));
     },
     // quadro 0 da animação (ou da 1ª que existir)
@@ -205,7 +206,26 @@ window.FF = window.FF || {};
       const esc = +p.esc || 1, ax = (p.flip ? f[3] - f[5] : f[5]) * esc;
       return { x: p.x - ax, y: p.y - f[6] * esc, w: f[3] * esc, h: f[4] * esc };
     },
-    jogadorNoMapa(m) { const J = m.doc.jogador, pt = m.doc.pontos[m.doc.inicio || 0] || [0, 0]; return { sprite: J.sprite, anim: J.anim, x: pt[0], y: pt[1], esc: (+J.esc || 1) + (+J.perspectiva || 0) * pt[1], flip: true, _jog: true }; },
+    // quem anda (no ponto de começo) e quem anda junto (atrás, pelo caminho) — 👁 Ver andando mostra a animação de andar
+    jogadorNoMapa(m) {
+      const J = m.doc.jogador, ini = m.doc.inicio || 0, pt = m.doc.pontos[ini] || [0, 0], andar = !!m.verAndar, persp = (y) => (+J.perspectiva || 0) * y;
+      const r = [{ sprite: (andar && J.spriteAndar) || J.sprite, anim: andar ? J.animAndar : J.anim, x: pt[0], y: pt[1], esc: (+J.esc || 1) + persp(pt[1]), flip: true, ritmo: J.ritmo, _jog: true }];
+      const A = (J.acompanhantes || []).filter(a => a && a.sprite);
+      FF.Mapas.trilhaInicial(m.doc, ini, A.length, +J.distancia || 70).forEach(([x, y], k) => { const a = A[k]; r.push({ sprite: (andar && a.spriteAndar) || a.sprite, anim: andar ? (a.animAndar || a.anim) : a.anim, x, y, esc: (+a.esc || +J.esc || 1) + persp(y), flip: x >= pt[0], ritmo: a.ritmo, _acomp: k }); });
+      return r;
+    },
+    // 16/12: o mapa do editor anima os bonecos (mesmo relógio do jogo: FF.Mapas.quadroEm) e as prévias dos cartões
+    quadro(dt) {
+      if (this.sel.vista !== 'mapas') return;
+      const m = this.mp(); if (!m) return;
+      m.tempo = (m.tempo || 0) + dt;
+      this._acumMapa = (this._acumMapa || 0) + dt;
+      if (this._acumMapa < 1 / 30) return;
+      this._acumMapa = 0;
+      if (this.mpCv && this.mpCv.isConnected && !m.arrastando) this.desenharMapa();
+      (this._previasMapa || []).forEach(pv => { if (pv.cv.isConnected) this.desenharPrevia(pv, m); });
+      this._previasMapa = (this._previasMapa || []).filter(pv => pv.cv.isConnected);
+    },
     desenharMapa() {
       const m = this.mp(), cv = this.mpCv; if (!m || !cv || !cv.isConnected) return;
       const g = cv.getContext('2d'), D = m.doc, k = cv.getBoundingClientRect().width / cv.width || 0.6, u = 1 / k;
@@ -214,13 +234,14 @@ window.FF = window.FF || {};
       g.fillStyle = 'rgba(8,10,16,.22)'; g.fillRect(0, 0, cv.width, cv.height);
       const sel = m.sel;
       // personagens e quem anda (no ponto de começo)
-      const todos = D.personagens.map((p, i) => Object.assign({ _i: i }, p)).concat([this.jogadorNoMapa(m)]).sort((a, b) => a.y - b.y);
+      const todos = D.personagens.map((p, i) => Object.assign({ _i: i }, p)).concat(this.jogadorNoMapa(m)).sort((a, b) => a.y - b.y);
       todos.forEach(p => {
-        const set = m.sets[p.sprite], f = this.quadroSprite(set, p.anim); if (!f) return;
+        const set = m.sets[p.sprite], f = FF.Mapas.quadroEm(set, p.anim, m.tempo || 0, p.ritmo); if (!f) return;
         g.save(); g.translate(p.x, p.y); g.fillStyle = '#24173a66'; g.beginPath(); g.ellipse(0, 0, 18 * p.esc, 4 * p.esc, 0, 0, 7); g.fill();
         g.scale((p.flip ? -1 : 1) * p.esc, p.esc); g.drawImage(set.images[f[0]], f[1], f[2], f[3], f[4], -f[5], -f[6], f[3], f[4]); g.restore();
-        const ehSel = p._jog ? sel.tipo === 'jogador' : sel.tipo === 'pers' && sel.i === p._i;
-        if (ehSel || (!p._jog && m.ferramenta === 'mover')) { const b = p._jog ? null : this.caixaPers(m, p); if (b) { g.setLineDash(ehSel ? [] : [5 * u, 4 * u]); g.strokeStyle = ehSel ? '#f2c14e' : 'rgba(127,227,224,.7)'; g.lineWidth = (ehSel ? 2.5 : 1.5) * u; g.strokeRect(b.x, b.y, b.w, b.h); g.setLineDash([]); } }
+        const ehSel = p._jog || p._acomp != null ? sel.tipo === 'jogador' : sel.tipo === 'pers' && sel.i === p._i;
+        if (p._jog || p._acomp != null) { if (ehSel) { g.strokeStyle = '#f2c14e'; g.lineWidth = 2 * u; g.beginPath(); g.ellipse(p.x, p.y, 22 * p.esc, 6 * p.esc, 0, 0, 7); g.stroke(); } return; }
+        if (ehSel || m.ferramenta === 'mover') { const b = p._jog ? null : this.caixaPers(m, p); if (b) { g.setLineDash(ehSel ? [] : [5 * u, 4 * u]); g.strokeStyle = ehSel ? '#f2c14e' : 'rgba(127,227,224,.7)'; g.lineWidth = (ehSel ? 2.5 : 1.5) * u; g.strokeRect(b.x, b.y, b.w, b.h); g.setLineDash([]); } }
       });
       // caminhos
       if (m.ver.caminhos) {
@@ -371,6 +392,55 @@ window.FF = window.FF || {};
       pai.appendChild(c);
     },
     animsDe(m, sid) { const s = m.sets[sid]; return s ? Object.keys(s.def.anims).map(a => [a, a]) : []; },
+    // ---- 16/12: cartão de animação (estilo AnimatedSprite do Godot): prévia que toca + escolher em qualquer sprite ----
+    // alvo[chaveSprite]/alvo[chaveAnim]; spriteBase = sprite usado quando chaveSprite está vazio (ex.: Andando sem sprite próprio)
+    desenharPrevia(pv, m) {
+      const cv = pv.cv, g = cv.getContext('2d'), sid = pv.sprite(), set = m.sets[sid];
+      g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); g.imageSmoothingEnabled = false;
+      if (!set) { g.fillStyle = '#7d8597'; g.font = '12px system-ui'; g.textAlign = 'center'; g.fillText(sid ? '…' : '—', cv.width / 2, cv.height / 2); return; }
+      const a = FF.Mapas.animDe(set, pv.anim()); if (!a) return;
+      let L = 1, R = 1, T = 1, B = 1;
+      a.frames.forEach(f => { L = Math.max(L, f[5]); R = Math.max(R, f[3] - f[5]); T = Math.max(T, f[6]); B = Math.max(B, f[4] - f[6]); });
+      const k = Math.min(4, (cv.width - 10) / (L + R), (cv.height - 10) / (T + B));
+      const f = FF.Mapas.quadroEm(set, pv.anim(), m.tempo || 0, pv.ritmo ? pv.ritmo() : 1); if (!f) return;
+      const ox = (cv.width - (L + R) * k) / 2 + L * k, oy = (cv.height - (T + B) * k) / 2 + T * k;
+      g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(ox, oy, 14 * k, 3 * k, 0, 0, 7); g.fill();
+      g.drawImage(set.images[f[0]], f[1], f[2], f[3], f[4], ox - f[5] * k, oy - f[6] * k, f[3] * k, f[4] * k);
+    },
+    cartaoAnim(pai, m, titulo, alvo, chaveSprite, chaveAnim, o = {}) {
+      const sprite = () => alvo[chaveSprite] || o.spriteBase || '', anim = () => alvo[chaveAnim] || '';
+      const c = el('div', 'es-mp-slot');
+      const cv = document.createElement('canvas'); cv.width = 120; cv.height = 120; cv.className = 'es-mp-slot-cv'; cv.title = 'Clique para escolher outra animação (qualquer sprite da biblioteca)';
+      const info = el('div', 'es-mp-slot-info');
+      info.appendChild(el('b', '', titulo));
+      info.appendChild(el('span', 'es-mp-slot-nome', (anim() || '—') + (sprite() ? ' · ' + sprite() : '')));
+      const escolher = () => E.escolherSprite({ titulo: o.tituloSel || ('Animação: ' + titulo), inicio: sprite() || 'cat:personagens', atual: sprite() ? { sprite: sprite(), anim: anim() } : null,
+        aoEscolher: (an, sid) => { this.mapaAntes(); if (o.aoEscolher) o.aoEscolher(an, sid); else { if (o.spriteBase && sid === o.spriteBase) delete alvo[chaveSprite]; else alvo[chaveSprite] = sid; if (an) alvo[chaveAnim] = an; } this.mapaMudou({ insp: true }); } });
+      cv.onclick = escolher;
+      info.appendChild(E.botao('🎞 Biblioteca', escolher, 'Escolher qualquer animação de qualquer sprite'));
+      if (m.sets[sprite()]) {
+        const se = document.createElement('select'); se.className = 'es-mp-slot-sel'; se.title = 'Outras animações deste sprite';
+        this.animsDe(m, sprite()).forEach(([v]) => { const op = document.createElement('option'); op.value = v; op.textContent = v; se.appendChild(op); });
+        se.value = anim(); se.onchange = () => { this.mapaAntes(); alvo[chaveAnim] = se.value; this.mapaMudou({ insp: true }); };
+        info.appendChild(se);
+      } else if (sprite()) this.carregarSpritesMapa(m).then(() => { if (this.mp() === m) this.renderInsp(); });
+      if (o.extra) o.extra(info);
+      c.append(cv, info); pai.appendChild(c);
+      (this._previasMapa = this._previasMapa || []).push({ cv, sprite, anim, ritmo: () => +alvo.ritmo || 1 });
+      this.desenharPrevia(this._previasMapa[this._previasMapa.length - 1], m);
+      return c;
+    },
+    // trocar o boneco inteiro: parado escolhido + andar adivinhado no mesmo sprite (senão continua o andar de antes)
+    async trocarBoneco(m, alvo, an, sid) {
+      const velhoAndar = alvo.spriteAndar || alvo.sprite;
+      alvo.sprite = sid; if (an) alvo.anim = an;
+      let set = m.sets[sid];
+      if (set === undefined) { try { set = m.sets[sid] = await FF.Assets.loadSprite(sid); } catch (e) { set = m.sets[sid] = null; } }
+      const andar = FF.Mapas.adivinhar(set, 'andar');
+      if (andar) { delete alvo.spriteAndar; alvo.animAndar = andar; E.aviso('🚶 Andando: usei "' + andar + '" do mesmo sprite (troque no cartão Andando se quiser).'); }
+      else if (velhoAndar && velhoAndar !== sid) alvo.spriteAndar = velhoAndar;
+      if (!an) alvo.anim = FF.Mapas.adivinhar(set, 'parado') || alvo.anim;
+    },
     marcas(m) { const s = new Set(); m.doc.destinos.forEach(d => { const A = FF.Mapas.atividade(d); if (A.marca) s.add(A.marca); }); return [...s]; },
     inspMapa(g) {
       const m = this.mp();
@@ -526,8 +596,8 @@ window.FF = window.FF || {};
       this.inspNome.textContent = 'Personagem no mapa';
       const s = secao('🧍 ' + (p.nome || p.sprite)); g.appendChild(s);
       this.campoMapa(s, 'texto', 'Nome', p.nome, (v) => { p.nome = v || ''; });
-      this.botaoSprite(s, 'Sprite', p, 'sprite', 'anim');
-      if (m.sets[p.sprite]) this.campoMapa(s, 'select', 'Animação', p.anim || 'Parado', (v) => { p.anim = v; }, { lista: this.animsDe(m, p.sprite) });
+      this.cartaoAnim(s, m, '🧍 Animação', p, 'sprite', 'anim', { tituloSel: 'Animação de ' + (p.nome || 'personagem') });
+      this.faixaMapa(s, 'Velocidade da animação', Math.round((+p.ritmo || 1) * 100), 25, 300, (v) => { if (v === 100) delete p.ritmo; else p.ritmo = v / 100; }, v => v + '%');
       this.faixaMapa(s, 'Tamanho', Math.round((+p.esc || 1) * 100), 30, 400, (v) => { p.esc = v / 100; this.desenharMapa(); }, v => v + '%');
       this.chipsMapa(s, 'Virado para', [['', '→ Direita'], ['esq', '← Esquerda']], p.flip ? 'esq' : '', (v) => { p.flip = !!v; });
       s.appendChild(el('p', 'es-dica', 'Arraste o personagem no mapa para mudar o lugar.'));
@@ -536,15 +606,40 @@ window.FF = window.FF || {};
     },
     inspJogador(g, m) {
       this.inspNome.textContent = 'Quem anda';
-      const J = m.doc.jogador, s = secao('🎮 Quem anda pelo mapa'); g.appendChild(s);
-      this.botaoSprite(s, 'Sprite', J, 'sprite', 'anim');
-      if (m.sets[J.sprite]) {
-        this.campoMapa(s, 'select', 'Parado', J.anim, (v) => { J.anim = v; }, { lista: this.animsDe(m, J.sprite) });
-        this.campoMapa(s, 'select', 'Andando', J.animAndar, (v) => { J.animAndar = v; }, { lista: this.animsDe(m, J.sprite) });
-      }
+      const D = m.doc, J = D.jogador, s = secao('🎮 Quem anda pelo mapa'); g.appendChild(s);
+      if (D.tipo === 'mundo') s.appendChild(el('p', 'es-dica', '🌐 No mapa-múndi quem voa é o Líder e o Parceiro (opções do mapa → "Mapa-múndi e ambiente"). Isto vale nos mapas de dentro, como a Kame House.'));
+      // boneco inteiro (parado + andar adivinhado) e os dois estados, cada um de qualquer sprite
+      const bt = E.botao('🔄 Trocar o personagem…', () => E.escolherSprite({ titulo: 'Quem anda: escolha a animação parado', inicio: J.sprite || 'cat:personagens', atual: { sprite: J.sprite, anim: J.anim },
+        aoEscolher: async (an, sid) => { this.mapaAntes(); await this.trocarBoneco(m, J, an, sid); this.mapaMudou({ insp: true }); } }), 'Escolhe o parado e procura sozinho a animação de andar do mesmo sprite');
+      s.appendChild(bt);
+      const slots = el('div', 'es-mp-slots'); s.appendChild(slots);
+      this.cartaoAnim(slots, m, '⏸ Parado', J, 'sprite', 'anim', { tituloSel: 'Quem anda: animação parado' });
+      this.cartaoAnim(slots, m, '🚶 Andando', J, 'spriteAndar', 'animAndar', { spriteBase: J.sprite, tituloSel: 'Quem anda: animação andando (pode ser de outro sprite)' });
+      const ver = E.botao(m.verAndar ? '⏸ Ver parado no mapa' : '👁 Ver andando no mapa', () => { m.verAndar = !m.verAndar; this.desenharMapa(); this.renderInsp(); }, 'Mostra no mapa a animação de andar (e a dos acompanhantes)', m.verAndar ? 'sel' : '');
+      s.appendChild(ver);
+      this.faixaMapa(s, 'Velocidade da animação', Math.round((+J.ritmo || 1) * 100), 25, 300, (v) => { if (v === 100) delete J.ritmo; else J.ritmo = v / 100; }, v => v + '%', 'Mais rápida ou mais lenta que a do sprite (parado e andando)');
       this.faixaMapa(s, 'Tamanho', Math.round((+J.esc || 1) * 100), 30, 300, (v) => { J.esc = v / 100; this.desenharMapa(); }, v => v + '%');
-      this.faixaMapa(s, 'Velocidade', Math.round(+J.velocidade || 315), 80, 800, (v) => { J.velocidade = v; }, v => v + ' px/s');
+      this.faixaMapa(s, 'Velocidade no caminho', Math.round(+J.velocidade || 315), 80, 800, (v) => { J.velocidade = v; }, v => v + ' px/s');
       this.faixaMapa(s, 'Cresce embaixo', Math.round((+J.perspectiva || 0) * 10000), 0, 30, (v) => { J.perspectiva = v / 10000; this.desenharMapa(); }, v => v ? '+' + v : 'não', 'Quanto maior quando está mais embaixo no mapa (perto da câmera)');
+      // acompanhantes
+      const ac = secao('👥 Quem anda junto'); g.appendChild(ac);
+      const L = J.acompanhantes = J.acompanhantes || [];
+      if (!L.length) ac.appendChild(el('p', 'es-dica', 'Ninguém. Acompanhantes seguem quem anda pelo caminho, como um grupo de RPG, e param olhando para ele.'));
+      L.forEach((a, k) => {
+        const box = el('div', 'es-mp-acomp'); ac.appendChild(box);
+        const cab = el('div', 'es-mp-acomp-cab'); cab.appendChild(el('b', '', (k + 1) + 'º · ' + a.sprite));
+        cab.appendChild(E.botao('🔄', () => E.escolherSprite({ titulo: 'Acompanhante: animação parado', inicio: a.sprite, atual: { sprite: a.sprite, anim: a.anim }, aoEscolher: async (an, sid) => { this.mapaAntes(); await this.trocarBoneco(m, a, an, sid); this.mapaMudou({ insp: true }); } }), 'Trocar o personagem'));
+        if (k > 0) cab.appendChild(E.botao('↑', () => { this.mapaAntes(); [L[k - 1], L[k]] = [L[k], L[k - 1]]; this.mapaMudou({ insp: true }); }, 'Mais perto de quem anda'));
+        cab.appendChild(E.botao('✕', () => { this.mapaAntes(); L.splice(k, 1); this.mapaMudou({ insp: true }); }, 'Tirar do grupo'));
+        box.appendChild(cab);
+        const sl = el('div', 'es-mp-slots'); box.appendChild(sl);
+        this.cartaoAnim(sl, m, '⏸ Parado', a, 'sprite', 'anim', { tituloSel: 'Acompanhante: animação parado' });
+        this.cartaoAnim(sl, m, '🚶 Andando', a, 'spriteAndar', 'animAndar', { spriteBase: a.sprite, tituloSel: 'Acompanhante: animação andando' });
+        this.faixaMapa(box, 'Tamanho', Math.round((+a.esc || +J.esc || 1) * 100), 30, 300, (v) => { a.esc = v / 100; this.desenharMapa(); }, v => v + '%');
+      });
+      ac.appendChild(E.botao('＋ Acompanhante', () => E.escolherSprite({ titulo: 'Quem anda junto: escolha a animação parado', inicio: 'cat:personagens',
+        aoEscolher: async (an, sid) => { this.mapaAntes(); const a = { sprite: sid, anim: an }; await this.trocarBoneco(m, a, an, sid); if (!a.animAndar) a.animAndar = a.anim; L.push(a); this.mapaMudou({ insp: true }); } }), 'Escolha o parado; a animação de andar do mesmo sprite é achada sozinha'));
+      if (L.length) this.faixaMapa(ac, 'Distância entre eles', Math.round(+J.distancia || 70), 30, 220, (v) => { J.distancia = v; this.desenharMapa(); }, v => v + ' px');
     },
     inspPonto(g, m, i) {
       this.inspNome.textContent = 'Ponto do caminho';
