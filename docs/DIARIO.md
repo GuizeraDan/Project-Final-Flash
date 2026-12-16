@@ -1172,3 +1172,4 @@ O importador de banner abre com o modelo inclinado pronto. A mesma máscara guia
 ### 16/12 (tarde) — Bonecos animados e quem anda junto nos mapas
 - Usuário: escolher parado/andando de qualquer sprite, animação tocando no mapa (estava parada) e quem anda junto; "o motor deve ser bom e intuitivo".
 - Feito: `FF.Mapas.quadroEm` (fps real, repete) no jogo e no editor; cartões Parado/Andando com prévia animada e biblioteca; andar adivinhado ao trocar o personagem; acompanhantes seguindo o rastro; "Ver andando no mapa". Teste mapas_estudio.js ganhou as conferências.
+- (tarde) Tamanho/sombra: "Goku_Repouso" (quadro 493 px, origem 82 px acima dos pés) ficava 1.035 px e sem sombra. Tamanho 5–400% com px, 📏 Tamanho sugerido, altura mantida ao trocar parado/sprite, `escAndar`, pés no caminho e sombra do corpo pelos pixels (`FF.Mapas.visivel`), suavizado ao encolher; clique em quem anda consertado.

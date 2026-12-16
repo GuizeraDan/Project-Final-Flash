@@ -4,7 +4,8 @@
 // Formato:
 //   {nome, save (chave no FF.Save; padrão "mapa_<id>"), fundo, tamanho [w, h], pontos [[x, y]…], pais [ponto pai (−1 raiz)…],
 //    inicio (ponto), jogador {sprite, anim (parado), spriteAndar?, animAndar, esc, perspectiva, velocidade, ritmo?,
-//      acompanhantes? [{sprite, anim, spriteAndar?, animAndar, esc?, ritmo?}] (16/12: seguem pelo caminho), distancia? (px entre eles)},
+//      acompanhantes? [{sprite, anim, spriteAndar?, animAndar, esc?, ritmo?, sombra?, escAndar?}] (16/12: seguem pelo caminho), distancia? (px entre eles),
+//      sombra? (0 = sem, 1 = normal; proporcional à largura do boneco), escAndar? (andar com resolução diferente da do parado: escala para ficar da mesma altura)},
 //    personagens [{nome, sprite, anim, x, y, esc, flip, ritmo?}], missao {titulo, objetivos [{texto, ate?: marca}]},
 //    irPara (id do destino do botão dos lugares "nada"), botaoIr,
 //    destinos [{id, ponto, nome, icone, area [cx, cy, rx, ry], texto, liberado? {depois: marca},
@@ -53,6 +54,46 @@ FF.Mapas = {
     if (t >= total) { const laco = total - ate; t = laco > 0 ? ate + ((t - total) % laco) : total - 1e-6; }
     for (let i = 0, acc = 0; i < fs.length; i++) { acc += dur(i); if (t < acc) return fs[i]; }
     return fs[fs.length - 1];
+  },
+  // largura e altura do 1º quadro da animação parada (base estável para a sombra e para "mesma altura")
+  medida(set, nome) {
+    const a = this.animDe(set, nome), f = a && a.frames && a.frames[0];
+    return f ? { w: f[3], h: f[4] } : { w: 34, h: 48 };
+  },
+  // parte DESENHADA do 1º quadro (pixels): largura do corpo e quanto os pés ficam abaixo da origem (pe). Assim os pés
+  // pisam no caminho e a sombra fica embaixo deles mesmo quando a origem do sprite não foi marcada nos pés.
+  // Sem poder ler os pixels (file:// ou imagem de outro site), usa o retângulo do quadro.
+  _visiveis: new WeakMap(),
+  visivel(set, nome) {
+    const a = this.animDe(set, nome), f = a && a.frames && a.frames[0];
+    if (!f) return { w: 34, pe: 0 };
+    let c = this._visiveis.get(set); if (!c) this._visiveis.set(set, c = new Map());
+    const k = (a.name || nome || '') + '|' + f.slice(0, 7).join(',');
+    if (c.has(k)) return c.get(k);
+    let r = { w: f[3] * 0.8, pe: 0 };
+    try {
+      const im = set.images[f[0]], cv = document.createElement('canvas'); cv.width = f[3]; cv.height = f[4];
+      const g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(im, f[1], f[2], f[3], f[4], 0, 0, f[3], f[4]);
+      const d = g.getImageData(0, 0, f[3], f[4]).data;
+      let baixo = -1, esq = f[3], dir = -1;
+      for (let y = f[4] - 1; y >= 0; y--) for (let x = 0; x < f[3]; x++) if (d[(y * f[3] + x) * 4 + 3] > 40) { if (baixo < 0) baixo = y; if (x < esq) esq = x; if (x > dir) dir = x; }
+      if (baixo >= 0) r = { w: dir - esq + 1, pe: Math.max(0, baixo + 1 - f[6]) };
+    } catch (e) { /* imagem que não deixa ler os pixels: fica o retângulo */ }
+    c.set(k, r); return r;
+  },
+  // sombra no chão do tamanho do corpo (sombra: 0 = sem, 1 = normal)
+  desenharSombra(ctx, set, nome, x, y, esc, sombra) {
+    const k = sombra == null ? 1 : +sombra; if (!(k > 0)) return;
+    const rx = Math.max(6, this.visivel(set, nome).w * Math.abs(esc) * 0.42) * k;
+    ctx.save(); ctx.fillStyle = 'rgba(20,14,40,.45)'; ctx.beginPath(); ctx.ellipse(x, y, rx, rx * 0.3, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+  },
+  // quadro do sprite com a escala do mapa, pés no ponto (x, y); encolhido (< 75%) desenha suavizado
+  desenharQuadro(ctx, set, f, x, y, esc, lado, nome) {
+    if (nome) y -= this.visivel(set, nome).pe * Math.abs(esc);
+    ctx.save(); ctx.translate(Math.round(x), Math.round(y)); ctx.scale(esc * (lado < 0 ? -1 : 1), esc);
+    const suave = esc < 0.75; ctx.imageSmoothingEnabled = suave; if (suave) ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(set.images[f[0]], f[1], f[2], f[3], f[4], -f[5], -f[6], f[3], f[4]);
+    ctx.restore();
   },
   // animação de andar/parado mais provável de um sprite (para escolher sozinho quando se troca o boneco)
   adivinhar(set, qual) {
@@ -321,20 +362,12 @@ FF.explorarMapa = async function (mapa, estado, o) {
     ir(destinos.find(z => z.id === mapa.irPara));
   };
 
-  function desenhar(set, nome, px, py, escala, lado, tempo, ritmo) {
+  function desenhar(set, nome, px, py, escala, lado, tempo, ritmo, sombra, parado) {
     if (!set) return;
     const f = M.quadroEm(set, nome, tempo / 1000, ritmo);   // 16/12: velocidade e duração reais de cada quadro
     if (!f) return;
-    const [i, sx, sy, w, h, ax, ay] = f;
-    ctx.save();
-    ctx.translate(Math.round(px), Math.round(py));
-    ctx.fillStyle = '#24173a66';
-    ctx.beginPath();
-    ctx.ellipse(0, 0, 18 * escala, 4 * escala, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.scale(escala * lado, escala);
-    ctx.drawImage(set.images[i], sx, sy, w, h, -ax, -ay, w, h);
-    ctx.restore();
+    M.desenharSombra(ctx, set, parado || nome, px, py, escala, sombra);   // sombra do tamanho do boneco
+    M.desenharQuadro(ctx, set, f, px, py, escala, lado, nome);
   }
 
   function quadro(t) {
@@ -362,11 +395,15 @@ FF.explorarMapa = async function (mapa, estado, o) {
     if (fundo.naturalWidth) ctx.drawImage(fundo, 0, 0); else { ctx.fillStyle = '#0b3a66'; ctx.fillRect(0, 0, canvas.width, canvas.height); }
     // personagens parados e o jogador, de trás para frente (quem está mais embaixo fica na frente)
     const persp = (yy) => (+J.perspectiva || 0) * yy;
-    const todos = (mapa.personagens || []).map(p => ({ set: sets[p.sprite], anim: p.anim, x: p.x, y: p.y, esc: +p.esc || 1, lado: p.flip ? -1 : 1, ritmo: p.ritmo }));
+    const todos = (mapa.personagens || []).map(p => ({ set: sets[p.sprite], anim: p.anim, x: p.x, y: p.y, esc: +p.esc || 1, lado: p.flip ? -1 : 1, ritmo: p.ritmo, sombra: p.sombra }));
     const andando = rota.length > 0;
-    todos.push({ set: sets[(andando && J.spriteAndar) || J.sprite], anim: andando ? J.animAndar : J.anim, x, y, esc: (+J.esc || 1) + persp(y), lado: direcao, ritmo: J.ritmo });
-    seguidores.forEach(s => { const a = s.a; todos.push({ set: sets[(s.andando && a.spriteAndar) || a.sprite], anim: s.andando ? (a.animAndar || a.anim) : a.anim, x: s.x, y: s.y, esc: (+a.esc || +J.esc || 1) + persp(s.y), lado: s.lado, ritmo: a.ritmo }); });
-    todos.sort((a, b) => a.y - b.y).forEach(p => desenhar(p.set, p.anim, p.x, p.y, p.esc, p.lado, t, p.ritmo));
+    // a sombra usa sempre a medida do parado (não pisca quando a animação de andar é de outro tamanho)
+    todos.push({ set: sets[(andando && J.spriteAndar) || J.sprite], anim: andando ? J.animAndar : J.anim, x, y, esc: ((+J.esc || 1) + persp(y)) * (andando ? (+J.escAndar || 1) : 1), escSombra: (+J.esc || 1) + persp(y), lado: direcao, ritmo: J.ritmo, sombra: J.sombra, sombraDe: [sets[J.sprite], J.anim] });
+    seguidores.forEach(s => { const a = s.a; todos.push({ set: sets[(s.andando && a.spriteAndar) || a.sprite], anim: s.andando ? (a.animAndar || a.anim) : a.anim, x: s.x, y: s.y, esc: ((+a.esc || +J.esc || 1) + persp(s.y)) * (s.andando ? (+a.escAndar || 1) : 1), escSombra: (+a.esc || +J.esc || 1) + persp(s.y), lado: s.lado, ritmo: a.ritmo, sombra: a.sombra != null ? a.sombra : J.sombra, sombraDe: [sets[a.sprite], a.anim] }); });
+    todos.sort((a, b) => a.y - b.y).forEach(p => {
+      if (p.sombraDe && p.sombraDe[0]) { M.desenharSombra(ctx, p.sombraDe[0], p.sombraDe[1], p.x, p.y, p.escSombra || p.esc, p.sombra); desenhar(p.set, p.anim, p.x, p.y, p.esc, p.lado, t, p.ritmo, 0); }
+      else desenhar(p.set, p.anim, p.x, p.y, p.esc, p.lado, t, p.ritmo, p.sombra);
+    });
     raf = requestAnimationFrame(quadro);
   }
 

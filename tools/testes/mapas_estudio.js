@@ -26,8 +26,27 @@ const { chromium } = require('playwright'); const path = require('path');
     // 16/12: bonecos animados (relógio do jogo), andar adivinhado ao trocar o personagem, acompanhantes atrás no caminho
     ok(await p.evaluate(async () => { const set = await FF.Assets.loadSprite('gokubase'), a = FF.Mapas.animDe(set, 'Parado'); const vistos = new Set(); for (let t = 0; t < 3; t += 0.05) vistos.add(FF.Mapas.quadroEm(set, 'Parado', t)); return a.frames.length < 2 || vistos.size > 1; }), 'a animação parado toca no mapa (FF.Mapas.quadroEm troca de quadro com o tempo)');
     ok(await p.evaluate(async () => { const H = FF.Estudio.Historia, m = H.mp(), a = { sprite: 'gokubase', anim: 'Parado' }; await H.trocarBoneco(m, a, 'Parado', 'krillin'); return a.sprite === 'krillin' && !!a.animAndar && !a.spriteAndar && FF.Mapas.trilhaInicial(m.doc, 0, 2, 70).length === 2; }), 'trocar o personagem acha a animação de andar do mesmo sprite; acompanhantes ganham lugar no caminho');
+    // 16/12: arte grande (quadro alto) — trocar a animação parado mantém a altura, 📏 sugerido, pés no caminho, sombra visível
+    ok(await p.evaluate(async () => {
+      const H = FF.Estudio.Historia, m = H.mp(), A = { sprite: 'gokubase', anim: 'Parado', esc: 2 };
+      await H.setDe(m, 'gokubase'); const antes = H.fotoParado(m, A); A.anim = 'Parado';
+      const vis = FF.Mapas.visivel(m.sets.gokubase, 'Parado');
+      return antes.altura > 90 && antes.altura < 100 && vis.w > 10 && vis.pe >= 0;
+    }), 'altura no mapa e parte desenhada do quadro (largura do corpo, pés) medidas');
+    ok(await p.evaluate(async () => {
+      const H = FF.Estudio.Historia, m = H.mp(), A = { sprite: 'gokubase', anim: 'Parado', esc: 2 }, set = await H.setDe(m, 'gokubase');
+      const grande = Object.keys(set.def.anims).find(n => FF.Mapas.medida(set, n).h > 150);
+      if (!grande) return true;   // (sem animação grande neste sprite: nada a conferir)
+      const antes = H.fotoParado(m, A); A.anim = grande; await H.depoisDoParado(m, A, antes);
+      return Math.abs(H.alturaNoMapa(m, A) - antes.altura) < 6;
+    }), 'trocar o parado por uma animação de resolução bem maior mantém a mesma altura no mapa');
     // 16/12: sempre dá para voltar às opções do mapa; a Kame House do mapa-múndi entra no mapa "kame"
     await p.locator('.es-mp-voltar').click(); await p.waitForTimeout(200);
+    // clicar no boneco de quem anda abre o painel dele (16/12: a lista de quem anda inclui os acompanhantes)
+    const jog = await p.evaluate(() => { const H = FF.Estudio.Historia, m = H.mp(), j = H.jogadorNoMapa(m)[0], b = H.caixaPers(m, j); return [b.x + b.w / 2, b.y + b.h * 0.15]; });
+    await p.mouse.click(...em(jog[0], jog[1])); await p.waitForTimeout(250);
+    ok(await p.evaluate(() => FF.Estudio.Historia.mp().sel.tipo === 'jogador'), 'clicar no boneco de quem anda abre "Quem anda"');
+    await p.keyboard.press('Escape'); await p.waitForTimeout(150);
     ok(await p.evaluate(() => FF.Estudio.Historia.mp().sel.tipo === 'mapa'), '"← Opções do mapa" volta às opções gerais');
     ok(await p.evaluate(() => { const H = FF.Estudio.Historia, k = H.mp().doc.destinos.find(d => d.id === 'kame'); return k.atividade.tipo === 'mapa' && k.atividade.mapa === 'kame' && H.mapasDeFora('kame').some(f => f.id === 'mundo') && H.idsMapas()[0] === 'mundo'; }), 'Kame House do mapa-múndi entra no mapa "kame" (e o mapa-múndi vem primeiro na lista)');
     await p.mouse.move(...em(730, 792)); await p.mouse.down(); await p.mouse.move(...em(770, 812), { steps: 5 }); await p.mouse.up();
