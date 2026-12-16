@@ -40,3 +40,7 @@
 
 /* 16/12: mapa de dentro de outro — botão de voltar (ex.: Kame House → 🌐 Mapa-múndi) */
 #ilha-mestre nav button.ilha-voltar { border-color: #f4c95d; color: #ffe39a; font-weight: 700; }
+
+/* 16/12: teste do Estúdio — botão fixo para sair (também Esc) */
+#ilha-mestre > button.ilha-fechar-teste { position: absolute; top: 10px; right: 12px; z-index: 5; background: #3a1420; border-color: #ff8b8b; color: #ffd9d9; }
+#ilha-mestre > button.ilha-fechar-teste:hover { background: #ff8b8b; color: #2a0b12; }

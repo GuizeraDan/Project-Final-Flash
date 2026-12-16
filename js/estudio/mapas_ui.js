@@ -159,13 +159,33 @@ window.FF = window.FF || {};
       delete this.mapas[m.id]; E.rascunho.gravar('mapa_rasc_' + m.id, null);
       this.render();
     },
+    // versão do motor dos mapas que este editor espera (js/ui/ilha_mestre.js → FF.Mapas.VERSAO)
+    VERSAO_MAPAS: 4,
+    versaoOk() {
+      if (FF.Mapas && FF.Mapas.VERSAO === this.VERSAO_MAPAS) return true;
+      E.aviso('⚠ Parte do Estúdio ficou com uma cópia antiga no navegador (acontece logo depois de uma atualização). Aperte Ctrl+Shift+R para recarregar.', 'erro');
+      return false;
+    },
+    // 16/12: o teste nunca deixa o Estúdio preso — um só por vez, erro vira aviso e janelas que sobrarem são fechadas
     async testarMapa() {
-      const m = this.mp(); if (!m) return;
+      const m = this.mp(); if (!m || this._testando) return;
+      if (!this.versaoOk()) return;
+      this._testando = true;
       const doc = Object.assign({ id: m.id }, copia(m.doc));
-      let r = doc.tipo === 'mundo' && FF.viajarMundo ? await FF.viajarMundo(doc, {}, { teste: true }) : await FF.explorarMapa(doc, {}, { teste: true });
-      if (r && r.tipo === 'mapa' && FF.entrarMapa) { const A = FF.Mapas.atividade(r.destino); r = await FF.entrarMapa(A.mapa, {}, { teste: true }, '↩ ' + (doc.nome || m.id)); }
-      if (r && r.tipo === 'voltar') r = null;
-      if (FF.Musica) FF.Musica.parar(0.4);
+      let r = null;
+      try {
+        r = doc.tipo === 'mundo' && FF.viajarMundo ? await FF.viajarMundo(doc, {}, { teste: true }) : await FF.explorarMapa(doc, {}, { teste: true });
+        if (r && r.tipo === 'mapa' && FF.entrarMapa) { const A = FF.Mapas.atividade(r.destino); r = await FF.entrarMapa(A.mapa, {}, { teste: true }, '↩ ' + (doc.nome || m.id)); }
+        if (r && r.tipo === 'voltar') r = null;
+      } catch (e) {
+        console.error('Testar mapa:', e);
+        E.aviso('⚠ O teste do mapa deu erro: ' + (e && e.message || e), 'erro');
+        r = null;
+      } finally {
+        this._testando = false;
+        document.querySelectorAll('body > dialog#ilha-mestre, body > dialog#atlas-terra, body > dialog#dialogo-pesca').forEach(d => { try { d.close(); } catch (x) { /* já fechada */ } d.remove(); });
+        if (FF.Musica) FF.Musica.parar(0.4);
+      }
       if (r && r.destino) E.aviso(r.tipo === 'luta' ? '⚔ No jogo começaria a luta "' + this.nomeBatalha(r.destino.atividade.batalha) + '".' : '➡ No jogo a história seguiria daqui.', 'ok');
     },
     // ---------------------------------------------------------------- vista
@@ -218,6 +238,7 @@ window.FF = window.FF || {};
     // 16/12: o mapa do editor anima os bonecos (mesmo relógio do jogo: FF.Mapas.quadroEm) e as prévias dos cartões
     quadro(dt) {
       if (this.sel.vista !== 'mapas') return;
+      if (this._testando || document.querySelector('body > dialog[open]')) return;   // teste aberto por cima: o editor espera
       const m = this.mp(); if (!m) return;
       m.tempo = (m.tempo || 0) + dt;
       this._acumMapa = (this._acumMapa || 0) + dt;

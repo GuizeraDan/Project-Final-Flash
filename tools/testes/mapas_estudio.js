@@ -23,6 +23,29 @@ const { chromium } = require('playwright'); const path = require('path');
     // 16/12: o mapa-múndi é um mapa como os outros: lugares (destinos), pontos e linhas editáveis
     await p.mouse.click(...em(730, 792)); await p.waitForTimeout(300);
     ok(await p.evaluate(() => { const m = FF.Estudio.Historia.mp(); return m.sel.tipo === 'destino' && m.doc.destinos[m.sel.i].id === 'papaya'; }), 'clicar na elipse escolhe o lugar (Ilha Papaya)');
+    // 16/12: o teste nunca prende o Estúdio — Esc e ✕ fecham, teclas não vão para o editor, um teste por vez, erro não trava
+    {
+      const nDest = await p.evaluate(() => { const H = FF.Estudio.Historia, m = H.mp(); m.sel = { tipo: 'destino', i: 0 }; H.render(); return m.doc.destinos.length; });
+      await p.evaluate(() => { const H = FF.Estudio.Historia; H.testarMapa(); H.testarMapa(); });
+      await p.waitForSelector('#atlas-terra[open], #ilha-mestre[open]', { timeout: 20000 }); await p.waitForTimeout(800);
+      await p.keyboard.press('Delete');
+      ok(await p.evaluate((n) => document.querySelectorAll('body > dialog[open]').length === 1 && FF.Estudio.Historia.mp().doc.destinos.length === n, nDest), 'Testar mapa duas vezes abre um teste só, e Delete durante o teste não apaga o lugar do editor');
+      await p.evaluate(() => { const d = document.querySelector('body > dialog[open]'); d.dispatchEvent(new Event('cancel', { cancelable: true })); });
+      const at = p.frameLocator('#atlas-terra iframe'); if (await p.$('#atlas-terra')) await at.locator('#sair').click({ timeout: 8000 }).catch(() => {});
+      await p.waitForFunction(() => !document.querySelector('body > dialog[open]') && !FF.Estudio.Historia._testando, null, { timeout: 15000 });
+      // mapa da Kame House: ✕ Fechar teste e Esc; erro no desenho mostra aviso e continua fechável
+      await p.evaluate(() => FF.Estudio.Historia.escolher({ vista: 'mapas', mapa: 'kame' })); await p.waitForTimeout(1500);
+      await p.evaluate(() => { FF.Estudio.Historia.testarMapa(); }); await p.waitForSelector('#ilha-mestre[open] .ilha-fechar-teste', { timeout: 15000 });
+      await p.keyboard.press('Escape'); await p.waitForTimeout(600);
+      ok(await p.evaluate(() => !document.querySelector('#ilha-mestre')), 'Esc fecha o teste do mapa');
+      await p.evaluate(() => { window.__q = FF.Mapas.quadroEm; FF.Mapas.quadroEm = () => { throw new Error('teste de erro'); }; FF.Estudio.Historia.testarMapa(); });
+      await p.waitForSelector('#ilha-mestre[open] .ilha-fechar-teste', { timeout: 15000 }); await p.waitForTimeout(500);
+      const aviso = await p.evaluate(() => document.querySelector('#ilha-mestre > span').textContent);
+      await p.locator('#ilha-mestre .ilha-fechar-teste').click(); await p.waitForTimeout(600);
+      await p.evaluate(() => { FF.Mapas.quadroEm = window.__q; });
+      ok(/Erro no mapa: teste de erro/.test(aviso) && !(await p.$('#ilha-mestre')) && !(await p.evaluate(() => FF.Estudio.Historia._testando)), 'erro ao desenhar aparece no mapa e "✕ Fechar teste" ainda fecha');
+      await p.evaluate(() => FF.Estudio.Historia.escolher({ vista: 'mapas', mapa: 'mundo' })); await p.waitForTimeout(1200);
+    }
     // 16/12: bonecos animados (relógio do jogo), andar adivinhado ao trocar o personagem, acompanhantes atrás no caminho
     ok(await p.evaluate(async () => { const set = await FF.Assets.loadSprite('gokubase'), a = FF.Mapas.animDe(set, 'Parado'); const vistos = new Set(); for (let t = 0; t < 3; t += 0.05) vistos.add(FF.Mapas.quadroEm(set, 'Parado', t)); return a.frames.length < 2 || vistos.size > 1; }), 'a animação parado toca no mapa (FF.Mapas.quadroEm troca de quadro com o tempo)');
     ok(await p.evaluate(async () => { const H = FF.Estudio.Historia, m = H.mp(), a = { sprite: 'gokubase', anim: 'Parado' }; await H.trocarBoneco(m, a, 'Parado', 'krillin'); return a.sprite === 'krillin' && !!a.animAndar && !a.spriteAndar && FF.Mapas.trilhaInicial(m.doc, 0, 2, 70).length === 2; }), 'trocar o personagem acha a animação de andar do mesmo sprite; acompanhantes ganham lugar no caminho');

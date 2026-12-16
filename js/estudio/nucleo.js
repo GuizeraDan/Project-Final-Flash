@@ -253,6 +253,9 @@ FF.Estudio = {
       return;
     }
     if (document.querySelector('.px-raiz')) return;
+    // 16/12: janela do jogo aberta por cima (testar mapa, pesca, mapa-múndi): o editor de trás não recebe teclas
+    // (antes Delete apagava o lugar escolhido, Ctrl+Z desfazia e as setas/Esc eram engolidas durante o teste)
+    if (document.querySelector('body > dialog[open]')) return;
     if (e.target.closest?.('button, summary, input, select, textarea, [contenteditable=true]') && (e.code === 'Space' || e.key === 'Enter')) return;
     if (e.target.closest?.('.es-menu, input[type=range]')) return;
     const ctrl = e.ctrlKey || e.metaKey;

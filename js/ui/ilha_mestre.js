@@ -20,6 +20,7 @@ window.FF = window.FF || {};
 FF.pescaDiario = (a) => !!(FF.Pesca && FF.Pesca.diario(a));
 
 FF.Mapas = {
+  VERSAO: 4,   // o editor (js/estudio/mapas_ui.js) confere: arquivos de versões diferentes = navegador com cópia velha
   async carregar(id) {
     const doc = structuredClone(await FF.Assets.loadJSON('data/mapas/' + id + '.json'));
     if (id === 'ilha_mestre') {
@@ -175,9 +176,11 @@ FF.explorarMapa = async function (mapa, estado, o) {
   fundo.src = mapa.fundo;
   const spriteIds = [...new Set([J.sprite, J.spriteAndar].concat((mapa.personagens || []).map(p => p.sprite), ACOMP.flatMap(a => [a.sprite, a.spriteAndar])).filter(Boolean))];
   const sets = {};
-  await Promise.all(spriteIds.map(id => FF.Assets.loadSprite(id).then(s => { sets[id] = s; }).catch(() => null)).concat([
+  // 16/12: com tempo-limite — um sprite que não carrega não deixa o mapa preso esperando (ele abre sem aquele boneco)
+  const limite = (pr, ms) => Promise.race([pr, new Promise(r => setTimeout(r, ms))]);
+  await limite(Promise.all(spriteIds.map(id => FF.Assets.loadSprite(id).then(s => { sets[id] = s; }).catch(e => console.warn('Mapa: sprite não carregou', id, e))).concat([
     fundo.decode().catch(e => console.error('Mapa: arte não carregou', mapa.fundo, e))   // sem a arte, o mapa abre mesmo assim
-  ]));
+  ])), 8000);
   const tela = document.createElement('dialog');
   tela.id = 'ilha-mestre';
   tela.setAttribute('aria-label', mapa.nome || 'Mapa');
@@ -317,7 +320,13 @@ FF.explorarMapa = async function (mapa, estado, o) {
   }
   if (voltar) { nav.prepend(voltar); if (o.teste) sair.hidden = true; }
   nav.append(sair, acao);
-  tela.oncancel = e => { e.preventDefault(); pararPesca(); atualizar(); };
+  // 16/12: no teste do Estúdio sempre dá para sair — ✕ no canto e Esc (no jogo o Esc continua sem fechar o mapa)
+  if (o.teste) {
+    const x = document.createElement('button'); x.className = 'ilha-fechar-teste'; x.textContent = '✕ Fechar teste'; x.title = 'Fechar o teste (Esc)';
+    x.onclick = () => { pararPesca(); fechar(null); };
+    tela.append(x);
+  }
+  tela.oncancel = e => { e.preventDefault(); pararPesca(); if (o.teste) { fechar(null); return; } atualizar(); };
   const pesca = document.createElement('div');
   pesca.className = 'ilha-pesca';
   pesca.hidden = true;
@@ -370,8 +379,18 @@ FF.explorarMapa = async function (mapa, estado, o) {
     M.desenharQuadro(ctx, set, f, px, py, escala, lado, nome);
   }
 
+  // 16/12: um erro ao desenhar não congela mais o mapa — aparece embaixo e o laço continua (botões seguem funcionando)
+  let erroMostrado = false;
   function quadro(t) {
     if (!tela.open) return;
+    try { passoQuadro(t); }
+    catch (e) {
+      console.error('Mapa:', e);
+      if (!erroMostrado) { erroMostrado = true; status.textContent = '⚠ Erro no mapa: ' + (e && e.message || e) + (o.teste ? ' — use ✕ Fechar teste.' : ''); }
+      raf = requestAnimationFrame(quadro);
+    }
+  }
+  function passoQuadro(t) {
     if (acao.disabled || viajando) { raf = requestAnimationFrame(quadro); return; }
     const passo = (+J.velocidade || 315) * Math.min(0.05, (t - anterior) / 1000);
     anterior = t;
@@ -379,6 +398,7 @@ FF.explorarMapa = async function (mapa, estado, o) {
       posicao = 100 * (1 - Math.abs((Math.max(0, t - inicioPesca) / (volta * 1000)) % 2 - 1));
       cursor.style.left = posicao + '%';
     }
+    if (rota.length && !pontos[rota[0]]) { rota.length = 0; atualizar(); }   // ponto do caminho que não existe: para ali
     if (rota.length) {
       const [nx, ny] = pontos[rota[0]], dist = Math.hypot(nx - x, ny - y);
       direcao = nx < x ? -1 : 1;
