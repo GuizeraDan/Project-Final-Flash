@@ -21,17 +21,21 @@ const { chromium } = require('playwright'); const path = require('path');
     ok(!!(await p.$('#atlas-terra iframe')) && !(await p.$('#ilha-mestre[open]')), 'depois da abertura abre o mapa-múndi (sem o mapa da ponte)');
     ok(await p.evaluate(() => FF.Musica.telaAtual === 'mapa'), 'o mapa-múndi usa a tela "Mapa" da Trilha sonora');
     const atlas = p.frameLocator('#atlas-terra iframe');
-    // 16/12: a Kame House tem mapa próprio — ao pousar aparece "Entrar na Kame House", e a pesca fica na praia de dentro
-    await atlas.locator('#missao').waitFor({ state: 'visible', timeout: 15000 });
-    ok(/entrar na kame house/i.test(await atlas.locator('#missao').innerText()) && await atlas.locator('#pescar').isHidden() && await atlas.locator('#local button').count() === 0, 'pousado na Kame House aparece "Entrar na Kame House" (sem Casa/Praia no atlas)');
+    // 16/12: a Kame House tem mapa próprio — o atlas abre no globo (sem "← História" nem a vista parada com "Entrar na Kame House");
+    // escolher a Kame House e "Entrar ▶" (ou clicar de novo no nome) leva direto ao mapa da ilha, onde fica a pesca
+    await atlas.locator('#world').waitFor({ state: 'visible', timeout: 15000 });
+    ok(await atlas.locator('#sair').isHidden() && await atlas.locator('#missao').isHidden() && await atlas.locator('#pescar').isHidden(), 'o atlas abre no globo, sem "← História" e sem o botão "Entrar na Kame House"');
     await p.waitForTimeout(800); await p.screenshot({ path: '/tmp/ilha_mapa.png' });
-    await atlas.locator('#missao').click();
+    await atlas.locator('select').selectOption({ label: 'Kame House' });
+    ok(/entrar/i.test(await atlas.locator('#go').innerText()), 'no globo, a Kame House (onde ele está) mostra "Entrar ▶"');
+    await atlas.locator('#go').click();
     await p.waitForSelector('#ilha-mestre[open]', { timeout: 15000 });
-    ok(!(await p.$('#atlas-terra')) && /mapa-múndi/i.test(await p.locator('#ilha-mestre .ilha-voltar').innerText()), 'entrou no mapa da Kame House, com o botão "🌐 Mapa-múndi"');
-    const acaoIlha = p.locator('#ilha-mestre nav button:last-child');
+    ok(!(await p.$('#atlas-terra')) && /mapa-múndi/i.test(await p.locator('#ilha-mestre .ilha-voltar').innerText()), 'entrou no mapa da Kame House, com o botão "🌐 Mapa-múndi" no canto');
+    ok(await p.evaluate(() => !document.querySelector('#ilha-mestre > nav') && document.querySelectorAll('#ilha-mestre .ilha-lugar').length === 4), 'sem barra de botões embaixo: os lugares são etiquetas no mapa');
+    const acaoIlha = p.locator('#ilha-mestre .ilha-acao');
     const irPescar = async () => {
-      await p.locator('#ilha-mestre nav button', { hasText: /^Praia$/ }).click();
-      await p.waitForFunction(() => /Pescar/.test(document.querySelector('#ilha-mestre nav button:last-child').textContent) && !document.querySelector('#ilha-mestre nav button:last-child').hidden, null, { timeout: 20000 });
+      await p.locator('#ilha-mestre .ilha-lugar', { hasText: /Praia$/ }).click();
+      await p.waitForFunction(() => { const a = document.querySelector('#ilha-mestre .ilha-acao'); return a && /Pescar/.test(a.textContent) && !a.hidden && a.parentNode.classList.contains('aqui'); }, null, { timeout: 20000 });
       await acaoIlha.click();
     };
     // 2) pesca na praia do mapa da Kame House
@@ -86,11 +90,11 @@ const { chromium } = require('playwright'); const path = require('path');
     await jogo.locator('#voltar').click();
     await p.waitForSelector('#dialogo-pesca', { state: 'detached' });
     ok(await p.evaluate(() => (FF.Save.get().ilha.locais || {}).kame === 3), 'o mapa da Kame House guarda onde Goku parou (praia)');
-    // volta ao mapa-múndi pousado na Kame House
+    // volta ao mapa-múndi (no globo, sem entrar de novo sozinho)
     await p.locator('#ilha-mestre .ilha-voltar').click();
     await p.waitForSelector('#atlas-terra iframe', { timeout: 15000 });
-    await atlas.locator('#missao').waitFor({ state: 'visible', timeout: 15000 });
-    ok(/entrar na kame house/i.test(await atlas.locator('#missao').innerText()), '"🌐 Mapa-múndi" volta ao atlas pousado na Kame House');
+    await atlas.locator('#world').waitFor({ state: 'visible', timeout: 15000 }); await p.waitForTimeout(1200);
+    ok(!(await p.$('#ilha-mestre')) && !!(await p.$('#atlas-terra')), '"🌐 Mapa-múndi" volta ao globo do atlas (não entra de novo na Kame House)');
     // missão: voa até a Chegada de Raditz, pousa e segue para a luta do capítulo com o bônus do peixe
     await atlas.locator('#map').click();
     await atlas.locator('#go').click();

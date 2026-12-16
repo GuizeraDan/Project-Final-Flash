@@ -286,6 +286,7 @@ window.addEventListener('message', (e) => {
   }
   iniciarAtlas();
   $('#sair').onclick = () => canal.postMessage({ sair: true });
+  $('#sair').hidden = true;   // 16/12: sem "← História" (pedido do usuário); no teste do Estúdio sai pelo ✕ ou Esc
   $('#pescar').onclick = () => canal.postMessage({ pescar: atual });
   $('#missao').onclick = () => canal.postMessage({ acao: atual });
   ajustar();
@@ -571,8 +572,11 @@ function rotulo() {
   $('#home').textContent = V(atual) === 'torre' ? 'Ver torre' : V(atual) === 'cidade' ? 'Ver cidade' : 'Ver ilha';
   sel.value = alvo;
   $('#go').disabled = aqui && !V(atual);
+  $('#home').hidden = !V(atual) || atv(atual).tipo === 'mapa';   // lugar com mapa próprio: o "Entrar ▶" já leva para dentro
   $('#go').textContent = aqui
-    ? V(atual) === 'ilha'
+    ? atv(atual).tipo === 'mapa'
+      ? 'Entrar ▶'
+      : V(atual) === 'ilha'
       ? 'Ver ilha'
       : V(atual) === 'torre'
         ? 'Ver torre'
@@ -627,6 +631,8 @@ function mundo() {
   rotulo();
 }
 function ilha(i) {
+  // 16/12 (pedido do usuário): lugar com mapa próprio (ex.: Kame House) entra direto no mapa — sem a vista parada com botão
+  if (tela !== 'voo' && atv(atual).tipo === 'mapa' && canal) { tela = 'mundo'; canal.postMessage({ acao: atual }); return; }
   if (tela === 'voo' || !V(atual)) return;
   limite = 5;
   subida = -0.65;
@@ -876,6 +882,7 @@ cv.onclick = (e) => {
 };
 window.onkeydown = (e) => {
   if (e.key === 'Escape') {
+    if (config.teste && tela === 'mundo' && canal) return canal.postMessage({ sair: true });   // teste do Estúdio: Esc fecha
     if (tela === 'voo') pousar();
     else mundo();
   }
@@ -902,7 +909,7 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 function iniciarAtlas() {
-  if (V(atual)) ilha(0);
+  if (V(atual) && atv(atual).tipo !== 'mapa') ilha(0);   // voltando de um mapa de dentro: abre no globo, não entra de novo
   else mundo();
   Promise.all(
     [...imagens, torreArt, temploArt, baseK, atlas, ...dupla.flatMap((d) => d.im)]

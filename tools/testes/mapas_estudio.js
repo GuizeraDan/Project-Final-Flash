@@ -31,7 +31,7 @@ const { chromium } = require('playwright'); const path = require('path');
       await p.keyboard.press('Delete');
       ok(await p.evaluate((n) => document.querySelectorAll('body > dialog[open]').length === 1 && FF.Estudio.Historia.mp().doc.destinos.length === n, nDest), 'Testar mapa duas vezes abre um teste só, e Delete durante o teste não apaga o lugar do editor');
       await p.evaluate(() => { const d = document.querySelector('body > dialog[open]'); d.dispatchEvent(new Event('cancel', { cancelable: true })); });
-      const at = p.frameLocator('#atlas-terra iframe'); if (await p.$('#atlas-terra')) await at.locator('#sair').click({ timeout: 8000 }).catch(() => {});
+      if (await p.$('#atlas-terra')) await p.locator('#atlas-terra .ilha-fechar-teste').click({ timeout: 8000 }).catch(() => {});
       await p.waitForFunction(() => !document.querySelector('body > dialog[open]') && !FF.Estudio.Historia._testando, null, { timeout: 15000 });
       // mapa da Kame House: ✕ Fechar teste e Esc; erro no desenho mostra aviso e continua fechável
       await p.evaluate(() => FF.Estudio.Historia.escolher({ vista: 'mapas', mapa: 'kame' })); await p.waitForTimeout(1500);
@@ -110,6 +110,9 @@ const { chromium } = require('playwright'); const path = require('path');
     const fr = g.frames().find(f => f.url().endsWith('atlas.html'));
     const lg = await fr.evaluate(() => ({ x: loc[6][1], lado: loc[6][4], nomes: [...document.querySelectorAll('select option')].map(o => o.textContent) }));
     ok(lg.x === pt[0] + 30 && lg.lado === -1 && lg.nomes.length === 11, 'o mapa-múndi do jogo usa os lugares editados (' + JSON.stringify(lg.x) + ', lado ' + lg.lado + ')');
+    ok(await g.locator('#atlas-terra .ilha-fechar-teste').isVisible() && await fr.evaluate(() => document.querySelector('#sair').hidden), 'teste do mapa-múndi: sem "← História", com "✕ Fechar teste"');
+    await fr.evaluate(() => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))); await g.waitForTimeout(600);
+    ok(!(await g.$('#atlas-terra')), 'Esc dentro do mapa-múndi fecha o teste');
     await g.close();
     // ---------- cena: personagens livres
     await p.evaluate(() => { const H = FF.Estudio.Historia; H.sel = { vista: 'cena', cap: 0, cena: 'antes', ev: 2 }; H.render(); });

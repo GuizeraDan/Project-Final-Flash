@@ -45,6 +45,13 @@ FF.abrirAtlas = async function (config, ambiente, pescar) {
     }
   };
   tela.append(quadro);
+  // 16/12: teste do Estúdio — botão fixo para sair (o atlas não tem mais "← História")
+  if (config.teste) {
+    const x = document.createElement('button'); x.className = 'ilha-fechar-teste'; x.textContent = '✕ Fechar teste'; x.title = 'Fechar o teste (Esc)';
+    x.onclick = () => { if (!ocupado) tela.close(); };
+    tela.append(x);
+  }
+  tela.oncancel = (e) => { e.preventDefault(); if (config.teste && !ocupado) tela.close(); };
   document.body.append(tela);
   try {
     tela.showModal();

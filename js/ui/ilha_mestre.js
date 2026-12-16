@@ -184,7 +184,9 @@ FF.explorarMapa = async function (mapa, estado, o) {
   const tela = document.createElement('dialog');
   tela.id = 'ilha-mestre';
   tela.setAttribute('aria-label', mapa.nome || 'Mapa');
-  tela.innerHTML = '<div><canvas></canvas><strong hidden></strong></div><nav aria-label="Destinos"></nav><span role="status"></span>';
+  // 16/12 (pedido do usuário): os lugares são etiquetas no próprio mapa (clique = ir até lá); a ação do lugar aparece em cima
+  // da etiqueta de onde ele está; voltar/menu ficam num canto pequeno — nada de barra de botões embaixo.
+  tela.innerHTML = '<div><canvas></canvas><strong hidden></strong><nav class="ilha-canto" aria-label="Menu do mapa"></nav></div><span role="status"></span>';
   const canvas = tela.querySelector('canvas'), ctx = canvas.getContext('2d');
   canvas.setAttribute('aria-label', mapa.nome || 'Mapa');
   const tam = mapa.tamanho || [1672, 941];
@@ -220,7 +222,8 @@ FF.explorarMapa = async function (mapa, estado, o) {
   const fechar = (r) => { resultado = r; tela.close(); };
 
   function atualizar() {
-    botoes.forEach((b, i) => { b.setAttribute('aria-pressed', String(destino === destinos[i])); b.disabled = !M.liberado(mapa, estado, destinos[i]); });
+    botoes.forEach((b, i) => { const lib = M.liberado(mapa, estado, destinos[i]); b.setAttribute('aria-pressed', String(destino === destinos[i])); b.disabled = !lib; grupos[i].hidden = !lib; grupos[i].classList.toggle('aqui', !rota.length && destino === destinos[i] && destinos[i].ponto === atual); });
+    { const i = destinos.indexOf(aqui()); if (i >= 0 && !rota.length) grupos[i].prepend(acao); else nav.append(acao); }
     acao.hidden = !!rota.length;
     const d = aqui();
     missao.textContent = [mapa.missao && mapa.missao.titulo, M.objetivo(mapa, estado, rota.length ? null : d)].filter(Boolean).join(' • ');
@@ -267,13 +270,8 @@ FF.explorarMapa = async function (mapa, estado, o) {
     atualizar();
   }
 
-  function indicar(d) {
-    dica.hidden = !d;
-    if (!d) return;
-    dica.textContent = (d.icone ? d.icone + ' ' : '') + d.nome;
-    dica.style.left = 100 * d.area[0] / canvas.width + '%';
-    dica.style.top = 100 * Math.max(90, d.area[1] - 80) / canvas.height + '%';
-  }
+  // 16/12: as etiquetas ficam sempre no mapa; passar o mouse no lugar só destaca a etiqueta dele
+  function indicar(d) { grupos.forEach((g, k) => g.classList.toggle('foco', destinos[k] === d)); }
 
   function local(e) {
     const r = canvas.getBoundingClientRect();
@@ -285,19 +283,26 @@ FF.explorarMapa = async function (mapa, estado, o) {
   canvas.onpointermove = e => { const d = local(e); indicar(d); canvas.style.cursor = d ? 'pointer' : 'default'; };
   canvas.onpointerleave = () => indicar(null);
   canvas.onclick = e => { const d = local(e); if (d) ir(d); indicar(null); };
-  const botoes = destinos.map(d => {
-    const b = document.createElement('button');
-    b.textContent = d.nome;
+  const grupos = destinos.map(d => {
+    const g = document.createElement('span'); g.className = 'ilha-ponto';
+    const b = document.createElement('button'); b.className = 'ilha-lugar'; b.type = 'button';
+    b.textContent = (d.icone ? d.icone + ' ' : '') + d.nome;
+    b.title = d.texto || d.nome;
     b.onclick = () => { ir(d); indicar(null); };
     b.onmouseenter = b.onfocus = () => indicar(d);
     b.onmouseleave = b.onblur = () => indicar(null);
-    nav.append(b);
-    return b;
+    const [ax, ay] = d.area || pontos[d.ponto] || [0, 0];
+    g._base = Math.max(70, ay - 80); g.style.left = 100 * ax / canvas.width + '%';
+    g.style.top = 100 * g._base / canvas.height + '%';
+    g.append(b); tela.querySelector('div').append(g);
+    return g;
   });
+  const botoes = grupos.map(g => g.lastChild);
   const missao = document.createElement('div');
   missao.className = 'ilha-objetivo';
   tela.querySelector('div').append(missao);
   const acao = document.createElement('button'), sair = document.createElement('button');
+  acao.className = 'ilha-acao'; sair.className = 'ilha-sair';
   sair.textContent = o.teste ? 'Fechar' : 'Menu';
   sair.onclick = () => { if (o.teste) fechar(null); else location.assign(location.pathname); };
   // 16/12: mapa de dentro de outro (ex.: Kame House dentro do mapa-múndi) — botão para voltar ao de fora
@@ -319,7 +324,8 @@ FF.explorarMapa = async function (mapa, estado, o) {
     nav.append(abrir);
   }
   if (voltar) { nav.prepend(voltar); if (o.teste) sair.hidden = true; }
-  nav.append(sair, acao);
+  nav.append(sair);
+  if (o.teste && !voltar) sair.hidden = true;   // no teste o ✕ do canto já fecha
   // 16/12: no teste do Estúdio sempre dá para sair — ✕ no canto e Esc (no jogo o Esc continua sem fechar o mapa)
   if (o.teste) {
     const x = document.createElement('button'); x.className = 'ilha-fechar-teste'; x.textContent = '✕ Fechar teste'; x.title = 'Fechar o teste (Esc)';
@@ -424,6 +430,11 @@ FF.explorarMapa = async function (mapa, estado, o) {
       if (p.sombraDe && p.sombraDe[0]) { M.desenharSombra(ctx, p.sombraDe[0], p.sombraDe[1], p.x, p.y, p.escSombra || p.esc, p.sombra); desenhar(p.set, p.anim, p.x, p.y, p.esc, p.lado, t, p.ritmo, 0); }
       else desenhar(p.set, p.anim, p.x, p.y, p.esc, p.lado, t, p.ritmo, p.sombra);
     });
+    // 16/12: a etiqueta do lugar onde ele está fica acima da cabeça (não cobre o boneco; a ação vem em cima dela)
+    const sJ = sets[J.sprite], gi = andando ? -1 : destinos.indexOf(aqui());
+    let cabeca = null;
+    if (gi >= 0 && sJ) { const a = M.animDe(sJ, J.anim), f = a && a.frames && a.frames[0]; if (f) cabeca = y - (f[6] + M.visivel(sJ, J.anim).pe) * ((+J.esc || 1) + persp(y)) - 10; }
+    grupos.forEach((g, i) => { const topo = i === gi && cabeca != null ? Math.max(40, Math.min(g._base, cabeca)) : g._base; if (g._top !== topo) { g._top = topo; g.style.top = 100 * topo / canvas.height + '%'; } });
     raf = requestAnimationFrame(quadro);
   }
 
@@ -491,7 +502,7 @@ FF.viajarMundo = async function (mapa, estado, o = {}) {
     const ambiente = FF.ambienteMapa(mapa.atlas || {});
     let r;
     try {
-      r = await FF.abrirAtlas(Object.assign({}, mapa.atlas, { lugares, inicio }), ambiente, pescar);
+      r = await FF.abrirAtlas(Object.assign({}, mapa.atlas, { lugares, inicio, teste: !!o.teste }), ambiente, pescar);
     } finally {
       ambiente.fechar();
       salvar();

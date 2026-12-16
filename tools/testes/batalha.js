@@ -44,7 +44,7 @@ const estiloMenu = opt('menu', null);   // --menu radial|trilho|dock: testa os e
   if (!historia && !livre) await p.click('#inicio', { timeout: 60000 });
   else {   // avança os diálogos até a batalha começar
     while (!(await p.evaluate(() => !!(FF.battle && FF.battle.heroes.length)))) {
-      await p.evaluate(() => { const acao = document.querySelector('#ilha-mestre nav button:last-child'); if (acao && !acao.hidden) acao.click(); const d = document.querySelector('#dialogo'); if (d.classList.contains('open')) d.click(); });
+      await p.evaluate(() => { const acao = document.querySelector('#ilha-mestre .ilha-acao'); if (acao && !acao.hidden) acao.click(); const d = document.querySelector('#dialogo'); if (d.classList.contains('open')) d.click(); });
       await p.waitForTimeout(80);
     }
     console.log('diálogos de abertura ok');

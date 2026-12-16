@@ -5,17 +5,33 @@
   border: 0; padding: 0; background: #061326; color: white; font: 15px Arial, sans-serif;
 }
 #ilha-mestre[open] { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
-#ilha-mestre div { position: relative; width: min(100vw, (100dvh - 90px) * 1672 / 941); }
+#ilha-mestre div { position: relative; width: min(100vw, (100dvh - 44px) * 1672 / 941); }
 #ilha-mestre canvas { display: block; width: 100%; height: auto; }
 #ilha-mestre strong { position: absolute; transform: translate(-50%,-100%); padding: 7px 12px; background: #071932ed; border-bottom: 3px solid #ffbf28; pointer-events: none; white-space: nowrap; }
 #ilha-mestre nav { display: flex; justify-content: center; flex-wrap: wrap; gap: 5px; }
+/* 16/12 (pedido do usuário): sem barra de botões — lugares como etiquetas no mapa, voltar/menu num canto pequeno */
+#ilha-mestre nav.ilha-canto { position: absolute; left: 1.2%; bottom: 2.2%; z-index: 3; justify-content: flex-start; gap: 6px; }
+#ilha-mestre nav.ilha-canto button { padding: .45em .8em; font-size: clamp(11px, 1vw, 14px); background: #071932e0; border-color: #39516c; color: #e7f0fa; }
+#ilha-mestre nav.ilha-canto button:hover { background: #ffc448; color: #14213a; }
+#ilha-mestre nav.ilha-canto button:empty { display: none; }
+#ilha-mestre span.ilha-ponto { position: absolute; z-index: 2; transform: translate(-50%, -100%); display: flex; flex-direction: column; align-items: center; gap: 5px; color: inherit; }
+#ilha-mestre span.ilha-ponto[hidden] { display: none; }
+#ilha-mestre button.ilha-lugar { padding: .5em .85em; font: bold clamp(11px, 1.05vw, 15px) Arial, sans-serif; white-space: nowrap;
+  background: #071932ed; color: #fff; border: 0; border-bottom: 3px solid #ffbf28; border-radius: 3px; box-shadow: 0 3px 10px #0007; }
+#ilha-mestre button.ilha-lugar:hover, #ilha-mestre span.ilha-ponto.foco button.ilha-lugar { background: #0d2a4f; color: #ffe39a; }
+#ilha-mestre button.ilha-lugar[aria-pressed=true] { background: #071932ed; color: #ffd15b; box-shadow: 0 0 0 2px #ffc448, 0 3px 10px #0007; }
+#ilha-mestre span.ilha-ponto.aqui button.ilha-lugar { color: #ffd15b; }
+#ilha-mestre button.ilha-acao { padding: .5em .95em; font: bold clamp(11px, 1.05vw, 15px) Arial, sans-serif; white-space: nowrap;
+  background: #ffd15b; color: #132c46; border: 1px solid #fff1c2; border-radius: 4px; box-shadow: 0 3px 12px #0008; animation: ilhaAcao .25s ease-out; }
+#ilha-mestre button.ilha-acao:hover { background: #ffe6a0; }
+#ilha-mestre button.ilha-acao[hidden] { display: none; }
+@keyframes ilhaAcao { from { opacity: 0; transform: translateY(6px); } }
 #ilha-mestre button { padding: 9px 13px; background: #132c46; color: white; font: bold 14px Arial; border: 1px solid #39516c; border-radius: 4px; cursor: pointer; }
-#ilha-mestre button:last-child { border-color: #ffc448; }
 #ilha-mestre button:hover, #ilha-mestre [aria-pressed=true] { background: #ffc448; color: #14213a; }
 #ilha-mestre span { color: #c9dfec; text-align: center; }
 @media(max-width: 720px), (max-height: 480px) {
   #ilha-mestre button { font-size: 12px; padding: 7px; }
-  #ilha-mestre div { width: min(100vw, (100dvh - 118px) * 1672 / 941); }
+  #ilha-mestre div { width: min(100vw, (100dvh - 60px) * 1672 / 941); }
   #ilha-mestre { font-size: 12px; }
 }
 #ilha-mestre div.ilha-objetivo, #ilha-mestre div.ilha-pesca {
@@ -27,8 +43,7 @@
 #ilha-mestre .ilha-pesca div { width: min(300px,65vw); margin-top: 9px; height: 15px;
   background: linear-gradient(to right,#30789f 57%,#ffc532 57% 81%,#30789f 81%); }
 #ilha-mestre .ilha-pesca i { position:absolute; top:-4px; bottom:-4px; width:5px; background:white; box-shadow:0 0 3px #111; }
-#ilha-mestre nav button:last-child { background:#ffd15b; color:#132c46; }
-#ilha-mestre nav button:last-child:hover { background:#ffe6a0; }
+
 #ilha-mestre[open] { overflow:auto; justify-content:safe center; }
 
 #dialogo-pesca, #dialogo-pesca iframe {
@@ -40,7 +55,9 @@
 
 /* 16/12: mapa de dentro de outro — botão de voltar (ex.: Kame House → 🌐 Mapa-múndi) */
 #ilha-mestre nav button.ilha-voltar { border-color: #f4c95d; color: #ffe39a; font-weight: 700; }
+#ilha-mestre nav.ilha-canto button.ilha-acao { background: #ffd15b; color: #132c46; border-color: #fff1c2; }
 
 /* 16/12: teste do Estúdio — botão fixo para sair (também Esc) */
-#ilha-mestre > button.ilha-fechar-teste { position: absolute; top: 10px; right: 12px; z-index: 5; background: #3a1420; border-color: #ff8b8b; color: #ffd9d9; }
-#ilha-mestre > button.ilha-fechar-teste:hover { background: #ff8b8b; color: #2a0b12; }
+#ilha-mestre > button.ilha-fechar-teste, #atlas-terra > button.ilha-fechar-teste { position: absolute; top: 10px; right: 12px; z-index: 5; padding: 9px 13px; font: bold 14px Arial, sans-serif; border: 1px solid #ff8b8b; border-radius: 4px; cursor: pointer; background: #3a1420; color: #ffd9d9; }
+#ilha-mestre > button.ilha-fechar-teste:hover, #atlas-terra > button.ilha-fechar-teste:hover { background: #ff8b8b; color: #2a0b12; }
+#atlas-terra > button.ilha-fechar-teste { right: auto; left: 50%; transform: translateX(-50%); }
