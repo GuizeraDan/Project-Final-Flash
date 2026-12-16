@@ -9,9 +9,9 @@ Decidir com o usuário:
 - [ ] **Padrão de tamanho/posição por personagem nas cenas** guardado no Elenco (hoje é cena por cena).
 - [ ] **Trilha sonora**: o usuário ouvir e confirmar o BPM e o clímax estimados das 4 músicas.
 Pode ser feito sem perguntar:
-- [ ] **"Erro" no ☁ do Estúdio do usuário**: envio ao GitHub falhando — pedir o motivo que aparece ao clicar.
+- [x] **"Erro" no ☁ do Estúdio do usuário**: voltou a enviar (commits do usuário às 09:55 de 16/12).
 - [ ] **＋ Novo mapa com arte do usuário** (hoje só artes que já estão no jogo).
-- [ ] **Limpar a edição antiga `edicoes.mapas.ilha_mestre`** (mapa da ponte apagado, não é mais usada).
+- [x] **Limpar a edição antiga `edicoes.mapas.ilha_mestre`** — o próprio usuário apagou pelo Estúdio (16/12, 09:55).
 - [ ] **Nomes cortados na borda do editor de mapas** (Planalto de Yunzabit, Cidade do Leste; no jogo aparecem inteiros).
 
 ## 🎯 Menu de batalha
