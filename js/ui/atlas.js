@@ -281,7 +281,7 @@ window.addEventListener('message', (e) => {
     loc = config.lugares.map((l) => [l.nome, l.x, l.y, l.texto || '', l.lado || 1, l.vista || null, l.atividade || {}]);
     encherLista();
     atual = Math.max(0, Math.min(loc.length - 1, config.inicio || 0));
-    const m = loc.findIndex((l, i) => temAcao(i));
+    const m = loc.findIndex((l, i) => ehMissao(i));   // o destino marcado ao abrir é o da missão
     alvo = m >= 0 ? m : atual;
   }
   iniciarAtlas();
@@ -550,7 +550,8 @@ const W = 1672,
   ouro = '#ffd051';
 const V = (i) => loc[i] && loc[i][5],
   atv = (i) => (loc[i] && loc[i][6]) || {},
-  temAcao = (i) => ['luta', 'historia'].includes(atv(i).tipo);
+  ehMissao = (i) => ['luta', 'historia'].includes(atv(i).tipo),
+  temAcao = (i) => ehMissao(i) || atv(i).tipo === 'mapa';   // 16/12: "mapa" = entrar no mapa do lugar (ex.: Kame House)
 function encherLista() {
   sel.length = 0;
   loc.forEach(([nome], i) => sel.add(new Option(nome, i)));
@@ -589,7 +590,7 @@ function rotulo() {
       ? 'Em voo'
       : aqui
         ? 'Local atual'
-        : temAcao(alvo)
+        : ehMissao(alvo)
           ? 'Missão principal'
           : 'Rota livre';
   $('h2').textContent = local
@@ -603,7 +604,9 @@ function rotulo() {
     local && V(atual) === 'ilha'
       ? atv(atual).tipo === 'pesca'
         ? 'Pesque na praia ou escolha um destino no mapa-múndi.'
-        : 'Abra o mapa-múndi para viajar.'
+        : atv(atual).tipo === 'mapa'
+          ? 'Entre para andar pela ilha, ou abra o mapa-múndi para viajar.'
+          : 'Abra o mapa-múndi para viajar.'
       : local
         ? V(atual) === 'torre'
           ? 'O palácio de Kami-Sama fica ainda mais alto, acima da torre.'

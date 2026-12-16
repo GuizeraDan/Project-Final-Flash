@@ -91,12 +91,9 @@
    "lado": 1,
    "vista": "ilha",
    "atividade": {
-    "tipo": "pesca",
-    "modalidade": "diario",
-    "local": "praia",
-    "marca": "praia",
-    "botao": "Pescar",
-    "botaoFeito": "Pescar novamente"
+    "tipo": "mapa",
+    "mapa": "kame",
+    "botao": "Entrar na Kame House ▶"
    }
   },
   {

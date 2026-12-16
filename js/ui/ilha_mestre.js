@@ -7,7 +7,9 @@
 //    personagens [{nome, sprite, anim, x, y, esc, flip}], missao {titulo, objetivos [{texto, ate?: marca}]},
 //    irPara (id do destino do botão dos lugares "nada"), botaoIr,
 //    destinos [{id, ponto, nome, icone, area [cx, cy, rx, ry], texto, liberado? {depois: marca},
-//      atividade {tipo, botao, botaoFeito, marca, textoFeito, objetivoFeito,
+//      atividade {tipo (nada | pesca | luta | historia | mapa), botao, botaoFeito, marca, textoFeito, objetivoFeito,
+//        mapa (16/12): mapa (id de outro data/mapas/<id>.json) = entra nesse mapa; o mapa de dentro usa o mesmo progresso
+//        e tem um botão para voltar a este,
 //        pesca: modalidade diario ou classica (padrão), faixa [de, até] (%), volta (s), msgOk, msgFalha · luta: batalha, depois ('historia'), botaoDepois,
 //        tituloVitoria, tituloDerrota, msgVitoria, msgDerrota · premio {quem, atributo, valor, vale ('ilha' | id da batalha), acumula}}}]}
 // O estado (FF.Save[save]) guarda abertura, local (ponto), as marcas (peixe, treino, lobo…), retentar e resgatado.
@@ -46,9 +48,20 @@ FF.Mapas = {
     return o ? o.texto : '';
   },
   // ajustes dos heróis por causa dos prêmios conquistados (só na cópia da luta; nenhuma ficha muda)
-  async premios(m, estado, def) {
-    const aj = {};
+  // destinos deste mapa e dos mapas de dentro (atividade "mapa"; 16/12: a pesca da praia mora no mapa da Kame House)
+  async todosDestinos(m, vistos = new Set([m.id])) {
+    let l = (m.destinos || []).slice();
     for (const d of m.destinos || []) {
+      const A = this.atividade(d);
+      if (A.tipo !== 'mapa' || !A.mapa || vistos.has(A.mapa)) continue;
+      vistos.add(A.mapa);
+      try { l = l.concat(await this.todosDestinos(await this.carregar(A.mapa), vistos)); } catch (e) { console.warn('Mapa de dentro não carregou:', A.mapa, e); }
+    }
+    return l;
+  },
+  async premios(m, estado, def) {
+    const aj = {}, todos = await this.todosDestinos(m);
+    for (const d of todos) {
       const A = this.atividade(d), P = A.premio, n = this.feito(estado, A.marca);
       // O prêmio fixo só se aplica à pesca clássica e a saves anteriores ao diário.
       if (FF.pescaDiario(A) && 'peixeAtivo' in estado) continue;
@@ -61,7 +74,7 @@ FF.Mapas = {
       if (P.atributo === 'kiInicial' && at.kiMax) v = Math.min(at.kiMax, v);
       q[P.atributo] = v;
     }
-    if (m.destinos.some(d => FF.pescaDiario(this.atividade(d)))) await FF.Pesca.aplicar(estado, def, aj);
+    if (todos.some(d => FF.pescaDiario(this.atividade(d)))) await FF.Pesca.aplicar(estado, def, aj);
     return aj;
   },
 };
@@ -92,7 +105,9 @@ FF.explorarMapa = async function (mapa, estado, o) {
   canvas.height = fundo.naturalHeight || tam[1];
   ctx.imageSmoothingEnabled = false;
   const nav = tela.querySelector('nav'), dica = tela.querySelector('strong'), status = tela.querySelector('span');
-  const inicio = pontos[estado.local] ? estado.local : (mapa.inicio || 0);
+  // o.chaveLocal: mapa de dentro (mesmo progresso do mapa de fora) guarda onde parou em estado.locais[id]
+  const lerLocal = () => o.chaveLocal ? (estado.locais || {})[o.chaveLocal] : estado.local;
+  const inicio = pontos[lerLocal()] ? lerLocal() : (mapa.inicio || 0);
   let atual = inicio, [x, y] = pontos[atual] || [0, 0], direcao = -1, destino = destinos.find(d => d.ponto === atual) || null, rota = [];
   let anterior = 0, raf, resultado = null;
 
@@ -105,9 +120,10 @@ FF.explorarMapa = async function (mapa, estado, o) {
     acao.hidden = !!rota.length;
     const d = aqui();
     missao.textContent = [mapa.missao && mapa.missao.titulo, M.objetivo(mapa, estado, rota.length ? null : d)].filter(Boolean).join(' • ');
+    missao.hidden = !missao.textContent;   // mapa sem missão (ex.: Kame House): sem a caixinha vazia
     status.textContent = rota.length ? 'A caminho • ' + (destino ? destino.nome : '') : (d ? d.texto || '' : '');
     if (rota.length) return;
-    if (estado.local !== atual) { estado.local = atual; salvar(); }
+    if (lerLocal() !== atual) { if (o.chaveLocal) (estado.locais = estado.locais || {})[o.chaveLocal] = atual; else estado.local = atual; salvar(); }
     const A = M.atividade(d), feito = M.feito(estado, A.marca) > 0;
     acao.hidden = false;
     if (A.tipo === 'pesca') {
@@ -124,6 +140,8 @@ FF.explorarMapa = async function (mapa, estado, o) {
       if (feito && A.textoFeito) status.textContent = A.textoFeito;
     } else if (A.tipo === 'historia') {
       acao.textContent = A.botao || 'Seguir ▶';
+    } else if (A.tipo === 'mapa') {
+      acao.textContent = A.botao || 'Entrar ▶';
     } else {
       const alvo = destinos.find(z => z.id === mapa.irPara);
       if (alvo && alvo !== d) acao.textContent = mapa.botaoIr || ('Ir: ' + alvo.nome);
@@ -178,6 +196,9 @@ FF.explorarMapa = async function (mapa, estado, o) {
   const acao = document.createElement('button'), sair = document.createElement('button');
   sair.textContent = o.teste ? 'Fechar' : 'Menu';
   sair.onclick = () => { if (o.teste) fechar(null); else location.assign(location.pathname); };
+  // 16/12: mapa de dentro de outro (ex.: Kame House dentro do mapa-múndi) — botão para voltar ao de fora
+  let voltar = null;
+  if (o.voltar) { voltar = document.createElement('button'); voltar.className = 'ilha-voltar'; voltar.textContent = o.voltar; voltar.onclick = () => { pararPesca(); fechar({ tipo: 'voltar' }); }; }
   const ambiente = mapa.atlas ? FF.ambienteMapa(mapa.atlas) : null;
   let viajando = false;
   if (ambiente) {
@@ -193,6 +214,7 @@ FF.explorarMapa = async function (mapa, estado, o) {
     };
     nav.append(abrir);
   }
+  if (voltar) { nav.prepend(voltar); if (o.teste) sair.hidden = true; }
   nav.append(sair, acao);
   tela.oncancel = e => { e.preventDefault(); pararPesca(); atualizar(); };
   const pesca = document.createElement('div');
@@ -235,6 +257,7 @@ FF.explorarMapa = async function (mapa, estado, o) {
     if (A.tipo === 'pesca') return pescar(d);
     if (A.tipo === 'luta') return fechar(feito && A.depois === 'historia' ? { tipo: 'historia', destino: d } : { tipo: 'luta', destino: d });
     if (A.tipo === 'historia') return fechar({ tipo: 'historia', destino: d });
+    if (A.tipo === 'mapa' && A.mapa) return fechar({ tipo: 'mapa', destino: d });
     ir(destinos.find(z => z.id === mapa.irPara));
   };
 
@@ -307,33 +330,61 @@ FF.explorarIlha = async function (ilha) { const m = await FF.Mapas.carregar('ilh
 // atlas (atlas.html): cada destino vira um lugar ({nome, x, y do ponto, texto, lado, vista: ilha|cidade|torre, atividade}).
 // Atividade pesca = 🎣 no lugar; luta/historia = botão ao pousar. Linhas, pontos e lugares se editam em História → Mapas,
 // como em qualquer mapa. Devolve {tipo: 'luta'|'historia', destino} (sair = 'historia', a história segue).
+// 16/12: entra num mapa de dentro (atividade "mapa" de um lugar). O mapa de dentro usa o MESMO progresso do de fora
+// (pesca, peixe ativo, marcas) e guarda onde o jogador parou em estado.locais[id]. Pode ter mapas dentro dele também.
+// Devolve {tipo: 'voltar'} (botão de voltar ou Fechar no teste) ou o resultado do mapa ({tipo: 'luta'|'historia', destino}).
+FF.entrarMapa = async function (id, estado, o, rotuloVoltar, chavePai) {
+  const M = FF.Mapas;
+  for (;;) {
+    let sub;
+    try { sub = await M.carregar(id); } catch (e) { console.error('Mapa não encontrado:', id, e); return { tipo: 'voltar' }; }
+    if (chavePai) sub.save = chavePai;
+    const r = await FF.explorarMapa(sub, estado, { teste: o.teste, voltar: rotuloVoltar, chaveLocal: id });
+    if (!r || r.tipo === 'voltar') return { tipo: 'voltar' };
+    if (r.tipo === 'mapa') {
+      const r2 = await FF.entrarMapa(M.atividade(r.destino).mapa, estado, o, '↩ ' + (sub.nome || id), chavePai || M.chave(sub));
+      if (r2.tipo === 'voltar') continue;
+      return r2;
+    }
+    return r;
+  }
+};
+
 FF.viajarMundo = async function (mapa, estado, o = {}) {
   const M = FF.Mapas, chave = M.chave(mapa);
   const salvar = () => { if (!o.teste) FF.Save.set({ [chave]: estado }); };
-  if (FF.Musica) FF.Musica.tela('mapa');
   const destinos = (mapa.destinos || []).filter(d => M.liberado(mapa, estado, d) && mapa.pontos[d.ponto]);
   const lugares = destinos.map(d => {
     const A = M.atividade(d), [x, y] = mapa.pontos[d.ponto];
     return { nome: d.nome, x, y, texto: d.texto, lado: d.lado || 1, vista: d.vista || null,
       atividade: { tipo: A.tipo, botao: A.botao, texto: A.textoFeito } };
   });
-  const inicio = Math.max(0, destinos.findIndex(d => d.ponto === (mapa.inicio || 0)));
+  let inicio = Math.max(0, destinos.findIndex(d => d.ponto === (mapa.inicio || 0)));
   const pescar = (i) => {
     const d = destinos[i], A = d && M.atividade(d);
     if (!A || A.tipo !== 'pesca') return;
     return FF.Pesca.abrir(estado, A, o.teste, salvar).catch(e => console.error(e));
   };
-  const ambiente = FF.ambienteMapa(mapa.atlas || {});
-  let r;
-  try {
-    r = await FF.abrirAtlas(Object.assign({}, mapa.atlas, { lugares, inicio }), ambiente, pescar);
-  } finally {
-    ambiente.fechar();
-    salvar();
+  for (;;) {
+    if (FF.Musica) FF.Musica.tela('mapa');
+    const ambiente = FF.ambienteMapa(mapa.atlas || {});
+    let r;
+    try {
+      r = await FF.abrirAtlas(Object.assign({}, mapa.atlas, { lugares, inicio }), ambiente, pescar);
+    } finally {
+      ambiente.fechar();
+      salvar();
+    }
+    const d = r && r.acao != null ? destinos[r.acao] : null, A = d && M.atividade(d);
+    if (A && A.tipo === 'mapa' && A.mapa) {   // entra no mapa do lugar; "🌐 Mapa-múndi" volta para cá, pousado no mesmo lugar
+      const res = await FF.entrarMapa(A.mapa, estado, o, '🌐 Mapa-múndi', chave);
+      salvar();
+      if (res.tipo === 'voltar') { inicio = r.acao; continue; }
+      return res;
+    }
+    if (A && A.tipo === 'luta' && A.batalha) return { tipo: 'luta', destino: d };
+    return { tipo: 'historia', destino: d };
   }
-  const d = r && r.acao != null ? destinos[r.acao] : null, A = d && M.atividade(d);
-  if (A && A.tipo === 'luta' && A.batalha) return { tipo: 'luta', destino: d };
-  return { tipo: 'historia', destino: d };
 };
 
 FF.prepararLutaMapa = async function (dados, mapa, estado) {

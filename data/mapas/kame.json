@@ -1,0 +1,132 @@
+{
+ "nome": "Kame House",
+ "fundo": "assets/img/atlas/kame.png",
+ "tamanho": [
+  1672,
+  941
+ ],
+ "inicio": 1,
+ "jogador": {
+  "sprite": "gokubase",
+  "anim": "Parado",
+  "animAndar": "MovimentoParaFrente",
+  "esc": 2.1,
+  "perspectiva": 0,
+  "velocidade": 260
+ },
+ "personagens": [
+  {
+   "nome": "Kuririn",
+   "sprite": "krillin",
+   "anim": "Parado",
+   "x": 1250,
+   "y": 585,
+   "esc": 2.1,
+   "flip": true
+  }
+ ],
+ "pontos": [
+  [
+   985,
+   585
+  ],
+  [
+   880,
+   650
+  ],
+  [
+   720,
+   640
+  ],
+  [
+   930,
+   705
+  ],
+  [
+   1150,
+   570
+  ]
+ ],
+ "pais": [
+  -1,
+  0,
+  1,
+  1,
+  0
+ ],
+ "destinos": [
+  {
+   "id": "casa",
+   "ponto": 0,
+   "nome": "Kame House",
+   "icone": "🏠",
+   "area": [
+    820,
+    380,
+    200,
+    170
+   ],
+   "texto": "A casa do Mestre Kame. Kuririn espera notícias de Gohan.",
+   "atividade": {
+    "tipo": "nada"
+   }
+  },
+  {
+   "id": "guarda_sol",
+   "ponto": 2,
+   "nome": "Guarda-sol",
+   "icone": "🏖",
+   "area": [
+    600,
+    565,
+    80,
+    60
+   ],
+   "texto": "Uma cadeira de praia na sombra do guarda-sol.",
+   "atividade": {
+    "tipo": "nada"
+   }
+  },
+  {
+   "id": "praia",
+   "ponto": 3,
+   "nome": "Praia",
+   "icone": "🎣",
+   "area": [
+    930,
+    735,
+    160,
+    40
+   ],
+   "texto": "O mar em volta da ilha é cheio de peixes.",
+   "atividade": {
+    "tipo": "pesca",
+    "modalidade": "diario",
+    "local": "praia",
+    "marca": "praia",
+    "botao": "Pescar",
+    "botaoFeito": "Pescar novamente"
+   }
+  },
+  {
+   "id": "coqueiros",
+   "ponto": 4,
+   "nome": "Coqueiros",
+   "icone": "🌴",
+   "area": [
+    1090,
+    300,
+    110,
+    150
+   ],
+   "texto": "Os coqueiros do lado da casa.",
+   "atividade": {
+    "tipo": "nada"
+   }
+  }
+ ],
+ "missao": {
+  "titulo": "",
+  "objetivos": []
+ }
+}

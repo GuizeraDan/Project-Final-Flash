@@ -14,38 +14,75 @@ window.FF = window.FF || {};
   const el = (t, c, txt) => E.el(t, c, txt);
   const copia = (o) => o == null ? o : JSON.parse(JSON.stringify(o));
   const secao = (titulo) => { const s = el('section', 'es-insp-secao es-mp-secao'); s.appendChild(el('h4', 'es-insp-cab', titulo)); return s; };
-  const TIPOS_ATV = [['nada', 'Nada', 'Só mostra o texto ao chegar'], ['pesca', '🎣 Pesca'], ['luta', '⚔ Luta'], ['historia', '➡ Seguir a história']];
+  const TIPOS_ATV = [['nada', 'Nada', 'Só mostra o texto ao chegar'], ['pesca', '🎣 Pesca'], ['luta', '⚔ Luta'], ['historia', '➡ Seguir a história'], ['mapa', '🗺 Entrar num mapa', 'Abre outro mapa (ex.: a Kame House) com botão para voltar a este']];
+  const ARTES = [['assets/img/atlas/terra.png', '🌐 Terra (mapa-múndi)'], ['assets/img/atlas/kame.png', '🏝 Ilha do Mestre (Kame House)'], ['assets/img/atlas/karin.png', '🗼 Torre de Karin'], ['assets/img/atlas/templo.png', '⛩ Templo de Kami'], ['assets/img/pesca/cachoeira.png', '💧 Cachoeira'], ['assets/img/gruta_ilha.webp', '🕳 Gruta']];
+  const ARTE_DA_VISTA = { ilha: 'assets/img/atlas/kame.png', torre: 'assets/img/atlas/karin.png' };
   const ATRIBUTOS = [['kiInicial', 'Ki inicial'], ['ataque', 'Ataque'], ['hp', 'Vida'], ['defesa', 'Defesa'], ['velocidade', 'Velocidade'], ['kiPorTurno', 'Ki por turno']];
 
   Object.assign(H, {
     // ---------------------------------------------------------------- árvore, barra, rodapé
+    // o mapa-múndi primeiro, depois os outros pelo nome
+    idsMapas() {
+      const ids = (FF.Assets.listaMapas ? FF.Assets.listaMapas() : []).slice(), nome = (id) => (this.docMapa(id).nome || id);
+      return ids.sort((a, b) => ((this.docMapa(b).tipo === 'mundo') - (this.docMapa(a).tipo === 'mundo')) || nome(a).localeCompare(nome(b), 'pt-BR'));
+    },
     arvoreMapas(no) {
-      const ids = FF.Assets.listaMapas ? FF.Assets.listaMapas() : [];
+      const ids = this.idsMapas();
       if (!ids.length) return;
       no('🏝 Mapas', { vista: 'mapas', mapa: ids[0] }, 0, String(ids.length));
       ids.forEach(id => { const m = this.mapas && this.mapas[id]; no('🗺 ' + ((m && m.doc && m.doc.nome) || this.nomeMapa(id)), { vista: 'mapas', mapa: id }, 1, m && m.sujo && m.sujo() ? '●' : ''); });
     },
     nomeMapa(id) { const b = (window.FF_BUNDLE || {})['data/mapas/' + id + '.json']; const ed = (FF.Edicoes.dados().mapas || {})[id]; return (ed && (ed.nome || (ed.def && ed.def.nome))) || (b && b.nome) || id; },
     mp() { const id = this.sel.mapa; return id && this.mapas && this.mapas[id]; },
+    // 16/12: ficha de um mapa sem abrir no editor (arquivo do jogo + edições salvas; o aberto no editor vale mais)
+    docMapa(id) {
+      const m = this.mapas && this.mapas[id]; if (m) return m.doc;
+      const b = (window.FF_BUNDLE || {})['data/mapas/' + id + '.json'], ed = (FF.Edicoes.dados().mapas || {})[id];
+      if (ed && ed.novo) return ed.def || {};
+      return Object.assign({}, b || {}, ed || {});
+    },
+    // mapas que têm um lugar que entra neste ([{id, nome, i (destino), lugar}])
+    mapasDeFora(id) {
+      const r = [];
+      (FF.Assets.listaMapas() || []).forEach(pid => { if (pid === id) return; const d = this.docMapa(pid); (d.destinos || []).forEach((x, i) => { const A = x.atividade || {}; if (A.tipo === 'mapa' && A.mapa === id) r.push({ id: pid, nome: d.nome || pid, i, lugar: x.nome }); }); });
+      return r;
+    },
+    abrirMapaEm(id, sel) { this.escolher({ vista: 'mapas', mapa: id }); if (sel) this.carregarMapa(id).then(mm => { mm.sel = sel; if (this.sel.mapa === id) { this.desenharMapa(); this.renderInsp(); this.resumoMapa(); } }); },
     barraMapa(b) {
       const m = this.mp();
-      const t = el('b', 'es-bat-tit', '🏝 ' + ((m && m.doc && m.doc.nome) || this.sel.mapa || 'Mapas') + (m && m.sujo() ? ' ●' : ''));
       const velho = b.querySelector('.es-bat-tit'); if (velho) velho.remove();   // (o título da saga não vale aqui)
+      // 16/12: trocar de mapa direto na barra (a lista da coluna da esquerda pode estar recolhida)
+      const t = el('label', 'es-bat-tit es-mp-qual'); t.title = 'Trocar de mapa';
+      t.appendChild(el('span', '', '🗺'));
+      const se = document.createElement('select');
+      this.idsMapas().forEach(id => { const op = document.createElement('option'); const mm = this.mapas && this.mapas[id]; op.value = id; op.textContent = ((mm && mm.doc.nome) || this.nomeMapa(id)) + (mm && mm.sujo() ? ' ●' : ''); se.appendChild(op); });
+      se.value = this.sel.mapa || ''; se.onchange = () => this.escolher({ vista: 'mapas', mapa: se.value });
+      t.appendChild(se);
       b.insertBefore(t, b.firstChild);
+      const fora = this.sel.mapa ? this.mapasDeFora(this.sel.mapa) : [];
+      if (fora.length) b.insertBefore(E.botao('↩ ' + fora[0].nome, () => this.abrirMapaEm(fora[0].id, { tipo: 'destino', i: fora[0].i }), 'Voltar ao mapa de fora (' + fora[0].nome + ' → ' + fora[0].lugar + ')', 'es-mp-fora'), t.nextSibling);
       b.append(E.botao('↶', () => this.desfazerMapa(), 'Desfazer (Ctrl+Z)'), E.botao('↷', () => this.desfazerMapa(true), 'Refazer (Ctrl+Y)'));
       if (m) b.appendChild(E.botao('▶ Testar mapa', () => this.testarMapa(), 'Abre o mapa como no jogo (não grava progresso)'));
       b.appendChild(E.botao('＋ Novo mapa', () => this.novoMapa(), 'Cria um mapa novo (caminhos, pontos e lugares como em qualquer mapa)'));
     },
     // 16/12: mapa novo com uma das artes do jogo (linhas, pontos e lugares habilitados como em todos os mapas)
-    async novoMapa() {
-      const nome = await E.pedirTexto('Novo mapa', 'Nome do mapa', 'Novo mapa'); if (!nome) return;
-      const ARTES = [['assets/img/atlas/terra.png', '🌐 Terra (mapa-múndi)'], ['assets/img/atlas/kame.png', '🏝 Ilha do Mestre'], ['assets/img/atlas/karin.png', '🗼 Torre de Karin'], ['assets/img/atlas/templo.png', '⛩ Templo de Kami'], ['assets/img/pesca/cachoeira.png', '💧 Cachoeira'], ['assets/img/gruta_ilha.webp', '🕳 Gruta']];
-      const fundo = await E.escolha('Arte do mapa', 'Escolha a imagem de fundo do mapa "' + nome + '":', ARTES.map(([v, t]) => ({ txt: t, valor: v })).concat([{ txt: 'Cancelar', valor: null }]));
+    // ligar = {d: destino do mapa aberto} → o lugar passa a entrar no mapa novo (e o mapa aberto é salvo com a ligação)
+    async novoMapa(ligar) {
+      const nome = await E.pedirTexto('Novo mapa', 'Nome do mapa', ligar ? ligar.d.nome : 'Novo mapa'); if (!nome) return;
+      const sugerida = ligar && ARTE_DA_VISTA[ligar.d.vista];
+      const ops = ARTES.slice().sort((a, b) => (b[0] === sugerida) - (a[0] === sugerida));
+      const fundo = await E.escolha('Arte do mapa', 'Escolha a imagem de fundo do mapa "' + nome + '":', ops.map(([v, t]) => ({ txt: t, valor: v })).concat([{ txt: 'Cancelar', valor: null }]));
       if (!fundo) return;
       const base = (E.idSeguro ? E.idSeguro(nome) : nome.toLowerCase().replace(/[^a-z0-9]+/g, '_')) || 'mapa', ids = FF.Assets.listaMapas();
       let id = base, n = 2; while (ids.includes(id)) id = base + '_' + n++;
       const def = { nome, fundo, tamanho: [1672, 941], inicio: 0, jogador: { sprite: 'gokubase', anim: 'Parado', animAndar: 'MovimentoParaFrente', esc: 1.05, perspectiva: 0.0007, velocidade: 315 }, personagens: [], pontos: [[836, 470]], pais: [-1], destinos: [], missao: { titulo: '', objetivos: [] } };
       E.salvarNoJogo(['mapas', id], { novo: true, def }, '🗺 Mapa "' + nome + '" criado.');
+      if (ligar && this.mp()) {
+        this.mapaAntes();
+        ligar.d.atividade = { tipo: 'mapa', mapa: id, botao: 'Entrar ▶' };
+        this.salvarMapa();
+        E.aviso('🗺 "' + ligar.d.nome + '" agora entra no mapa "' + nome + '" (o mapa de fora foi salvo com a ligação).', 'ok');
+      }
       this.escolher({ vista: 'mapas', mapa: id });
     },
     rodapeMapa(r) {
@@ -125,13 +162,15 @@ window.FF = window.FF || {};
     async testarMapa() {
       const m = this.mp(); if (!m) return;
       const doc = Object.assign({ id: m.id }, copia(m.doc));
-      const r = doc.tipo === 'mundo' && FF.viajarMundo ? await FF.viajarMundo(doc, {}, { teste: true }) : await FF.explorarMapa(doc, {}, { teste: true });
+      let r = doc.tipo === 'mundo' && FF.viajarMundo ? await FF.viajarMundo(doc, {}, { teste: true }) : await FF.explorarMapa(doc, {}, { teste: true });
+      if (r && r.tipo === 'mapa' && FF.entrarMapa) { const A = FF.Mapas.atividade(r.destino); r = await FF.entrarMapa(A.mapa, {}, { teste: true }, '↩ ' + (doc.nome || m.id)); }
+      if (r && r.tipo === 'voltar') r = null;
       if (FF.Musica) FF.Musica.parar(0.4);
       if (r && r.destino) E.aviso(r.tipo === 'luta' ? '⚔ No jogo começaria a luta "' + this.nomeBatalha(r.destino.atividade.batalha) + '".' : '➡ No jogo a história seguiria daqui.', 'ok');
     },
     // ---------------------------------------------------------------- vista
     vistaMapas(v) {
-      const id = this.sel.mapa || (FF.Assets.listaMapas()[0]);
+      const id = this.sel.mapa || this.idsMapas()[0];
       if (!id) { v.appendChild(el('p', 'es-vazio', 'Nenhum mapa ainda.')); return; }
       this.sel.mapa = id;
       const m = this.mapas && this.mapas[id];
@@ -337,12 +376,22 @@ window.FF = window.FF || {};
       const m = this.mp();
       if (!m) { this.inspNome.textContent = 'Mapa'; g.appendChild(el('p', 'es-dica', 'Abrindo…')); return; }
       const s = m.sel, D = m.doc;
+      // 16/12 (pedido do usuário): sempre um jeito de voltar às opções do mapa (também Esc ou clicar no vazio)
+      if (s.tipo !== 'mapa' && (s.tipo === 'jogador' || (s.tipo === 'destino' && D.destinos[s.i]) || (s.tipo === 'pers' && D.personagens[s.i]) || (s.tipo === 'ponto' && D.pontos[s.i]))) {
+        const vb = E.botao('← Opções do mapa "' + (D.nome || m.id) + '"', () => { m.ligarDe = null; m.sel = { tipo: 'mapa' }; this.desenharMapa(); this.renderInsp(); this.resumoMapa(); }, 'Voltar às opções gerais do mapa (Esc)', 'es-mp-voltar');
+        g.appendChild(vb);
+      }
       if (s.tipo === 'destino' && D.destinos[s.i]) return this.inspDestino(g, m, D.destinos[s.i]);
       if (s.tipo === 'pers' && D.personagens[s.i]) return this.inspPersMapa(g, m, D.personagens[s.i], s.i);
       if (s.tipo === 'ponto' && D.pontos[s.i]) return this.inspPonto(g, m, s.i);
       if (s.tipo === 'jogador') return this.inspJogador(g, m);
       this.inspNome.textContent = 'Mapa';
       const a = secao('🗺 ' + (D.nome || m.id)); g.appendChild(a);
+      const fora = this.mapasDeFora(m.id);
+      if (fora.length) {
+        a.appendChild(el('p', 'es-dica', '↩ Este mapa fica dentro de: ' + fora.map(f => f.nome + ' → ' + f.lugar).join(', ') + '. No jogo, um botão volta para lá.'));
+        fora.forEach(f => a.appendChild(E.botao('↩ Abrir ' + f.nome + ' (' + f.lugar + ')', () => this.abrirMapaEm(f.id, { tipo: 'destino', i: f.i }), null, 'es-mp-item')));
+      }
       this.campoMapa(a, 'texto', 'Nome', D.nome, (v) => { D.nome = v || m.id; });
       this.campoMapa(a, 'select', 'Começa em', D.inicio || 0, (v) => { D.inicio = +v; }, { lista: D.pontos.map((p, i) => [i, 'bolinha ' + i + (D.destinos.find(d => d.ponto === i) ? ' (' + D.destinos.find(d => d.ponto === i).nome + ')' : '')]) });
       a.appendChild(el('p', 'es-dica', 'Arte: ' + (D.fundo || '—') + ' · ' + (D.tamanho || [1672, 941]).join(' × ')));
@@ -358,7 +407,7 @@ window.FF = window.FF || {};
         painel.appendChild(el('p','es-dica','Em Sons → Trilha sonora, escolha as músicas de Mapa, Mapa-múndi e Acima das nuvens. Para experimentar, use Testar mapa → Mapa-múndi.'));
       }
       const ds = secao('📍 Destinos'); g.appendChild(ds);
-      D.destinos.forEach((d, i) => { const b = E.botao((d.icone || '📍') + ' ' + (d.nome || '?'), () => { m.sel = { tipo: 'destino', i }; this.desenharMapa(); this.renderInsp(); this.resumoMapa(); }, null, 'es-mp-item'); b.appendChild(el('small', '', { nada: 'Só texto', pesca: 'Pesca', luta: 'Luta', historia: 'História' }[FF.Mapas.atividade(d).tipo] || '')); ds.appendChild(b); });
+      D.destinos.forEach((d, i) => { const A = FF.Mapas.atividade(d); const b = E.botao((d.icone || '📍') + ' ' + (d.nome || '?'), () => { m.sel = { tipo: 'destino', i }; this.desenharMapa(); this.renderInsp(); this.resumoMapa(); }, null, 'es-mp-item'); b.appendChild(el('small', '', A.tipo === 'mapa' ? '🗺 ' + this.nomeMapa(A.mapa) : ({ nada: 'Só texto', pesca: 'Pesca', luta: 'Luta', historia: 'História' }[A.tipo] || ''))); ds.appendChild(b); });
       ds.appendChild(E.botao('＋ Destino', () => {
         this.mapaAntes();
         const usados = new Set(D.destinos.map(d => d.ponto)); const livre = D.pontos.findIndex((p, i) => !usados.has(i));
@@ -401,8 +450,18 @@ window.FF = window.FF || {};
         this.chipsMapa(l, 'Ao pousar', [['', 'Fica no mapa'], ['ilha', '🏝 Ilha'], ['cidade', '🏙 Cidade'], ['torre', '🗼 Torre']], d.vista || '', v => { if (v) d.vista = v; else delete d.vista; });
       }
       const at = secao('🎯 O que acontece aqui'); g.appendChild(at);
-      this.chipsMapa(at, 'Atividade', TIPOS_ATV, A.tipo || 'nada', (v) => { A.tipo = v; if (v === 'pesca') { A.modalidade ||= 'diario'; A.faixa = A.faixa || [57, 81]; A.volta = A.volta || 1.35; A.botao = A.botao || 'Pescar'; A.marca = A.marca || d.id; } if (v === 'luta') { A.botao = A.botao || 'Lutar'; A.marca = A.marca || d.id; A.batalha = A.batalha || FF.Assets.listaBatalhas()[0]; } });
-      if (A.tipo === 'pesca' || A.tipo === 'luta' || A.tipo === 'historia') this.campoMapa(at, 'texto', 'Botão', A.botao, (v) => { if (v) A.botao = v; else delete A.botao; });
+      this.chipsMapa(at, 'Atividade', TIPOS_ATV, A.tipo || 'nada', (v) => { A.tipo = v; if (v === 'mapa') { A.botao = A.botao || 'Entrar ▶'; A.mapa = A.mapa || (FF.Assets.listaMapas().find(x => x !== m.id) || ''); } if (v === 'pesca') { A.modalidade ||= 'diario'; A.faixa = A.faixa || [57, 81]; A.volta = A.volta || 1.35; A.botao = A.botao || 'Pescar'; A.marca = A.marca || d.id; } if (v === 'luta') { A.botao = A.botao || 'Lutar'; A.marca = A.marca || d.id; A.batalha = A.batalha || FF.Assets.listaBatalhas()[0]; } });
+      if (A.tipo === 'pesca' || A.tipo === 'luta' || A.tipo === 'historia' || A.tipo === 'mapa') this.campoMapa(at, 'texto', 'Botão', A.botao, (v) => { if (v) A.botao = v; else delete A.botao; });
+      if (A.tipo === 'mapa') {
+        // 16/12: o lugar abre outro mapa (pontos, caminhos, lugares e personagens próprios); no jogo um botão volta para cá
+        const outros = (FF.Assets.listaMapas() || []).filter(x => x !== m.id);
+        this.campoMapa(at, 'select', 'Mapa', A.mapa || '', (v) => { A.mapa = v; }, { lista: [['', '— escolha —']].concat(outros.map(x => [x, this.nomeMapa(x)])) });
+        const lin = el('div', 'es-mp-acoes-mapa');
+        if (A.mapa && outros.includes(A.mapa)) lin.appendChild(E.botao('✎ Editar o mapa "' + this.nomeMapa(A.mapa) + '"', () => { if (m.sujo()) E.aviso('Lembre de salvar este mapa também (●).'); this.escolher({ vista: 'mapas', mapa: A.mapa }); }, 'Abre o mapa de dentro no editor', 'es-bt-ouro'));
+        lin.appendChild(E.botao('＋ Criar mapa para este lugar', () => this.novoMapa({ d }), 'Cria um mapa novo e liga a este lugar'));
+        at.appendChild(lin);
+        at.appendChild(el('p', 'es-dica', 'No jogo: ao chegar aqui aparece o botão; dentro do mapa, "' + (D.tipo === 'mundo' ? '🌐 Mapa-múndi' : '↩ ' + (D.nome || m.id)) + '" volta para cá. O progresso (pesca, peixe, tarefas) é o mesmo dos dois mapas.'));
+      }
       if (A.tipo === 'historia' && D.tipo === 'mundo') this.campoMapa(at, 'area', 'Texto ao pousar', A.textoFeito, (v) => { if (v) A.textoFeito = v; else delete A.textoFeito; }, { linhas: 2 });
       if (A.tipo === 'pesca' || A.tipo === 'luta') {
         this.campoMapa(at, 'texto', 'Botão depois de feito', A.botaoFeito, (v) => { if (v) A.botaoFeito = v; else delete A.botaoFeito; });

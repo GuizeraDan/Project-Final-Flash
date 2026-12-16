@@ -1,4 +1,5 @@
-// 🏝 Teste do capítulo 1 (15/12; 16/12 mapa-múndi no lugar do mapa da ponte): o mapa-múndi abre com a música da tela "Mapa", pescar dá o peixe, a missão leva à luta,
+// 🏝 Teste do capítulo 1 (15/12; 16/12 mapa-múndi no lugar do mapa da ponte; 16/12 mapa da Kame House): o mapa-múndi abre com a música da tela "Mapa",
+// entrar na Kame House e pescar na praia dá o peixe, "🌐 Mapa-múndi" volta ao atlas, a missão leva à luta,
 // "Tentar de novo" depois de perder para o Raditz vai direto à luta (sem mapa nem diálogo) e com o bônus do peixe.
 // node tools/testes/ilha.js   (fotos /tmp/ilha_mapa.png)
 const { chromium } = require('playwright'); const path = require('path');
@@ -20,11 +21,21 @@ const { chromium } = require('playwright'); const path = require('path');
     ok(!!(await p.$('#atlas-terra iframe')) && !(await p.$('#ilha-mestre[open]')), 'depois da abertura abre o mapa-múndi (sem o mapa da ponte)');
     ok(await p.evaluate(() => FF.Musica.telaAtual === 'mapa'), 'o mapa-múndi usa a tela "Mapa" da Trilha sonora');
     const atlas = p.frameLocator('#atlas-terra iframe');
-    await atlas.locator('#pescar').waitFor({ state: 'visible', timeout: 15000 });
-    ok(await atlas.locator('#local button').count() === 0 && !(await p.$('#ilha-mestre')), 'na Kame House só a vista da ilha (sem Casa e Praia) e sem o mapa da ponte');
+    // 16/12: a Kame House tem mapa próprio — ao pousar aparece "Entrar na Kame House", e a pesca fica na praia de dentro
+    await atlas.locator('#missao').waitFor({ state: 'visible', timeout: 15000 });
+    ok(/entrar na kame house/i.test(await atlas.locator('#missao').innerText()) && await atlas.locator('#pescar').isHidden() && await atlas.locator('#local button').count() === 0, 'pousado na Kame House aparece "Entrar na Kame House" (sem Casa/Praia no atlas)');
     await p.waitForTimeout(800); await p.screenshot({ path: '/tmp/ilha_mapa.png' });
-    // 2) pesca a partir do mapa-múndi
-    await atlas.locator('#pescar').click();
+    await atlas.locator('#missao').click();
+    await p.waitForSelector('#ilha-mestre[open]', { timeout: 15000 });
+    ok(!(await p.$('#atlas-terra')) && /mapa-múndi/i.test(await p.locator('#ilha-mestre .ilha-voltar').innerText()), 'entrou no mapa da Kame House, com o botão "🌐 Mapa-múndi"');
+    const acaoIlha = p.locator('#ilha-mestre nav button:last-child');
+    const irPescar = async () => {
+      await p.locator('#ilha-mestre nav button', { hasText: /^Praia$/ }).click();
+      await p.waitForFunction(() => /Pescar/.test(document.querySelector('#ilha-mestre nav button:last-child').textContent) && !document.querySelector('#ilha-mestre nav button:last-child').hidden, null, { timeout: 20000 });
+      await acaoIlha.click();
+    };
+    // 2) pesca na praia do mapa da Kame House
+    await irPescar();
     const jogo = p.frameLocator('#dialogo-pesca iframe');
     await jogo.locator('#cast').waitFor({timeout: 8000});
     ok(await jogo.locator('#wallet').innerText() === '0 Z', 'sem Zeni simulado');
@@ -68,12 +79,18 @@ const { chromium } = require('playwright'); const path = require('path');
       return true;
     }), '40 bônus de peixe (cachoeira e praia) valem na luta do capítulo');
     await p.evaluate(() => { const luta = {}; FF.Pesca.premiar(luta); FF.Pesca.premiar(luta); });
-    await atlas.locator('#pescar').click();
+    await acaoIlha.click();
     await jogo.locator('#market').click();
     await jogo.locator('.bait .buy').nth(1).click();
     await jogo.locator('#close').click();
     await jogo.locator('#voltar').click();
     await p.waitForSelector('#dialogo-pesca', { state: 'detached' });
+    ok(await p.evaluate(() => (FF.Save.get().ilha.locais || {}).kame === 3), 'o mapa da Kame House guarda onde Goku parou (praia)');
+    // volta ao mapa-múndi pousado na Kame House
+    await p.locator('#ilha-mestre .ilha-voltar').click();
+    await p.waitForSelector('#atlas-terra iframe', { timeout: 15000 });
+    await atlas.locator('#missao').waitFor({ state: 'visible', timeout: 15000 });
+    ok(/entrar na kame house/i.test(await atlas.locator('#missao').innerText()), '"🌐 Mapa-múndi" volta ao atlas pousado na Kame House');
     // missão: voa até a Chegada de Raditz, pousa e segue para a luta do capítulo com o bônus do peixe
     await atlas.locator('#map').click();
     await atlas.locator('#go').click();

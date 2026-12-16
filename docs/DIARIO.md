@@ -1164,3 +1164,7 @@ O importador de banner abre com o modelo inclinado pronto. A mesma máscara guia
 - Mudanças: base das edições guardada + cópia rápida (salvar 42 → 22 ms), colunas sem medir a tela ao montar, seguir do cursor no próximo quadro, repetidas só onde há pastas, sons da pré-carga em fila no ocioso e sem varrer a mesma ficha, prévia da cena sem reescrever o DOM a cada quadro, vista de Batalhas a 30 fps. Abrir o Estúdio 1.090 → ~600 ms de CPU (4×), aba Golpes 1.114 → ~770.
 - `trilha.js` contava 8 telas (o GPT acrescentou Mapa-múndi e Acima das nuvens): agora confere todas as de `FF.Musica.TELAS`.
 - Fica para depois: aba Sprites ainda ~950 ms na 1ª abertura (montar a coluna com a contagem de todas as pastas + abrir o último sprite).
+
+### 16/12 (tarde) — Mapa da Kame House e voltar no editor
+- Usuário: faltava um botão para voltar às opções anteriores no editor de mapas e ele queria o mapa da Kame House para pôr interações.
+- Feito: `data/mapas/kame.json` (casa, guarda-sol, praia com a pesca, coqueiros, Kuririn); atividade "🗺 Entrar num mapa" (mapa-múndi → Kame House → "🌐 Mapa-múndi" volta); progresso compartilhado (peixe da praia vale na luta do Raditz); editor com "← Opções do mapa", trocar de mapa na barra, "↩ Mapa-múndi", "＋ Criar mapa para este lugar". Testes ilha.js (caminho novo pela Kame House), pesca.js e mapas_estudio.js atualizados.

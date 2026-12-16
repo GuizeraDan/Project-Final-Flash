@@ -1260,3 +1260,11 @@ body.estudio .es-lista button.es-item:hover { background: var(--hover); }
 .es-mp-obj { display: grid; grid-template-columns: minmax(0, 1fr) 110px auto; gap: 4px; margin: 3px 0; }
 .es-mp-secao .es-mp-chips { display: block; } .es-mp-secao .es-mp-chips > .es-rot { display: block; margin-bottom: 4px; } .es-mp-secao .es-seg { flex-wrap: wrap; }
 .es-mp-secao .es-mp-faixa { display: grid; grid-template-columns: 96px minmax(0, 1fr) 62px; align-items: center; gap: 6px; }
+
+/* 16/12: editor de mapas — voltar às opções do mapa, trocar de mapa na barra, entrar num mapa */
+.es-mp-voltar { display: block !important; width: 100%; text-align: left; margin: 0 0 8px; padding: 6px 10px; border: 1px solid var(--acento, #e6b34a) !important; color: var(--acento, #e6b34a) !important; background: var(--acento-fundo, rgba(230, 179, 74, .1)) !important; font-weight: 600; }
+.es-mp-voltar:hover { background: rgba(230, 179, 74, .2) !important; }
+.es-mp-qual { display: inline-flex; align-items: center; gap: 6px; }
+.es-mp-qual select { height: var(--ctl, 26px); max-width: 220px; font-weight: 600; }
+.es-mp-fora { color: var(--acento, #e6b34a) !important; }
+.es-mp-acoes-mapa { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }

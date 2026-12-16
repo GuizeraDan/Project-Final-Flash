@@ -23,6 +23,10 @@ const { chromium } = require('playwright'); const path = require('path');
     // 16/12: o mapa-múndi é um mapa como os outros: lugares (destinos), pontos e linhas editáveis
     await p.mouse.click(...em(730, 792)); await p.waitForTimeout(300);
     ok(await p.evaluate(() => { const m = FF.Estudio.Historia.mp(); return m.sel.tipo === 'destino' && m.doc.destinos[m.sel.i].id === 'papaya'; }), 'clicar na elipse escolhe o lugar (Ilha Papaya)');
+    // 16/12: sempre dá para voltar às opções do mapa; a Kame House do mapa-múndi entra no mapa "kame"
+    await p.locator('.es-mp-voltar').click(); await p.waitForTimeout(200);
+    ok(await p.evaluate(() => FF.Estudio.Historia.mp().sel.tipo === 'mapa'), '"← Opções do mapa" volta às opções gerais');
+    ok(await p.evaluate(() => { const H = FF.Estudio.Historia, k = H.mp().doc.destinos.find(d => d.id === 'kame'); return k.atividade.tipo === 'mapa' && k.atividade.mapa === 'kame' && H.mapasDeFora('kame').some(f => f.id === 'mundo') && H.idsMapas()[0] === 'mundo'; }), 'Kame House do mapa-múndi entra no mapa "kame" (e o mapa-múndi vem primeiro na lista)');
     await p.mouse.move(...em(730, 792)); await p.mouse.down(); await p.mouse.move(...em(770, 812), { steps: 5 }); await p.mouse.up();
     const ar = await p.evaluate(() => FF.Estudio.Historia.mp().doc.destinos[6].area); ok(ar[0] === 770 && ar[1] === 796 && ar[2] === 58, 'arrastar a elipse move a área de clique ' + JSON.stringify(ar));
     await p.locator('.es-mp-chips button', { hasText: 'Em cima' }).click();

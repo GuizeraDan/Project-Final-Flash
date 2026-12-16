@@ -37,3 +37,6 @@
 }
 #dialogo-pesca iframe { display: block; }
 #atlas-terra, #atlas-terra iframe {width:100vw;height:100dvh;max-width:none;max-height:none;border:0;padding:0;margin:0;background:#050e1b;overflow:hidden}
+
+/* 16/12: mapa de dentro de outro — botão de voltar (ex.: Kame House → 🌐 Mapa-múndi) */
+#ilha-mestre nav button.ilha-voltar { border-color: #f4c95d; color: #ffe39a; font-weight: 700; }
