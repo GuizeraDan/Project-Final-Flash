@@ -716,7 +716,8 @@ FF.jogarCapitulo = async function (n) {
         estado.abertura = true;
         FF.Save.set({ [chave]: estado, capitulo: FF.Save.get().capitulo || n });
       }
-      const r = await FF.explorarMapa(mapa, estado);
+      // 16/12: mapa com abrir "mundo" → direto o mapa-múndi; depois a história segue para a luta do capítulo
+      const r = mapa.abrir === 'mundo' && FF.viajarMundo ? (await FF.viajarMundo(mapa, estado), { tipo: 'historia' }) : await FF.explorarMapa(mapa, estado);
       if (FF.Musica) FF.Musica.tela('historia');
       if (r && r.tipo === 'luta' && r.destino.atividade.batalha) {
         luta = r.destino.atividade.batalha;

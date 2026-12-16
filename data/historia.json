@@ -107,7 +107,7 @@
     },
     {
      "quem": "krillin",
-     "texto": "O sinal está a leste. Some atrás das rochas. Tenta de novo na saída da gruta!"
+     "texto": "O sinal está a leste, perto de onde a nave dele caiu. Abre o mapa e voa até lá!"
     },
     {
      "tipo": "sai",
@@ -115,7 +115,7 @@
     },
     {
      "quem": "piccolo",
-     "texto": "Eu também senti a força dele. Sozinhos, nenhum de nós tem chance. Vou esperar você na clareira."
+     "texto": "Eu também senti a força dele. Sozinhos, nenhum de nós tem chance. Vou com você."
     },
     {
      "quem": "goku",
@@ -131,7 +131,7 @@
     },
     {
      "quem": "narrador",
-     "texto": "Do outro lado da gruta, o radar fixa o sinal de quatro estrelas. Goku e Piccolo voam até uma cratera."
+     "texto": "Onde a nave caiu, o radar fixa o sinal de quatro estrelas. Goku e Piccolo pousam perto da cratera."
     },
     {
      "quem": "goku",

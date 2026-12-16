@@ -333,6 +333,9 @@ window.FF = window.FF || {};
       this.campoMapa(a, 'select', 'Começa em', D.inicio || 0, (v) => { D.inicio = +v; }, { lista: D.pontos.map((p, i) => [i, 'bolinha ' + i + (D.destinos.find(d => d.ponto === i) ? ' (' + D.destinos.find(d => d.ponto === i).nome + ')' : '')]) });
       a.appendChild(el('p', 'es-dica', 'Arte: ' + (D.fundo || '—') + ' · ' + (D.tamanho || [1672, 941]).join(' × ')));
       if (D.atlas) {
+        // 16/12: no jogo, o capítulo pode abrir direto o mapa-múndi (este mapa fica só aqui no editor)
+        this.chipsMapa(a, 'No jogo abre', [['mundo', '🌐 Mapa-múndi'], ['mapa', '🗺 Este mapa']], D.abrir === 'mundo' ? 'mundo' : 'mapa', v => { D.abrir = v; });
+        if (D.abrir === 'mundo') a.appendChild(el('p', 'es-dica', 'O jogo vai direto ao mapa-múndi: pesca do primeiro destino com diário e a missão "' + ((D.atlas.missao || {}).botao || '—') + '". Caminhos e destinos daqui continuam guardados.'));
         const config = D.atlas, painel = secao('🌐 Mapa-múndi e ambiente');
         g.appendChild(painel);
         this.botaoSprite(painel,'Líder em voo',config,'lider','animLider');

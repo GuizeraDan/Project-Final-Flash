@@ -1152,3 +1152,7 @@ O importador de banner abre com o modelo inclinado pronto. A mesma máscara guia
 - A pesca do mar tem 7 comuns, 6 incomuns, 5 raros, 4 épicos e 3 lendários. Os dez novos peixes têm desenhos próprios, comportamentos, tamanhos e bônus. As chances de lendário no Recife e no Fundo vão de 0,1% com minhoca a 18% com pérola. A cachoeira conserva suas 15 espécies e chances.
 - O diário preserva os índices de captura, recordes e bônus do jogo. A leitura do mapa traduz o destino antigo sem alterar data/edicoes/mapas.js. A marca de progresso anterior continua válida.
 - Ponto de retorno local restauracao/antes-praia25. Testes de captura, inventário, migração, editor e batalha em tools/testes.
+
+### 16/12 — Mapa-múndi no lugar do mapa da ponte; pesca da praia consertada
+- Pedido do usuário: o jogo se dá pelo mapa-múndi; o mapa da ilha com a ponte sai do jogo (mecânicas e editor ficam); na Kame House do atlas só a imagem da ilha; aprimorar a pesca que o GPT tinha passado para a praia.
+- Feito: `abrir: "mundo"` no ilha_mestre.json + `FF.viajarMundo`; atlas sem Casa/Praia e com botão da missão (Chegada de Raditz → "Resgatar Gohan ▶"); três falas do cap. 1 ajustadas; editor de mapas com "No jogo abre". Pesca da praia: água/zonas refeitas, sombras, numeração do diário, rótulos. Lobo e treino com Piccolo ficaram fora do caminho do capítulo (só existiam no mapa da ponte).

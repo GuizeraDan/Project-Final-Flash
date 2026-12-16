@@ -292,7 +292,7 @@ window.addEventListener('message', function iniciar(e) {
   }
   const sombras = LC.zonas.flatMap((z, k) => Array.from({ length: k === 1 ? 3 : 2 }, () => z)).map((z, i, l) => {
     const p = pontoNaAgua(z), k = LC.zonas.indexOf(z);
-    return { x: p[0], y: p[1], z, tam: 20 + k * 9 + Math.random() * 12, alvo: pontoNaAgua(z), ang: 0, brilho: i === l.length - 1 };
+    return { x: p[0], y: p[1], z, tam: 14 + k * 5 + Math.random() * 8, alvo: pontoNaAgua(z), ang: 0, brilho: i === l.length - 1 };
   });
 
   // ------------------------------------------------------------------ desenho
@@ -317,9 +317,9 @@ window.addEventListener('message', function iniciar(e) {
     ctx.save();
     ctx.globalAlpha = alpha;
     ctx.translate(x, y);
+    ctx.scale(1, 0.55);
     ctx.rotate(ang);
-    ctx.scale(1, 0.6);
-    ctx.fillStyle = '#021f3b8c';
+    ctx.fillStyle = '#021f3b66';
     ctx.beginPath();
     ctx.ellipse(0, 0, tam, tam * 0.34, 0, 0, 7);
     ctx.fill();
@@ -551,7 +551,7 @@ window.addEventListener('message', function iniciar(e) {
     $('tens').classList.toggle('perigo', T >= lim);
     $('faAviso').textContent =
       T >= lim ? '⚠ Solte um pouco — a linha vai arrebentar!' : T < 0.28 && l.frouxo > 0.8 ? '⚠ Linha frouxa — puxe ou ele escapa!' : salto ? 'Ele saltou: solte a linha!' : l.ev ? COMP[hook.comp] + '!' : '';
-    $('distTxt').textContent = 'Distância até a margem · ' + Math.max(0, l.dist).toFixed(1).replace('.', ',') + ' m';
+    $('distTxt').textContent = 'Distância · ' + Math.max(0, l.dist).toFixed(1).replace('.', ',') + ' m';
     $('distPeixe').style.left = 'calc(1.6cqw + ' + Math.max(0, Math.min(1, l.dist / (l.d0 + 4))) + ' * (100% - 3.2cqw))';
     $('folTxt').textContent = 'Fôlego do peixe · ' + Math.round(l.fol * 100) + '%';
     $('folFill').style.width = l.fol * 100 + '%';
@@ -607,12 +607,14 @@ window.addEventListener('message', function iniciar(e) {
 
   // ------------------------------------------------------------------ resultado, diário e loja
   const ZN = (f) => (f.zonas || []).join(' / ');
+  const doLugar = (k) => fish.filter((f) => (f.local || 'cachoeira') === k).sort((a, b) => a.r - b.r || a.id - b.id);
+  const numero = (f) => String(doLugar(f.local || 'cachoeira').indexOf(f) + 1).padStart(2, '0');
   function result(f, o) {
     view('result');
     const a = fish[save.active];
     $('result').style.setProperty('--color', colors[f.r]);
     $('stamp').textContent = o.diario ? 'DIÁRIO DE PESCA' : o.novo ? 'NOVA ESPÉCIE DESCOBERTA!' : 'CAPTURA Nº ' + save.caught[f.id];
-    $('tier').textContent = rar[f.r] + ' · Nº ' + String(f.id + 1).padStart(2, '0') + (ZN(f) ? ' · ' + ZN(f) : '') + (f.comp ? ' · ' + COMP[f.comp] : '');
+    $('tier').textContent = rar[f.r] + ' · Nº ' + numero(f) + (ZN(f) ? ' · ' + ZN(f) : '') + (f.comp ? ' · ' + COMP[f.comp] : '');
     $('catchImg').src = f.img;
     $('title').textContent = f.name;
     const rec = save.rec[f.id] || 0;
@@ -656,7 +658,7 @@ window.addEventListener('message', function iniciar(e) {
       const im = document.createElement('img'), d = document.createElement('div'), sm = document.createElement('small'), bb = document.createElement('b'), sp = document.createElement('span'), tg = document.createElement('span'), i = document.createElement('i');
       im.src = f.img;
       im.alt = '';
-      sm.textContent = 'Nº ' + String(f.id + 1).padStart(2, '0') + ' · ' + rar[f.r] + (n ? ' · ×' + n + (save.rec[f.id] ? ' · ' + save.rec[f.id] + ' cm' : '') : '');
+      sm.textContent = 'Nº ' + numero(f) + ' · ' + rar[f.r] + (n ? ' · ×' + n + (save.rec[f.id] ? ' · ' + save.rec[f.id] + ' cm' : '') : '');
       bb.textContent = n ? f.name : 'Não descoberto';
       sp.textContent = n ? effects(f) : 'Pista: vive em ' + ZN(f).toLowerCase();
       tg.className = 'tags';

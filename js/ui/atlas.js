@@ -256,6 +256,7 @@ function ajustar() {
           : 'mundo';
   canal?.postMessage({ lugar });
   $('#pescar').hidden = lugar !== 'ilha' || !config.pesca;
+  $('#missao').hidden = !config.missao || tela !== 'mundo' || atual !== config.missao.lugar;
 }
 window.addEventListener('message', (e) => {
   if (e.source !== parent || !e.ports[0] || canal) return;
@@ -274,10 +275,13 @@ window.addEventListener('message', (e) => {
   }
   iniciarAtlas();
   $('#sair').onclick = () => canal.postMessage({ sair: true });
-  $('#pescar').onclick = () => {
-    ilha(2);
-    canal.postMessage({ pescar: true });
-  };
+  $('#pescar').onclick = () => canal.postMessage({ pescar: true });
+  // Missão do capítulo (config.missao = {lugar, botao, texto}): ao pousar no lugar, o botão devolve o jogador à história.
+  if (config.missao) {
+    alvo = config.missao.lugar;
+    $('#missao').textContent = config.missao.botao || 'Seguir a missão ▶';
+    $('#missao').onclick = () => canal.postMessage({ missao: true });
+  }
   ajustar();
 });
 const atlas = new Image();
@@ -553,7 +557,7 @@ function rotulo() {
   $('#go').disabled = aqui && ![0, 3, 5].includes(atual);
   $('#go').textContent = aqui
     ? atual === 0
-      ? 'Ver casa'
+      ? 'Ver ilha'
       : atual === 5
         ? 'Ver torre'
         : atual === 3
@@ -578,7 +582,7 @@ function rotulo() {
       ? 'Torre de Karin'
       : atual === 3
         ? 'Corporação Cápsula'
-        : ['Ilha do Mestre', 'Kame House', 'Praia'][zona]
+        : 'Ilha do Mestre'
     : loc[alvo][0];
   $('#txt').textContent =
     local && atual === 0
@@ -591,7 +595,9 @@ function rotulo() {
           : 'Volte ao mapa-múndi para escolher o próximo destino.'
         : via
           ? 'Partida de ' + loc[atual][0]
-          : loc[alvo][3];
+          : config.missao && aqui && atual === config.missao.lugar && config.missao.texto
+            ? config.missao.texto
+            : loc[alvo][3];
   $('#replay').hidden = true;
   if (local && atual === 5) etapa();
 }
@@ -607,7 +613,7 @@ function ilha(i) {
   limite = 5;
   subida = -0.65;
   tela = 'ilha';
-  zona = i;
+  zona = 0; // 16/12: só a vista da ilha (Casa e Praia saíram a pedido do usuário)
   nav.forEach((b, k) => b.setAttribute('aria-pressed', k === i));
   ajustar();
   rotulo();
@@ -615,7 +621,7 @@ function ilha(i) {
 function partir() {
   if (tela !== 'mundo') return;
   if (alvo === atual) {
-    if ([0, 3, 5].includes(atual)) ilha(1);
+    if ([0, 3, 5].includes(atual)) ilha(0);
     return;
   }
   voo = 0;

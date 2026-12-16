@@ -303,6 +303,27 @@ FF.explorarMapa = async function (mapa, estado, o) {
 FF.explorarIlha = async function (ilha) { const m = await FF.Mapas.carregar('ilha_mestre'); return FF.explorarMapa(m, ilha); };
 
 // Ajustes só na cópia da luta. Nenhuma ficha editada no Estúdio é alterada.
+// 🌐 16/12 (pedido do usuário): o jogo se dá pelo mapa-múndi. Um mapa com `abrir: "mundo"` não mostra a própria tela
+// (a ilha com a ponte fica só no editor, com caminhos e destinos): o capítulo abre direto o mapa-múndi (atlas.html)
+// com o ambiente de `mapa.atlas`, a pesca do primeiro destino com pesca de diário e a missão `mapa.atlas.missao`
+// ({lugar: índice do lugar no atlas, botao, texto}). Devolve 'missao' (pousou e seguiu) ou 'sair'.
+FF.viajarMundo = async function (mapa, estado, o = {}) {
+  const M = FF.Mapas, chave = M.chave(mapa);
+  const salvar = () => { if (!o.teste) FF.Save.set({ [chave]: estado }); };
+  if (FF.Musica) FF.Musica.tela('mapa');
+  const pescas = (mapa.destinos || []).filter(d => FF.pescaDiario(M.atividade(d)) && M.liberado(mapa, estado, d));
+  const praia = pescas.find(d => FF.Pesca.local(M.atividade(d)) === 'praia') || pescas[0];
+  const pescar = praia && (() => FF.Pesca.abrir(estado, M.atividade(praia), o.teste, salvar)
+    .catch(e => console.error(e)));
+  const ambiente = FF.ambienteMapa(mapa.atlas || {});
+  try {
+    return await FF.abrirAtlas(mapa.atlas || {}, ambiente, pescar);
+  } finally {
+    ambiente.fechar();
+    salvar();
+  }
+};
+
 FF.prepararLutaMapa = async function (dados, mapa, estado) {
   const def = JSON.parse(JSON.stringify(dados));
   const aj = await FF.Mapas.premios(mapa, estado, def);

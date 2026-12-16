@@ -22,10 +22,15 @@ FF.abrirAtlas = async function (config, ambiente, pescar) {
   );
   quadro.onload = () => quadro.contentWindow.postMessage({ ...config, dupla, pesca: !!pescar }, '*', [port2]);
   quadro.src = 'atlas.html';
-  let ocupado = false;
+  let ocupado = false,
+    resultado = 'sair';
   port1.onmessage = async ({ data }) => {
     if (ocupado || !tela.open) return;
     if (data.sair) return tela.close();
+    if (data.missao) {
+      resultado = 'missao';
+      return tela.close();
+    }
     if (data.lugar) ambiente.mudar(data.lugar);
     if (data.pescar && pescar) {
       ocupado = true;
@@ -51,6 +56,7 @@ FF.abrirAtlas = async function (config, ambiente, pescar) {
     tela.remove();
     ambiente.mudar('ilha');
   }
+  return resultado; // 'missao' = pousou no lugar da missão e pediu para seguir; 'sair' = fechou
 };
 
 FF.ambienteMapa = function (config) {

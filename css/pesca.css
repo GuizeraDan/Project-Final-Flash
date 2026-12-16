@@ -826,3 +826,7 @@ main.painel-cima #fa { bottom: auto; top: 13%; }
 @media (max-aspect-ratio: 2/3) and (min-height:700px) {
   body.praia canvas#water {left:-8vw;width:110vw;height:61.91vw;top:calc((100% - 61.91vw)*.45)}
 }
+
+/* 16/12: botões e rótulos da disputa sem quebrar linha */
+#ki span, #fa .puxar, #distTxt, #folTxt { white-space: nowrap; }
+#ki { min-width: 11cqw; }

@@ -1,4 +1,4 @@
-// 🏝 Teste da Ilha do Mestre (capítulo 1, 15/12): mapa abre com a música da tela "Mapa", pescar dá o peixe,
+// 🏝 Teste do capítulo 1 (15/12; 16/12 mapa-múndi no lugar do mapa da ponte): o mapa-múndi abre com a música da tela "Mapa", pescar dá o peixe, a missão leva à luta,
 // "Tentar de novo" depois de perder para o Raditz vai direto à luta (sem mapa nem diálogo) e com o bônus do peixe.
 // node tools/testes/ilha.js   (fotos /tmp/ilha_mapa.png)
 const { chromium } = require('playwright'); const path = require('path');
@@ -11,24 +11,24 @@ const { chromium } = require('playwright'); const path = require('path');
   const p = await c.newPage(); const erros = []; p.on('pageerror', e => erros.push(e.message));
   try {
     await p.goto(url); await p.evaluate(() => FF.Save.apagar());
-    // 1) diálogos → mapa
+    // 1) diálogos → mapa-múndi (16/12: o mapa da ilha com a ponte não aparece mais no jogo; o capítulo vai direto ao atlas)
     await p.goto(url + '?historia=1');
-    for (let i = 0; i < 300 && !(await p.$('#ilha-mestre[open]')); i++) {
+    for (let i = 0; i < 300 && !(await p.$('#atlas-terra iframe')); i++) {
       await p.evaluate(() => { const d = document.querySelector('#dialogo'); if (d && d.classList.contains('open')) d.click(); });
       await p.waitForTimeout(80);
     }
-    ok(!!(await p.$('#ilha-mestre[open]')), 'depois da abertura o mapa da Ilha do Mestre abre');
-    ok(await p.evaluate(() => FF.Musica.telaAtual === 'mapa'), 'o mapa usa a tela "Mapa" da Trilha sonora');
-    ok(await p.evaluate(async () => /\.webp$/.test((await FF.Assets.loadJSON('data/mapas/ilha_mestre.json')).fundo)), 'arte em WebP');
-    await p.waitForTimeout(600); await p.screenshot({ path: '/tmp/ilha_mapa.png' });
-    // 2) pesca
-    await p.locator('#ilha-mestre nav button', { hasText: 'Cachoeira' }).click();
-    await p.waitForFunction(() => !document.querySelector('#ilha-mestre nav button:last-child').hidden && /Pescar/.test(document.querySelector('#ilha-mestre nav button:last-child').textContent), null, { timeout: 20000 });
-    await p.locator('#ilha-mestre nav button:last-child').click();
+    ok(!!(await p.$('#atlas-terra iframe')) && !(await p.$('#ilha-mestre[open]')), 'depois da abertura abre o mapa-múndi (sem o mapa da ponte)');
+    ok(await p.evaluate(() => FF.Musica.telaAtual === 'mapa'), 'o mapa-múndi usa a tela "Mapa" da Trilha sonora');
+    const atlas = p.frameLocator('#atlas-terra iframe');
+    await atlas.locator('#pescar').waitFor({ state: 'visible', timeout: 15000 });
+    ok(await atlas.locator('#local button').count() === 0, 'na Kame House só a vista da ilha (sem Casa e Praia)');
+    await p.waitForTimeout(800); await p.screenshot({ path: '/tmp/ilha_mapa.png' });
+    // 2) pesca a partir do mapa-múndi
+    await atlas.locator('#pescar').click();
     const jogo = p.frameLocator('#dialogo-pesca iframe');
     await jogo.locator('#cast').waitFor({timeout: 8000});
     ok(await jogo.locator('#wallet').innerText() === '0 Z', 'sem Zeni simulado');
-    // 15/12: pesca nova (linha tensa) — segura o botão para lançar, fisga no "!" e puxa segurando/soltando pela agulha
+    // pesca nova (linha tensa) — segura para lançar, fisga no "!" e puxa segurando/soltando pela agulha
     const frame = p.frames().filter(f => f.url().endsWith('pesca.html') && !f.isDetached()).pop();
     await frame.evaluate(async () => {
       const esp = (ms) => new Promise(r => setTimeout(r, ms)), fase = () => document.body.dataset.fase, tecla = (t) => window.dispatchEvent(new KeyboardEvent(t, { code: 'Space' }));
@@ -48,13 +48,13 @@ const { chromium } = require('playwright'); const path = require('path');
         for (let i = 0; i < 60 && fase() === 'fim'; i++) await esp(50);
       }
     });
-    ok(await frame.evaluate(() => document.body.dataset.fase === 'result'), 'pesca nova: lançar, fisgar e puxar até pegar o peixe');
+    ok(await frame.evaluate(() => document.body.dataset.fase === 'result' && window.__pesca().local === 'praia'), 'pesca da praia: lançar, fisgar e puxar até pegar o peixe');
     await jogo.locator('#use').click();
     await jogo.locator('#voltar').click();
     await p.waitForSelector('#dialogo-pesca', { state: 'detached' });
     ok(await p.evaluate(() => {
       const {ilha, pesca} = FF.Save.get();
-      return ilha.peixe === true && pesca.caught[ilha.peixeAtivo] === 1;
+      return ilha.peixeAtivo >= 15 && pesca.caught[ilha.peixeAtivo] === 1;
     }), 'captura e bônus equipados');
     ok(await p.evaluate(async () => {
       const m = await FF.Mapas.carregar('ilha_mestre'), d = FF.Pesca.dados();
@@ -69,12 +69,28 @@ const { chromium } = require('playwright'); const path = require('path');
       return antigo.goku.kiInicial === ficha.kiInicial + 15;
     }), '40 bônus (cachoeira e praia) com treino, sem duplicar o prêmio antigo e preservando saves');
     await p.evaluate(() => { const luta = {}; FF.Pesca.premiar(luta); FF.Pesca.premiar(luta); });
-    await p.locator('#ilha-mestre nav button:last-child').click();
+    await atlas.locator('#pescar').click();
     await jogo.locator('#market').click();
     await jogo.locator('.bait .buy').nth(1).click();
     await jogo.locator('#close').click();
     await jogo.locator('#voltar').click();
     await p.waitForSelector('#dialogo-pesca', { state: 'detached' });
+    // missão: voa até a Chegada de Raditz, pousa e segue para a luta do capítulo com o bônus do peixe
+    await atlas.locator('#map').click();
+    await atlas.locator('#go').click();
+    await atlas.locator('#skip').click();
+    await atlas.locator('#missao').waitFor({ state: 'visible', timeout: 8000 });
+    ok(/resgatar gohan/i.test(await atlas.locator('#missao').innerText()), 'ao pousar na Chegada de Raditz aparece "Resgatar Gohan"');
+    await atlas.locator('#missao').click();
+    for (let i = 0; i < 300 && !(await p.evaluate(() => !!(FF.battle && FF.battle.heroes.length))); i++) {
+      await p.evaluate(() => { const d = document.querySelector('#dialogo'); if (d && d.classList.contains('open')) d.click(); });
+      await p.waitForTimeout(80);
+    }
+    ok(await p.evaluate(() => {
+      const {ilha} = FF.Save.get(), f = FF.Pesca.dados().fish[ilha.peixeAtivo];
+      const aj = (FF.battle.def.ajustesHerois || {}).goku || {};
+      return FF.battle.def.id === 'ilha_raditz' && !document.querySelector('#atlas-terra') && Object.keys(f.buff).every(k => aj[FF.Pesca.dados().atributos[k]] != null);
+    }), 'a missão continua a história e a luta do Raditz recebe o bônus do peixe');
     // 3) "Tentar de novo" depois de perder para o Raditz
     await p.evaluate(() => FF.Save.set({ ilha: { ...FF.Save.get().ilha, lobo: true, retentar: true } }));
     await p.goto(url + '?historia=1');

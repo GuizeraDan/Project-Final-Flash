@@ -273,6 +273,12 @@
   "lider": "gokubase",
   "animLider": "Dash",
   "parceiro": "piccolo",
-  "animParceiro": "Dash"
- }
+  "animParceiro": "Dash",
+  "missao": {
+   "lugar": 1,
+   "botao": "Resgatar Gohan ▶",
+   "texto": "O radar marca a esfera de quatro estrelas aqui. Gohan está na nave de Raditz."
+  }
+ },
+ "abrir": "mundo"
 }
