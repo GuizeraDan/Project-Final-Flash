@@ -2,6 +2,18 @@
 
 Prioridade de cima para baixo. Marque `[x]` ao concluir e anote detalhes no DIARIO.
 
+## 📌 Pendências guardadas (16/12 — resolver depois, pedido do usuário)
+Decidir com o usuário:
+- [ ] **Cachoeira, lobo e treino com o Piccolo** voltar ao mapa-múndi como atividades de algum lugar (só existiam no mapa da ponte apagado).
+- [ ] **Dificuldade da luta do Raditz** (2.300 de vida) — está difícil demais?
+- [ ] **Padrão de tamanho/posição por personagem nas cenas** guardado no Elenco (hoje é cena por cena).
+- [ ] **Trilha sonora**: o usuário ouvir e confirmar o BPM e o clímax estimados das 4 músicas.
+Pode ser feito sem perguntar:
+- [ ] **"Erro" no ☁ do Estúdio do usuário**: envio ao GitHub falhando — pedir o motivo que aparece ao clicar.
+- [ ] **＋ Novo mapa com arte do usuário** (hoje só artes que já estão no jogo).
+- [ ] **Limpar a edição antiga `edicoes.mapas.ilha_mestre`** (mapa da ponte apagado, não é mais usada).
+- [ ] **Nomes cortados na borda do editor de mapas** (Planalto de Yunzabit, Cidade do Leste; no jogo aparecem inteiros).
+
 ## 🎯 Menu de batalha
 - [x] Seletor de ações estilo Octopath Traveler II: clique no lutador, passo à frente, arco de medalhões, lista, Impulso (11/12)
 - [x] Visual sério aprovado (medalhões do ZL3 + cartas em leque) e cartas/medalhões editáveis no Estúdio (11/12)

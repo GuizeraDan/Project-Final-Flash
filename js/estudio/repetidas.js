@@ -170,7 +170,13 @@ FF.EstudioRepetidas = (function () {
     return n;
   }
 
-  // carrega sozinho um pouco depois de o Estúdio abrir (para o aviso ser imediato)
-  setTimeout(() => { (window.requestIdleCallback || setTimeout)(() => carregar()); }, 4000);
-  return { carregar, grupo, daPasta, filtrar, abrir, tirar, pronto: () => !!idx };
+  // ⚡ 16/12: o índice (1,3 MB) só é preparado quando a pessoa vai a um lugar com pastas de sprites (aba Sprites,
+  // Favoritos ou o seletor de sprites), com o navegador parado — antes era carregado 4 s depois de abrir o Estúdio,
+  // em qualquer aba, e travava a tela por um instante
+  let pedido = false;
+  function preparar() {
+    if (pedido || idx) return; pedido = true;
+    setTimeout(() => (window.requestIdleCallback || ((f) => setTimeout(f, 1)))(() => carregar(), { timeout: 5000 }), 1200);
+  }
+  return { carregar, preparar, grupo, daPasta, filtrar, abrir, tirar, pronto: () => !!idx };
 })();

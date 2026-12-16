@@ -1124,7 +1124,7 @@ window.FF = window.FF || {};
       // ⚡ o desenho fica para o laço de quadros (quadro()): vários saltos/seleções no mesmo quadro = um desenho só
       this._versaoPalco = (this._versaoPalco || 0) + 1; this._chavePalco = null;
       if (this.palco.modo === 'batalha' || !E.ativa || E.ativa.id !== 'golpes') this.redesenhar();
-      if (!arrastando) this.tl.seguir();
+      if (!arrastando) this.tl.seguirDepois();
       this.tl.desenhar();
     },
     prepararAuraSparking() {

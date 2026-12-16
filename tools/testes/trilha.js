@@ -96,7 +96,7 @@ const { chromium } = require('playwright'); const path = require('path');
     await e.evaluate(() => { FF.Edicoes.enviar = async () => ({ ok: true }); FF.Edicoes.conectado = () => false; });
     await e.click('.es-bt-trilha');
     await e.waitForSelector('.es-tri .es-tri-tela', { timeout: 10000 });
-    ok(await e.locator('.es-tri-tela').count() === 8, '🖥 Música por tela: 8 telas');
+    ok(await e.locator('.es-tri-tela').count() === await e.evaluate(() => FF.Musica.TELAS.length), '🖥 Música por tela: todas as telas');
     ok(await e.locator('.es-tri-trilha').count() >= 4, 'faixas das músicas desenhadas');
     await e.click('.es-tri-tela[data-tela="historia"]');
     await e.waitForTimeout(200);

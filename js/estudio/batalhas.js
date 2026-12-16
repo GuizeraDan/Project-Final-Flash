@@ -241,7 +241,11 @@ window.FF = window.FF || {};
       } catch (e) { console.error(e); this.b = null; this.erroVista = e.message; }
     },
     quadro(dt) {
-      if (!this.b) { this.desenharVazio(); return; }
+      if (!this.b) { if (!this._vazioDesenhado || this.erroVista !== this._vazioErro) { this._vazioDesenhado = true; this._vazioErro = this.erroVista; this.desenharVazio(); } return; }
+      this._vazioDesenhado = false;
+      // ⚡ 16/12: a vista parada (lutadores respirando) redesenha a 30 quadros/s — antes 60 (≈8% de CPU num PC fraco);
+      // o ensaio da abertura continua a 60
+      if (!this.ensaio) { this._acumVista = (this._acumVista || 0) + dt; if (this._acumVista < 1 / 31) return; dt = Math.min(0.1, this._acumVista); this._acumVista = 0; }
       const g = this.ensaio ? FF.Clock.tick(dt) : dt;
       try { this.b.update(g); } catch (e) { /* nada */ }
       this.desenhar();

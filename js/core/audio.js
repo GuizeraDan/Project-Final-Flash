@@ -186,6 +186,24 @@ FF.Audio = {
 
   // deixa prontos (baixados e decodificados) para tocarem na hora certa
   preload(names) {
+    // ⚡ 16/12: no Estúdio os sons entram numa fila e baixam aos poucos com o navegador parado (o palco monta a luta
+    // ao abrir a aba Golpes; antes eram ~120 pedidos de uma vez no meio da montagem). No jogo continua na hora.
+    if (window.FF && FF.Estudio && !this._naFila) {
+      const f = this._fila || (this._fila = new Set());
+      (names || []).forEach(n => { if (n && typeof n === 'string' && !this._buf.has(n) && !(this.pool && this.pool[n])) f.add(n); });
+      if (f.size && !this._filaAgendada) {
+        this._filaAgendada = true;
+        const ocioso = window.requestIdleCallback || ((fn) => setTimeout(() => fn({ timeRemaining: () => 8 }), 50));
+        const passo = (dl) => {
+          this._naFila = true;
+          try { let n = 0; for (const x of f) { if (n++ >= 8 || (dl && dl.timeRemaining && dl.timeRemaining() < 2 && n > 1)) break; f.delete(x); this.preload([x]); } }
+          finally { this._naFila = false; }
+          if (f.size) ocioso(passo, { timeout: 2000 }); else this._filaAgendada = false;
+        };
+        ocioso(passo, { timeout: 2000 });
+      }
+      return;
+    }
     (names || []).forEach(n => {
       if (!n || typeof n !== 'string') return;
       if (this.webAudio()) { if (this.contexto()) this.buffer(n); }
@@ -194,7 +212,13 @@ FF.Audio = {
   },
   // junta os sons citados num personagem/golpe/linha (campos som, voz, somCartao, sons…) e deixa prontos
   CAMPOS_SOM: { som: 1, voz: 1, somCartao: 1, sons: 1, vozes: 1, somAcerto: 1, somFim: 1 },
+  // ⚡ 16/12: o palco do Estúdio monta a luta de novo a cada salto na linha do tempo; a mesma ficha não é varrida de
+  // novo por 20 s (só reaproveita a lista — mudança feita nesse meio-tempo toca do mesmo jeito, só não é baixada antes)
+  _varridos: new WeakMap(),
   preloadDe(obj, max = 120) {
+    if (!obj || typeof obj !== 'object') return;
+    const memo = this._varridos.get(obj), agora = Date.now();
+    if (memo && agora - memo.t < 20000) { this.preload(memo.l); return; }
     const achados = new Set(), vistos = new Set();
     const pegar = (v) => { if (typeof v === 'string') { if (v) achados.add(v); } else if (Array.isArray(v)) v.forEach(pegar); else if (v && typeof v === 'object') { if (v.som) pegar(v.som); if (v.voz) pegar(v.voz); } };
     const andar = (o, prof) => {
@@ -204,7 +228,9 @@ FF.Audio = {
       for (const k in o) { if (this.CAMPOS_SOM[k]) pegar(o[k]); else if (o[k] && typeof o[k] === 'object') andar(o[k], prof + 1); }
     };
     andar(obj, 0);
-    this.preload([...achados].slice(0, max));
+    const l = [...achados].slice(0, max);
+    this._varridos.set(obj, { t: agora, l });
+    this.preload(l);
   },
   // sons da luta que tocam sempre (acerto, guarda, menus)
   BASICOS: ['hit_small-a', 'hit_small-b', 'hit_midle-a', 'hit_large-a', 'hit_kidan', 'guard_small-a', 'guard_small-b', 'guard_large',

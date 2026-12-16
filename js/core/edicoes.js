@@ -33,7 +33,36 @@ FF.Edicoes = {
   SECOES: ['estadoGolpes', 'golpes', 'habilidades', 'sprites', 'personagens', 'spritesNovos', 'spritesInfo', 'ko', 'entrada', 'saida', 'sparking', 'artes', 'artesSupremo', 'favoritos', 'favSons', 'sons', 'favoritosPastas', 'favSonsPastas', 'aliasAnim', 'batalhas', 'historia', 'trechos', 'audio', 'interface', 'trilha', 'mapas'],
   // publicado no site, ou a versão que este aparelho acabou de enviar (o site leva ~1 min para publicar):
   // vale a de "rev" mais nova
+  // ⚡ 16/12: a base só muda quando o edicoes.js publicado, a organização assada ou a última cópia enviada (ULT) mudam;
+  // antes era montada de novo (≈30 ms, 1,3 MB) a cada dados() e a cada mudança salva. Guardada pela chave abaixo;
+  // _invalidarBase() quando a página troca uma seção publicada no lugar.
   base() {
+    let ultTxt = null; try { ultTxt = localStorage.getItem(this.ULT); } catch (x) { /* sem armazenamento */ }
+    const m = this._baseMemo;
+    if (m && m.e === window.FF_EDICOES && m.b === window.FF_EDICOES_BASE && m.u === ultTxt && m.g === (this._baseGen || 0)) return m.o;
+    const o = this._montarBase();
+    let u2 = null; try { u2 = localStorage.getItem(this.ULT); } catch (x) { /* sem armazenamento */ }
+    this._baseMemo = { e: window.FF_EDICOES, b: window.FF_EDICOES_BASE, u: u2, g: this._baseGen || 0, o };
+    return o;
+  },
+  _invalidarBase() { this._baseGen = (this._baseGen || 0) + 1; this._cache = null; },
+  // cópia das edições para dados(): spritesInfo (≈70% do tamanho, fichas rasas) copiada campo a campo — o resto pelo JSON
+  _copiaBase(B) {
+    const o = {};
+    for (const k of Object.keys(B)) {
+      if (k !== 'spritesInfo') { o[k] = JSON.parse(JSON.stringify(B[k])); continue; }
+      const r = {};
+      for (const [id, v] of Object.entries(B[k] || {})) {
+        if (!v || typeof v !== 'object') { r[id] = v; continue; }
+        const c = {};
+        for (const [q, x] of Object.entries(v)) c[q] = x && typeof x === 'object' ? JSON.parse(JSON.stringify(x)) : x;
+        r[id] = c;
+      }
+      o[k] = r;
+    }
+    return o;
+  },
+  _montarBase() {
     let e = window.FF_EDICOES || {};
     try {
       let u = JSON.parse(localStorage.getItem(this.ULT) || 'null');
@@ -96,7 +125,7 @@ FF.Edicoes = {
   // estado atual = publicado + pendentes deste aparelho
   dados() {
     if (!this._cache) {
-      const d = this.aplicarLista(JSON.parse(JSON.stringify(this.base())), this.conflitos().map(k => ({ c: k.c, v: k.meu })).concat(this.pendentes()));   // em conflito: a tela continua com o deste aparelho até escolher
+      const d = this.aplicarLista(this._copiaBase(this.base()), this.conflitos().map(k => ({ c: k.c, v: k.meu })).concat(this.pendentes()));   // em conflito: a tela continua com o deste aparelho até escolher
       // {"apagada": false} só serve para cancelar a marca da organização assada: some daqui
       for (const [id, m] of Object.entries(d.sprites || {})) {
         for (const n of Object.keys(m)) if (m[n] && m[n].apagada === false) delete m[n];
@@ -311,7 +340,7 @@ FF.Edicoes = {
             catch (e) { if (e.status === 409 && tent < 2) continue; throw e; }   // outro aparelho gravou junto: lê de novo
           }
           // gravada (ou só conflitos): o publicado desta seção passa a ser o novo; tira da fila só o que foi tratado
-          window.FF_EDICOES = window.FF_EDICOES || {}; window.FF_EDICOES[sec] = caixa[sec];
+          window.FF_EDICOES = window.FF_EDICOES || {}; window.FF_EDICOES[sec] = caixa[sec]; this._invalidarBase();
           const tratada = (m) => grupo.some(x => x.t === m.t && JSON.stringify(x.c) === JSON.stringify(m.c) && JSON.stringify(x.v) === JSON.stringify(m.v));
           // mudanças feitas DURANTE o envio no mesmo lugar: a base delas passa a ser o que acabamos de gravar (é nosso, não é conflito)
           const mesmo = (m) => vai.some(x => JSON.stringify(x.c) === JSON.stringify(m.c));
@@ -332,12 +361,12 @@ FF.Edicoes = {
         c.rev = Math.max(Date.now(), (c.rev || 0) + 1);
         try { await this.gravarTexto(this.ARQ, this.escrever(c), atual && atual.sha, 'Estúdio: revisão ' + c.rev); }
         catch (e) { if (e.status === 409 && tent < 2) continue; throw e; }
-        window.FF_EDICOES.rev = c.rev;
+        window.FF_EDICOES.rev = c.rev; this._invalidarBase();
         if (fora.length) this.gravarPendentes(this.pendentes().filter(m => !fora.includes(m) && !fora.some(x => x.t === m.t && JSON.stringify(x.c) === JSON.stringify(m.c))));
         break;
       }
       this.guardarUltimo();
-      this._cache = null;
+      this._invalidarBase();
       this.estado = 'ok'; this.erro = null; this.ultimoEnvio = Date.now(); this._espera = 0;
       return { enviado: enviadas, conflitos: novosConf, pendentes: this.pendentes().length };
     } catch (e) {
@@ -347,7 +376,7 @@ FF.Edicoes = {
       this.tentarDepois();
       return { erro: this.erro, enviado: enviadas, pendentes: this.pendentes().length };
     } finally {
-      this._enviando = false; this._cache = null;
+      this._enviando = false; this._invalidarBase();
       this.avisar();
       // 080: algo mudou enquanto enviava (documento ou imagem V2): manda na sequência, sem esperar outro "salvar"
       if (this.estado === 'ok' && (this.pendentes().length || (FF.ImagensUsr && FF.ImagensUsr.reenviar))) {

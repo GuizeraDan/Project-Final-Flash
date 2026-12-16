@@ -769,7 +769,7 @@ window.FF = window.FF || {};
       sobre.addEventListener('pointerup', fim); sobre.addEventListener('pointercancel', fim);
       const laco = () => {
         if (!this.sobre || this.sobre.el !== sobre || !sobre.isConnected) return;
-        this.atualizarSobre();
+        if (!document.hidden && (!E.ativa || E.ativa.id === 'historia')) this.atualizarSobre();   // ⚡ outra aba aberta: não mexe
         requestAnimationFrame(laco);
       };
       requestAnimationFrame(laco);
@@ -781,14 +781,19 @@ window.FF = window.FF || {};
     },
     atualizarSobre() {
       const S = this.sobre; if (!S) return;
-      S.el.style.pointerEvents = this.tocando ? 'none' : '';
       const q = this.tocando ? null : this.quemSel(), p = q && this.persNoPalco(q), b = p && p._box;
+      // ⚡ 16/12: só escreve no DOM quando algo mudou (antes estilos e texto eram reescritos a cada quadro)
+      const k = b ? S.el.clientWidth / D.W : 0;
+      const rot = b ? (this.doc.nomes[q] || q) + ' · ' + Math.round(((p.pos && p.pos.esc) || 1) * 100) + '%' : '';
+      const chave = b ? [this.tocando ? 1 : 0, b.x, b.y, b.w, b.h, b.pe.x, b.pe.y, k, rot].join('|') : (this.tocando ? 't' : '-');
+      if (chave === S._chave) return;
+      S._chave = chave;
+      S.el.style.pointerEvents = this.tocando ? 'none' : '';
       S.caixa.hidden = !b; S.chao.hidden = !b;
       if (!b) return;
-      const k = S.el.clientWidth / D.W;
       Object.assign(S.caixa.style, { left: (b.x * k - 4) + 'px', top: (b.y * k - 4) + 'px', width: (b.w * k + 8) + 'px', height: (b.h * k + 8) + 'px' });
       Object.assign(S.chao.style, { left: (b.pe.x * k - 30) + 'px', top: (b.pe.y * k) + 'px' });
-      S.rot.textContent = (this.doc.nomes[q] || q) + ' · ' + Math.round(((p.pos && p.pos.esc) || 1) * 100) + '%';
+      S.rot.textContent = rot;
     },
     inspEvento(g, ev) {
       const t = D.tipo(ev);

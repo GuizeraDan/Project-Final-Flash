@@ -719,6 +719,13 @@ FF.EstudioLinha = class {
     this.desenhar();
   }
 
+  // ⚡ 16/12: fora da reprodução, o "seguir" fica para o próximo quadro — ler a rolagem logo depois de montar a tela
+  // forçava o navegador a calcular o layout inteiro no meio da troca de golpe/aba (≈300 ms com CPU 4×)
+  seguirDepois() {
+    if (this._seguirPend) return;
+    this._seguirPend = true;
+    requestAnimationFrame(() => { this._seguirPend = false; if (this.area.isConnected) this.seguir(); });
+  }
   // garante que o cursor apareça na tela
   seguir() {
     const x = this.host.t * this.pxs;

@@ -38,6 +38,7 @@ window.FF = window.FF || {};
     },
   };
   E.escolherSprite = function (o) {
+    if (FF.EstudioRepetidas && FF.EstudioRepetidas.preparar) FF.EstudioRepetidas.preparar();
     const todos = FF.Assets.listaSprites();
     const jogoTodos = todos.filter(id => !FF.Assets.doAcervo(id)).sort((a, b) => {
       const pa = a === 'fx' ? 0 : a === 'fx_extra' ? 1 : UTIL.includes(a) ? 3 : 2;

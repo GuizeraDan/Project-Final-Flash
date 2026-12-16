@@ -99,6 +99,7 @@ FF.Estudio = {
     });
     a.el.hidden = false;
     this.ativa = a;
+    if ((id === 'sprites' || id === 'favoritos') && FF.EstudioRepetidas && FF.EstudioRepetidas.preparar) FF.EstudioRepetidas.preparar();
     if (!a._montada) {
       if (!a._montagem) a._montagem = Promise.resolve().then(() => a.montar(a.el))
         .then(() => { a._montada = true; })
@@ -162,8 +163,9 @@ FF.Estudio = {
     const normal = () => { aside.style.width = ''; return aside.getBoundingClientRect().width; };
     const max = () => Math.max(260, Math.round(innerWidth * 0.6));
     let base = 0;
+    const medirBase = () => { if (!base) { const atual = aside.style.width; base = normal(); aside.style.width = atual; } };
     const aplicar = (w, salvar = true) => {
-      if (!base) { const atual = aside.style.width; base = normal(); aside.style.width = atual; }
+      medirBase();
       if (w) aside.style.width = Math.max(140, Math.min(max(), Math.round(w))) + 'px'; else aside.style.width = '';
       const largo = aside.getBoundingClientRect().width > base + 20;
       bt.textContent = largo ? (lado === 'dir' ? '»' : '«') : (lado === 'dir' ? '«' : '»');
@@ -171,7 +173,7 @@ FF.Estudio = {
       if (salvar) this.rascunho.gravar(ch, w ? Math.round(w) : null);
       window.dispatchEvent(new Event('resize'));   // palco e linha do tempo se reajustam
     };
-    bt.onclick = (e) => { e.stopPropagation(); const largo = aside.getBoundingClientRect().width > base + 20; aplicar(largo ? 0 : (larga || 440)); };
+    bt.onclick = (e) => { e.stopPropagation(); medirBase(); const largo = aside.getBoundingClientRect().width > base + 20; aplicar(largo ? 0 : (larga || 440)); };
     bt.addEventListener('pointerdown', (e) => e.stopPropagation());
     alca.addEventListener('dblclick', () => aplicar(0));
     alca.addEventListener('pointerdown', (e) => {
@@ -184,7 +186,11 @@ FF.Estudio = {
       const soltar = () => { aplicar(largura); alca.removeEventListener('pointermove', mover); alca.removeEventListener('pointerup', soltar); alca.removeEventListener('pointercancel', soltar); document.body.classList.remove('es-redimensionando'); };
       alca.addEventListener('pointermove', mover); alca.addEventListener('pointerup', soltar); alca.addEventListener('pointercancel', soltar);
     });
-    requestAnimationFrame(() => aplicar(this.rascunho.ler(ch) || 0, false));
+    // ⚡ 16/12: sem largura guardada não mede nada (antes cada coluna forçava um cálculo da tela inteira e mandava um
+    // "resize" para o Estúdio todo ao abrir a aba)
+    const salva = this.rascunho.ler(ch);
+    if (salva) requestAnimationFrame(() => aplicar(salva, false));
+    else { bt.textContent = lado === 'dir' ? '«' : '»'; bt.title = 'Expandir esta coluna (para ler os nomes inteiros)'; }
   },
 
   // avisa quando as edições mudam (pastas, favoritos, Lixeira, nomes…) — as listas de sprites se redesenham juntas.

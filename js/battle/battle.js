@@ -115,7 +115,7 @@ FF.Battle = class {
     try {
       FF.Audio.preload(FF.Audio.BASICOS);
       const ed = FF.Edicoes && FF.Edicoes.dados ? FF.Edicoes.dados() : {};
-      FF.Audio.preloadDe({ e: ed.entrada, s: ed.saida, k: ed.ko, sp: ed.sparking && ed.sparking.entrada });
+      [ed.entrada, ed.saida, ed.ko, ed.sparking && ed.sparking.entrada].forEach(x => FF.Audio.preloadDe(x));
     } catch (e) { /* sem som */ }
   }
 
